@@ -122,6 +122,9 @@
 //   _fechas_v6.json › corrida_s1 VACÍA (sin alias, alias_frente, en_ship ni hábiles extra) → los 95 pasos corren +8 hábiles: S1 lun 30-nov → vie 4-dic (semana
 //   ISO 2026-W49) con SHIP el dom 6-dic … S12 mié 17 → mar 23-feb (SHIP dom 28-feb) · taper S13 mié 24-feb → S20 lun 19-abr-2027. S14 cierra el mar 9-mar y su
 //   domingo es el ENCAPS (PROTEGIDO) → pcSab '' = SIN PC (antes solo pasaba con S20). Uso: node DATA/_scripts/gen_vibecoding_plan.js 2026-11-30   ·   --check
+// v7.00 (28-nov, textos del taper): los pasos / objetivos / semana_step1 / ship de S13-S20 re-escritos con la fecha y el hecho REALES de cada día (cola y dress
+//   rehearsal del ENCAPS, NBME 25 mar 23-mar, NBME 26 jue 15-abr, fin del vibecoding lun 19-abr, SYNAPSE hasta el vie 23-abr, revisión del sáb 24-abr) +
+//   CONTROL de fechas escritas (bloque «FECHAS ESCRITAS», tras semanaStep1Txt): falla, también con --check, si una fecha del catálogo no casa con el plan.
 const fs = require('fs');
 const path = require('path');
 
@@ -393,6 +396,203 @@ const semanaStep1Txt = (t) => {
   if (txt.split(pre).length !== 2) throw new Error(`taper S${t.s}: prefijo «${pre}» repetido en semana_step1 con un formato no reconocido`);
   return txt;
 };
+T.forEach(semanaStep1Txt); // v7.00: la guarda del rango vigente de semana_step1 corre antes del control de fechas escritas (abajo)
+
+// v7.00 (28-nov-2026 · FECHAS ESCRITAS a mano en los textos del catálogo): tras cada corrimiento, los textos del taper (S13-S20: semana_step1, objetivo,
+//   pasos, ship) arrastraban fechas y hechos de la v6 que ninguna guarda miraba: «Retro de S13-S16 … (vie 5-mar, día de SIM …)» en el paso del lun 22-mar,
+//   «fin del vibecoding (mar 6-abr)» con el fin en el lun 19-abr, «Journal 5' + audio B (jue 1-abr: último día con SYNAPSE)» en el mié 14-abr, «los tres
+//   últimos días del plan (vie 2, lun 5 y mar 6-abr)», «revisión semanal del sáb 10-abr»… Control (falla también con --check): cada fecha «<dow> <d>-<mes>»
+//   escrita se lee con su día de la semana (sin mes, «jue 25 / vie 26-mar», toma el de la siguiente fecha con mes; el año, el primero ≥ START − 90 días) y
+//   (1) el día de la semana casa con la fecha (proyectos, taper, _meta.taper_regla, _meta.deload y la cabecera vigente de _meta.descripcion);
+//   (2) en el taper: ninguna fecha sin mes deducible ni fuera del rango real del taper (1.er paso de S13 → 95.º hábil), salvo los domingos de PC / SHIP del
+//       taper, el cierre del SYNAPSE (FIN_PLAN de gen_synapse_plan.js), la revisión del sábado tras el último paso y «S1 = semana del <lunes del D1>»;
+//   (3) la primera «(<fecha>» de un PASO (o la fecha con la que empieza) = el día de ESE paso («hoy»); «<fecha>, último paso» = el último día de su entrada;
+//   (4) «el bloque S<n> = <fechas>», «N días hábiles (<fechas>)» y «… días del plan (<fechas>)» = los días reales de esa entrada;
+//   (5) anclas con su hecho: «fin del vibecoding» / «último día del plan | del vibecoding» = 95.º hábil · SYNAPSE «cierra el» / «hasta el» / «(…)» y
+//       «último día con SYNAPSE» = FIN_PLAN · «NBME <n>» = su hito en src/lib/usmleStep1Daily.ts · «SIM» = un SIM 100Q de la intensiva ENCAPS
+//       (DATA/_scripts/_encaps_intensivo_2027.sql; «SIM de las HH:MM» con esa hora) · «dress rehearsal» = su fila del mismo SQL · «se decide en la
+//       revisión semanal del <f>» = 1.er sábado tras el 95.º hábil · «<a> → <b> (son) PROTEGIDOS» = un tramo entero de _fechas_v6.json › protegidos ·
+//       «ENCAPS el | del <f>» / «<f>, es el (examen) ENCAPS» = encaps.examen;
+//   (6) «S<n> <fecha> → <fecha>» de _meta.taper_regla y de la cabecera vigente de _meta.descripcion = ini → fin calculados («taper S13-S20 …» = 1.er paso de
+//       S13 → 95.º hábil) · en el ship del taper, «Domingo <fecha> PC» y «nada (<fecha>)» = pcSab · «su domingo, <fecha>» = domingo tras su último día ·
+//       «PC … de S<n> (<fecha>)» = pcSab de S<n> · y en todo el taper «S<n> cierra el <fecha>» = el último día de S<n>.
+{
+  const errs = [];
+  const DOWS = { domingo: 0, lunes: 1, martes: 2, 'miércoles': 3, jueves: 4, viernes: 5, 'sábado': 6, dom: 0, lun: 1, mar: 2, 'mié': 3, jue: 4, vie: 5, 'sáb': 6 };
+  const DOW_ALT = Object.keys(DOWS).join('|'), MES_ALT = MES_TXT.join('|');
+  // fecha escrita: [dow[,] ]d[-mes[-aaaa]] con dow o mes — sin mes no vale «11:00», «15'», «D-2» ni el «02» de «2027-02-27»; un número suelto no es fecha
+  const F_SRC = `(?:(?<![\\p{L}\\d])(?:${DOW_ALT}),?\\s+\\d{1,2}(?:-(?:${MES_ALT})(?:-\\d{4})?(?![\\p{L}\\d])|(?![\\p{L}\\d:'′-]))|(?<![\\p{L}\\d-])\\d{1,2}-(?:${MES_ALT})(?:-\\d{4})?(?![\\p{L}\\d]))`;
+  const RE_F = new RegExp(`(?:(?<![\\p{L}\\d])(${DOW_ALT}),?\\s+)?(?<![\\p{L}\\d-])(\\d{1,2})(?:-(${MES_ALT})(?:-(\\d{4}))?(?![\\p{L}\\d])|(?![\\p{L}\\d:'′-]))`, 'giu');
+  const desde90 = addDays(START, -90), y0 = Number(START.slice(0, 4));
+  const fechasDe = (txt) => {
+    const out = [];
+    for (const m of String(txt).matchAll(RE_F)) {
+      const dw = m[1] ? DOWS[m[1].toLowerCase()] : undefined;
+      if (dw === undefined && !m[3]) continue; // un número suelto no es una fecha
+      out.push({ ini: m.index, fin: m.index + m[0].length, raw: m[0], dow: dw, dia: Number(m[2]), mes: m[3] ? MES_TXT.indexOf(m[3].toLowerCase()) + 1 : 0, anio: m[4] ? Number(m[4]) : 0 });
+    }
+    for (let k = out.length - 1; k >= 0; k--) {
+      const x = out[k];
+      if (x.mes) continue;
+      const sig = out.slice(k + 1).find((y) => y.mes); // «jue 25 / vie 26-mar» · «mié 10, jue 11, mar 16 y mié 17-mar» · «lun 21 → lun 28-dic»
+      if (!sig) continue;
+      x.mes = sig.mes; x.anio = sig.anio;
+      if (x.dia > sig.dia) { x.mes = sig.mes === 1 ? 12 : sig.mes - 1; if (sig.mes === 1 && x.anio) x.anio -= 1; }
+    }
+    for (const x of out) {
+      if (!x.mes) continue;
+      const mmdd = `${String(x.mes).padStart(2, '0')}-${String(x.dia).padStart(2, '0')}`;
+      x.iso = x.anio ? `${x.anio}-${mmdd}` : [y0 - 1, y0, y0 + 1].map((y) => `${y}-${mmdd}`).find((f) => f >= desde90);
+      if (fromISO(x.iso).toISOString().slice(5, 10) !== mmdd) { x.invalida = true; continue; } // 30-feb, 31-abr…
+    }
+    return out;
+  };
+  const fTxt = (f) => `${WD[dow(f)].toLowerCase()} ${Number(f.slice(8, 10))}-${MES_TXT[Number(f.slice(5, 7)) - 1]}`;
+  // fuentes de los hechos
+  const FIN_SYN = (fs.readFileSync(path.join(__dirname, 'gen_synapse_plan.js'), 'utf8').match(/const FIN_PLAN = '(\d{4}-\d{2}-\d{2})'/) || [])[1];
+  if (!FIN_SYN) throw new Error('v7.00 · control de fechas: no encuentro «const FIN_PLAN = \'YYYY-MM-DD\'» en gen_synapse_plan.js');
+  const NBME = new Map();
+  {
+    const f = path.join(ROOT, 'src/lib/usmleStep1Daily.ts');
+    const txt = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    for (const m of txt.matchAll(/fecha:"(\d{4}-\d{2}-\d{2})",fase:"[^"]*",tipo:"hito",[^{}]*?sub:"🎯 NBME (\d+)/g)) { if (!NBME.has(m[2])) NBME.set(m[2], []); NBME.get(m[2]).push(m[1]); }
+    if (!NBME.size) throw new Error('v7.00 · control de fechas: src/lib/usmleStep1Daily.ts sin hitos «🎯 NBME <n>» (¿cambió el formato?)');
+  }
+  const SIM_HORA = new Map(); const DRESS = new Set();
+  {
+    const f = path.join(__dirname, '_encaps_intensivo_2027.sql');
+    for (const l of (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '').split('\n')) {
+      const m = l.match(/^\('ENCAPS',\d+,'(\d{4}-\d{2}-\d{2})','[^']*','(\w+)'/);
+      if (!m) continue;
+      if (m[2] === 'sim100') SIM_HORA.set(m[1], (l.match(/"sim":\{[^{}]*?"hora":"(\d\d:\d\d)"/) || [])[1] || '');
+      if (m[2] === 'dress_rehearsal') DRESS.add(m[1]);
+    }
+    if (!SIM_HORA.size || !DRESS.size) throw new Error('v7.00 · control de fechas: _encaps_intensivo_2027.sql sin filas sim100 / dress_rehearsal (¿cambió el formato?)');
+  }
+  const F6c = require('./gen_fechas_v6').cargarFechasV6();
+  const lunesD1c = (() => { const w = dow(F6c.f1.inicio); return addDays(F6c.f1.inicio, w === 0 ? -6 : 1 - w); })();
+  // tramos PROTEGIDOS (días seguidos de _fechas_v6.json › protegidos): vie 12 → lun 15-mar · sáb 18 → lun 20-dic-2027
+  const PROT_C = [...new Set(F6c.protegidos.map((x) => x.fecha))].sort();
+  const tramosProt = PROT_C.reduce((acc, f) => { const u = acc[acc.length - 1]; if (u && addDays(u[1], 1) === f) u[1] = f; else acc.push([f, f]); return acc; }, []);
+  const tramoProt = (a, b) => tramosProt.some(([x, y]) => x === a && y === b);
+  const TODAS = [...semanas, ...taperSemanas];
+  const diasDe = (s) => dias.filter((x) => x.semana === s).map((x) => x.fecha);
+  const TAPER_INI = taperSemanas[0].ini;
+  const sabTrasFin = (() => { let f = addDays(finStep1, 1); while (dow(f) !== 6) f = addDays(f, 1); return f; })();
+  const FUERA_OK = new Set([FIN_SYN, sabTrasFin, ...taperSemanas.flatMap((w) => [w.ship, w.pcSab, w.shipNominal]).filter(Boolean)]);
+  // la fecha que abre el grupo k de un match (misma lectura que fechasDe: con su mes deducido)
+  const enG = (fx, m, k) => { const p = m.indices[k][0]; return fx.find((x) => x.ini <= p && p < x.fin); };
+  const RX = (src) => new RegExp(src, 'giud');
+  const igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  function revisar(donde, txt, ctx) {
+    const fx = fechasDe(txt);
+    const mal = (x, porque) => errs.push(`${donde}: «${x ? x.raw : '?'}» ${porque}`);
+    // (1) día de la semana
+    for (const x of fx) {
+      if (x.invalida) mal(x, 'no es una fecha válida');
+      else if (x.iso && x.dow !== undefined && x.dow !== dow(x.iso)) mal(x, `→ ${x.iso} es ${WD[dow(x.iso)].toLowerCase()}, no ${x.raw.split(/[\s,]/)[0].toLowerCase()}`);
+    }
+    const wDe = (s) => TODAS.find((w) => w.s === s);
+    const ancla = (src, k, ok, que) => { for (const m of txt.matchAll(RX(src))) { const x = enG(fx, m, k); if (x && x.iso && !ok(x.iso, m)) mal(x, `${que(m)}`); } };
+    // (6a) rangos «S<n> a → b» (_meta.taper_regla y cabecera vigente de _meta.descripcion)
+    if (ctx.rangos) {
+      for (const m of txt.matchAll(RX(`(?<![\\p{L}\\d-])S(\\d+)\\s+(${F_SRC})\\s*→\\s*(${F_SRC})`))) {
+        const w = wDe(Number(m[1])), a = enG(fx, m, 2), b = enG(fx, m, 3);
+        if (w && a && b && (a.iso !== w.ini || b.iso !== w.fin)) errs.push(`${donde}: «S${w.s} ${a.raw} → ${b.raw}» pero S${w.s} = ${fTxt(w.ini)} → ${fTxt(w.fin)}`);
+      }
+      for (const m of txt.matchAll(RX(`taper S13-S20 (${F_SRC})\\s*→\\s*(${F_SRC})`))) {
+        const a = enG(fx, m, 1), b = enG(fx, m, 2);
+        if (a && b && (a.iso !== TAPER_INI || b.iso !== finStep1)) errs.push(`${donde}: «taper S13-S20 ${a.raw} → ${b.raw}» pero el taper = ${fTxt(TAPER_INI)} → ${fTxt(finStep1)}`);
+      }
+    }
+    if (!ctx.taper) return;
+    // (2) sin mes / fuera del rango real del taper
+    const d1 = [...txt.matchAll(RX(`S1 = semana del (${F_SRC})`))].map((m) => enG(fx, m, 1)).filter(Boolean);
+    for (const x of d1) if (x.iso !== lunesD1c) mal(x, `: «S1 = semana del …» es el lunes del D1 (${fTxt(lunesD1c)})`);
+    for (const x of fx) {
+      if (!x.iso) { if (!x.invalida) mal(x, 'sin mes deducible: escribir el mes («<dow> <d>-<mes>»)'); continue; }
+      if (d1.includes(x) || !ctx.rango) continue;
+      if ((x.iso < TAPER_INI || x.iso > ctx.rango) && !FUERA_OK.has(x.iso)) mal(x, `→ ${x.iso} fuera del taper real (${fTxt(TAPER_INI)} → ${fTxt(ctx.rango)}) y no es un domingo de PC del taper, el cierre del SYNAPSE (${fTxt(FIN_SYN)}) ni la revisión del ${fTxt(sabTrasFin)}`);
+    }
+    // (3) la PRIMERA «(<fecha>» de un PASO (o la fecha con la que empieza) = el día de ese paso («hoy»); no cuenta el paréntesis de un ancla de (5)
+    //   («fin del vibecoding (lun 19-abr)», «cierre del SYNAPSE (vie 23-abr)», «NBME 26 (…)»), que se comprueba allí
+    if (ctx.hoy) {
+      const m = [...txt.matchAll(RX(`(?:^|\\()\\s*(${F_SRC})`))].find((y) => !/(?:vibecoding|del plan|SYNAPSE|NBME\s+\d+)\s*$/u.test(txt.slice(0, y.index)));
+      const x = m && enG(fx, m, 1);
+      if (x && x.iso && x.iso !== ctx.hoy) mal(x, `abre el paso de S${ctx.s} k${ctx.k} («hoy») y ese paso es el ${fTxt(ctx.hoy)}`);
+    }
+    // (4) listas de días de una entrada
+    for (const m of txt.matchAll(RX('el bloque S(\\d+) = ([^—:;()]*)'))) {
+      const s = Number(m[1]), [a, b] = m.indices[2], got = [...new Set(fx.filter((x) => x.ini >= a && x.ini < b).map((x) => x.iso))].sort();
+      if (!igual(got, diasDe(s))) errs.push(`${donde}: «el bloque S${s} = ${m[2].trim()}» pero S${s} = ${diasDe(s).map(fTxt).join(', ')}`);
+    }
+    for (const m of txt.matchAll(RX('(últimos )?días (?:hábiles|del plan) \\(([^()]*)\\)'))) {
+      const [a, b] = m.indices[2], got = [...new Set(fx.filter((x) => x.ini >= a && x.ini < b).map((x) => x.iso))].sort();
+      if (!got.length) continue;
+      const exp = m[1] ? dias.slice(-got.length).map((x) => x.fecha) : diasDe(ctx.s);
+      if (!igual(got, exp)) errs.push(`${donde}: «${m[0].slice(0, 70)}…» cita ${got.map(fTxt).join(', ')} pero ${m[1] ? 'los últimos días del plan' : `S${ctx.s}`} = ${exp.map(fTxt).join(', ')}`);
+    }
+    // (5) anclas con su hecho
+    const FIN_V = '(?:fin del vibecoding|último día del (?:plan|vibecoding))';
+    ancla(`${FIN_V}\\s*(?:=\\s*|\\(\\s*)?(${F_SRC})`, 1, (f) => f === finStep1, () => `: el último día del vibecoding es el ${fTxt(finStep1)}`);
+    ancla(`(${F_SRC}),?\\s+(?:el\\s+)?${FIN_V}`, 1, (f) => f === finStep1, () => `: el último día del vibecoding es el ${fTxt(finStep1)}`);
+    if (ctx.s) ancla(`(${F_SRC}),\\s+último paso(?: de este bloque)?`, 1, (f) => f === diasDe(ctx.s).slice(-1)[0], () => `: el último paso de S${ctx.s} es el ${fTxt(diasDe(ctx.s).slice(-1)[0])}`);
+    ancla(`SYNAPSE[^.;·()]{0,40}?(?:cierra el|hasta el)\\s+(${F_SRC})`, 1, (f) => f === FIN_SYN, () => `: el SYNAPSE cierra el ${fTxt(FIN_SYN)} (FIN_PLAN)`);
+    ancla(`SYNAPSE\\s*\\((?:hasta el\\s+)?(${F_SRC})`, 1, (f) => f === FIN_SYN, () => `: el SYNAPSE cierra el ${fTxt(FIN_SYN)} (FIN_PLAN)`);
+    ancla(`(${F_SRC})[:,]?\\s+(?:—\\s*)?último día con SYNAPSE`, 1, (f) => f === FIN_SYN, () => `: el último día con SYNAPSE es el ${fTxt(FIN_SYN)}`);
+    const okNBME = (nk) => (f, m) => (NBME.get(m[nk]) || []).includes(f);
+    const queNBME = (nk) => (m) => `: el NBME ${m[nk]} del Step 1 es el ${(NBME.get(m[nk]) || []).map(fTxt).join(' / ') || '— (no está en usmleStep1Daily.ts)'}`;
+    ancla(`(${F_SRC})[:,]?\\s+(?:—\\s*)?NBME\\s+(\\d+)`, 1, okNBME(2), queNBME(2));
+    ancla(`(${F_SRC}),\\s+día del NBME\\s+(\\d+)`, 1, okNBME(2), queNBME(2));
+    ancla(`NBME\\s+(\\d+)\\s+(?:del|el|es el)\\s+(${F_SRC})`, 2, okNBME(1), queNBME(1));
+    ancla(`NBME\\s+(\\d+)\\s+del Step 1\\s*\\(\\s*(${F_SRC})`, 2, okNBME(1), queNBME(1)); // rev. adversarial: «NBME 29 del Step 1 (mié 17-mar, …)» (objetivo v6 de S18) pasaba
+    const simTxt = () => `: los SIM 100Q de la intensiva ENCAPS son ${[...SIM_HORA].map(([f, h]) => `${fTxt(f)} ${h}`).join(' · ')}`;
+    ancla(`(${F_SRC})\\s*(?:[=:,]\\s*)?[^·;()—]{0,30}?\\bSIM\\b(?:(?: 100Q)? de las (\\d\\d:\\d\\d))?`, 1, (f, m) => SIM_HORA.has(f) && (!m[2] || SIM_HORA.get(f) === m[2]), simTxt);
+    for (const m of txt.matchAll(RX(`\\bSIM(?: 100Q)? de las (\\d\\d:\\d\\d) ([^·;()—]*)`))) {
+      const [a, b] = m.indices[2];
+      for (const x of fx.filter((y) => y.ini >= a && y.ini < b)) if (x.iso && SIM_HORA.get(x.iso) !== m[1]) mal(x, simTxt());
+    }
+    const dressTxt = () => `: el dress rehearsal del ENCAPS es el ${[...DRESS].map(fTxt).join(' / ')}`;
+    ancla(`(${F_SRC}):?\\s*—?\\s*(?:D-2,?\\s+)?(?:ENCAPS,?\\s+)?dress rehearsal`, 1, (f) => DRESS.has(f), dressTxt);
+    ancla(`dress rehearsal del (${F_SRC})`, 1, (f) => DRESS.has(f), dressTxt);
+    // rev. adversarial (28-nov): «revisión semanal del sáb 10-abr» (la de la v6, la que cita la cabecera de este bloque) y los PROTEGIDOS / el ENCAPS pasaban
+    //   sin ancla: «se decide en la revisión semanal del <f>» = 1.er sábado tras el 95.º hábil · «<a> → <b> (son) PROTEGIDOS» / «PROTEGIDOS <a> → <b>» = un
+    //   tramo ENTERO de _fechas_v6.json › protegidos · «ENCAPS el | del <f>» / «<f>, es el (examen) ENCAPS» = encaps.examen
+    ancla(`se decide en la revisión semanal del (${F_SRC})`, 1, (f) => f === sabTrasFin, () => `: la revisión semanal tras el último día del vibecoding (${fTxt(finStep1)}) es la del ${fTxt(sabTrasFin)}`);
+    for (const src of [`(${F_SRC})\\s*→\\s*(${F_SRC})\\s+(?:son\\s+)?PROTEGIDOS`, `PROTEGIDOS\\s+(${F_SRC})\\s*→\\s*(${F_SRC})`]) for (const m of txt.matchAll(RX(src))) {
+      const a = enG(fx, m, 1), b = enG(fx, m, 2);
+      if (a && b && a.iso && b.iso && !tramoProt(a.iso, b.iso)) errs.push(`${donde}: «${a.raw} → ${b.raw}» PROTEGIDOS, pero los tramos PROTEGIDOS son ${tramosProt.map(([x, y]) => `${fTxt(x)} → ${fTxt(y)}`).join(' · ')}`);
+    }
+    const encTxt = () => `: el examen ENCAPS es el ${fTxt(F6c.encaps.examen)} (_fechas_v6.json)`;
+    ancla(`ENCAPS (?:el|del)\\s+(${F_SRC})`, 1, (f) => f === F6c.encaps.examen, encTxt);
+    ancla(`(${F_SRC}),?\\s+es el (?:examen )?ENCAPS`, 1, (f) => f === F6c.encaps.examen, encTxt);
+    // (6b) domingos del ship y «S<n> cierra el …»
+    if (ctx.ship) {
+      const w = wDe(ctx.s);
+      ancla(`^Domingo (${F_SRC}) PC`, 1, (f) => f === w.pcSab, () => `: el PC de S${ctx.s} es el ${w.pcSab ? fTxt(w.pcSab) : '— (sin PC)'}`);
+      ancla(`nada \\((${F_SRC})`, 1, (f) => f === w.pcSab, () => `: el PC de S${ctx.s} es el ${w.pcSab ? fTxt(w.pcSab) : '— (sin PC)'}`);
+      ancla(`su domingo,?\\s*\\(?(${F_SRC})`, 1, (f) => f === sabadoShip(w.fin), () => `: el domingo tras el último día de S${ctx.s} es el ${fTxt(sabadoShip(w.fin))}`);
+      ancla(`PC (?:opcional )?de S(\\d+) \\((${F_SRC})\\)`, 2, (f, m) => { const v = wDe(Number(m[1])); return !!v && f === v.pcSab; }, (m) => { const v = wDe(Number(m[1])); return `: el PC de S${m[1]} es el ${v && v.pcSab ? fTxt(v.pcSab) : '— (sin PC)'}`; });
+    }
+    ancla(`(?<![\\p{L}\\d-])S(\\d+) cierra el (${F_SRC})`, 2, (f, m) => { const v = wDe(Number(m[1])); return !!v && f === v.fin; }, (m) => { const v = wDe(Number(m[1])); return `: S${m[1]} cierra el ${v ? fTxt(v.fin) : '?'}`; });
+  }
+  for (const p of P) for (const [k, v] of Object.entries(p)) {
+    if (typeof v === 'string') revisar(`S${p.s}.${k}`, v, {});
+    else if (Array.isArray(v)) v.forEach((x, i) => typeof x === 'string' && revisar(`S${p.s}.${k}[${i}]`, x, {}));
+  }
+  for (const t of T) {
+    const w = taperSemanas.find((x) => x.s === t.s);
+    const ds = dias.filter((x) => x.semana === t.s);
+    revisar(`S${t.s}.semana_step1`, t.semana_step1, { taper: true, s: t.s, rango: finStep1 });
+    revisar(`S${t.s}.objetivo`, t.objetivo, { taper: true, s: t.s, rango: finStep1 });
+    t.pasos.forEach((x, i) => revisar(`S${t.s}.pasos[${i}] (${fTxt(ds[i].fecha)})`, x, { taper: true, s: t.s, k: i + 1, hoy: ds[i].fecha, rango: finStep1 }));
+    revisar(`S${t.s}.ship`, t.ship, { taper: true, s: t.s, ship: true, rango: [w.ship, w.pcSab, finStep1].filter(Boolean).sort().pop() });
+  }
+  revisar('_meta.taper_regla', CAT._meta.taper_regla, { taper: true, rangos: true });
+  revisar('_meta.deload', CAT._meta.deload, {});
+  revisar('_meta.descripcion (cabecera vigente)', String(CAT._meta.descripcion).split(' — Historial anterior')[0], { rangos: true });
+  if (errs.length) throw new Error(`v7.00 · fechas escritas en DATA/SYNAPSE/vibecoding_proyectos.json que no casan con el plan calculado (${errs.length}):\n  ` + errs.join('\n  '));
+}
 
 // ─── ship log (verify_vibecoding.js) → horneado en el TS ───
 let SHIP_LOG = [];

@@ -12,7 +12,7 @@
 - **Rotación** (repite subiendo nivel): `yocpmd` = Automatización YoCPMD (sensores, sync, generadores, skills, hooks) · `preguntas` = Pipeline de preguntas ENCAPS/USMLE/MIR · `bots` = Bots CRM Pulso / LIVIANO · `contenido` = Contenido IA para las marcas
 - **Deload**: v7.00 (28-nov-2026 · D1 = lun 30-nov): el Step 1 está en PAUSA desde el D1 (las mañanas L-V de F1 son ENCAPS), así que en F1 ya no hay semanas deload del Step 1 (homeBriefing.DELOAD_SEMANAS vacío). El flag `deload` sigue en S7 (mié 13 → mar 19-ene, intensiva ENCAPS) por el orden v5.10-b: 2 días de 45′ + 3 de 15′, sin mover contenido ni minutos. Historial de versiones anteriores: git.
 - **Base cero (v6.10, fases PRIMM)**: v6.10 · BASE CERO (mié 18-nov-2026 · orden de Joseph: «todos estamos partiendo de cero»; DATA/SYNAPSE/METODO_BASE_CERO.md): el vibecoding progresa por 3 fases de PRIMM (Sentance, Waite y Kallia 2019: Predict → Run → Investigate → Modify → Make; versión aplicada a Claude Code en el cuaderno NotebookLM «IA · desde cero»). Mismas fechas, horas y proyectos; cambia el andamiaje de los pasos. Gate de cada fase = el SHIP de su último proyecto con verify_vibecoding.js 4/4 (evidencia real: test, commit, fichero, dato), nunca preguntas. Regla de Willison: no se hace commit de código que no sabes explicar. **Fase 1 · Guiado: predice → corre → investiga** (S1-S3, 2026-11-30 → SHIP 2026-12-20): Claude Code y los scripts YA escritos hacen el trabajo; tú PREDICES antes de correr (lo escribes), CORRES el comando exacto y lees la salida, e INVESTIGAS con Claude Code la línea que lo explica. No se escribe código de cero (S1 redeploy guiado · S2 telemetría Anki ya construida · S3 espejo plan_checks ya aplicado). Gate: SHIP S3 con verify 3 → 4/4 y, en el journal, la predicción de cada paso escrita antes de correrlo. · **Fase 2 · Modificar: cambios pequeños sobre código que ya entiendes** (S4-S6, 2026-12-21 → SHIP 2027-01-17): Cambios acotados a ficheros existentes (gen_revision_semanal.js, CockpitStatusBar, TodayMission, migración RLS) con Claude Code en modo plan: explorar → planificar → codificar → commit; cada diff explicado en 2 líneas en el journal antes del commit. Gate: SHIP S6 con verify 6 → 4/4 y «% del código que entiendo» ≥ 70 % en el journal de las 3 semanas. · **Fase 3 · Crear: proyectos nuevos desde una SPEC** (S7-S12, 2027-01-13 → SHIP 2027-02-28): Proyectos nuevos (skill, pool MIR, overlays, bot, pipeline, capstone): Claude te entrevista → SPEC.md → construir con un test que Claude pueda correr (best practices de Claude Code). Gate: SHIP S12 (capstone) con verify 12 → 4/4 y la demo de 5′ explicada sin mirar el código.
-- **Taper S13-S20**: v7.00 (28-nov-2026 · D1 = lun 30-nov, +8 hábiles sobre la v6.10c; nada se recorta): S13 mié 24-feb → mar 2-mar · S14 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S15 mié 10 → mié 17-mar (4: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S16 jue 18 → lun 22-mar (3) · S17 mar 23 → mié 31-mar (5: salta jue 25 / vie 26, Semana Santa) · S18 jue 1 → mié 7-abr · S19 jue 8 → mié 14-abr · S20 jue 15 → lun 19-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 23-abr); S20 cierra después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
+- **Taper S13-S20**: v7.00 (28-nov-2026 · D1 = lun 30-nov, +8 hábiles sobre la v6.10c; nada se recorta): S13 mié 24-feb → mar 2-mar · S14 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S15 mié 10 → mié 17-mar (4: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S16 jue 18 → lun 22-mar (3) · S17 mar 23 → mié 31-mar (5: salta jue 25 / vie 26, Semana Santa) · S18 jue 1 → mié 7-abr · S19 jue 8 → mié 14-abr · S20 jue 15 → lun 19-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 23-abr); S20 cierra el lun 19-abr, pero su domingo (dom 25-abr) cae después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
 - **Cero inventos**: Todas las URLs de 'docs' respondieron 200 el 5-sep-2026 (check_links.js) y su contenido se extrajo con WebFetch a curricula/_extracted.json; las que se reutilizan aquí son exactamente esas (cero inventos, ninguna URL nueva el 12-sep). Lo que exija credenciales o decisión de Joseph está marcado "A VERIFICAR".
 - Cada día cierra con la entrada del journal (`node DATA/_scripts/journal_hoy.js` → `D:/synapse-journal/journal/<semana ISO>.md`: objetivo · qué construí · commit/URL · qué aprendí · % del código que entiendo · bloqueo). El domingo de SHIP se corre `verify` ANTES de marcar el proyecto como shipped.
 
@@ -295,7 +295,7 @@
 
 ## Semanas 13-20 · TAPER por el ENCAPS (mantenimiento → deload total → cierre) · v6.00
 
-> v7.00 (28-nov-2026 · D1 = lun 30-nov, +8 hábiles sobre la v6.10c; nada se recorta): S13 mié 24-feb → mar 2-mar · S14 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S15 mié 10 → mié 17-mar (4: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S16 jue 18 → lun 22-mar (3) · S17 mar 23 → mié 31-mar (5: salta jue 25 / vie 26, Semana Santa) · S18 jue 1 → mié 7-abr · S19 jue 8 → mié 14-abr · S20 jue 15 → lun 19-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 23-abr); S20 cierra después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
+> v7.00 (28-nov-2026 · D1 = lun 30-nov, +8 hábiles sobre la v6.10c; nada se recorta): S13 mié 24-feb → mar 2-mar · S14 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S15 mié 10 → mié 17-mar (4: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S16 jue 18 → lun 22-mar (3) · S17 mar 23 → mié 31-mar (5: salta jue 25 / vie 26, Semana Santa) · S18 jue 1 → mié 7-abr · S19 jue 8 → mié 14-abr · S20 jue 15 → lun 19-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 23-abr); S20 cierra el lun 19-abr, pero su domingo (dom 25-abr) cae después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
 
 ### S13 · Mantenimiento 1: sensores verdes tras el último proyecto (S12) · MANTENIMIENTO (15'/día)
 
@@ -326,24 +326,24 @@
 ### S15 · Mantenimiento 3: sensores verdes (4 hábiles) · MANTENIMIENTO (15'/día)
 
 - **Semana**: mié 10-mar → mié 17-mar (4 días hábiles) · contexto (intensiva ENCAPS): S15 · mié 10 → mié 17-mar (mié 10-mar cola de la intensiva ENCAPS · jue 11 D-2 dress rehearsal · vie 12 → lun 15-mar PROTEGIDOS, sin vibecoding · mar 16-mar = reinicio del Step 1, F3; 4 hábiles)
-- **Objetivo**: Sensores verdes con 4 días hábiles (jue 25, vie 26-feb —cierre del contenido ENCAPS + SIM—, lun 1 y mar 2-mar —quincena final—).
+- **Objetivo**: Sensores verdes con 4 días hábiles (mié 10-mar —repaso final de la cola ENCAPS—, jue 11-mar —D-2, dress rehearsal 11:00-13:00—, mar 16-mar —reinicio del Step 1, F3— y mié 17-mar —tramo 2 del Step 1—); vie 12 → lun 15-mar son PROTEGIDOS (ENCAPS el dom 14-mar), sin vibecoding.
 - **Sensores**: `node DATA/_scripts/verify_vibecoding.js --sensores`
 - **Días**:
   - **Mié 10-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores; journal 5'.
   - **Jue 11-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') o ninguna; commit [S15].
   - **Mar 16-03 · journal + lectura de docs**: Journal 5' + lectura de docs (15').
-  - **Mié 17-03 · retro semanal**: Retro semanal (≤15') + commit [S15] + verify --sensores (el bloque S15 = jue 25, vie 26-feb, lun 1 y mar 2-mar —con los SIM del vie 26-feb y del lun 1-mar—; semana de simulacros de la intensiva ENCAPS: el journal solo anota sueño y modo).
+  - **Mié 17-03 · retro semanal**: Retro semanal (≤15') + commit [S15] + verify --sensores (el bloque S15 = mié 10, jue 11, mar 16 y mié 17-mar —cola de la intensiva ENCAPS con el dress rehearsal del jue 11-mar, los PROTEGIDOS vie 12 → lun 15-mar con el ENCAPS del dom 14-mar y el reinicio del Step 1 el mar 16-mar—; el journal solo anota sueño y modo).
 - **Sábado/domingo**: Domingo 21-mar PC (opcional, 30'): verify --sensores + retro de S14-S15 (S14 no tuvo PC: su domingo era el ENCAPS); si descansas, marca ✓ igual.
 
 ### S16 · Mantenimiento 4: sensores verdes + retro S13-S16 (3 hábiles) · MANTENIMIENTO (15'/día)
 
 - **Semana**: jue 18-mar → lun 22-mar (3 días hábiles) · contexto (intensiva ENCAPS): S16 · jue 18 → lun 22-mar (F3, tramo 2 del Step 1; 3 hábiles)
-- **Objetivo**: Llegar al final de la quincena final de la intensiva ENCAPS (vie 5-mar, último paso de este bloque, día de SIM) con todos los sensores verdes y el journal al día; 3 días hábiles (mié 3, jue 4 y vie 5-mar).
+- **Objetivo**: Llegar al deload total de S17 (desde el mar 23-mar, día del NBME 25 del Step 1) con todos los sensores verdes y el journal al día; 3 días hábiles (jue 18, vie 19 y lun 22-mar, en F3, tramo 2 del Step 1).
 - **Sensores**: `node DATA/_scripts/verify_vibecoding.js --sensores` · `node DATA/_scripts/anki_telemetria.js`
 - **Días**:
   - **Jue 18-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores + telemetría Anki (backlog = 0 antes del deload total de S17); journal 5'.
   - **Vie 19-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') o ninguna; commit [S16].
-  - **Lun 22-03 · retro semanal**: Retro de S13-S16 (≤15') en el journal (vie 5-mar, día de SIM de la quincena final de la intensiva ENCAPS: el journal anota solo cómo dormiste): qué se mantiene en deload total, qué se apaga hasta el fin del vibecoding (mar 6-abr, en F3). Commit [S16] + verify --sensores.
+  - **Lun 22-03 · retro semanal**: Retro de S13-S16 (≤15') en el journal (lun 22-mar, último paso de este bloque, en F3, víspera del NBME 25 del mar 23-mar): qué se mantiene en deload total, qué se apaga hasta el fin del vibecoding (lun 19-abr, en F3). Commit [S16] + verify --sensores.
 - **Sábado/domingo**: Domingo 28-mar PC (opcional, 30'): verify --sensores + retro de S13-S16; el deload total arranca el mar 23-mar (S17).
 
 ### S17 · Deload total 1: journal 5' + audio · DELOAD (5'/día)
@@ -351,46 +351,46 @@
 - **Semana**: mar 23-mar → mié 31-mar (5 días hábiles) · contexto (intensiva ENCAPS): S17 · mar 23 → mié 31-mar (F3 · mar 23-mar NBME 25, hito del Step 1 · jue 25 / vie 26-mar Semana Santa (SKIP); 5 hábiles)
 - **Objetivo**: El 04:15 se reduce a 5' de journal + el audio B del SYNAPSE; el resto de la franja es dormir o Anki si hay backlog. Ningún teclado.
 - **Días**:
-  - **Mar 23-03 · journal 5' + audio (deload total)**: Journal 5' (objetivo del día de la intensiva ENCAPS · sueño · modo) + audio B (lun 8-mar: COLA · pasada profunda del sub-eje peor ENCAPS). Nada más.
-  - **Mié 24-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 9-mar: REPASO FINAL ENCAPS).
-  - **Lun 29-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 10-mar: REPASO FINAL ENCAPS).
-  - **Mar 30-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 11-mar: D-2 ENCAPS, dress rehearsal 11:00-13:00).
-  - **Mié 31-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 16-mar: reinicio del Step 1 —T1 reentrada, F3—, tras los PROTEGIDOS vie 12 → lun 15-mar y el ENCAPS del dom 14-mar; el journal solo registra sueño y modo, sin juicios).
+  - **Mar 23-03 · journal 5' + audio (deload total)**: Journal 5' (objetivo del día del Step 1 · sueño · modo) + audio B (mar 23-mar: NBME 25 del Step 1, 07:00-12:30, línea base, F3). Nada más.
+  - **Mié 24-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 24-mar: tramo 2 del Step 1, F3; jue 25 / vie 26-mar, Semana Santa, sin vibecoding).
+  - **Lun 29-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 29-mar: tramo 2 del Step 1, F3, tras la Semana Santa).
+  - **Mar 30-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 30-mar: tramo 2 del Step 1, F3).
+  - **Mié 31-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 31-mar: tramo 2 del Step 1, F3; el journal solo registra sueño y modo, sin juicios).
 - **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 4-abr).
 
 ### S18 · Deload total 2: journal 5' + audio · DELOAD (5'/día)
 
 - **Semana**: jue 01-abr → mié 07-abr (5 días hábiles) · contexto (intensiva ENCAPS): S18 · jue 1 → mié 7-abr (F3, tramo 2 del Step 1; 5 hábiles)
-- **Objetivo**: Igual que S17. Semana del NBME 29 del Step 1 (mié 17-mar, 07:00-12:30, ya en F3): el journal solo registra sueño y modo, sin juicios.
+- **Objetivo**: Igual que S17: tramo 2 del Step 1 (F3), sin hito esta semana (el NBME 26 es el jue 15-abr, en S20); el journal solo registra sueño y modo, sin juicios.
 - **Días**:
-  - **Jue 01-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 17-mar: NBME 29 del Step 1, 07:00-12:30, F3).
-  - **Vie 02-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 18-mar: tramo 2 del Step 1, F3).
-  - **Lun 05-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (vie 19-mar: tramo 2 del Step 1, F3).
-  - **Mar 06-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 22-mar: tramo 2 del Step 1, F3).
-  - **Mié 07-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 23-mar: tramo 2 del Step 1, F3; el journal solo registra sueño y modo).
+  - **Jue 01-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 1-abr: tramo 2 del Step 1, F3).
+  - **Vie 02-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (vie 2-abr: tramo 2 del Step 1, F3).
+  - **Lun 05-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 5-abr: tramo 2 del Step 1, F3).
+  - **Mar 06-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 6-abr: tramo 2 del Step 1, F3).
+  - **Mié 07-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 7-abr: tramo 2 del Step 1, F3; el journal solo registra sueño y modo).
 - **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 11-abr).
 
 ### S19 · Deload total 3: journal 5' + audio · DELOAD (5'/día)
 
 - **Semana**: jue 08-abr → mié 14-abr (5 días hábiles) · contexto (intensiva ENCAPS): S19 · jue 8 → mié 14-abr (F3, tramo 2 del Step 1; 5 hábiles)
-- **Objetivo**: Igual que S17-S18. El SYNAPSE cierra el jue 1-abr (última A-unit = cierre F2, en F3; la Semana Santa jue 25 / vie 26-mar no tiene SYNAPSE).
+- **Objetivo**: Igual que S17-S18. El SYNAPSE sigue con su audio B hasta el vie 23-abr (última A-unit = cierre F2, en F3), cuatro hábiles después del último día del vibecoding (lun 19-abr).
 - **Días**:
-  - **Jue 08-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 24-mar: tramo 2 del Step 1, F3 —gate del núcleo—).
-  - **Vie 09-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 29-mar: tramo 2 del Step 1, F3, tras la Semana Santa).
-  - **Lun 12-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 30-mar: tramo 2 del Step 1, F3).
-  - **Mar 13-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 31-mar: tramo 2 del Step 1, F3).
-  - **Mié 14-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 1-abr: último día con SYNAPSE —cierre F2—, en F3; el journal solo registra sueño y modo) · cierre del journal S13-S19: 3 líneas para la fase post-ENCAPS (qué vuelve a la franja 04:15 tras el mar 6-abr, fin del vibecoding).
+  - **Jue 08-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 8-abr: tramo 2 del Step 1, F3).
+  - **Vie 09-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (vie 9-abr: tramo 2 del Step 1, F3).
+  - **Lun 12-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 12-abr: tramo 2 del Step 1, F3).
+  - **Mar 13-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 13-abr: tramo 2 del Step 1, F3).
+  - **Mié 14-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 14-abr: tramo 2 del Step 1, F3, víspera del NBME 26 del jue 15-abr; el journal solo registra sueño y modo) · cierre del journal S13-S19: 3 líneas para la fase post-ENCAPS (qué vuelve a la franja 04:15 tras el lun 19-abr, fin del vibecoding).
 - **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 18-abr, último PC dentro del SYNAPSE, que cierra el vie 23-abr).
 
 ### S20 · Cierre del plan: journal 5' (los 3 últimos hábiles) · fin del vibecoding · DELOAD (5'/día)
 
 - **Semana**: jue 15-abr → lun 19-abr (3 días hábiles) · contexto (intensiva ENCAPS): S20 · cierre del plan: jue 15 → lun 19-abr (F3 · jue 15-abr NBME 26, hito del Step 1; 3 hábiles; último día del vibecoding = lun 19-abr)
-- **Objetivo**: Solo 5' de journal a las 04:15 los tres últimos días del plan (vie 2, lun 5 y mar 6-abr, en F3 —mar 6-abr NBME 26—). Cero IA.
+- **Objetivo**: Solo 5' de journal a las 04:15 los tres últimos días del plan (jue 15, vie 16 y lun 19-abr, en F3 —jue 15-abr NBME 26—). Cero IA.
 - **Días**:
-  - **Jue 15-04 · journal 5' + audio (deload total)**: Journal 5' (sueño · modo · 1 frase de identidad). Nada más.
+  - **Jue 15-04 · journal 5' + audio (deload total)**: Journal 5' (jue 15-abr: NBME 26 del Step 1, 07:00-12:30, F3) · sueño · modo · 1 frase de identidad. Nada más.
   - **Vie 16-04 · journal 5' + audio (deload total)**: Journal 5'.
-  - **Lun 19-04 · journal 5' + audio (deload total)**: Journal 5' (mar 6-abr, último día del plan, en F3 y día del NBME 26): cierre del journal del ciclo · nada de IA · qué vuelve a la franja 04:15 se decide en la revisión semanal del sáb 10-abr.
-- **Sábado/domingo**: Sin PC: S20 (jue 15 → lun 19-abr, en F3) cierra después del SYNAPSE (vie 23-abr) → PC = no, nada que desplazar. Qué vuelve a la franja 04:15 después se decide en la revisión semanal del sáb 24-abr.
+  - **Lun 19-04 · journal 5' + audio (deload total)**: Journal 5' (lun 19-abr, último día del plan, en F3): cierre del journal del ciclo · nada de IA · qué vuelve a la franja 04:15 se decide en la revisión semanal del sáb 24-abr.
+- **Sábado/domingo**: Sin PC: S20 cierra el lun 19-abr y su domingo, 25-abr, cae después del cierre del SYNAPSE (vie 23-abr) → PC = no, nada que desplazar. Qué vuelve a la franja 04:15 después se decide en la revisión semanal del sáb 24-abr.
 
 ## Retro (rellenar en S12 desde `DATA/SYNAPSE/_vibecoding_ship.json`)
 
