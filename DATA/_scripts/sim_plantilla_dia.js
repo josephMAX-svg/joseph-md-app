@@ -79,7 +79,11 @@ function guiasDe(b, p, iso) {
         const gA = EM.guiaEncapsAnkiDe(iso);
         const iniA = gA ? (G.partesFranja(gA.franja) || {}).ini || '05:30' : '05:30';
         const ocupa = gs.some((g) => { const q = G.partesFranja(g.franja); return q && hm(q.fin) > hm(iniA); });
-        return gA && !ocupa ? [...gs, gA] : gs;
+        const gs2 = gA && !ocupa ? [...gs, gA] : gs;
+        // v7.00 (28-nov): mar · jue con la sesión USMLE a las 18:00 → las cifras ENCAPS (05:00-05:10) abren el bloque, delante, si ninguna guía USMLE la pisa (como TodayMission)
+        const gC = EM.guiaEncapsCifrasAmDe(iso);
+        const finC = gC ? (G.partesFranja(gC.franja) || {}).fin || '05:10' : '05:10';
+        return gC && !gs.some((g) => { const q = G.partesFranja(g.franja); return q && hm(q.ini) < hm(finC); }) ? [gC, ...gs2] : gs2;
       }
       if (b.id === 'reentrada') return U.guiaUsmleEnRango(iso, b.ini || '16:15', b.fin || '17:15'); // F3 · 16:15 (como TodayMission)
       // v7.00 (corrector): mantenimiento del Step (mar·jue 18:00 en F1 · sáb 04:15 en F2) → su franja REAL, como TodayMission (antes de la rama
@@ -184,8 +188,29 @@ function controlAnkiEncaps(iso, p) {
   // v7.00 (D3, 28-nov-2026): con el Step 1 en PAUSA (step1.pausa_desde → reinicio: F1 sin mañanas de Step) la parte USMLE es 05:00-05:10 (≤ 10′; el D1, el preset
   //   «APEX USMLE») y los repasos ENCAPS van 05:10-05:45; con mañana de Step, el reparto de la v6.09b (05:30 los días de Step · 05:20 los demás)
   const pausa = F6.enPausaStep1(iso);
-  const ini = pausa ? '05:10' : step ? '05:30' : '05:20';
-  return q.ini === ini && q.fin === '05:45' ? [] : [`Anki 05:00: los repasos ENCAPS van ${g.franja} y tocan ${ini}–05:45 (${pausa ? 'Step 1 en PAUSA: USMLE 05:00-05:10' : step ? 'mar · jue, día de Step' : 'lun · mié · vie o día de plan de la transición'})`];
+  // v7.00 (28-nov, decisión de Joseph): los mar · jue con la sesión USMLE a las 18:00 y mañana ENCAPS, cifras ENCAPS 05:00-05:10 + USMLE 05:10-05:13 → ENCAPS 05:13
+  const cAm = pausa && !!EM.guiaEncapsCifrasAmDe(iso);
+  const ini = pausa ? (cAm ? '05:13' : '05:10') : step ? '05:30' : '05:20';
+  return q.ini === ini && q.fin === '05:45' ? [] : [`Anki 05:00: los repasos ENCAPS van ${g.franja} y tocan ${ini}–05:45 (${cAm ? 'mar · jue con USMLE a las 18:00: cifras 05:00-05:10 + USMLE 05:10-05:13' : pausa ? 'Step 1 en PAUSA: USMLE 05:00-05:10' : step ? 'mar · jue, día de Step' : 'lun · mié · vie o día de plan de la transición'})`];
+}
+// v7.00 (28-nov, decisión de Joseph): un mar · jue con la sesión USMLE de mantenimiento a las 18:00 y mañana ENCAPS (F1 + jue 31-dic) → el bloque Anki 05:00-05:45
+//   lleva, en orden y sin huecos, las CIFRAS ENCAPS 05:00-05:10 (un paso, 40 filas), el Anki USMLE 05:10-05:13 y el Anki ENCAPS 05:13-05:45; sin bloque encaps-pm y
+//   sin nada entre las 12:00 y las 12:30 (almuerzo entero; SYNAPSE 12:30). Lun · mié · vie: sin cifras a las 05:00.
+function controlCifrasAm(iso, p) {
+  const gC = EM.guiaEncapsCifrasAmDe(iso);
+  const mant = p.bloques.some((b) => b.id === 'usmle-mant' && b.ini === '18:00'), am = p.bloques.some((b) => b.id === 'encaps-am');
+  if (!gC) return mant && am && F6.enPausaStep1(iso) ? ['mar · jue con USMLE a las 18:00 y mañana ENCAPS sin las cifras de las 05:00 (encapsManana.guiaEncapsCifrasAmDe)'] : [];
+  const e = [];
+  if (!mant || !am) e.push('cifras ENCAPS a las 05:00 en un día sin usmle-mant 18:00 o sin mañana ENCAPS');
+  const bA = p.bloques.find((b) => b.id === 'anki');
+  const gs = bA ? guiasReales(bA, p, iso) || [] : [];
+  const fr = gs.map((g) => g.franja).join(' + ');
+  if (fr !== '05:00–05:10 + 05:10–05:13 + 05:13–05:45') e.push(`bloque Anki: ${fr || 'sin guías'} (esperado 05:00–05:10 cifras + 05:10–05:13 USMLE + 05:13–05:45 ENCAPS)`);
+  if (gC.pasos.length !== 1 || !/^Cifras y plazos de .* · 40 filas/.test(gC.pasos[0].que)) e.push(`cifras de las 05:00 sin su paso de 40 filas («${(gC.pasos[0] || {}).que || ''}»)`);
+  if (p.bloques.some((b) => b.id === 'encaps-pm')) e.push('sigue un bloque encaps-pm (mar · jue: las 18:00 son USMLE y las cifras van a las 05:00)');
+  const alm = p.bloques.filter((b) => b.ini && b.fin && hm(b.ini) < hm('12:30') && hm('12:00') < hm(b.fin));
+  if (alm.length) e.push(`el almuerzo 12:00-12:30 no está entero (${alm.map((b) => `${b.id} ${b.hora}`).join(', ')})`);
+  return e;
 }
 // v6.10 (17-nov-2026): (f) un día de corrida_s1.extra lleva, por cada frente, un bloque en su franja (hora real), dentro de las ventanas fijas del fin de
 //   semana (F6 no exporta las ventanas: se repiten aquí, las de _fechas_v6.json › VENTANAS_FINDE de gen_fechas_v6.js) y sin solaparse con otro bloque con hora
@@ -243,7 +268,7 @@ for (const iso of dias) {
     for (const g of gs || []) console.log(`   ${''.padEnd(16)} ${''.padEnd(13)}   ↳ ${flexible ? `(ejemplo ${g.franja})` : g.franja} ${g.titulo.slice(0, 96)}${fuera.includes(g) ? '  ⚠ FUERA DEL BLOQUE' : ''}`);
   }
   // v6.09 (fix revisión 16-nov): aserciones del día (PPT remitidos a un domingo · nota SKIP del 31-dic), tras recorrer sus bloques
-  for (const e of [...controlPPT(iso, textosDe(p, gsDia)), ...controlSkip31(iso, p), ...controlRutina(iso, p), ...controlLlegada(iso, p), ...controlAnkiEncaps(iso, p), ...controlExtra(iso, p)]) { errores++; resumen.push(`${iso} ${e}`); }
+  for (const e of [...controlPPT(iso, textosDe(p, gsDia)), ...controlSkip31(iso, p), ...controlRutina(iso, p), ...controlLlegada(iso, p), ...controlAnkiEncaps(iso, p), ...controlCifrasAm(iso, p), ...controlExtra(iso, p)]) { errores++; resumen.push(`${iso} ${e}`); }
 }
 if (resumen.length) console.log(`\n✗ ${errores} problema(s):\n  ` + resumen.join('\n  '));
 console.log(`\n${errores ? '✗' : '✓'} ${dias.length} día(s) simulados · guías fuera de su bloque o bloques sin contenido: ${errores}`);

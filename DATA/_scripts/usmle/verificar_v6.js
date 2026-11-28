@@ -848,12 +848,15 @@ if (CERO) {
   if (CERO) {
     const malM = []; let nA = 0, nS = 0;
     const prot = new Set(F.protegidos.map((x) => x.fecha));
+    // v7.00 (28-nov, decisión de Joseph): los mar · jue con sesión a las 18:00 (tramo f1) el 05:00-05:10 es de las cifras ENCAPS → su Anki USMLE va 05:10-05:13 (≤3′)
+    const CORTO = new Set(FV.USMLE_MANT_SESIONES.filter((x) => x.tramo === 'f1').map((x) => x.fecha));
+    const frAnki = (iso) => (CORTO.has(iso) ? '05:10–05:13' : '05:00–05:10');
     const MHN = new Set(fs.readFileSync(path.join(ROOT, 'DATA', 'USMLE', 'qbankly_mehlman_step1_sistemas.tsv'), 'utf8').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split('|')[1]));
     for (const iso of V6.rango(F.step1.pausa_desde, V6.add(F.step1.reinicio, -1))) {
       const w = new Date(iso + 'T12:00:00Z').getUTCDay(); const gs = G.guiaUsmleDe(iso);
-      const a = gs.filter((g) => g.franja.startsWith('05:00–05:10'));
-      if (w >= 1 && w <= 5 && !F.skip.includes(iso) && !prot.has(iso)) { nA++; if (a.length !== 1) malM.push(`${iso}: sin Anki 05:00-05:10`); else if (iso === F.step1.pausa_desde && !/PRESET «APEX USMLE»/.test(a[0].titulo)) malM.push(`${iso}: el D1 no es el preset`); }
-      for (const g of gs) { if (g.pasos.reduce((x, q) => x + q.min, 0) !== g.totalMin || g.totalMin !== minF(g.franja)) malM.push(`${iso} ${g.franja}: Σ pasos ≠ franja`); if (g.franja.startsWith('05:00–05:10') && g.pasos.some((q) => /^(B&B Step 1 ›|Palmerton ·)/.test(q.que))) malM.push(`${iso}: vídeo en el Anki`); }
+      const a = gs.filter((g) => g.franja === frAnki(iso)), a05 = gs.filter((g) => g.franja.startsWith('05:'));
+      if (w >= 1 && w <= 5 && !F.skip.includes(iso) && !prot.has(iso)) { nA++; if (a.length !== 1 || a05.length !== 1) malM.push(`${iso}: sin Anki ${frAnki(iso).replace('–', '-')} (o con otra franja a las 05:xx)`); else if (iso === F.step1.pausa_desde && !/PRESET «APEX USMLE»/.test(a[0].titulo)) malM.push(`${iso}: el D1 no es el preset`); }
+      for (const g of gs) { if (g.pasos.reduce((x, q) => x + q.min, 0) !== g.totalMin || g.totalMin !== minF(g.franja)) malM.push(`${iso} ${g.franja}: Σ pasos ≠ franja`); if (g.franja === frAnki(iso) && g.pasos.some((q) => /^(B&B Step 1 ›|Palmerton ·)/.test(q.que))) malM.push(`${iso}: vídeo en el Anki`); }
     }
     const SES = FV.USMLE_MANT_SESIONES;
     const semanas = new Set();
@@ -874,7 +877,7 @@ if (CERO) {
     }
     const domF1 = V6.rango(F.f1.inicio, F.f1.fin).filter((iso) => new Date(iso + 'T12:00:00Z').getUTCDay() === 0 && SES[0] && iso > SES[0].fecha);
     const sinDom = domF1.filter((iso) => !G.guiaUsmleDe(iso).some((g) => g.franja === '16:45–17:00'));
-    ok(malM.length === 0 && sinDom.length === 0 && semanas.size === 13, 'guía USMLE (v7.00) · mantenimiento: Anki 05:00-05:10 L-V de la pausa (el D1 = preset), sin vídeo · las sesiones de step1.mantenimiento dentro de su franja, solo Mehlman (System real, Unused; nunca uWorld), ≤3 tarjetas · 13 semanas · domingos de F1 con Anki opcional',
+    ok(malM.length === 0 && sinDom.length === 0 && semanas.size === 13, 'guía USMLE (v7.00) · mantenimiento: Anki 05:00-05:10 L-V de la pausa (el D1 = preset; los mar · jue con sesión, 05:10-05:13), sin vídeo · las sesiones de step1.mantenimiento dentro de su franja, solo Mehlman (System real, Unused; nunca uWorld), ≤3 tarjetas · 13 semanas · domingos de F1 con Anki opcional',
       [...malM, ...sinDom.map((d) => `domingo ${d} sin Anki opcional`)].slice(0, 8).join(' · ') || `${nA} Anki AM · ${nS} sesiones · ${semanas.size} semanas · ${domF1.length} domingos`);
     // v7.00 (fix, 28-nov) · (1) USMLE::Vocabulario es un mazo APARTE (el Study Now de APEX::USMLE no lo trae): cada Anki AM desde el día siguiente a la 1.ª sesión de
     //   mantenimiento le da su propio Study Now (pausa 05:00-05:10: vencidas o nuevas; tramo 2 05:00-05:45: vencidas) · (2) el 1.er «Optimize» FSRS de reglaAnki es
@@ -882,7 +885,7 @@ if (CERO) {
     {
       const sinVoc = [];
       for (const f of G.GUIA_USMLE_FECHAS.filter((x) => SES[0] && x > SES[0].fecha)) for (const g of G.guiaUsmleDe(f)) {
-        if (g.franja === '05:00–05:10' && /^ANKI USMLE · solo si/.test(g.titulo) && !g.pasos.some((q) => q.como.includes('USMLE::Vocabulario › Study Now si tiene vencidas o nuevas'))) sinVoc.push(`${f} 05:00-05:10`);
+        if ((g.franja === '05:00–05:10' && /^ANKI USMLE · solo si/.test(g.titulo) || g.franja === '05:10–05:13' && /^ANKI USMLE · ≤3′/.test(g.titulo)) && !g.pasos.some((q) => q.como.includes('USMLE::Vocabulario › Study Now si tiene vencidas o nuevas'))) sinVoc.push(`${f} ${g.franja.replace('–', '-')}`);
         if (g.franja === '05:00–05:45' && /^ANKI AM/.test(g.titulo) && !g.pasos.some((q) => q.como.includes('USMLE::Vocabulario › Study Now si tiene vencidas'))) sinVoc.push(`${f} 05:00-05:45`);
       }
       const MESv = { ene: '01', feb: '02', mar: '03', abr: '04', may: '05', jun: '06', jul: '07', ago: '08', sep: '09', oct: '10', nov: '11', dic: '12' };

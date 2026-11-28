@@ -391,11 +391,18 @@ for (const d of J.domingos) {
 const NM = J.mananas.filter((x) => !esColchon(x)).length; // v7.00: sin los colchones
 const NC = COLCHONES.length;
 // v7.00 (D3): las mañanas de mar · jue (y el jue 31-dic) tienen a las 18:00 la sesión USMLE de MANTENIMIENTO (step1.mantenimiento.f1): sus «cifras, normas y
-//   flashcards» de las 18:00 no se pierden: las cifras y la norma (o la pizarra) van al terminar la mañana, 12:00-12:20 (PM_EN_MANANA), y las flashcards al Anki
-//   ENCAPS del día siguiente (05:10-05:45). Una mañana así no puede dejar nada pendiente para las 18:00 (aborta).
-const PM_EN_MANANA = ['12:00', '12:20'];
+//   flashcards» de las 18:00 no se pierden: las cifras van a las 05:00-05:10 de ese día (CIFRAS_AM) y las flashcards al Anki ENCAPS del día siguiente (05:10-05:45).
+//   Una mañana así no puede dejar nada pendiente para las 18:00 (aborta).
+// v7.00 (decisión de Joseph, sáb 28-nov: «ejecuta la mejor opción»): antes las cifras y la norma (o la pizarra) iban al terminar la mañana, 12:00-12:20, y el
+//   almuerzo quedaba en 10′. Ahora: (1) las CIFRAS (las mismas 40 filas a 15 s y la misma regla de fuga a los tests ciegos, evaluada a las 05:00) van a las
+//   05:00-05:10, en el hueco del Anki USMLE, que esos días va dentro del Anki 05:10-05:45 (USMLE primero, ≤3′, 05:10-05:13: contrato con gen_usmle_guia.js ›
+//   ANKI_CORTO; el Anki ENCAPS, 05:13-05:45); (2) la NORMA del día ya está en la mañana (verificación en la norma de la corrección) → no se repite (si un mar · jue
+//   con norma no la tuviera en la mañana, aborta); (3) la PIZARRA del mes ese día no se hace (repaso sin material propio, como cuando no cabe a las 18:00) o sigue
+//   tapada; (4) el colchón (jue 24 y jue 31-dic: simulacro Theomed) lleva a las 05:00 las 40 filas de los 8 críticos (las cifras de lo que falle en el
+//   simulacro ya van a la verificación en la norma de su corrección y a tarjeta a las 11:40 → el Anki ENCAPS del día siguiente). El almuerzo, 12:00-12:30 entero.
+const CIFRAS_AM = ['05:00', '05:10'];
 const PM_DIAS = new Set(require('./gen_fechas_v6').sesionesUsmleMant(F6).filter((s) => s.tramo === 'f1').map((s) => s.fecha));
-const pmEnManana = (iso) => PM_DIAS.has(iso);
+const cifrasAm = (iso) => PM_DIAS.has(iso);
 
 // ── unidades de teoría ─────────────────────────────────────────────────────────────────────────────────────────
 // v6.09b (mar 17-nov · auditoría tiempo ↔ material, hallazgos a1-1/5/6/7/17): reglas del «cuánto» en _meta.reglas_tiempo del JSON (fuente única):
@@ -871,7 +878,9 @@ const HAB_TRANS_SET = new Set(HAB_TRANS);
 // v7.00 (D3): con el Step 1 en PAUSA (step1.pausa_desde) el Anki 05:00-05:45 es USMLE 05:00-05:10 (solo si hay vencidas o nuevas) + ENCAPS 05:10-05:45 (35′),
 //   todos los días de F1 y de la transición; el reparto lo fija este contrato (la guía USMLE no pasa de las 05:10), así que la parte ENCAPS no se esconde
 const EN_PAUSA = (d) => !!F6.step1.pausa_desde && d >= F6.step1.pausa_desde;
-function gaIni(d) { return EN_PAUSA(d) ? '05:10' : HAB_TRANS_SET.has(d) || !esStepF1(d) ? '05:20' : '05:30'; }
+// v7.00 (28-nov, decisión de Joseph): los mar · jue con cifras a las 05:00 (cifrasAm) el Anki USMLE va 05:10-05:13 (usmleGuia) y el ENCAPS, 05:13-05:45
+const GA_INI_CORTO = '05:13';
+function gaIni(d) { return EN_PAUSA(d) ? (cifrasAm(d) ? GA_INI_CORTO : '05:10') : HAB_TRANS_SET.has(d) || !esStepF1(d) ? '05:20' : '05:30'; }
 const usmleOcupaGA = (d) => !EN_PAUSA(d) && UG.guiaUsmleEnRango(d, '05:00', '05:45').some((g) => { const q = G.partesFranja(g.franja); return !!q && aMin(q.fin) > aMin(gaIni(d)); });
 const DIAS_GA = [];
 for (let d = F6.f1.inicio; d <= F6.f1.fin; d = addDias(d, 1)) { const w = dow(d); if (w >= 1 && w <= 5 && !SKIP.has(d)) DIAS_GA.push(d); }
@@ -883,6 +892,12 @@ DIAS_GA.push(...HAB_TRANS.filter((d) => !SIN_DIA_REAL.has(d)));
 for (let d = F6.encaps.intensiva_desde; d < F6.encaps.examen; d = addDias(d, 1)) { const w = dow(d); if (w >= 1 && w <= 5 && !SKIP.has(d) && !PROTEG.has(d) && EN_PAUSA(d)) DIAS_GA.push(d); }
 const GA_FECHAS = [], GA_OCULTOS = [];
 for (const d of DIAS_GA) (usmleOcupaGA(d) ? GA_OCULTOS : GA_FECHAS).push(d);
+// v7.00 (28-nov): contrato con gen_usmle_guia.js (ANKI_CORTO) — un mar · jue con cifras a las 05:00 lleva su Anki USMLE en 05:10-GA_INI_CORTO y nada más entre
+//   las 05:00 y las 05:45 (si no, las cifras o el Anki ENCAPS se solaparían con el USMLE): regenera usmleGuia.ts antes que este fichero
+for (const d of [...PM_DIAS].filter(EN_PAUSA)) {
+  const u = UG.guiaUsmleEnRango(d, '05:00', '05:45').map((g) => g.franja);
+  if (u.length !== 1 || u[0] !== `${CIFRAS_AM[1]}–${GA_INI_CORTO}`) aborta(`${d}: con las cifras ENCAPS a las ${CIFRAS_AM.join('-')}, la guía USMLE del Anki tiene que ser ${CIFRAS_AM[1]}-${GA_INI_CORTO} y es ${u.join(' + ') || 'ninguna'} (corre antes DATA/_scripts/usmle/gen_usmle_guia.js)`);
+}
 
 // ── guías de la MAÑANA ─────────────────────────────────────────────────────────────────────────────────────────
 const RES_T = {}; // v6.10l: nombres de la teoría de cada mañana como en su título (RESUMEN)
@@ -1162,7 +1177,7 @@ for (const dia of J.mananas) {
   // v6.11 fase 2 (remate): la siguiente mañana CON nuevas a las 18:00 y banqueo a las 09:45: se salta la del simulacro de cierre (19/21, mar 5-ene: su 18:00 no
   //   lleva nuevas del temario) → la 18 (jue 31-dic) manda sus nuevas a la 18:00 del mié 6-ene (20/21), no a la del mar 5
   // v7.00: por FECHA y solo una mañana con 18:00 ENCAPS de verdad (ni el cierre, ni un colchón, ni una mañana de mar · jue, cuyas 18:00 son USMLE)
-  const sigFm = J.mananas.filter((x) => _ORD(x.fecha) > _ORD(dia.fecha) && x.fase !== 'cierre' && !esColchon(x) && !pmEnManana(x.fecha)).sort((x, y) => (_ORD(x.fecha) < _ORD(y.fecha) ? -1 : 1))[0] || null;
+  const sigFm = J.mananas.filter((x) => _ORD(x.fecha) > _ORD(dia.fecha) && x.fase !== 'cierre' && !esColchon(x) && !cifrasAm(x.fecha)).sort((x, y) => (_ORD(x.fecha) < _ORD(y.fecha) ? -1 : 1))[0] || null;
   const sigF = (sigFm || dia).fecha; // v7.00 (corrector): sin una 18:00 ENCAPS posterior en F1 (lun 28-dic) las flashcards no se mandan «a la 18:00 de hoy» (sigFm = null)
   const pasosP = pend.map((u) => P(u.min, `${u.forzada ? 'CLASE EN DIFERIDO (va hoy a las 18:00)' : 'PENDIENTE de la mañana'}: ${u.que}`, `${u.postTest ? `Post-test al terminar (ciego; si no cabe → banqueo del ${corta(sigF)} 09:45). ` : ''}${u.cond ? '{{SI_EN_VIVO}}' : ''}${u.como}`, L99));
   // v6.09b (a1-8): preguntas de otra mañana que no caben allí (tarde_extra: las 10Q del mar 5-ene, que pasa de 60Q a 50Q, van al lun 28-dic 18:00)
@@ -1197,15 +1212,28 @@ for (const dia of J.mananas) {
     : P(m, `Cifras y plazos de ${codTxt}`, `Las filas de esos códigos en DATA/ENCAPS/CIFRAS_CRITICAS_2027-I.md (= mazo ENCAPS::Cifras): tapa el valor y dilo. Las que no salgan → ★ para ${proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki'}.`));
   const extra10 = () => (normaTxt(dia) ? P(10, `Norma del día: ${normaTxt(dia)}`, `Una tabla o flujograma más de esa norma → tarjeta. Ruta: ${RUTA.normas}.`, L99)
     : P(10, PIZARRA_QUE, PIZARRA_COMO));
-  // v7.00 (D3): mañana de mar · jue (o colchón de jueves): a las 18:00 está la sesión USMLE de mantenimiento → las cifras y la norma (o la pizarra) de hoy, 20′ al
-  //   terminar la mañana (PM_EN_MANANA, 12:00-12:20), y sus flashcards, al Anki ENCAPS del día siguiente (FLASH_ANKI; lo dice esa guía). Nada pendiente de la mañana.
-  if (pmEnManana(dia.fecha)) {
+  // v7.00 (D3): mañana de mar · jue (o colchón de jueves): a las 18:00 está la sesión USMLE de mantenimiento → sus flashcards, al Anki ENCAPS del día siguiente
+  //   (FLASH_ANKI; lo dice esa guía). Nada pendiente de la mañana.
+  // v7.00 (28-nov, decisión de Joseph): las cifras de hoy, 05:00-05:10 (CIFRAS_AM: antes del Anki; las 40 filas y la fuga se fijan más abajo, con esa hora); la norma
+  //   del día no se repite (va en la mañana: si no estuviera, aborta); la pizarra, hoy no (o sigue tapada: lo añade el bloque de la pizarra). El colchón (simulacro),
+  //   las 40 filas de los 8 críticos: lo que falle del simulacro va a su verificación en la norma y a tarjeta (11:40). Sin bloque 12:00-12:20: almuerzo entero.
+  if (cifrasAm(dia.fecha)) {
     if (pend.length || tx || dia.destinos_18) aborta(`${dia.fecha}: mañana de ${WD[dow(dia.fecha)]} (18:00 = USMLE de mantenimiento) con algo para las 18:00 (lo pendiente de la mañana, tarde_extra o destinos_18): esta mañana tiene que caber entera en 07:15-12:00`);
     const gaSig = GA_FECHAS.find((y) => y > dia.fecha) || null;
-    const aAnki = gaSig ? `el Anki ENCAPS del ${corta(gaSig)} 05:10` : (proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki');
+    const aAnki = gaSig ? `el Anki ENCAPS del ${corta(gaSig)} ${gaIni(gaSig)}` : (proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki');
     FLASH_ANKI.push({ de: dia.fecha, a: gaSig, cierre });
-    GT[dia.fecha] = guia(fr(PM_EN_MANANA[0], PM_EN_MANANA[1]), `ENCAPS · CIFRAS Y NORMA DE HOY (al terminar la mañana: las 18:00 son USMLE)`, [cifras(10), extra10()], [R99],
-      'las cifras de hoy dichas en voz alta y la norma (o la pizarra) hecha', { aviso: `18:00 = sesión USMLE de mantenimiento: las cifras y la norma de hoy van aquí (${PM_EN_MANANA.join('-')}) y ${cierre ? 'las flashcards de los errores del simulacro' : 'las flashcards nuevas'} → ${aAnki}.` });
+    // la norma del día: en la mañana (la verificación en la norma de la corrección o «Norma del día» de la teoría), con su franja
+    const nrm = normaTxt(dia);
+    const gNrm = nrm ? GM[dia.fecha].find((g) => g.pasos.some((p) => p.que === `Verificación en la norma: ${nrm}` || p.que.startsWith(`Norma del día: ${nrm}`))) : null;
+    if (nrm && !gNrm) aborta(`${dia.fecha}: mañana de ${WD[dow(dia.fecha)]} con norma del día («${nrm}») que no está en la mañana (ni en la verificación en la norma ni en la teoría) y sin hueco a las 18:00 (USMLE): las cifras de las ${CIFRAS_AM.join('-')} son 40 filas a 15 s y no la admiten → dale sitio en la mañana (JSON) o reporta el caso`);
+    const pC = cierre
+      ? P(10, `Cifras y plazos de los 8 críticos (${CRITICOS})`, `Las filas de esos códigos en DATA/ENCAPS/CIFRAS_CRITICAS_2027-I.md (= mazo ENCAPS::Cifras): tapa el valor y dilo. Las que no salgan → ★ para ${proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki'}.`)
+      : cifras(10);
+    // v7.00 (28-nov): a las 05:00 el Anki ENCAPS va justo después (05:13): las ★ van ahí, hoy (sin fecha; la de la próxima sesión superaba el corte del Calendar el 24 y el 31-dic)
+    pC.como = pC.como.replace(/Las que no salgan → ★ para [^.]*\./, `Las que no salgan → ★ para el Anki de las ${GA_INI_CORTO} de hoy (ENCAPS::Cifras).`);
+    const avN = gNrm ? ` La norma del día ya va en la mañana (${gNrm.franja.replace('–', '-')}).` : '';
+    GT[dia.fecha] = guia(fr(CIFRAS_AM[0], CIFRAS_AM[1]), `ENCAPS · CIFRAS DE HOY (antes del Anki: las 18:00 son USMLE)`, [pC], [],
+      'las 40 filas dichas en voz alta (las que no salieron, con ★)', { aviso: `${cierre ? 'Las flashcards de los errores del simulacro' : 'Las flashcards nuevas de la mañana'} → ${aAnki}: las 18:00 son la sesión USMLE de mantenimiento.${cierre ? ' Las cifras que falles en el simulacro: a la verificación en la norma (09:45-11:40) y a tarjeta (11:40).' : avN} Almuerzo 12:00-12:30 entero.` });
     continue;
   }
   // los 3 pasos de siempre (flashcards 25′ · cifras 10′ · norma o pizarra 10′); si lo pendiente no los deja entrar, cada uno que sale lleva DESTINO (DESPL)
@@ -1325,7 +1353,7 @@ for (const d of DIAS_GA) {
   //   siguiente a una mañana de mar · jue (sus 18:00 fueron USMLE), los 25′ de APEX::ENCAPS llevan también las nuevas de esa mañana (FLASH_ANKI)
   if (EN_PAUSA(d)) {
     const fa = FLASH_ANKI.find((x) => x.a === d) || null;
-    const sig18 = J.mananas.filter((x) => _ORD(x.fecha) >= _ORD(d) && x.fase !== 'cierre' && !esColchon(x) && !pmEnManana(x.fecha)).map((x) => x.fecha).sort()[0] || null;
+    const sig18 = J.mananas.filter((x) => _ORD(x.fecha) >= _ORD(d) && x.fase !== 'cierre' && !esColchon(x) && !cifrasAm(x.fecha)).map((x) => x.fecha).sort()[0] || null;
     const resto = sig18 ? `Las nuevas que no quepan → ${destPm(sig18)}, por delante de las de ese día` : 'Las nuevas que no quepan esperan en la cola del mazo';
     GA[d] = guia(fr(ini, '05:45'), `ANKI · repasos ENCAPS ${minGA}′ (después del USMLE)`, [
       cif,
@@ -1333,7 +1361,7 @@ for (const d of DIAS_GA) {
         : d >= F6.encaps.intensiva_desde // v7.00 (corrector): F2 — las tarjetas son las de la intensiva (no hay mañana con 11:40)
           ? P(minGA - 10, `APEX::ENCAPS · vencidas (las tarjetas de la intensiva: repaso de la mañana, 16:15 y 18:00)${vencTxt}`, 'Desde el mazo padre APEX::ENCAPS, FSRS: Good / Again. Si hoy no hay vencidas, estos minutos van a las nuevas de ENCAPS::Cifras (sin el mazo de DR LOPEZ importado, decisión tuya).')
           : P(minGA - 10, `APEX::ENCAPS · vencidas (las tarjetas de las 11:40, de las 18:00 y de las 16:15)${vencTxt}`, 'Desde el mazo padre APEX::ENCAPS, FSRS: Good / Again. Si hoy no hay vencidas, estos minutos van a las nuevas de ENCAPS::Cifras (sin el mazo de DR LOPEZ importado, decisión tuya).'),
-    ], [], '0 vencidas en ENCAPS::Cifras y APEX::ENCAPS', { aviso: GT_FECHAS.includes(d) ? (pmEnManana(d) ? 'Hoy la mañana 07:15-12:00 es de ENCAPS (sus cifras, 12:00-12:20) y las 18:00, de la sesión USMLE de mantenimiento.' : 'Hoy la mañana 07:15-12:00 y las 18:00 son de ENCAPS.') : undefined });
+    ], [], '0 vencidas en ENCAPS::Cifras y APEX::ENCAPS', { aviso: GT_FECHAS.includes(d) ? (cifrasAm(d) ? 'Hoy la mañana 07:15-12:00 es de ENCAPS (sus cifras, a las 05:00) y las 18:00, de la sesión USMLE de mantenimiento.' : 'Hoy la mañana 07:15-12:00 y las 18:00 son de ENCAPS.') : undefined });
     continue;
   }
   GA[d] = guia(fr(ini, '05:45'), `ANKI · repasos ENCAPS ${minGA}′ (después del USMLE)`, minGA >= 25 ? [
@@ -1437,7 +1465,8 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
     const dsp = (t) => DESPL.some((x) => x.de === dia.fecha && x.tipo === t);
     if (!tiene(/^Flashcards APEX::ENCAPS/) && !dsp('flash') && !FLASH_ANKI.some((x) => x.de === dia.fecha)) aborta(`${dia.fecha} 18:00: sin flashcards y sin destino`); // v7.00: las de mar · jue, al Anki del día siguiente
     if (!tiene(/^Cifras y plazos de /) && !dsp('cifras')) aborta(`${dia.fecha} 18:00: sin cifras y sin destino`);
-    if (!tiene(/^Norma del día: |^Pizarra del mes/) && !dsp('norma') && !dsp('pizarra')) aborta(`${dia.fecha} 18:00: sin norma ni pizarra y sin destino`);
+    // v7.00 (28-nov): un mar · jue con las cifras a las 05:00 no lleva norma (va en la mañana: lo comprueba su rama) ni pizarra (hoy no, o tapada)
+    if (!cifrasAm(dia.fecha) && !tiene(/^Norma del día: |^Pizarra del mes/) && !dsp('norma') && !dsp('pizarra')) aborta(`${dia.fecha} 18:00: sin norma ni pizarra y sin destino`);
   }
 }
 // v6.10z-b (lun 23-nov ≈09:15 · la mañana ENCAPS 1/21 del lun 23 empezó a las 09:00 y cerró a las 12:00): LO QUE NO CUPO de una mañana y va a un DOMINGO
@@ -1691,6 +1720,12 @@ const HOY_NO = [];
     });
   }
   for (const h of HOY_NO) h.set(true); // provisional: el bloque de la pizarra lo fija con todos los bloques del día
+  // v7.00 (28-nov, decisión de Joseph): un mar · jue con las cifras a las 05:00 no lleva pizarra (solo las 40 filas). Tapada → lo dice la línea del primer bloque
+  //   ENCAPS del día (PIZARRA.lineas, más abajo); a la vista → hoy no se hace: es repaso sin material propio (como cuando no cabe a las 18:00) y el aviso lo dice
+  for (const [f, g] of Object.entries(GT)) {
+    if (!cifrasAm(f) || f >= F6.encaps.intensiva_desde || tapaHasta(realDe(f), G.partesFranja(g.franja).ini)) continue;
+    g.aviso = `${g.aviso} La pizarra del mes, hoy no: es repaso sin material propio (la de la próxima 18:00 ENCAPS).`;
+  }
 }
 
 // ── sábado · THEOMED EN VIVO (14:45 preparar · 15:00-17:00 en vivo) ─────────────────────────────────────────────
@@ -2738,7 +2773,11 @@ const META = {
 };
 const tabla = new Map();
 const walk = (v) => { if (typeof v === 'string') { if (v.length >= 30) tabla.set(v, (tabla.get(v) || 0) + 1); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-const GUIAS = { GM, GT, GA, GSP, GSV, GD, GR, GRS: GR_SAB }; // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora)
+// v7.00 (28-nov): las cifras de las 05:00 de los mar · jue (cifrasAm) salen de GT (no hay bloque encaps-pm esos días) a GC: las pinta el bloque Anki de las 05:00
+const GT_OUT = Object.fromEntries(Object.entries(GT).filter(([f]) => !cifrasAm(f)));
+const GC = Object.fromEntries(Object.entries(GT).filter(([f]) => cifrasAm(f)));
+for (const [f, g] of Object.entries(GC)) if (g.franja !== `${CIFRAS_AM[0]}–${CIFRAS_AM[1]}` || g.pasos.length !== 1 || !/^Cifras y plazos de /.test(g.pasos[0].que)) aborta(`${f}: las cifras de las ${CIFRAS_AM.join('-')} no son un solo paso «Cifras y plazos de …» en su franja (${g.franja})`);
+const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GR, GRS: GR_SAB }; // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
 walk(GUIAS);
 const T = [...tabla].filter(([, n]) => n >= 2).map(([s]) => s);
 const idx = new Map(T.map((s, i) => [s, i]));
@@ -2749,7 +2788,7 @@ const ts = `/**
  * («cifras, normas y flashcards»; flexible el domingo de plan) + los repasos ENCAPS del Anki 05:00 (v6.09b: 05:20-05:45 lun · mié · vie y jue 31-dic, 05:30-05:45 mar · jue; antes 05:30-05:45, todos los días de plan de F1${HAB_TRANS.length ? ` y ${HAB_TRANS.map(corta).join(' · ')}` : ''}) + la clase EN VIVO de
  * Theomed del sábado (14:45 preparar · 15:00-17:00 en vivo; F1, transición y, desde la v6.08, los sábados de F2 9-ene → 6-mar) + el ENCAPS
  * OPCIONAL del domingo (4 h, flexible: la franja 08:00-12:00 de su guía es solo un ejemplo). Formato común «qué · cuánto · cómo» (GuiaBloque, src/lib/guia.ts). Lo pintan el Home (TodayMission, bloques encaps-am ·
- * encaps-pm · theomed-prep · theomed-vivo · encaps-dom de plantillasV6) y el bloque Anki de las 05:00.
+ * encaps-pm · theomed-prep · theomed-vivo · encaps-dom de plantillasV6) y el bloque Anki de las 05:00 (v7.00: los mar · jue con USMLE a las 18:00, también sus cifras 05:00-05:10).
  * GENERADO por DATA/_scripts/gen_encaps_manana.js desde DATA/ENCAPS/_encaps_manana_v607.json (+ duración exacta de cada sesión asíncrona:
  * DATA/ENCAPS/INVESTIGACION_2027-1/THEOMED_Y_DRIVE.md §1.3) — NO editar a mano: node DATA/_scripts/gen_encaps_manana.js (· --check compara).
  * Plan: DATA/ENCAPS/PLAN_PRIMER_PUESTO_2027-I.md §3-§7. Fechas: _fechas_v6.json ${F6.version} (las mañanas = días de F1 sin Step 1).
@@ -2827,7 +2866,7 @@ const dec = (v: unknown): unknown => {
   return v;
 };
 const GU = dec(RAW) as {
-  GM: Record<string, GuiaBloque[]>; GT: Record<string, GuiaBloque>; GA: Record<string, GuiaBloque>;
+  GM: Record<string, GuiaBloque[]>; GT: Record<string, GuiaBloque>; GC: Record<string, GuiaBloque>; GA: Record<string, GuiaBloque>;
   GSP: Record<string, GuiaBloque>; GSV: Record<string, GuiaBloque>; GD: Record<string, GuiaBloque>; GR: Record<string, GuiaBloque>; GRS: Record<string, GuiaBloque[]>;
 };
 
@@ -2846,6 +2885,9 @@ export function guiaEncapsMananaEnRango(iso: string, ini?: string | null, fin?: 
 }
 /** 18:00-18:45 «ENCAPS · cifras, normas y flashcards» (con lo pendiente de la mañana si lo hay). */
 export function guiaEncapsTardeDe(iso: string): GuiaBloque | null { return GU.GT[k(iso)] ?? null; }
+/** v7.00 (28-nov): los mar · jue con la sesión USMLE de mantenimiento a las 18:00 (F1 + jue 31-dic), las CIFRAS de ese día (40 filas a 15 s) a las 05:00-05:10,
+ *  primera parte del bloque Anki de las 05:00 (antes, 12:00-12:20): después, el Anki USMLE (05:10-05:13, usmleGuia) y el Anki ENCAPS (guiaEncapsAnkiDe) · null si no. */
+export function guiaEncapsCifrasAmDe(iso: string): GuiaBloque | null { return GU.GC[k(iso)] ?? null; }
 /** Repasos ENCAPS tras el Anki USMLE, todos los días de plan de F1: v6.09b 05:20-05:45 (Cifras + Flashcards + APEX::ENCAPS) lun · mié · vie y jue 31-dic · 05:30-05:45 mar · jue. */
 export function guiaEncapsAnkiDe(iso: string): GuiaBloque | null { return GU.GA[k(iso)] ?? null; }
 /** Sábado de F1 + transición + F2 (v6.08: 9-ene → 6-mar, sin el 13-mar protegido): la clase EN VIVO de Theomed (vivo = null → ese sábado no hay clase) · null fuera de ese rango. */
@@ -2898,7 +2940,7 @@ if (INFORME) {
     for (const p of g.pasos) console.log(`  ${String(p.min).padStart(3)}′ ${p.que}\n        ${p.como}`);
   }
 }
-const resumen = `${NM} mañanas (${Object.values(GM).reduce((a, g) => a + g.length, 0)} franjas) · ${Object.keys(GT).length} tardes 18:00 (${Object.values(MD).filter((x) => x.tarde.length).length} con pendiente de la mañana) · ${Object.keys(GA).length} Anki 05:30 · ${Object.keys(GSV).length} sábados en vivo · ${Object.keys(GD).length} domingos · ${Object.keys(GR).length + Object.values(GR_SAB).reduce((a, gs) => a + gs.length, 0)} bloque(s) fijo(s) de recuperación (domingo · L-V en diferido · sábado: lo que no cupo)`; // v6.10z: ya no solo de domingo
+const resumen = `${NM} mañanas (${Object.values(GM).reduce((a, g) => a + g.length, 0)} franjas) · ${Object.keys(GT_OUT).length} tardes 18:00 + ${Object.keys(GC).length} cifras 05:00 de mar · jue (${Object.values(MD).filter((x) => x.tarde.length).length} con pendiente de la mañana) · ${Object.keys(GA).length} Anki 05:30 · ${Object.keys(GSV).length} sábados en vivo · ${Object.keys(GD).length} domingos · ${Object.keys(GR).length + Object.values(GR_SAB).reduce((a, gs) => a + gs.length, 0)} bloque(s) fijo(s) de recuperación (domingo · L-V en diferido · sábado: lo que no cupo)`; // v6.10z: ya no solo de domingo
 if (AVISOS.length) console.warn(`⚠ ${AVISOS.length} aviso(s):\n  ` + AVISOS.join('\n  '));
 // ronda c42 (ítem 39b): código 1 si falta la pizarra de un runner de F2 en el SQL; antes de la comparación de --check (que sale con process.exit si el .ts está
 //   desfasado), para que el mensaje se vea siempre

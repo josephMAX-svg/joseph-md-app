@@ -565,7 +565,7 @@ const FUGA = {
    *  ENCAPS): cada ítem cuenta igual que uno de la fuente. #102 (método científico, enfoque sistemático) responde R-2024-2A-Q46 (v7.00: en el mini-sim 3/3 del vie 18-dic).
    *  v7.00 (chat de plan, decisión A, sáb 28-nov): + #103 («solo mide la magnitud y la distribución» = descriptivo; tarjeta 175) → da la pista conceptual de
    *  2025-1A-Q35 del pre-test 2/2 (pretest_arranque_2026-12-01, mar 1-dic 16:15-17:15): fuera de toda lista de cifras hasta que termine (la del lun 30-nov 18:00
-   *  y la del mar 1-dic 12:00-12:20 incluidas) y vuelve la primera en el siguiente paso de cifras (mié 2-dic 18:00). Antes (c38) no iba aquí: el chat ENCAPS
+   *  y la del mar 1-dic 05:00-05:10 incluidas) y vuelve la primera en el siguiente paso de cifras (mié 2-dic 18:00). Antes (c38) no iba aquí: el chat ENCAPS
    *  suspendía la tarjeta 175 en Anki, pero la fila seguía saliendo en la lista de las 18:00.
    *  v7.00 (corrector): los mini-sims 4/5 y 5/5 que protegía el cruce c46 pasan a la intensiva (dom 28-feb y
    *  sáb 6-mar, pendientes F1) y sus filas ya salen en las cifras de F1 → al generarlos, gen_encaps_minisim aplica también a ellos el filtro de CIFRAS (esMinisimF1):

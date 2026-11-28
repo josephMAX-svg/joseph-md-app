@@ -1790,8 +1790,30 @@ function mantParte2(x, franja) {
 }
 /** v7.00 (fix, 28-nov): el vocabulario del Anki 05:00 de la pausa (desde el día siguiente a la 1.ª sesión de mantenimiento) */
 const VOCAB_AM = 'Vocabulario: USMLE::Vocabulario › Study Now si tiene vencidas o nuevas (las palabras de la última sesión, ≤3; es un mazo aparte y el Study Now de APEX::USMLE no las trae)';
-/** Anki 05:00-05:10 de un L-V de la pausa (F1 · transición · intensiva): USMLE solo si hay vencidas o nuevas · el D1 (lun 30-nov), el PRESET */
+/** v7.00 (decisión de Joseph, sáb 28-nov: «ejecuta la mejor opción»): los MAR · JUE con sesión de mantenimiento a las 18:00 (tramo f1: F1 + jue 31-dic) el
+ *  05:00-05:10 es de las CIFRAS ENCAPS de ese día (encapsManana: antes iban a las 12:00-12:20 y dejaban el almuerzo en 10′) → el Anki USMLE de esos días va
+ *  DENTRO del Anki 05:10-05:45, primero y en ≤3′ (05:10-05:13: en la pausa el mazo USMLE tiene ≤3 tarjetas por sesión) y el Anki ENCAPS sigue a las 05:13
+ *  (contrato con gen_encaps_manana.js › gaIni). Lun · mié · vie (y el preset del lun 30-nov), sin cambios: 05:00-05:10. */
+const ANKI_CORTO = new Set(MANT.filter((x) => x.tramo === 'f1').map((x) => x.fecha));
+const ANKI_CORTO_FR = ['05:10', '05:13'];
+/** Anki 05:00-05:10 de un L-V de la pausa (F1 · transición · intensiva): USMLE solo si hay vencidas o nuevas · el D1 (lun 30-nov), el PRESET · los mar · jue
+ *  con sesión de mantenimiento (ANKI_CORTO), 05:10-05:13 */
 function ankiMant(iso) {
+  if (ANKI_CORTO.has(iso)) {
+    const fr = ANKI_CORTO_FR.join('–'), [, fin] = ANKI_CORTO_FR;
+    const prevC = [...MANT].reverse().find((x) => x.fecha < iso);
+    // fecha del Anki USMLE de 05:00 siguiente (lun · mié · vie): las que no quepan en los 3′ esperan ahí (FSRS las guarda)
+    let sig = V6.add(iso, 1); const protS = new Set(FV6.protegidos.map((x) => x.fecha));
+    while ([0, 6].includes(new Date(sig + 'T12:00:00Z').getUTCDay()) || FV6.skip.includes(sig) || protS.has(sig) || ANKI_CORTO.has(sig)) sig = V6.add(sig, 1);
+    const avisoC = `Hoy (${new Date(iso + 'T12:00:00Z').getUTCDay() === 2 ? 'martes' : 'jueves'}: las 18:00 son la sesión de mantenimiento) el 05:00-05:10 es de las CIFRAS ENCAPS; el USMLE va aquí, primero y en ≤3′, y a las ${fin}, el Anki ENCAPS (su guía).`;
+    if (!prevC) return B(iso, fr, 'ANKI USMLE · mazo aún vacío (0′ de USMLE)', [
+      P(3, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd(MANT[0].fecha)} a las ${MANT[0].ini}. Hoy estos 3′ son del Anki ENCAPS (su guía empieza a las ${fin}: puedes adelantarla).`),
+    ], [R_ANKI], 'nada (mazo USMLE vacío)', { aviso: avisoC });
+    return B(iso, fr, 'ANKI USMLE · ≤3′, primero (vencidas o nuevas; hoy el 05:00 es de las cifras ENCAPS)', [
+      P(1, 'Sync + APEX::USMLE (mazo PADRE) › Study Now', 'Anki escritorio · un solo clic en el padre (USMLE::Vocabulario va aparte, en el paso siguiente).'),
+      P(2, `VENCIDAS primero; después las NUEVAS de la última sesión de mantenimiento (${fd(prevC.fecha)}) · y USMLE::Vocabulario`, `Responde EN VOZ ALTA y gira · Good / Again, nunca Hard ni Easy · FSRS ${AK.ret}. ${VOCAB_AM}. Las que no quepan en 3′ esperan al Anki USMLE del ${fd(sig)} 05:00 (FSRS las guarda). Si no hay ninguna: 0′ y pasa al Anki ENCAPS (${fin}).`),
+    ], [R_ANKI], '0 vencidas ni nuevas en APEX::USMLE y en USMLE::Vocabulario (o las que no cupieron, para el próximo 05:00)', { aviso: avisoC });
+  }
   if (iso === FV6.step1.pausa_desde) return B(iso, '05:00–05:10', 'ANKI USMLE · PRESET «APEX USMLE» (una vez; luego, ENCAPS)', [
     P(1, 'Sync (Anki escritorio)', 'APEX::USMLE ya existe (vacío, con sus 8 submazos): hoy recibe el preset; sus primeras tarjetas nacen en la 1.ª sesión de mantenimiento.'),
     P(7, `⚙ de la fila APEX::USMLE (NUNCA el de APEX, padre de ENCAPS y MIR) › Options › Save ▾ Add Preset «APEX USMLE» · ${AK.ret} · ${AK.nuevasDia} nuevas · ${AK.maxRev} repasos`, `FSRS ya activado (vale para toda la colección): no lo toques · Desired retention ${AK.ret} (en un preset nuevo ya viene así; no teclees 0,90) · New cards/day ${AK.nuevasDia} · Maximum reviews/day ${AK.maxRev} · repasos antes que nuevas · Save ▾ «Save to All Subdecks».`),
@@ -1828,7 +1850,7 @@ function guiaMant() {
   }
   return out;
 }
-const MANT_REGLA = `v7.00 · Step 1 en PAUSA desde el ${fd(FV6.step1.pausa_desde)} (F1 sin mañanas de Step): MANTENIMIENTO = Anki 05:00-05:10 L-V (USMLE solo si hay vencidas o nuevas; el ${fd(FV6.step1.pausa_desde)}, el preset «APEX USMLE») + ${MANT.length} sesiones USMLE en Mehlman (Tutor, sin reloj; uWorld reservado para el reinicio): ${MANT.filter((x) => x.tramo === 'f1').length} mar · jue 18:00-18:45 y ${MANT.filter((x) => x.tramo === 'f2').length} sáb 04:15-05:45, 1 subtema por semana (D2-D4 v5.20: ${MANT_SUBTEMAS_TXT}); mar = 1Q a fondo + B&B · jue = 2Q de validación + First Aid · ≤3 tarjetas por sesión; CHECK de D2-D4 el ${MANT.length ? fd(MANT[MANT.length - 1].fecha) : '—'} (si no están cerrados → plan B ${fd(FV6.step1.planB)}).`;
+const MANT_REGLA = `v7.00 · Step 1 en PAUSA desde el ${fd(FV6.step1.pausa_desde)} (F1 sin mañanas de Step): MANTENIMIENTO = Anki 05:00-05:10 L-V (USMLE solo si hay vencidas o nuevas; el ${fd(FV6.step1.pausa_desde)}, el preset «APEX USMLE»; los mar · jue con sesión a las 18:00, 05:10-05:13, ≤3′: su 05:00-05:10 es de las cifras ENCAPS) +${MANT.length} sesiones USMLE en Mehlman (Tutor, sin reloj; uWorld reservado para el reinicio): ${MANT.filter((x) => x.tramo === 'f1').length} mar · jue 18:00-18:45 y ${MANT.filter((x) => x.tramo === 'f2').length} sáb 04:15-05:45, 1 subtema por semana (D2-D4 v5.20: ${MANT_SUBTEMAS_TXT}); mar = 1Q a fondo + B&B · jue = 2Q de validación + First Aid · ≤3 tarjetas por sesión; CHECK de D2-D4 el ${MANT.length ? fd(MANT[MANT.length - 1].fecha) : '—'} (si no están cerrados → plan B ${fd(FV6.step1.planB)}).`;
 
 // ── 4) ENSAMBLADO ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const GUIA = {};

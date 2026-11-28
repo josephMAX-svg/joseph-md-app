@@ -34,7 +34,7 @@ import { synDiaDe } from '../../lib/synapseDailyPlan';
 // v6.02c (E4 · ENCAPS 16:15 + Research): guías «qué · cuánto · cómo» + botones directos (runner BANCO_PROPIO · recurso del átomo · Obsidian)
 import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
 import {
-  encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
+  encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, guiaEncapsCifrasAmDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
 } from '../../lib/encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + 18:00 + Anki 05:30 + clase EN VIVO del sábado + ENCAPS opcional del domingo · v6.09 (fix): + recuperación fija del domingo
 import { guiaResearchDe, GUIA_RESEARCH_MINIMO } from '../../lib/researchGuia';
@@ -477,7 +477,12 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
         // v6.09b (a1-11): la franja de ENCAPS depende del día (05:20-05:45 lun · mié · vie y jue 31-dic · 05:30-05:45 mar · jue) → se compara con su inicio
         const gEA = guiaEncapsAnkiDe(iso);
         const iniEA = gEA ? (partesFranja(gEA.franja)?.ini ?? '05:30') : '05:30';
-        const gA = gEA && !gU.some((g) => { const q = partesFranja(g.franja); return !!q && aMinutos(q.fin) > aMinutos(iniEA); }) ? [...gU, gEA] : gU;
+        const gA0 = gEA && !gU.some((g) => { const q = partesFranja(g.franja); return !!q && aMinutos(q.fin) > aMinutos(iniEA); }) ? [...gU, gEA] : gU;
+        // v7.00 (28-nov, decisión de Joseph): los mar · jue con la sesión USMLE a las 18:00, las CIFRAS ENCAPS de ese día abren el bloque (05:00-05:10; antes, un
+        //   bloque 12:00-12:20) y el USMLE va 05:10-05:13 → delante, si ninguna guía USMLE la pisa
+        const gC = guiaEncapsCifrasAmDe(iso);
+        const finC = gC ? (partesFranja(gC.franja)?.fin ?? '05:10') : '05:10';
+        const gA = gC && !gU.some((g) => { const q = partesFranja(g.franja); return !!q && aMinutos(q.ini) < aMinutos(finC); }) ? [gC, ...gA0] : gA0;
         const vidA = gA.map((g) => primerEnlace(g, /youtube|qbankly/)).find(Boolean);
         return { tema: b.detalle ?? 'Pasada principal FSRS del deck USMLE · Fases B-C: + stress set 10Q/12min', sub: us ? `Step 1 · ${etiquetaDiaUSMLE(us)}` : 'Step 1',
           acciones: [{ lbl: 'AnkiWeb ↗', color: GREEN, url: ANKIWEB, fill: true }, ...(vidA ? [{ lbl: 'Vídeo ↗', color: EDGE, url: vidA }] : [])], guias: gA };
@@ -839,7 +844,7 @@ export default function TodayMission({ onGo }: { onGo?: (screen: string) => void
       {(fase === 'F1' || fase === 'TRANSICION' || fase === 'F2') && iso >= FECHAS_V6.step1.pausa_desde && iso < FECHAS_V6.step1.reinicio && (
         <View style={[st.banner, { borderColor: GREEN + '66', backgroundColor: GREEN + '10' }]}>
           <Text style={[st.bannerTxt, { color: GREEN }]}>🇺🇸 Step 1 en PAUSA — mantenimiento (Anki ≤10′ L-V + sesión USMLE)</Text>
-          <Text style={st.modoInfo}>Anki USMLE 05:00-05:10 L-V (solo vencidas o nuevas; FSRS 90 %) · sesión USMLE de mantenimiento {FECHAS_V6.step1.mantenimiento.f1.hora} los mar · jue de diciembre y {FECHAS_V6.step1.mantenimiento.f2.hora} los sábados de la intensiva (hasta el {diaMesCorto(FECHAS_V6.step1.mantenimiento.f2.hasta)}) · reinicio {dowCorto(FECHAS_V6.step1.reinicio)} {diaMesCorto(FECHAS_V6.step1.reinicio)}.</Text>
+          <Text style={st.modoInfo}>Anki USMLE 05:00-05:10 L-V (solo vencidas o nuevas; FSRS 90 %; los mar · jue con sesión, 05:10-05:13 y ≤3′: su 05:00 es de las cifras ENCAPS) · sesión USMLE de mantenimiento {FECHAS_V6.step1.mantenimiento.f1.hora} los mar · jue de diciembre y {FECHAS_V6.step1.mantenimiento.f2.hora} los sábados de la intensiva (hasta el {diaMesCorto(FECHAS_V6.step1.mantenimiento.f2.hasta)}) · reinicio {dowCorto(FECHAS_V6.step1.reinicio)} {diaMesCorto(FECHAS_V6.step1.reinicio)}.</Text>
         </View>
       )}
       {/* v6.00 · F4: turno del día + rol semanal */}

@@ -313,13 +313,17 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
   const step = stepMananaF1(iso);
   const am = encapsMananaDe(iso);
   const mant = bloqueUsmleMant(iso);
+  // v7.00 (28-nov): mar · jue con sesión USMLE a las 18:00 y mañana ENCAPS → las cifras ENCAPS abren el Anki de las 05:00 (05:00-05:10; USMLE 05:10-05:13)
+  const cifrasAm = !!(mant && am && !step);
   // v6.09b lote 1-quater FX1: un día de DELOAD del vibecoding de menos de 45′ lleva un bloque de esos minutos (04:15-04:xx), no 45′ con minutos vacíos
   const vMin = vibeDiaDe(iso)?.min ?? 45;
   const bs: BloqueV6[] = [
     vMin < 45
       ? bloque('vibe', '04:15', `04:${String(15 + vMin).padStart(2, '0')}`, `IA · VIBECODING con Claude Code (deload, ${vMin}′)`, 'vibecoding', 'vibecoding')
       : bloque('vibe', '04:15', '05:00', 'IA · VIBECODING con Claude Code (1 proyecto real/semana)', 'vibecoding', 'vibecoding'),
-    bloque('anki', '05:00', '05:45', ankiNombreF1(iso), 'usmle', 'usmle-anki', step ? undefined : `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: USMLE 05:00-05:10 solo si hay vencidas o nuevas (Good / Again, FSRS 90 %); el resto, ENCAPS`),
+    bloque('anki', '05:00', '05:45', ankiNombreF1(iso), 'usmle', 'usmle-anki', step ? undefined : cifrasAm
+      ? `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: hoy (18:00 = USMLE) 05:00-05:10 CIFRAS ENCAPS (40 filas) · USMLE 05:10-05:13 solo si hay vencidas o nuevas (≤3′, Good / Again, FSRS 90 %) · el resto, Anki ENCAPS`
+      : `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: USMLE 05:00-05:10 solo si hay vencidas o nuevas (Good / Again, FSRS 90 %); el resto, ENCAPS`),
     step
       ? (() => { // v6.07: NBME de F1 (jue 10-dic) = su franja 07:00-12:30, como en F3 (sustituye al bloque de la mañana)
         const r = usmle && esHito(usmle) && /NBME/.test(usmle.sub ?? '') ? /\((\d{2}:\d{2})-(\d{2}:\d{2})\)/.exec(usmle.sub ?? '') : null;
@@ -334,9 +338,9 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
     bloque('mir', '15:15', '16:15', mirNombreF1(iso), 'mir', 'mir'),
     bloque('encaps', '16:15', '17:15', 'ENCAPS · 1h banqueo (mantenimiento 2027-I)', 'encaps', 'encaps'),
     bloque('liv', '17:15', '18:00', 'LIVIANO · Academia (obesidad/GLP-1/nutrición)', 'liviano', 'liviano'),
-    // v7.00 (D3): con la sesión USMLE de mantenimiento a las 18:00 (mar · jue), las cifras y la norma de la mañana ENCAPS van al terminarla (12:00-12:20) y sus
-    //   flashcards, al Anki del día siguiente (lo dicen encapsManana.guiaEncapsTardeDe —franja 12:00-12:20— y la guía del Anki)
-    ...(mant && am && !step ? [bloque('encaps-pm', '12:00', '12:20', 'ENCAPS · cifras y norma de hoy (al terminar la mañana: las 18:00 son USMLE)', 'encaps', 'encaps')] : []),
+    // v7.00 (D3): con la sesión USMLE de mantenimiento a las 18:00 (mar · jue) las flashcards de la mañana ENCAPS van al Anki del día siguiente. v7.00 (decisión
+    //   de Joseph, sáb 28-nov): sus cifras, a las 05:00-05:10 dentro del bloque Anki (encapsManana.guiaEncapsCifrasAmDe; antes, un bloque 12:00-12:20 que dejaba
+    //   el almuerzo en 10′) y la norma ya va en la mañana → sin bloque a mediodía: almuerzo 12:00-12:30 entero
     mant ?? (step
       ? bloque('eval', '18:00', '18:45', nombresStepF1(usmle).pm, 'usmle', 'usmle-eval') // v6.10b: sin eval cronometrada en el nivel 0-1
       : bloque('encaps-pm', '18:00', '18:45', `ENCAPS · cifras, normas y flashcards${am?.pendiente18.length ? ` (+ ${am.pendiente18.join(' + ')} en diferido)` : ''}`, 'encaps', 'encaps')),
@@ -361,6 +365,8 @@ function ultimoRealF1(): string {
 function ankiNombreF1(iso: string): string {
   if (stepMananaF1(iso)) return 'ANKI · USMLE 30′ + repasos ENCAPS 15′';
   if (iso === FECHAS_V6.step1.pausa_desde && iso === FECHAS_V6.f1.inicio) return 'ANKI · PRESET «APEX USMLE» 10′ (una vez, engranaje de APEX::USMLE) + ENCAPS 35′';
+  // v7.00 (28-nov): mar · jue con la sesión USMLE a las 18:00 y mañana ENCAPS (= encapsManana.guiaEncapsCifrasAmDe) → cifras ENCAPS 05:00-05:10, USMLE ≤3′, ENCAPS
+  if (usmleMantDe(iso) && encapsMananaDe(iso)) return 'ANKI · CIFRAS ENCAPS 10′ (40 filas) + USMLE ≤3′ (vencidas o nuevas) + ENCAPS 32′ (ENCAPS::Cifras + APEX::ENCAPS)';
   return 'ANKI · USMLE ≤10′ (solo vencidas o nuevas) + ENCAPS 35′ (ENCAPS::Cifras + APEX::ENCAPS)';
 }
 /** v6.09 (16-nov-2026): el D1 del MIR (mar 17-nov) no tiene día anterior que evaluar → el bloque se llama «Arranque + Deep Work» ese día (la guía ya dice «ARRANQUE (D1 no tiene anclas)»). */

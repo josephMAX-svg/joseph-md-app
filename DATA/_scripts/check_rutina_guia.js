@@ -519,7 +519,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const LIB = (n) => cargarConStubs(path.join(__dirname, '..', '..', 'src', 'lib', n + '.ts'));
   const PL = LIB('plantillasV6'), RG2 = LIB('rutinaGuia'), G2 = LIB('guia'), MD2 = LIB('mirDailyPlan'), AU2 = LIB('aurumDailyPlan'), SY2 = LIB('synapseDailyPlan'),
     VB2 = LIB('vibecodingPlan'), LV2 = LIB('livianoStudyPlan'), F62 = LIB('fechasV6'), ST2 = LIB('serumsTurnos'), EP2 = LIB('encapsPlan'), EG2 = LIB('encapsGuia'),
-    RD2 = LIB('researchDailyPlan'), R272 = LIB('researchDailyPlan2027'), DC2 = LIB('dermaCiclo2'), MM2 = LIB('mirMantenimiento'), EM2 = LIB('encapsManana'), FR2 = LIB('encapsFranjasF2');
+    RD2 = LIB('researchDailyPlan'), R272 = LIB('researchDailyPlan2027'), DC2 = LIB('dermaCiclo2'), MM2 = LIB('mirMantenimiento'), EM2 = LIB('encapsManana'), FR2 = LIB('encapsFranjasF2'), UGx = LIB('usmleGuia'); // v7.00 (28-nov): + UGx (Anki USMLE 05:10-05:13 de los mar · jue con cifras a las 05:00)
   const hm = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
   const tmB = (b) => /tiempo muerto|guardia|cuando se pueda|^tarde$|descansos del hito|todo el día/i.test(b.hora);
   const WDC = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -604,9 +604,22 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
             if (B_('usmle') || B_('eval')) errores.push(`${tag}: día ENCAPS (lun · mié · vie) con bloque USMLE principal o eval`);
             // v7.00 (28-nov-2026): los mar · jue con sesión USMLE de mantenimiento (fechasV6.usmleMantDe) llevan usmle-mant 18:00-18:45 en lugar de encaps-pm
             const mant = F62.usmleMantDe(iso);
-            // v7.00 (D3, lote ENCAPS): ese día las cifras y la norma de la mañana ENCAPS van al terminarla, encaps-pm 12:00-12:20 (encapsManana.guiaEncapsTardeDe), no a las 18:00
-            if (mant && (hora('usmle-mant') !== `${mant.ini}–${mant.fin}` || (B_('encaps-am') ? hora('encaps-pm') !== '12:00–12:20' : !!B_('encaps-pm')))) errores.push(`${tag}: día con sesión USMLE de mantenimiento sin usmle-mant ${mant.ini}-${mant.fin} o sin encaps-pm 12:00-12:20 tras la mañana ENCAPS (hay ${hora('usmle-mant')} / ${hora('encaps-pm')})`);
-            if (mant && B_('encaps-am')) { const gT = EM2.guiaEncapsTardeDe(iso); if (!gT || gT.franja !== '12:00–12:20') errores.push(`${tag}: la guía de las cifras de la mañana no va a las 12:00-12:20 (${gT ? gT.franja : 'sin guía'})`); }
+            // v7.00 (D3, lote ENCAPS): ese día las cifras de la mañana ENCAPS no van a las 18:00. v7.00 (decisión de Joseph, sáb 28-nov): ni a las 12:00-12:20 (dejaba el
+            //   almuerzo en 10′) → van a las 05:00-05:10, dentro del bloque Anki (encapsManana.guiaEncapsCifrasAmDe: un solo paso de cifras), sin bloque encaps-pm, sin
+            //   guía de tarde, con el Anki USMLE en 05:10-05:13 y el almuerzo 12:00-12:30 sin ningún bloque
+            if (mant && (hora('usmle-mant') !== `${mant.ini}–${mant.fin}` || !!B_('encaps-pm'))) errores.push(`${tag}: día con sesión USMLE de mantenimiento sin usmle-mant ${mant.ini}-${mant.fin} o con un bloque encaps-pm (hay ${hora('usmle-mant')} / ${hora('encaps-pm')})`);
+            if (mant && B_('encaps-am')) {
+              const gC = EM2.guiaEncapsCifrasAmDe(iso);
+              if (!gC || gC.franja !== '05:00–05:10' || gC.pasos.length !== 1 || !/^Cifras y plazos de .* · 40 filas a 15 s = 10′/.test(gC.pasos[0].que)) errores.push(`${tag}: las cifras de la mañana ENCAPS no van a las 05:00-05:10 en un solo paso de 40 filas (${gC ? `${gC.franja} · ${gC.pasos.length} paso(s)` : 'sin guía'})`);
+              if (EM2.guiaEncapsTardeDe(iso)) errores.push(`${tag}: guía de tarde ENCAPS en un día con las 18:00 de USMLE`);
+              const uA = UGx.guiaUsmleEnRango(iso, '05:00', '05:45').map((g) => g.franja).join(' + ');
+              if (uA !== '05:10–05:13') errores.push(`${tag}: con las cifras a las 05:00, el Anki USMLE tiene que ir 05:10-05:13 (hay ${uA || 'nada'})`);
+              const gA = EM2.guiaEncapsAnkiDe(iso);
+              if (!gA || gA.franja !== '05:13–05:45') errores.push(`${tag}: con las cifras a las 05:00, el Anki ENCAPS tiene que ir 05:13-05:45 (hay ${gA ? gA.franja : 'nada'})`);
+              const alm = bs.filter((b) => b.ini && b.fin && G2.partesFranja(`${b.ini}–${b.fin}`) && b.ini < '12:30' && b.fin > '12:00');
+              if (alm.length) errores.push(`${tag}: el almuerzo 12:00-12:30 no queda entero (${alm.map((b) => `${b.id} ${b.ini}-${b.fin}`).join(', ')})`);
+            }
+            if (!mant && EM2.guiaEncapsCifrasAmDe(iso)) errores.push(`${tag}: cifras ENCAPS a las 05:00 en un día sin la sesión USMLE de las 18:00`);
             if (hora('encaps-am') !== '07:15–12:00' || (!mant && hora('encaps-pm') !== '18:00–18:45')) errores.push(`${tag}: falta encaps-am 07:15-12:00 o encaps-pm 18:00-18:45 (hay ${hora('encaps-am')} / ${hora('encaps-pm')})`);
             const gs = EM2.guiaEncapsMananaDe(iso);
             let t = '07:15'; for (const g of gs) { const q = G2.partesFranja(g.franja); if (!q || q.ini !== t) { errores.push(`${tag}: la mañana ENCAPS tiene un hueco o solape en ${g.franja}`); break; } t = q.fin; }
@@ -615,9 +628,13 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
           if (!B_('encaps') || hora('encaps') !== '16:15–17:15') errores.push(`${tag}: falta el ENCAPS 16:15 de la rotación F1`);
           // v7.00 (D3): con el Step en PAUSA el Anki es «USMLE ≤10′ … + ENCAPS 35′» y el D1 (step1.pausa_desde = f1.inicio) lleva el preset «APEX USMLE»; con mañana de Step
           //   (rama genérica) «USMLE 30′ + repasos ENCAPS 15′» (v6.09b). Sin las fechas a mano de la v6.10-v6.11 (CONFIGURACIÓN del mié 18 · D2 del jue 19)
+          // v7.00 (decisión de Joseph, sáb 28-nov): los mar·jue (18:00 = USMLE MANT) las cifras ENCAPS van a 05:00-05:10 y no hay bloque 12:00 → «CIFRAS ENCAPS 10′ … USMLE ≤3′ … ENCAPS 32′»
           const an = B_('anki'), d1Pausa = iso === F62.FECHAS_V6.f1.inicio && iso === F62.FECHAS_V6.step1.pausa_desde;
-          const anOk = an && (step ? /USMLE 30′ \+ repasos ENCAPS 15′/.test(an.nombre) : d1Pausa ? /PRESET «APEX USMLE» 10′/.test(an.nombre) && /ENCAPS 35′/.test(an.nombre) : /USMLE ≤10′/.test(an.nombre) && /ENCAPS 35′/.test(an.nombre));
-          if (!anOk) errores.push(`${tag}: el Anki 05:00 no dice ${step ? '«USMLE 30′ + repasos ENCAPS 15′»' : d1Pausa ? '«PRESET «APEX USMLE» 10′ … ENCAPS 35′»' : '«USMLE ≤10′ … ENCAPS 35′»'} (hay «${an ? an.nombre : '—'}»)`);
+          const marjue = !step && !d1Pausa && !!B_('usmle-mant');
+          const anOk = an && (step ? /USMLE 30′ \+ repasos ENCAPS 15′/.test(an.nombre) : d1Pausa ? /PRESET «APEX USMLE» 10′/.test(an.nombre) && /ENCAPS 35′/.test(an.nombre)
+            : marjue ? /CIFRAS ENCAPS 10′/.test(an.nombre) && /USMLE ≤3′/.test(an.nombre) && /ENCAPS 32′/.test(an.nombre) : /USMLE ≤10′/.test(an.nombre) && /ENCAPS 35′/.test(an.nombre));
+          if (!anOk) errores.push(`${tag}: el Anki 05:00 no dice ${step ? '«USMLE 30′ + repasos ENCAPS 15′»' : d1Pausa ? '«PRESET «APEX USMLE» 10′ … ENCAPS 35′»' : marjue ? '«CIFRAS ENCAPS 10′ … USMLE ≤3′ … ENCAPS 32′»' : '«USMLE ≤10′ … ENCAPS 35′»'} (hay «${an ? an.nombre : '—'}»)`);
+          if (marjue && B_('encaps-pm')) errores.push(`${tag}: mar·jue con USMLE a las 18:00 no debe llevar bloque ENCAPS 12:00 (las cifras van a las 05:00 y el almuerzo queda entero)`);
         }
         if (w === 6 && RG2.sabadoTheomed(iso) && bs.length) {
           const viv = EM2.theomedSabadoDe(iso);
@@ -1142,7 +1159,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const sinRef = (t) => String(t || '').replace(REF_ENC, (m) => '·'.repeat(m.length));
     let nEnc = 0;
     for (let iso = '2026-11-18'; iso <= FV.FECHAS_V6.transicion.hasta; iso = addDias(iso, 1)) {
-      const gs = [...EM2.guiaEncapsMananaDe(iso).map((g) => [`ENCAPS mañana ${g.franja}`, g]), ['ENCAPS 18:00', EM2.guiaEncapsTardeDe(iso)], ['ENCAPS Anki', EM2.guiaEncapsAnkiDe(iso)],
+      const gs = [...EM2.guiaEncapsMananaDe(iso).map((g) => [`ENCAPS mañana ${g.franja}`, g]), ['ENCAPS 18:00', EM2.guiaEncapsTardeDe(iso)], ['ENCAPS cifras 05:00', EM2.guiaEncapsCifrasAmDe(iso)] /* v7.00 (28-nov): mar · jue */, ['ENCAPS Anki', EM2.guiaEncapsAnkiDe(iso)],
         ['ENCAPS sáb (preparar)', EM2.guiaTheomedPrepDe(iso)], ['ENCAPS sáb (en vivo)', EM2.guiaTheomedVivoDe(iso)], ['ENCAPS domingo', EM2.guiaEncapsDomingoDe(iso)], ...EM2.guiasEncapsRecuperaDe(iso).map((g) => [`ENCAPS recuperación ${g.franja}`, g])]; // v6.10z-d: todos los bloques fijos del día (varios el mismo sábado)
       for (const [n, g] of gs) for (const p of (g && g.pasos) || []) {
         nEnc++;
@@ -1160,7 +1177,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const UG2 = LIB('usmleGuia');
     let nAv = 0;
     for (let iso = '2026-11-18'; iso <= FV.FECHAS_V6.transicion.hasta; iso = addDias(iso, 1)) {
-      const gs = [...EM2.guiaEncapsMananaDe(iso), EM2.guiaEncapsTardeDe(iso), EM2.guiaEncapsAnkiDe(iso), EM2.guiaTheomedPrepDe(iso), EM2.guiaTheomedVivoDe(iso), EM2.guiaEncapsDomingoDe(iso), ...EM2.guiasEncapsRecuperaDe(iso) /* v6.10z-d */,
+      const gs = [...EM2.guiaEncapsMananaDe(iso), EM2.guiaEncapsTardeDe(iso), EM2.guiaEncapsCifrasAmDe(iso) /* v7.00 (28-nov) */, EM2.guiaEncapsAnkiDe(iso), EM2.guiaTheomedPrepDe(iso), EM2.guiaTheomedVivoDe(iso), EM2.guiaEncapsDomingoDe(iso), ...EM2.guiasEncapsRecuperaDe(iso) /* v6.10z-d */,
         ...UG2.guiaUsmleDe(iso), RG2.guiaVibeDe(iso), RG2.guiaSynapseDe(iso), RG2.guiaSynapseColaDe(iso), RG2.guiaBusinessDe(iso), AU2.aurumDiaDe(iso) ? RG2.guiaAurumDe(iso) : null, RG2.guiaAurumSabadoDe(iso),
         LV2.livDiaDe(iso) ? RG2.guiaLivianoDe(iso) : null, RG2.guiaRevisionDe(iso), RG2.guiaShipDe(iso), RG2.guiaFeynmanDe(iso)].filter(Boolean);
       for (const g of gs) {
@@ -1505,8 +1522,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     for (let iso = F6j.step1.pausa_desde; iso < F6j.step1.reinicio; iso = addDias(iso, 1)) {
       if (dow(iso) === 0 || dow(iso) === 6 || F6j.skip.includes(iso) || prot.has(iso) || F6j.corrida_s1.sin_sesion.includes(iso)) continue;
       const a = UGn.guiaUsmleDe(iso).filter((g) => g.franja.startsWith('05:'));
-      const okA = a.length === 1 && a[0].franja === '05:00–05:10' && !/CONFIGURACIÓN/.test(a[0].titulo) && (iso === F6j.step1.pausa_desde ? /PRESET «APEX USMLE»/.test(a[0].titulo) : /^ANKI USMLE/.test(a[0].titulo) && !/PRESET/.test(a[0].titulo));
-      if (!okA) nErr.push(`(v700-d) ${iso}: el Anki 05:00 USMLE no es ${iso === F6j.step1.pausa_desde ? 'el PRESET «APEX USMLE» 05:00-05:10' : '05:00-05:10 (≤10′, sin preset ni configuración)'} (${a.map((g) => g.franja + ' ' + g.titulo.slice(0, 40)).join(' · ') || 'sin guía'})`);
+      // v7.00 (28-nov, decisión de Joseph): los mar · jue con sesión a las 18:00 (tramo f1) el 05:00-05:10 es de las cifras ENCAPS → Anki USMLE 05:10-05:13 (≤3′)
+      const frA = MS.some((x) => x.tramo === 'f1' && x.fecha === iso) ? '05:10–05:13' : '05:00–05:10';
+      const okA = a.length === 1 && a[0].franja === frA && !/CONFIGURACIÓN/.test(a[0].titulo) && (iso === F6j.step1.pausa_desde ? /PRESET «APEX USMLE»/.test(a[0].titulo) : /^ANKI USMLE/.test(a[0].titulo) && !/PRESET/.test(a[0].titulo));
+      if (!okA) nErr.push(`(v700-d) ${iso}: el Anki 05:00 USMLE no es ${iso === F6j.step1.pausa_desde ? 'el PRESET «APEX USMLE» 05:00-05:10' : (frA === '05:10–05:13' ? '05:10-05:13 (≤3′: mar · jue con sesión, su 05:00 es de las cifras ENCAPS; sin preset ni configuración)' : '05:00-05:10 (≤10′, sin preset ni configuración)')} (${a.map((g) => g.franja + ' ' + g.titulo.slice(0, 40)).join(' · ') || 'sin guía'})`);
       else nAnk++;
     }
     const MESn = { ene: '01', feb: '02', mar: '03', abr: '04', may: '05', jun: '06', jul: '07', ago: '08', sep: '09', oct: '10', nov: '11', dic: '12' };
@@ -1520,7 +1539,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const prev = [...MS].reverse().find((x) => x.fecha < iso);
       if (!msF.has(fx) || !prev || prev.fecha !== fx) nErr.push(`(v700-d) ${iso} ${g.franja}: «${p.que.slice(0, 60)}» cita el ${fx}, que no es la última sesión de mantenimiento (${prev ? prev.fecha : '—'})`);
     }
-    console.log(`v7.00 · USMLE en PAUSA: F1 sin filas de Step · tramo 2 desde cero (${T2.length} filas · NBME ${nb.map((y) => y.n).join('→')} · UWSA1 T${uw1 ? uw1.t : '—'} · ensayo de 7 bloques en feriado) · ${MS.length} sesiones de mantenimiento con su bloque y su guía · ${nAnk} Anki 05:00-05:10 de la pausa (D1 = preset) · ${nNuevas} citas de NUEVAS = la última sesión`);
+    console.log(`v7.00 · USMLE en PAUSA: F1 sin filas de Step · tramo 2 desde cero (${T2.length} filas · NBME ${nb.map((y) => y.n).join('→')} · UWSA1 T${uw1 ? uw1.t : '—'} · ensayo de 7 bloques en feriado) · ${MS.length} sesiones de mantenimiento con su bloque y su guía · ${nAnk} Anki USMLE de la pausa (05:00-05:10; ${MS.filter((x) => x.tramo === 'f1').length} mar · jue con sesión, 05:10-05:13; D1 = preset) · ${nNuevas} citas de NUEVAS = la última sesión`);
   }
   // (v610-e) + (v610-f)
   {
