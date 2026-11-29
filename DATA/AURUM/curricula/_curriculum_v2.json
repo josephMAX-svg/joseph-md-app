@@ -2652,7 +2652,7 @@
         "min": 15
        },
        "practica": {
-        "texto": "Para un lote REAL de Qori Golden, escribe el calculo de la brecha (gap): situacion actual del comprador (alquila / sin patrimonio) vs deseada (terreno propio que se revaloriza), y el costo de inaccion en numeros concretos (cuanto sube el m2 al ano en la zona, cuanto pierde por seguir alquilando 12 meses mas). El objetivo NO es que tu lo digas: es preparar la pregunta de Implicacion para que el comprador llegue solo al numero. Ten la cifra lista para citarla en la proxima llamada.",
+        "texto": "Para un lote REAL de ALLPA (terreno), escribe el calculo de la brecha (gap): situacion actual del comprador (alquila / sin patrimonio) vs deseada (terreno propio con titulo en regla), y el costo de inaccion en numeros concretos y verificables (cuanto paga de alquiler en 12 meses mas; si el precio de lista va a subir, solo con una razon real y documentada), sin prometer revalorizacion. El objetivo NO es que tu lo digas: es preparar la pregunta de Implicacion para que el comprador llegue solo al numero. Ten la cifra lista para citarla en la proxima llamada.",
         "min": 22
        },
        "min_core": 37,
