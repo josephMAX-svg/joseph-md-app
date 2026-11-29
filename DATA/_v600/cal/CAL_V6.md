@@ -2856,3 +2856,17 @@ Orden de Joseph: «el 22 a partir de las 2 de la tarde se puede hacer». El dom 
     - Constructor c13 parcheado, con copias `*.antes_c40.js`.
   - **Verificación.** `ver.js --despues` tras cada ronda: 0 FAIL inexplicados. Los FAIL esperados son las excluidas `_texto_a_mano`, el «HOY NO» del lun 23 16:15 y el solape c12/c13 en 3-8 ene.
   - **Fuera del volcado (≥10-mar-2027).** Las ops de SYNAPSE «cierre del plan», Research F3 y Derma d44 van en la próxima ronda de 2027.
+
+## 30 · v7.00 — REORGANIZACIÓN FINAL: todo arranca el lun 30-nov-2026 (sáb 28-nov-2026)
+
+Orden de Joseph (sáb 28, 06:58): del mar 24 al dom 29 no estudió; TODO arranca el lun 30-nov; ENCAPS (dom 14-mar-2027) manda; Step 1 en pausa de mañanas con mantenimiento; Research en suspenso. App: 9cf3c62 → c14af55 → 7236d7d → 72bc81e → 66263dc → 1b2a28e. Todo lo de esta ronda (lotes, `hecho_*.jsonl`, respaldos `bk/` de cada evento tocado, volcados antes/después, constructores parcheados) está copiado en `cal_bk/v7/` (gitignored).
+
+- **Finde 28-29-nov:** 18 eventos de estudio borrados (respaldo `ronda_c3x/ronda_c36/bk_v7_finde_28_29.json`).
+- **c12 (28-nov → 3-ene):** constructor v7 (`cal_bk/v7/cal/c12`): 464 ops (391 update · 15 create · 58 delete), canario lun 30 + mar 1 y 14 lotes; re-volcado + `ver.js --despues`: 7.431 OK, 0 FAIL.
+- **c13 P1 (4-ene → 14-mar):** `cal_bk/v7/cal13` (build_ops_v7 = _head + _tail_v7): 697 ops (663 update · 21 delete · 13 create, con el Anki del finde P1); 0 FAIL; 899 sin op idénticos.
+- **Research neutralizado (sin borrar):** 11 overlays «🔬 RESEARCH · …» (4 en dic, 7 en 2027) → «⚠ EN SUSPENSO · …», sin recordatorios (respaldo `cal/bk_overlays_research/`). No se borran: uno es un plazo comunicado a un tercero (caso del 24-dic) y lo decide Joseph con el rediseño.
+- **Ronda de deltas d1** (app 72bc81e + formateador corregido: «()» pegados y cortes dentro de «…»): 561 ops (c12d 93 · c13d P1 105 · P2 291 · Anki finde P2 72; 470 update · 55 create · 36 delete); re-volcado 28-nov-2026 → 1-ene-2028 (6.301 eventos): exactamente 525 con `updated` nuevo; 0 FAIL sin explicar.
+- **Delta d2** (66263dc, taper del vibecoding): 19 updates; 0 FAIL.
+- **Ronda final f** (1b2a28e + decisiones de Joseph): mar·jue con las cifras ENCAPS a las 05:00 y sin ENCAPS 12:00 (almuerzo entero); Theomed sáb 28 en diferido; ALMUERZO del 16-dic a 12:00-12:30 y 5 ALMUERZO de 2027 ajustados a los NBME reales.
+- **Sin evento a propósito (§G4):** mañanas del Step en F3+ (reinicio mar 16-mar), cola post-Step del SYNAPSE; los gates GATE de 2027 no se pintan como fecha (son condición).
+- **Lección:** el verificador de c13 debe reconocer overlays con prefijo «⚠ EN SUSPENSO · » (OVL_RX); los textos a mano del catálogo del vibecoding ahora tienen control de fechas en `gen_vibecoding_plan.js`.
