@@ -1500,10 +1500,13 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     if (JSON.stringify(t2) !== JSON.stringify(T2)) nErr.push('(v700-c) DIAS_T2 de usmleStep1Daily.ts ≠ tramo2_vigente.json');
     // (v700-c2) · las 18 sesiones de mantenimiento (fechasV6.USMLE_MANT_SESIONES): bloque usmle-mant a su hora y guía que la llena entera (F1 mar · jue
     //   18:00-18:45, una guía · F2 sáb 04:15-05:45, dos guías de 45′) · fuera de ellas, ningún usmle-mant · el sábado de F2 ya no lleva el «STEP 1 VIVO»
-    const MS = F6n.USMLE_MANT_SESIONES, msF = new Set(MS.map((x) => x.fecha));
+    // v7.00a (lun 30-nov-2026 · semana corrida por alias): la sesión es de FECHA DE PLAN (mant 1/18 = plan mar 1-dic) y se pinta en su día REAL (fechaRealDe del
+    //   frente usmle: mié 2-dic), con esa fecha de plan; fuera de la corrida, el mismo día (= antes)
+    const MS = F6n.USMLE_MANT_SESIONES, msF = new Set(MS.map((x) => F6n.fechaRealDe(x.fecha, 'usmle'))), msP = new Set(MS.map((x) => x.fecha)); // v7.00a: msF = días REALES · msP = fechas de PLAN (las que citan las guías)
     for (const x of MS) {
-      const b = PLn.plantillaDelDia(x.fecha).bloques.find((y) => y.id === 'usmle-mant');
-      if (!b || b.ini !== x.ini || b.fin !== x.fin) { nErr.push(`(v700-c2) ${x.fecha} sesión ${x.n}/${MS.length}: sin bloque usmle-mant ${x.ini}-${x.fin} (${b ? b.hora : '—'})`); continue; }
+      const xr = F6n.fechaRealDe(x.fecha, 'usmle');
+      const b = PLn.plantillaDelDia(xr).bloques.find((y) => y.id === 'usmle-mant' && (y.fechaPlan || xr) === x.fecha);
+      if (!b || b.ini !== x.ini || b.fin !== x.fin) { nErr.push(`(v700-c2) ${x.fecha}${xr !== x.fecha ? ` (día real ${xr})` : ''} sesión ${x.n}/${MS.length}: sin bloque usmle-mant ${x.ini}-${x.fin} (${b ? b.hora : '—'})`); continue; }
       const gs = UGn.guiaUsmleDe(x.fecha).filter((g) => hmN(g.franja.slice(0, 5)) >= hmN(x.ini) && hmN(g.franja.slice(-5)) <= hmN(x.fin));
       const cubre = gs.reduce((a, g) => a + (hmN(g.franja.slice(-5)) - hmN(g.franja.slice(0, 5))), 0), suma = gs.reduce((a, g) => a + g.pasos.reduce((c, p) => c + p.min, 0), 0);
       if (cubre !== hmN(x.fin) - hmN(x.ini) || suma !== cubre || gs.length !== (x.tramo === 'f2' ? 2 : 1) || !gs.every((g) => g.titulo.startsWith(`USMLE MANT ${x.n}/${MS.length} `))) nErr.push(`(v700-c2) ${x.fecha} sesión ${x.n}/${MS.length}: la guía no llena ${x.ini}-${x.fin} (${gs.map((g) => g.franja + ' ' + g.titulo.slice(0, 24)).join(' · ') || 'sin guía'})`);
@@ -1520,7 +1523,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const prot = new Set(F6j.protegidos.map((x) => x.fecha));
     let nAnk = 0;
     for (let iso = F6j.step1.pausa_desde; iso < F6j.step1.reinicio; iso = addDias(iso, 1)) {
-      if (dow(iso) === 0 || dow(iso) === 6 || F6j.skip.includes(iso) || prot.has(iso) || F6j.corrida_s1.sin_sesion.includes(iso)) continue;
+      // v7.00a (lun 30-nov-2026): las guías van por FECHA DE PLAN → un día sin sesión cuyo plan hace otro día real (alias: el lun 30, que se hace el mar 1) sí se mira
+      if (dow(iso) === 0 || dow(iso) === 6 || F6j.skip.includes(iso) || prot.has(iso) || (F6j.corrida_s1.sin_sesion.includes(iso) && !Object.values(F6j.corrida_s1.alias || {}).includes(iso))) continue;
       const a = UGn.guiaUsmleDe(iso).filter((g) => g.franja.startsWith('05:'));
       // v7.00 (28-nov, decisión de Joseph): los mar · jue con sesión a las 18:00 (tramo f1) el 05:00-05:10 es de las cifras ENCAPS → Anki USMLE 05:10-05:13 (≤3′)
       const frA = MS.some((x) => x.tramo === 'f1' && x.fecha === iso) ? '05:10–05:13' : '05:00–05:10';
@@ -1537,7 +1541,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const mm = MESn[m[2]]; const y = mm === '12' && iso.slice(5, 7) !== '12' ? +iso.slice(0, 4) - 1 : +iso.slice(0, 4);
       const fx = `${y}-${mm}-${String(m[1]).padStart(2, '0')}`;
       const prev = [...MS].reverse().find((x) => x.fecha < iso);
-      if (!msF.has(fx) || !prev || prev.fecha !== fx) nErr.push(`(v700-d) ${iso} ${g.franja}: «${p.que.slice(0, 60)}» cita el ${fx}, que no es la última sesión de mantenimiento (${prev ? prev.fecha : '—'})`);
+      if (!msP.has(fx) || !prev || prev.fecha !== fx) nErr.push(`(v700-d) ${iso} ${g.franja}: «${p.que.slice(0, 60)}» cita el ${fx}, que no es la última sesión de mantenimiento (${prev ? prev.fecha : '—'})`);
     }
     console.log(`v7.00 · USMLE en PAUSA: F1 sin filas de Step · tramo 2 desde cero (${T2.length} filas · NBME ${nb.map((y) => y.n).join('→')} · UWSA1 T${uw1 ? uw1.t : '—'} · ensayo de 7 bloques en feriado) · ${MS.length} sesiones de mantenimiento con su bloque y su guía · ${nAnk} Anki USMLE de la pausa (05:00-05:10; ${MS.filter((x) => x.tramo === 'f1').length} mar · jue con sesión, 05:10-05:13; D1 = preset) · ${nNuevas} citas de NUEVAS = la última sesión`);
   }
@@ -1729,8 +1733,12 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const planHoyD = (iso) => { const e = S.SYN_DIAS.find((x) => x.fecha === iso); if (e) return e.d; const nx = S.SYN_DIAS.find((x) => FV.fechaRealDe(x.fecha) > iso); return nx ? nx.d : S.SYN_DIAS[S.SYN_DIAS.length - 1].d; };
   const runD = (real) => { const p = FV.fechaPlanDe(real, 'synapse'); const t = S.synDiaDe(p); return t ? t.d : planHoyD(p); };
   const pedidas = new Map();
+  // v7.00a (lun 30-nov-2026): una sesión RECORTADA (corrida_s1.recortes: el SYNAPSE del vie 4 y del sáb 5-dic, que no caben en el reparto del fin de semana) no
+  //   tiene día real ni ✓ que pedir: no se mira
+  const recortadaSyn = (iso) => ((((FV.FECHAS_V6.corrida_s1.recortes || {})[iso]) || {}).frentes || []).includes('synapse');
   for (const [tipo, iso, g] of gs) {
     if (!g) continue;
+    if (tipo === 'sesión' && recortadaSyn(iso)) continue;
     n[tipo]++;
     const h = String(g.hecho || '').replace(/\s{2,}/g, ' ').trim(), lim = limHecho(h);
     const real = tipo === 'sesión' ? FV.fechaRealDe(iso, 'synapse') : iso;
@@ -1801,7 +1809,9 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const pd = PL7.plantillaDelDia(iso, null);
     const w = dow(iso);
     for (const b of pd.bloques) {
-      if (b.plan === 'research-derma' && RD7.researchSuspendidoEn(iso) && RD7.diaEstudioTipo(new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))) === 'research') {
+      // v7.00a (lun 30-nov-2026 · semana corrida por alias): el día Research ↔ Derma es el de la FECHA DE PLAN del bloque (mar 1 real = plan lun 30, día-Derma)
+      const ip = (pd.corrida === 'alias' || pd.corrida === 'reparto') && b.fechaPlan ? b.fechaPlan : iso;
+      if (b.plan === 'research-derma' && RD7.researchSuspendidoEn(ip) && RD7.diaEstudioTipo(new Date(Number(ip.slice(0, 4)), Number(ip.slice(5, 7)) - 1, Number(ip.slice(8, 10)))) === 'research') {
         nSusp++; if (!/^RESEARCH EN SUSPENSO/.test(b.nombre) || !b.detalle) fErr.push(`(v700-f4) ${iso}: día-Research con «${b.nombre}» (Research en suspenso: hueco libre)`);
       }
       if ((w === 0 || w === 6) && TARDE.has(b.plan) && b.ini && b.fin) {

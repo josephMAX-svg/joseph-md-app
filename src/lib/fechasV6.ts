@@ -18,7 +18,8 @@
  * v6.10d (mié 18-nov-2026): corrimiento rígido del D1 mié 18-nov-2026 → jue 19-nov-2026 (perdidos: mié 18-nov).
  * v7.00 (sáb 28-nov-2026): corrimiento rígido del D1 jue 19-nov-2026 → lun 30-nov-2026 (perdidos: jue 19-nov · vie 20-nov · lun 23-nov · mar 24-nov · mié 25-nov · jue 26-nov · vie 27-nov).
  * v7.00 (sáb 28-nov-2026): examen Step 1 lun 6-dic-2027 → lun 20-dic-2027 (decisión de Joseph; step1.cambios).
- * v7.00 (sáb 28-nov-2026): corrida_s1 sin alias ni reparto (corridaS1De / fechaPlanDe dan la propia fecha) — sin sesión lun 19-oct → dom 29-nov (solo días sin sesión: los planes ya están re-fechados por el corrimiento).
+ * v7.00a (lun 30-nov-2026): semana 1 corrida SOLO en la consulta (corridaS1De / fechaPlanDe) — sin sesión lun 19-oct → lun 30-nov · mar 1-dic = plan del lun 30-nov · mié 2-dic = plan del mar 1-dic · jue 3-dic = plan del mié 2-dic · vie 4-dic = plan del jue 3-dic · sáb 5-dic = parte del vie 4-dic · dom 6-dic = parte del vie 4-dic; ningún plan cambia de fecha.
+ * lun 30-nov-2026 · alias propio de «vibecoding» (manda sobre el global en su consulta): dom 6-dic = el plan del vie 4-dic dentro del SHIP.
  * Versión vigente del JSON: v7.00 (decidida el sáb 28-nov-2026).
  * Step 1 en PAUSA desde el lun 30-nov-2026 (step1.pausa_desde; 0 mañanas de Step en F1) hasta el reinicio · mantenimiento: 18 sesiones USMLE (mar · jue 18:00-18:45 de F1 y la transición · sáb 04:15-05:45 de la intensiva hasta el sáb 27-feb).
  * Módulo HOJA: no importa nada de src/ (r2 · I7: corta el ciclo usmleStep1Daily ↔ homeBriefing; STEP1_SEMANAS, semanaStep1 y
@@ -87,6 +88,8 @@ export interface FechasV6 {
     alias_frente?: Record<string, { decidido: string; motivo: string; alias: Record<string, string>; en_ship?: Record<string, string | string[]>; sin_sesion?: string[] }>;
     /** v6.12 (mar 24-nov): sábados que pasan a ser un día de estudio completo (sin gimnasio ni baile): sus extras, de 04:15 a 20:30 */
     sabado_habil?: string[];
+    /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
+    recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
 }
 export const FECHAS_V6: FechasV6 = {
@@ -386,9 +389,9 @@ export const FECHAS_V6: FechasV6 = {
     }
   ],
   "corrida_s1": {
-    "decidido": "2026-11-28",
-    "version": "v7.00",
-    "motivo": "v7.00 (sáb 28-nov-2026, orden de Joseph, reorganización final): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 30-nov (f1.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 29-nov. Sin alias, sin reparto, sin días extra a hora fija, sin alias por frente ni sábados hábiles: las capas de la v6.02d a la v6.12 se retiran (su historia queda en git y en la bitácora corrimientos).",
+    "decidido": "2026-11-30",
+    "version": "v7.00a",
+    "motivo": "v7.00a (lun 30-nov-2026, ≈16:30, orden de Joseph): «hoy no avanzamos; corre nada más esta semana: lo de hoy para el martes, lo del martes para el miércoles, lo del miércoles para el jueves, lo del jueves para el viernes y lo del viernes para el sábado y el domingo; si sobra algún tiempo libre, mejor; no modifiques otras fechas, no hace falta una reestructuración total». Semana corrida por ALIAS en la consulta (patrón v6.02d / v6.04a / v6.07a; nada se re-fecha: planes, Supabase, runners y guías conservan su fecha de plan): lun 30 sin sesión · mar 1 = plan del lun 30 · mié 2 = plan del mar 1 · jue 3 = plan del mié 2 · vie 4 = plan del jue 3 · el plan del vie 4 se reparte entre el sáb 5 y el dom 6, además de lo que esos días ya tenían, dentro de sus ventanas fijas (sáb 04:15-05:45 · 07:15-08:25 · 14:00-17:00; dom 04:15-05:45 · 07:15-14:15 · 14:45-17:00, con almuerzo y el compromiso de las 14:15). Prioridad: ENCAPS > USMLE > MIR > AURUM > Derma > LIVIANO > Business > SYNAPSE; lo que no cabe se recorta (recortes) y nada pasa a después del dom 6. Desde el lun 7-dic todo en su fecha. (Base: rebase nativo v7.00 del sáb 28-nov con D1 = lun 30-nov.)",
     "sin_sesion": [
       "2026-10-19",
       "2026-10-20",
@@ -431,11 +434,365 @@ export const FECHAS_V6: FechasV6 = {
       "2026-11-26",
       "2026-11-27",
       "2026-11-28",
-      "2026-11-29"
+      "2026-11-29",
+      "2026-11-30"
     ],
-    "alias": {},
-    "reparto": {},
-    "resumen": "Reorganización final (v7.00, orden del sáb 28-nov): del lun 16 al dom 29-nov no hubo sesión. TODO arranca el lun 30-nov con el D1 de cada plan, sin días de recuperación: de lunes a viernes, mañana ENCAPS 07:15-12:00, ENCAPS 16:15 y los planes de la tarde; a las 18:00, ENCAPS los lun · mié · vie y la sesión USMLE de mantenimiento los mar · jue (el Step 1 vuelve a las mañanas el mar 16-mar). El fin de semana, el horario fijo de siempre. Examen ENCAPS dom 14-mar-2027."
+    "alias": {
+      "2026-12-01": "2026-11-30",
+      "2026-12-02": "2026-12-01",
+      "2026-12-03": "2026-12-02",
+      "2026-12-04": "2026-12-03"
+    },
+    "reparto": {
+      "2026-12-05": {
+        "de": "2026-12-04",
+        "partes": [
+          {
+            "de": "2026-12-04",
+            "bloques": {
+              "encaps": -690,
+              "encaps-pm": -645,
+              "biz": -300
+            }
+          },
+          {
+            "de": "2026-12-05",
+            "bloques": {
+              "aurum-l": 0,
+              "revision": 0,
+              "biz": 0,
+              "theomed-prep": 0,
+              "theomed-vivo": 0
+            }
+          }
+        ],
+        "titulo": "Sábado · plan del vie 4 (ENCAPS mini-sim 04:45 · sus 18:00 a las 07:15 · Business 08:00) + revisión 14:00 + Theomed en vivo 15:00 (semana corrida)",
+        "nota": "Hoy, además de lo del sábado, lo del vie 4 que cabe antes del gimnasio: 04:15-04:45 AURUM L (la de siempre) · 04:45-05:45 ENCAPS MINI-SIM 1/3 del vie 4 (minisim_2026-12-04, el de las 16:15) · 07:15-08:00 las 18:00 del vie 4 (la CI 2/8 en diferido) · 08:00-08:25 Business D5 (OUTPUT S1, 1/2; lo cierras a las 14:30). Después, lo del sábado sin cambios: 14:00 revisión semanal · 14:30 cierre del OUTPUT · 14:45 preparar la clase · 15:00-17:00 Theomed en vivo (Gestión 4/6). Hoy no hay SYNAPSE: su hueco de las 07:15 es del ENCAPS (el SYNAPSE sigue donde quedó). La pizarra de cifras, tapada como siempre hasta el mini-sim 3/3 del vie 18-dic. La mañana ENCAPS 5/21 del vie 4 y su Anki van mañana domingo."
+      },
+      "2026-12-06": {
+        "de": "2026-12-04",
+        "partes": [
+          {
+            "de": "2026-12-04",
+            "bloques": {
+              "anki": 0,
+              "encaps-am": 0
+            }
+          },
+          {
+            "de": "2026-12-06",
+            "bloques": {
+              "encaps-rec": 330,
+              "encaps-dom": 0,
+              "pc": 0
+            }
+          }
+        ],
+        "titulo": "Domingo · MAÑANA ENCAPS 5/21 del vie 4 (07:15-12:00) + recuperación 12:45 + SHIP S1 (semana corrida)",
+        "nota": "Hoy: 04:15-05:00 los primeros pasos NO opcionales del ENCAPS del domingo (PPT de SP 2/11, las cifras y las 18 flashcards que quedaron pendientes) · 05:00-05:45 el Anki del vie 4 · 07:15-12:00 la mañana ENCAPS 5/21 del vie 4 (CI S3-S5), a sus horas · 12:00-12:45 almuerzo · 12:45-14:00 la recuperación fija (grabación de la ET 2/3 + 3 PPT), hoy después de la mañana · 14:00-14:15 y 16:45-17:00 las 30 flashcards de ayer y las vencidas (lo que falte de los NO opcionales) · 14:15-14:45 tu compromiso · 14:45-16:45 el SHIP S1 (hace primero el paso del vie 4: commit + verify). Hoy no van: los banqueos N°08 y N°09 (opcionales), el Feynman (opcional) ni el Anki de las 16:45 (ya hiciste el de las 05:00). Del vie 4 no caben y se recortan (nada pasa a después de hoy): MIR D5, AURUM D5, Derma d3, LIVIANO D5 y el SYNAPSE."
+      }
+    },
+    "recortes": {
+      "2026-12-04": {
+        "frentes": [
+          "mir",
+          "aurum",
+          "research-derma",
+          "liviano",
+          "synapse"
+        ],
+        "motivo": "v7.00a: el plan del vie 4-dic va al sáb 5 y al dom 6 además de lo suyo; en sus ventanas fijas solo caben el ENCAPS (mañana 5/21, mini-sim 1/3 y las 18:00), el Anki y Business D5 (25′, antes del cierre del OUTPUT). MIR D5 (60′), AURUM D5 (60′), Derma d3 (45′), LIVIANO D5 (45′) y el SYNAPSE (30′) no caben y nada puede ir después del dom 6 (orden de Joseph): se recortan. El paso del vibecoding lo absorbe el SHIP del dom 6 (alias_frente.vibecoding.en_ship)."
+      },
+      "2026-12-05": {
+        "frentes": [
+          "synapse"
+        ],
+        "motivo": "v7.00a: el SYNAPSE del sáb 5 (07:15-07:45) cede su hueco a las 18:00 del vie 4 (ENCAPS manda; el SYNAPSE sigue donde quedó y se puede saltar sin pérdida)."
+      }
+    },
+    "resumen": "SEMANA CORRIDA v7.00a (orden del lun 30-nov): el lun 30 no se estudió → mar 1 = plan del lun 30 · mié 2 = plan del mar 1 · jue 3 = plan del mié 2 · vie 4 = plan del jue 3 · el plan del vie 4 va al fin de semana, además de lo suyo: sáb 5 (04:45 mini-sim ENCAPS, 07:15 sus 18:00, 08:00 Business) y dom 6 (05:00 Anki, 07:15-12:00 la mañana ENCAPS 5/21; su paso de vibecoding, dentro del SHIP). MIR, AURUM, Derma, LIVIANO y SYNAPSE del vie 4 no caben y se recortan. Desde el lun 7-dic todo vuelve a su fecha.",
+    "reemplazos": {
+      "2026-11-30": [
+        {
+          "frente": "encaps",
+          "a": "PPT → dom 6-dic 07:15",
+          "por": "PPT → dom 6-dic 12:45"
+        },
+        {
+          "frente": "encaps",
+          "a": "INV 4/4 (hoy 19:30)",
+          "por": "INV 4/4 (en vivo el lunes 30, 19:30)"
+        },
+        {
+          "frente": "encaps",
+          "a": "Lo que no veas hoy → dom 6-dic, primeros pasos de su ENCAPS, al acabar la recuperación fija (08:30): recorta el simulacro opcional.",
+          "por": "Lo que no veas hoy → dom 6-dic, si cabe en sus huecos (04:15-05:00, 14:00-14:15 o 16:45-17:00, después de sus NO opcionales); si no, queda anotado como pendiente en el registro."
+        }
+      ],
+      "2026-12-01": [
+        {
+          "frente": "usmle",
+          "a": "Hoy (martes: las 18:00 son la sesión de mantenimiento)",
+          "por": "Hoy (miércoles, con el plan del martes: las 18:00 son la sesión de mantenimiento)"
+        },
+        {
+          "frente": "encaps",
+          "a": "Lo que no veas hoy → dom 6-dic, primeros pasos de su ENCAPS, al acabar la recuperación fija (08:30): recorta el simulacro opcional.",
+          "por": "Lo que no veas hoy → dom 6-dic, si cabe en sus huecos (04:15-05:00, 14:00-14:15 o 16:45-17:00, después de sus NO opcionales); si no, queda anotado como pendiente en el registro."
+        }
+      ],
+      "2026-12-02": [
+        {
+          "frente": "encaps",
+          "a": "las que hoy no quepan → vie 4-dic 18:00",
+          "por": "las que hoy no quepan → sáb 5-dic 07:15 (las 18:00 del viernes, adelantadas)"
+        },
+        {
+          "frente": "encaps",
+          "a": "si no cabe → banqueo del vie 4-dic 09:45",
+          "por": "si no cabe → banqueo del dom 6-dic 09:45"
+        },
+        {
+          "frente": "encaps",
+          "a": "Lo que no veas hoy → dom 6-dic, primeros pasos de su ENCAPS, al acabar la recuperación fija (08:30): recorta el simulacro opcional.",
+          "por": "Lo que no veas hoy → dom 6-dic, si cabe en sus huecos (04:15-05:00, 14:00-14:15 o 16:45-17:00, después de sus NO opcionales); si no, queda anotado como pendiente en el registro."
+        }
+      ],
+      "2026-12-03": [
+        {
+          "frente": "usmle",
+          "a": "Hoy (jueves: las 18:00 son la sesión de mantenimiento)",
+          "por": "Hoy (viernes, con el plan del jueves: las 18:00 son la sesión de mantenimiento)"
+        },
+        {
+          "frente": "encaps",
+          "a": "→ el Anki ENCAPS del vie 4-dic 05:10",
+          "por": "→ el Anki ENCAPS del dom 6-dic 05:10"
+        },
+        {
+          "frente": "encaps",
+          "a": "flashcards, al Anki de mañana.",
+          "por": "flashcards, al Anki del dom 6-dic (05:10)."
+        },
+        {
+          "frente": "encaps",
+          "a": "Lo que no veas hoy → dom 6-dic, primeros pasos de su ENCAPS, al acabar la recuperación fija (08:30): recorta el simulacro opcional.",
+          "por": "Lo que no veas hoy → dom 6-dic, si cabe en sus huecos (04:15-05:00, 14:00-14:15 o 16:45-17:00, después de sus NO opcionales); si no, queda anotado como pendiente en el registro."
+        }
+      ],
+      "2026-12-04": [
+        {
+          "frente": "encaps",
+          "a": "Hoy la mañana 07:15-12:00 y las 18:00 son de ENCAPS.",
+          "por": "Hoy la mañana 07:15-12:00 es de ENCAPS (la 5/21); sus 18:00 fueron ayer, a las 07:15."
+        },
+        {
+          "frente": "encaps",
+          "a": "Las nuevas que no quepan → la 18:00 del vie 4-dic, por delante de las de ese día",
+          "por": "Las nuevas que no quepan → la 18:00 del lun 7-dic, por delante de las de ese día"
+        },
+        {
+          "frente": "encaps",
+          "a": "A las 18:00, la CI 2/8 (sáb 14-nov) en diferido: sus cifras, su norma y sus flashcards llevan fecha en esa guía.",
+          "por": "La CI 2/8 (sáb 14-nov) en diferido fue ayer a las 07:15 (las 18:00 del viernes): sus cifras, su norma y sus flashcards llevan fecha en esa guía."
+        },
+        {
+          "frente": "encaps",
+          "a": "(hoy 19:00 y 20:00)",
+          "por": "(viernes 4, 19:00 y 20:00, en vivo)"
+        },
+        {
+          "frente": "encaps",
+          "a": "Reglas de los errores de ayer, sin mirar",
+          "por": "Reglas de los errores de la mañana del viernes, sin mirar"
+        },
+        {
+          "frente": "encaps",
+          "a": "Theoesencial (CI 2/8 → 18:00)",
+          "por": "Theoesencial (CI 2/8: ayer, 07:15)"
+        },
+        {
+          "frente": "encaps",
+          "a": "No cabe en 105′ → a las 18:00 de hoy: CI 2/8.",
+          "por": "No cabe en 105′: la CI 2/8 fue ayer a las 07:15 (las 18:00 del viernes)."
+        },
+        {
+          "frente": "encaps",
+          "a": "lo usa la revisión del sábado 14:00",
+          "por": "lo usa la revisión del sáb 12-dic 14:00"
+        },
+        {
+          "frente": "encaps",
+          "a": "Lo que no veas hoy → dom 6-dic, primeros pasos de su ENCAPS, al acabar la recuperación fija (08:30): recorta el simulacro opcional.",
+          "por": "Lo que no veas hoy → hoy mismo, si cabe en los huecos de las 14:00 o las 16:45 (después de los NO opcionales del domingo); si no, queda anotado como pendiente en el registro."
+        },
+        {
+          "frente": "encaps",
+          "a": "una tabla más de la NT de vacunas 2026 → lun 14-dic 18:00 (pizarra del mes, 10′)",
+          "por": "una tabla más de la NT de vacunas 2026 → lun 14-dic, en las cifras de la tarde (pizarra del mes, 10′)"
+        },
+        {
+          "frente": "encaps",
+          "a": "Hoy la teoría no cupo entera en 07:30-09:15: lo que falta va primero (45′).",
+          "por": "La teoría de la mañana 5/21 (mañana domingo, 07:15-12:00) no cabe entera en sus 07:30-09:15: lo que falta, la CI 2/8, va hoy (45′)."
+        },
+        {
+          "frente": "encaps",
+          "a": "(+ lo pendiente de la mañana)",
+          "por": "(+ lo que no cabe en la mañana 5/21)"
+        },
+        {
+          "frente": "encaps",
+          "a": "PENDIENTE de la mañana: CI 2/8",
+          "por": "LO QUE NO CABE EN LA MAÑANA 5/21: CI 2/8"
+        },
+        {
+          "frente": "encaps",
+          "a": "lo pendiente de la mañana terminado",
+          "por": "la CI 2/8 en diferido terminada"
+        }
+      ],
+      "2026-12-05": [
+        {
+          "frente": "aurum",
+          "a": "— los 15′ que no cupieron el vie 4-dic (D5), desde donde marcaste",
+          "por": "— 15′ de la lectura L de la D5 (la D5 se recortó en la semana corrida)"
+        },
+        {
+          "frente": "aurum",
+          "a": "Audio/lectura activa: sigue desde la marca de ese día y marca dónde terminas.",
+          "por": "Audio/lectura activa: desde el principio (la D5 no se hizo) y marca dónde terminas."
+        },
+        {
+          "frente": "revision",
+          "a": " (el mini-sim del vie 4-dic: en la próxima)",
+          "por": " + mini-sim /25 del vie 4-dic (1/3, hoy a las 04:45)"
+        },
+        {
+          "frente": "revision",
+          "a": "(si no, mañana a las 07:15 va el plan B de la recuperación)",
+          "por": "(si no, mañana a las 12:45 va el plan B de la recuperación)"
+        }
+      ],
+      "2026-12-06": [
+        {
+          "frente": "encaps",
+          "a": "banqueos grabados N°08 y N°09 de Theomed (en activo) (2 h) · primero 65′ NO opcionales",
+          "por": "hoy SOLO los 65′ NO opcionales (los banqueos N°08 y N°09, opcionales, no van: su hueco es del plan del viernes)"
+        },
+        {
+          "frente": "encaps",
+          "a": "(65′; de ejemplo 11:10-12:15; después, margen y compromisos personales (12:30-14:00 y 14:15-14:45))",
+          "por": "(65′; hoy 04:15-05:00 y lo que falte a las 14:00 y a las 16:45: la mañana es la ENCAPS 5/21 del viernes)"
+        },
+        {
+          "frente": "encaps",
+          "a": "Pausa (12:15-14:45)",
+          "por": "Hoy no hay pausa larga"
+        },
+        {
+          "frente": "encaps",
+          "a": "Margen y compromisos personales (12:30-14:00 y 14:15-14:45): no es tiempo de estudio.",
+          "por": "Hoy, en su lugar: almuerzo 12:00-12:45 · recuperación 12:45-14:00 · compromiso 14:15-14:45 · SHIP 14:45-16:45."
+        },
+        {
+          "frente": "encaps",
+          "a": "Preparar: banqueos grabados N°08 y N°09",
+          "por": "HOY NO VA (opcional) · Preparar: banqueos grabados N°08 y N°09"
+        },
+        {
+          "frente": "encaps",
+          "a": "BANQUEO N°08 (53:22) en activo a 1,25× con pausa → 51′",
+          "por": "HOY NO VA (opcional) · BANQUEO N°08 (53:22) en activo a 1,25× con pausa → 51′"
+        },
+        {
+          "frente": "encaps",
+          "a": "BANQUEO N°09 (41:22) en activo a 1,25× con pausa → 40′",
+          "por": "HOY NO VA (opcional) · BANQUEO N°09 (41:22) en activo a 1,25× con pausa → 40′"
+        },
+        {
+          "frente": "encaps",
+          "a": "Corrección: cada fallo y cada dudosa",
+          "por": "HOY NO VA (opcional, de los banqueos) · Corrección: cada fallo y cada dudosa"
+        },
+        {
+          "frente": "encaps",
+          "a": "Tarjetas: solo lo discriminativo",
+          "por": "HOY NO VA (opcional, de los banqueos) · Tarjetas: solo lo discriminativo"
+        },
+        {
+          "frente": "encaps",
+          "a": " · banqueos N°08 y N°09 hechos en activo (respuesta y confianza antes de cada resolución), fallos con su regla en el registro",
+          "por": " (hoy sin los banqueos N°08 y N°09, opcionales)"
+        },
+        {
+          "frente": "encaps",
+          "a": "Si te quedas sin tiempo: termina el banqueo empezado y el otro → dom 13-dic, primer paso de su ENCAPS (ese bloque empieza antes); nunca en pasivo ni a 2×.",
+          "por": "Si no te da para todos los NO opcionales: primero el PPT y las cifras; las flashcards que falten esperan en la cola del mazo (Anki del lun 7-dic 05:10). Los banqueos N°08 y N°09 (opcionales) no van hoy."
+        },
+        {
+          "frente": "encaps",
+          "a": "De ejemplo, 14:45-16:45. Hoy no hay simulacro: los banqueos llenan las 2 h.",
+          "por": "Hoy no van (son opcionales y no hay simulacro): de 14:45 a 16:45 está el SHIP S1."
+        },
+        {
+          "frente": "vibecoding",
+          "a": "Domingo flexible: sin hora fija, a la hora que puedas (la franja 08:40-10:40 es solo un ejemplo).",
+          "por": "Hoy, de 14:45 a 16:45 (la mañana es la ENCAPS 5/21 del viernes y a las 14:15 está tu compromiso)."
+        },
+        {
+          "frente": "vibecoding",
+          "a": "08:40–10:40",
+          "por": "14:45–16:45"
+        }
+      ],
+      "2026-12-07": [
+        {
+          "frente": "encaps",
+          "a": "Las 5-10 tarjetas de las 11:40 del vie 4-dic, de memoria",
+          "por": "Las 5-10 tarjetas de las 11:40 del dom 6-dic, de memoria"
+        },
+        {
+          "frente": "encaps",
+          "a": "Reglas de los errores del vie 4-dic, sin mirar",
+          "por": "Reglas de los errores del dom 6-dic, sin mirar"
+        },
+        {
+          "frente": "encaps",
+          "a": "(y las ★ del viernes)",
+          "por": "(y las ★ del fin de semana)"
+        },
+        {
+          "frente": "encaps",
+          "a": "en el mini-sim del viernes",
+          "por": "en el mini-sim del sábado"
+        }
+      ],
+      "2026-12-12": [
+        {
+          "frente": "revision",
+          "a": "mini-sim /25 del vie 4-dic (1/3) + ",
+          "por": ""
+        }
+      ],
+      "2027-03-03": [
+        {
+          "frente": "vibecoding",
+          "a": "S1 = semana del lun 30-nov",
+          "por": "S1 = semana del 30-nov"
+        }
+      ]
+    },
+    "alias_frente": {
+      "vibecoding": {
+        "decidido": "2026-11-30",
+        "motivo": "v7.00a (lun 30-nov): con la semana corrida el vibecoding S1 hace mar 1 = paso 1 (plan del lun 30) … vie 4 = paso 4 (plan del jue 3); el paso 5/5 (plan del vie 4: doc + commit + preparar SHIP) no cabe el sábado y lo absorbe el SHIP S1 del dom 6, primero y en sus mismos 120′ (como su propio plan B).",
+        "alias": {},
+        "en_ship": {
+          "2026-12-06": "2026-12-04"
+        }
+      }
+    }
   }
 };
 
@@ -693,7 +1050,7 @@ export function semanaStep1(iso: string, extras: SemanaStep1Extras = {}): Semana
   };
 }
 
-// ── v7.00: semana 1 corrida (orden de Joseph del sáb 28-nov-2026) ──
+// ── v7.00a: semana 1 corrida (orden de Joseph del lun 30-nov-2026) ──
 /** Parte de un día de reparto: bloques de la plantilla de la fecha de plan «de» (id de bloque de plantillasV6 → desfase en minutos). */
 export interface ParteCorridaS1 { de: string; bloques: Record<string, number> }
 export type CorridaS1 =
@@ -701,8 +1058,8 @@ export type CorridaS1 =
   | { tipo: 'alias'; de: string }
   | { tipo: 'reparto'; de: string; partes: ParteCorridaS1[]; titulo?: string; nota?: string };
 /**
- * Semana corrida: lun 19-oct · mar 20-oct · mié 21-oct · jue 22-oct · vie 23-oct · sáb 24-oct · dom 25-oct · lun 26-oct · mar 27-oct · mié 28-oct · jue 29-oct · vie 30-oct · sáb 31-oct · dom 1-nov · lun 2-nov · mar 3-nov · mié 4-nov · jue 5-nov · vie 6-nov · sáb 7-nov · dom 8-nov · lun 9-nov · mar 10-nov · mié 11-nov · jue 12-nov · vie 13-nov · sáb 14-nov · dom 15-nov · lun 16-nov · mar 17-nov · mié 18-nov · jue 19-nov · vie 20-nov · sáb 21-nov · dom 22-nov · lun 23-nov · mar 24-nov · mié 25-nov · jue 26-nov · vie 27-nov · sáb 28-nov · dom 29-nov sin sesión.
- * null fuera de esos días (sin alias ni reparto: los planes, Supabase, runners y guías ya están re-fechados por el corrimiento).
+ * Semana corrida: lun 19-oct · mar 20-oct · mié 21-oct · jue 22-oct · vie 23-oct · sáb 24-oct · dom 25-oct · lun 26-oct · mar 27-oct · mié 28-oct · jue 29-oct · vie 30-oct · sáb 31-oct · dom 1-nov · lun 2-nov · mar 3-nov · mié 4-nov · jue 5-nov · vie 6-nov · sáb 7-nov · dom 8-nov · lun 9-nov · mar 10-nov · mié 11-nov · jue 12-nov · vie 13-nov · sáb 14-nov · dom 15-nov · lun 16-nov · mar 17-nov · mié 18-nov · jue 19-nov · vie 20-nov · sáb 21-nov · dom 22-nov · lun 23-nov · mar 24-nov · mié 25-nov · jue 26-nov · vie 27-nov · sáb 28-nov · dom 29-nov · lun 30-nov sin sesión · mar 1-dic = plan del lun 30-nov · mié 2-dic = plan del mar 1-dic · jue 3-dic = plan del mié 2-dic · vie 4-dic = plan del jue 3-dic · sáb 5-dic = encaps+encaps-pm+biz del vie 4-dic / aurum-l+revision+biz+theomed-prep+theomed-vivo del sáb 5-dic · dom 6-dic = anki+encaps-am del vie 4-dic / encaps-rec+encaps-dom+pc del dom 6-dic.
+ * null fuera de esos días: el resto del calendario es idéntico (los planes, Supabase, runners y guías conservan su fecha de plan).
  */
 export function corridaS1De(iso: string): CorridaS1 | null {
   const c = FECHAS_V6.corrida_s1;
@@ -779,6 +1136,8 @@ export function fechaRealDe(plan: string, frente?: string): string {
   for (const [r, de] of Object.entries(c.alias)) if (de === plan) return r;
   // v6.12: el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic)
   for (const s of c.sabado_habil ?? []) if (planSabadoHabilDe(s) === plan) return s;
+  // v7.00a: la fila RECORTADA de ese frente (corrida_s1.recortes) no tiene día real: la propia fecha de plan (no el sábado o el domingo del reparto)
+  if (frente && (c.recortes?.[plan]?.frentes ?? []).includes(frente)) return plan;
   const ids = frente ? (BLOQUES_POR_FRENTE[frente] ?? []) : null;
   // v6.07a: primero la parte que lleva el bloque PRINCIPAL del frente (vie 13 ENCAPS → el dom 15 de la sesión de las 16:15, no el sáb 14 de la mañana)
   const pri = frente ? (PRINCIPAL_POR_FRENTE[frente] ?? []) : [];

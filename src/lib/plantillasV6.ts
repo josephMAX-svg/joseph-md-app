@@ -1429,8 +1429,11 @@ function plantillaDelDiaCorrida(iso: string, turno?: Turno): PlantillaDia {
   }
   const pDe = plantillaBase(c.de, turno);
   const sab = dow(iso) === 6;
+  // v7.00a (lun 30-nov-2026): con el alias activo, el nombre y el detalle de cada bloque con sus fechas de PLAN → su día REAL (como las guías y como los días de
+  //   alias: conFechasReales); el título y la nota del reparto los escribe corrida_s1 y no se tocan («la mañana del vie 4» = el plan del viernes)
+  const bsR = _ALIAS_ACTIVO ? bs.map((b) => ({ ...b, nombre: fechasRealesEnTexto(b.nombre, b.plan), ...(b.detalle ? { detalle: fechasRealesEnTexto(b.detalle, b.plan) } : {}) })) : bs;
   return {
-    ...base, plantilla: 'REPARTO', usmle: pDe.usmle, corrida: 'reparto', bloques: ordenar(bs),
+    ...base, plantilla: 'REPARTO', usmle: pDe.usmle, corrida: 'reparto', bloques: ordenar(bsR),
     titulo: c.titulo ?? (sab ? `Sábado · MAÑANA del ${fCorta(c.de)} (semana corrida)` : `Domingo · TARDE del ${fCorta(c.de)} desde las 07:15 (semana corrida)`),
     notas: [c.nota ?? (sab
       ? `Hoy: la mañana del ${fCorta(c.de)} a sus horas (04:15 · 05:00 · 07:15-12:00 · 12:30 · 13:00) + su evaluación USMLE a las 13:30 (a las 18:00 está el YouTube). Lo del sábado sigue igual (PC 15:00 · Anki 19:00); la revisión semanal pasa a mañana 11:45.`

@@ -180,7 +180,11 @@ function controlLlegada(iso, p) {
 }
 // v6.09b (a1-11): el Anki 05:00 de F1 reparte por tamaño de mazo → los repasos ENCAPS (encapsManana.guiaEncapsAnkiDe) empiezan a las 05:20 los lun · mié · vie
 //   (y los L-V hábiles de la transición: jue 31-dic) y a las 05:30 los mar · jue (días de Step), y terminan a las 05:45
-function controlAnkiEncaps(iso, p) {
+// v7.00a (lun 30-nov-2026 · semana corrida por alias + reparto): el Anki 05:00 de un día corrido es el de su FECHA DE PLAN (b.fechaPlan del bloque anki: mar 1 =
+//   el del lun 30 · mié 2 = el del mar 1, con las cifras · dom 6 = el del vie 4); fuera de la corrida, el propio día (= antes)
+const fechaPlanAnki = (iso, p) => ((p.corrida === 'alias' || p.corrida === 'reparto') && (p.bloques.find((b) => b.id === 'anki') || {}).fechaPlan) || iso;
+function controlAnkiEncaps(iso0, p) {
+  const iso = fechaPlanAnki(iso0, p);
   const g = EM.guiaEncapsAnkiDe(iso);
   if (!g) return [];
   const q = G.partesFranja(g.franja) || {};
@@ -196,7 +200,8 @@ function controlAnkiEncaps(iso, p) {
 // v7.00 (28-nov, decisión de Joseph): un mar · jue con la sesión USMLE de mantenimiento a las 18:00 y mañana ENCAPS (F1 + jue 31-dic) → el bloque Anki 05:00-05:45
 //   lleva, en orden y sin huecos, las CIFRAS ENCAPS 05:00-05:10 (un paso, 40 filas), el Anki USMLE 05:10-05:13 y el Anki ENCAPS 05:13-05:45; sin bloque encaps-pm y
 //   sin nada entre las 12:00 y las 12:30 (almuerzo entero; SYNAPSE 12:30). Lun · mié · vie: sin cifras a las 05:00.
-function controlCifrasAm(iso, p) {
+function controlCifrasAm(iso0, p) {
+  const iso = fechaPlanAnki(iso0, p); // v7.00a: el de la fecha de plan del día corrido (mié 2 = mar 1: cifras 05:00 + USMLE 18:00)
   const gC = EM.guiaEncapsCifrasAmDe(iso);
   const mant = p.bloques.some((b) => b.id === 'usmle-mant' && b.ini === '18:00'), am = p.bloques.some((b) => b.id === 'encaps-am');
   if (!gC) return mant && am && F6.enPausaStep1(iso) ? ['mar · jue con USMLE a las 18:00 y mañana ENCAPS sin las cifras de las 05:00 (encapsManana.guiaEncapsCifrasAmDe)'] : [];
@@ -235,6 +240,23 @@ function controlExtra(iso, p) {
   for (let i = 0; i < conHora.length; i++) for (let j = i + 1; j < conHora.length; j++) { const a = conHora[i], b = conHora[j]; if (hm(a.ini) < hm(b.fin) && hm(b.ini) < hm(a.fin)) e.push(`día de corrida_s1.extra: ${a.id} ${a.hora} ⟂ ${b.id} ${b.hora}`); }
   return e;
 }
+// v7.00a (lun 30-nov-2026): (g) un día de REPARTO de fin de semana (corrida_s1.reparto: sáb 5 y dom 6-dic = el plan del vie 4 repartido + lo suyo) → cada bloque
+//   con hora dentro de las ventanas fijas de ese día y sin solaparse con otro. Sábado: 04:15-05:45 · 07:15-08:25 · 14:00-17:00 (gimnasio 08:30-14:00, baile
+//   17:00-20:00; sin la ventana de las 21:00: 0 pantallas desde las 20:30) · domingo: 04:15-05:45 si el sábado no tiene nada después de las 20:30 (si no, desde
+//   las 05:00: 7 h de sueño) · 07:15-14:15 · 14:45-17:00 (el compromiso personal de las 14:15-14:45 de cada domingo; baile desde las 17:00). La rutina de la
+//   mañana (05:45-07:15) ya la mira controlRutina.
+const VENTANAS_REPARTO = { 6: [['04:15', '05:45'], ['07:15', '08:25'], ['14:00', '17:00']], 0: [['04:15', '05:45'], ['07:15', '14:15'], ['14:45', '17:00']] };
+function controlReparto(iso, p) {
+  if (p.corrida !== 'reparto') return [];
+  const w = new Date(iso + 'T12:00:00Z').getUTCDay();
+  let ven = VENTANAS_REPARTO[w];
+  if (!ven) return [`día de reparto ${iso} que no es sábado ni domingo`];
+  if (w === 0 && P.plantillaDelDia(addDias(iso, -1)).bloques.some((b) => b.fin && hm(b.fin) > hm('20:30'))) ven = ven.map(([a, z], i) => (i === 0 ? ['05:00', z] : [a, z]));
+  const e = [], conHora = p.bloques.filter((b) => b.ini && b.fin && b.ini !== b.fin);
+  for (const b of conHora) if (!ven.some(([a, z]) => hm(b.ini) >= hm(a) && hm(b.fin) <= hm(z))) e.push(`reparto: ${b.id} ${b.hora} fuera de las ventanas del ${w === 6 ? 'sábado' : 'domingo'} (${ven.map((x) => x.join('-')).join(' · ')})`);
+  for (let i = 0; i < conHora.length; i++) for (let j = i + 1; j < conHora.length; j++) { const a = conHora[i], b = conHora[j]; if (hm(a.ini) < hm(b.fin) && hm(b.ini) < hm(a.fin)) e.push(`reparto: ${a.id} ${a.hora} ⟂ ${b.id} ${b.hora}`); }
+  return e;
+}
 // v6.09 (fix revisión 16-nov, joseph 7): la nota de un día SKIP solo dice que el 31-dic «es / fue día de plan» si lo es de verdad
 function controlSkip31(iso, p) {
   if (p.plantilla !== 'SKIP') return [];
@@ -268,7 +290,7 @@ for (const iso of dias) {
     for (const g of gs || []) console.log(`   ${''.padEnd(16)} ${''.padEnd(13)}   ↳ ${flexible ? `(ejemplo ${g.franja})` : g.franja} ${g.titulo.slice(0, 96)}${fuera.includes(g) ? '  ⚠ FUERA DEL BLOQUE' : ''}`);
   }
   // v6.09 (fix revisión 16-nov): aserciones del día (PPT remitidos a un domingo · nota SKIP del 31-dic), tras recorrer sus bloques
-  for (const e of [...controlPPT(iso, textosDe(p, gsDia)), ...controlSkip31(iso, p), ...controlRutina(iso, p), ...controlLlegada(iso, p), ...controlAnkiEncaps(iso, p), ...controlCifrasAm(iso, p), ...controlExtra(iso, p)]) { errores++; resumen.push(`${iso} ${e}`); }
+  for (const e of [...controlPPT(iso, textosDe(p, gsDia)), ...controlSkip31(iso, p), ...controlRutina(iso, p), ...controlLlegada(iso, p), ...controlAnkiEncaps(iso, p), ...controlCifrasAm(iso, p), ...controlExtra(iso, p), ...controlReparto(iso, p)]) { errores++; resumen.push(`${iso} ${e}`); }
 }
 if (resumen.length) console.log(`\n✗ ${errores} problema(s):\n  ` + resumen.join('\n  '));
 console.log(`\n${errores ? '✗' : '✓'} ${dias.length} día(s) simulados · guías fuera de su bloque o bloques sin contenido: ${errores}`);

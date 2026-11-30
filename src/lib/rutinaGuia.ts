@@ -292,7 +292,9 @@ const cierreOutput = (iso: string): string => {
   if (sabSinCierreDe(sab)) { const s2 = sabadoConCierreTras(sab), c2 = bizCierreDe(s2); return `el ${fCorta(s2)} ${c2 ? c2.ini : bizSabIni(s2)} (el ${fCorta(sab)} ${sinCierreTxt(sab)}: se cierra con el OUTPUT de la semana siguiente)`; }
   const c = bizCierreDe(sab);
   if (c && c.fecha !== sab) return `el ${fCorta(c.fecha)} ${c.ini}`;
-  if (fechaRealDe(iso, 'business') === sab) return `hoy a las ${c ? c.ini : bizSabIni(sab)}, al terminar`; // v6.11 fase 2: el OUTPUT del sáb 28-nov se cierra ese mismo sábado
+  // v6.11 fase 2: el OUTPUT del sáb 28-nov se cierra ese mismo sábado · v7.00a (lun 30-nov): si el cierre va DESPUÉS de la revisión (sáb 5-dic 14:30; el OUTPUT
+  //   del vie 4, a las 08:00), «tras la revisión semanal», no «al terminar»
+  if (fechaRealDe(iso, 'business') === sab) { const h = c ? c.ini : bizSabIni(sab); return aMin(h) < aMin(revisionIniDe(sab)) ? `hoy a las ${h}, al terminar` : `hoy a las ${h}, tras la revisión semanal`; }
   return fechaRealDe(sab, 'business') === sab ? `el sábado ${c ? c.ini : bizSabIni(sab)}` : `en el cierre del ${fCorta(sab)}`;
 };
 const yt = (id: string, seg?: number): string => `https://www.youtube.com/watch?v=${id}${seg ? `&t=${seg}s` : ''}`;
@@ -2692,7 +2694,8 @@ export function guiaBusinessDe(iso: string): GuiaBloque | null {
         if (sabSinCierreDe(sabO)) { const s2 = sabadoConCierreTras(sabO), c2 = bizCierreDe(s2); return sabadoLibre(sabO) ? `El ${fCorta(sabO)} no hay sesión (viaje): tracker semanal + cierre (15′) de este OUTPUT el ${fCorta(s2)} ${c2 ? c2.ini : bizSabIni(s2)}, junto con el de esa semana.`
           : `Tracker semanal + cierre (15′) de este OUTPUT: el ${fCorta(s2)} ${c2 ? c2.ini : bizSabIni(s2)}, junto con el de esa semana (el sábado de esta semana no lleva cierre: hace a hora fija el plan de otro día).`; }
         // v6.11 fase 2 (remate, revisión «textos» BAJA): ese bloque dura más de 15′ si lleva también la fila del tracker de una semana sin sesión (sáb 28-nov: 25′)
-        if (cO && !cO.motivo && fechaRealDe(iso, 'business') === sabO) return `Hoy a las ${cO.ini}, al terminar (antes del gimnasio; la revisión semanal es a las ${revisionIniDe(sabO)}): tracker semanal + cierre (15′${cO.soloTracker.length ? `; el bloque, ${aMin(cO.fin) - aMin(cO.ini)}′, con la fila del tracker de la semana del ${cO.soloTracker.map((x) => fCorta(lunesDeIso(addDias(x, -5)))).join(' y ')}` : ''}).`; // v6.11 fase 2
+        // v7.00a (lun 30-nov): si el cierre va DESPUÉS de la revisión (sáb 5-dic 14:30: el OUTPUT del vie 4 se escribe a las 08:00), «tras la revisión semanal»
+        if (cO && !cO.motivo && fechaRealDe(iso, 'business') === sabO) return `Hoy a las ${cO.ini}, ${aMin(cO.ini) < aMin(revisionIniDe(sabO)) ? `al terminar (antes del gimnasio; la revisión semanal es a las ${revisionIniDe(sabO)})` : 'tras la revisión semanal'}: tracker semanal + cierre (15′${cO.soloTracker.length ? `; el bloque, ${aMin(cO.fin) - aMin(cO.ini)}′, con la fila del tracker de la semana del ${cO.soloTracker.map((x) => fCorta(lunesDeIso(addDias(x, -5)))).join(' y ')}` : ''}).`; // v6.11 fase 2
         return cO && cO.motivo ? `El ${fCorta(cO.fecha)} ${cO.ini} (el ${fCorta(sabO)} es ${cO.motivo}: sin revisión semanal): tracker semanal + cierre (15′).`
           : `El sábado ${cO ? cO.ini : bizSabIni(sabO)} (${cO && aMin(cO.ini) < aMin(revisionIniDe(sabO)) ? `antes del gimnasio; la revisión semanal es a las ${revisionIniDe(sabO)}` : 'tras la revisión semanal'}): tracker semanal + cierre (15′).`; // v6.09: el cierre de 2 semanas del sáb 28-nov va a las 07:45
       })()),

@@ -62,6 +62,12 @@
  *     sesiones, sáb 9-ene → sáb 27-feb; desde el 1-mar, solo Anki). usmleMantDe(iso) / USMLE_MANT_SESIONES (con su nº de sesión) = el HOOK de la guía del
  *     agente USMLE (bloque «usmle-mant» de plantillasV6). Validación: listas 1-6 en orden sin repetir, franja HH:MM-HH:MM, f2.hasta dentro de la intensiva y
  *     una franja de sábado dentro de las ventanas fijas del sábado.
+ * v7.00a (lun 30-nov-2026 ≈16:30, orden de Joseph: «hoy no avanzamos; corre nada más esta semana: lo de hoy para el martes … lo del viernes para el sábado y
+ *   el domingo; no modifiques otras fechas»): SEMANA CORRIDA por ALIAS en la consulta (patrón v6.02d / v6.04a / v6.07a; nada se re-fecha: planes, Supabase,
+ *   runners y guías conservan su fecha de plan): lun 30 sin sesión · mar 1 → vie 4 = plan del hábil anterior · el plan del vie 4 se REPARTE en el sáb 5 y el
+ *   dom 6 (corrida_s1.reparto) además de lo suyo · desde el lun 7-dic, todo igual. CLAVE NUEVA `corrida_s1.recortes` (comprobarRecortes): los frentes del vie 4
+ *   cuyo bloque no cabe en las ventanas del fin de semana (nada pasa a después del dom 6) → su fila no tiene día real (fechaRealDe la devuelve tal cual) y
+ *   comprobarPorFrente no la pide. planesHechosDe cuenta el reparto (antes solo alias, extra y SHIP: con un reparto, la fecha repartida salía «sin día»).
  */
 const fs = require('fs');
 const path = require('path');
@@ -304,7 +310,8 @@ function comprobarCorridaS1(c, F) {
   // v6.06a: «resumen» opcional (texto de la nota de la semana corrida; si falta, la arma plantillasV6 con los datos) · v6.10: + «extra»
   // v6.10y: + «alias_frente» (alias PROPIO de un frente; vuelve el mecanismo de la v6.10q)
   // v6.11 (mar 24-nov): + «config_anki» (la CONFIGURACIÓN del Anki USMLE que no se hizo y adónde va cada parte; la aplica gen_usmle_guia.js) · v7.00: retirada
-  for (const k of Object.keys(c)) if (![...ks, 'resumen', 'reemplazos', 'notas', 'extra', 'alias_frente', 'sabado_habil'].includes(k)) err.push(`clave no prevista «corrida_s1.${k}»`);
+  // v7.00a (lun 30-nov-2026): + «recortes» (frentes cuyo bloque de una fecha de plan repartida no cabe en el reparto; ver comprobarRecortes)
+  for (const k of Object.keys(c)) if (![...ks, 'resumen', 'reemplazos', 'notas', 'extra', 'alias_frente', 'sabado_habil', 'recortes'].includes(k)) err.push(`clave no prevista «corrida_s1.${k}»`);
   // v6.12 (mar 24-nov, orden de Joseph «comenzamos a partir de mañana… solo corre un día… rellena un día libre»): + «sabado_habil» = sábados que pasan a ser
   //   un DÍA DE ESTUDIO COMPLETO (sin gimnasio ni baile, decisión de Joseph): sus extras pueden ir de 04:15 a 20:30 (VENTANA_SABADO_HABIL)
   if ('sabado_habil' in c) {
@@ -320,6 +327,7 @@ function comprobarCorridaS1(c, F) {
   }
   if ('extra' in c) err.push(...comprobarExtra(c, F));
   if ('alias_frente' in c) err.push(...comprobarAliasFrente(c));
+  if ('recortes' in c) err.push(...comprobarRecortes(c)); // v7.00a
   if (!err.length && F) err.push(...comprobarPorFrente(F)); // v6.11 fase 2: cada fecha de plan, una vez por frente y en orden de día real
   if ('resumen' in c && typeof c.resumen !== 'string') err.push('«corrida_s1.resumen» debe ser texto');
   // v6.07a: «reemplazos» opcional = { fechaPlan: [{ frente?, a, por }] } → textos de la guía de ese día de plan que no valen en el día real
@@ -488,6 +496,37 @@ function comprobarAliasFrente(c) {
   return err;
 }
 /**
+ * v7.00a (lun 30-nov-2026, orden de Joseph «lo del viernes para el sábado y el domingo … no modifiques otras fechas»): `corrida_s1.recortes` =
+ * { fecha de PLAN repartida: { frentes, motivo } } → los frentes cuyo bloque de esa fecha de plan NO cabe en ninguna parte del reparto del fin de semana y
+ * tampoco puede ir después (nada se re-fecha). Esa fila no tiene día real: fechaRealDe la devuelve tal cual (no el sábado o el domingo del reparto) y
+ * comprobarPorFrente no la pide. Validación: la fecha es la `de` de un reparto o de una de sus partes (lo propio del sábado o el domingo que ese día deja
+ * fuera: el SYNAPSE del sáb 5) · frentes de FRENTES_CORRIDA, sin repetir · ningún frente recortado tiene su
+ * bloque PRINCIPAL en una parte de esa fecha (ni, el vibecoding, un SHIP que absorba ese paso) · motivo de texto.
+ */
+function comprobarRecortes(c) {
+  const err = [], x = c.recortes;
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return ['«corrida_s1.recortes» debe ser un objeto { fecha de plan: { frentes, motivo } }'];
+  // la fecha repartida (vie 4) o la de una parte de un día de reparto (el propio sábado o domingo: lo suyo que ese día deja fuera, p. ej. el SYNAPSE del sáb 5)
+  const des = new Set(Object.values(c.reparto || {}).flatMap((r) => [r && r.de, ...((r && r.partes) || []).map((p) => p && p.de)]));
+  for (const [d, v] of Object.entries(x)) {
+    const q = `«corrida_s1.recortes» ${d}`;
+    if (!esISO(d) || !des.has(d)) err.push(`${q}: debe ser la fecha de plan de una parte de un día de corrida_s1.reparto`);
+    if (!v || typeof v !== 'object' || Array.isArray(v)) { err.push(`${q}: { frentes, motivo }`); continue; }
+    for (const k of Object.keys(v)) if (!['frentes', 'motivo'].includes(k)) err.push(`${q}: clave no prevista «${k}»`);
+    if (typeof v.motivo !== 'string' || !v.motivo) err.push(`${q}: motivo (texto)`);
+    if (!Array.isArray(v.frentes) || !v.frentes.length || new Set(v.frentes).size !== v.frentes.length) { err.push(`${q}: frentes = lista no vacía y sin repetir`); continue; }
+    for (const fr of v.frentes) {
+      if (!FRENTES_CORRIDA.includes(fr)) err.push(`${q}: frente «${fr}» no está en FRENTES_CORRIDA`);
+      const pri = PRINCIPAL_POR_FRENTE[fr] || [];
+      for (const [r, rp] of Object.entries(c.reparto || {})) for (const p of rp.partes || []) if (p.de === d && Object.keys(p.bloques || {}).some((id) => pri.includes(id))) err.push(`${q}: ${fr} está recortado y el ${r} lleva su bloque de esa fecha de plan`);
+      if (enShipLista(Object.values(((c.alias_frente || {})[fr] || {}).en_ship || {}).flat()).includes(d)) err.push(`${q}: ${fr} está recortado y un SHIP absorbe ese paso (alias_frente.${fr}.en_ship)`);
+    }
+  }
+  return err;
+}
+/** v7.00a · ¿está recortada la fila de `frente` con fecha de plan `plan` (corrida_s1.recortes)? */
+const recortadaDe = (plan, F, frente) => !!(frente && F.corrida_s1 && F.corrida_s1.recortes && F.corrida_s1.recortes[plan] && (F.corrida_s1.recortes[plan].frentes || []).includes(frente));
+/**
  * v6.10d (mié 18-nov-2026): días SIN SESIÓN cuyo PLAN se pierde, para los GENERADORES (trabajan con fechas de PLAN): corrida_s1.sin_sesion menos
  * las fechas de plan que un alias o un reparto hace otro día real. Con la v6.10d el mié 18-nov es sin sesión para la app (día real) pero su plan
  * se hace el jue 19 (alias) → no es un día perdido del plan: los generadores no lo tratan como SKIP ni como descanso (si no, todo correría dos días).
@@ -528,6 +567,13 @@ function planesHechosDe(F, frente) {
   if (af) for (const [r, v] of Object.entries(af.en_ship || {})) for (const de of enShipLista(v)) put(de, r, true);
   for (const d of Object.keys(c.extra || {})) for (const x of extraListaDe(d, F)) if (x.frente === frente) put(x.plan, d, x.plan !== d);
   for (const [p, x] of Object.entries(FILAS_FUERA_CORRIDA[frente] || {})) put(p, x.real, true);
+  // v7.00a (lun 30-nov-2026): el REPARTO del fin de semana hace la fecha de plan repartida de los frentes con un bloque suyo en una parte de otro día; una vez por
+  //   frente, en su día real (fechaRealDe: el del bloque PRINCIPAL si lo hay; el ENCAPS del vie 4 va el sáb 5 —mini-sim y 18:00— y el dom 6 —la mañana—)
+  const ids = BLOQUES_POR_FRENTE[frente] || [];
+  for (const [r, x] of Object.entries(c.reparto || {})) for (const p of x.partes || []) {
+    if (p.de === r || !Object.keys(p.bloques || {}).some((id) => ids.includes(id))) continue;
+    if (fechaRealDe(p.de, F, frente) === r && !(out.get(p.de) || []).some((y) => y.real === r)) put(p.de, r, true);
+  }
   return out;
 }
 /**
@@ -542,7 +588,8 @@ function planesSinDia(F = fechasPorDefecto(), frente) {
   if (!vals.length) return [];
   const hechas = planesHechosDe(F, frente), skip = new Set(F.skip || []), fer = new Set(F.feriados || []);
   const out = [];
-  for (let d = vals[0]; d <= keys[keys.length - 1]; d = add(d, 1)) if (wd(d) >= 1 && wd(d) <= 5 && !skip.has(d) && !fer.has(d) && !hechas.has(d)) out.push(d);
+  // v7.00a: sin las filas RECORTADAS de ese frente (corrida_s1.recortes): no se quedan «por fijar», no tienen día
+  for (let d = vals[0]; d <= keys[keys.length - 1]; d = add(d, 1)) if (wd(d) >= 1 && wd(d) <= 5 && !skip.has(d) && !fer.has(d) && !hechas.has(d) && !recortadaDe(d, F, frente)) out.push(d);
   return out;
 }
 /** v6.11 fase 2 · comprobación por FRENTE (FRENTES_CORRIDA): con el alias global, el alias_frente, el SHIP, los días extra y FILAS_FUERA_CORRIDA, (1) ninguna fecha
@@ -568,6 +615,8 @@ function ordenRealDe(plan, F = fechasPorDefecto(), frente) {
   else {
     for (const [r, de] of Object.entries(al)) if (de === plan) return r;
     for (const s of (F.corrida_s1 || {}).sabado_habil || []) if (planSabadoHabilDe(s, F) === plan) return s; // v6.12: el plan que hace un sábado hábil
+    // v7.00a: + la fecha de plan REPARTIDA (corrida_s1.reparto: el vie 4-dic → sáb 5), como el ordenRealDe del .ts (que usa fechaRealDe)
+    const r = fechaRealDe(plan, F); if (r !== plan) return r;
   }
   if (planesSinDia(F, frente).includes(plan)) { const ks = Object.keys(al).sort(); return ks[ks.length - 1] + '~'; }
   return plan;
@@ -657,6 +706,8 @@ const fechaRealDe = (plan, F = fechasPorDefecto(), frente) => {
   for (const [r, de] of Object.entries(c.alias)) if (de === plan) return r;
   // v6.12: el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic)
   for (const s of c.sabado_habil || []) if (planSabadoHabilDe(s, F) === plan) return s;
+  // v7.00a: la fila RECORTADA de ese frente (corrida_s1.recortes: MIR, AURUM, Derma, LIVIANO y SYNAPSE del vie 4-dic) no tiene día real: la propia fecha de plan
+  if (recortadaDe(plan, F, frente)) return plan;
   const ids = frente ? (BLOQUES_POR_FRENTE[frente] || []) : null;
   // v6.07a: primero la parte que lleva el bloque PRINCIPAL del frente (vie 13 ENCAPS → el dom 15 de la sesión de las 16:15, no el sáb 14 de la mañana)
   const pri = frente ? (PRINCIPAL_POR_FRENTE[frente] || []) : [];
@@ -979,6 +1030,8 @@ export interface FechasV6 {
     alias_frente?: Record<string, { decidido: string; motivo: string; alias: Record<string, string>; en_ship?: Record<string, string | string[]>; sin_sesion?: string[] }>;
     /** v6.12 (mar 24-nov): sábados que pasan a ser un día de estudio completo (sin gimnasio ni baile): sus extras, de 04:15 a 20:30 */
     sabado_habil?: string[];
+    /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
+    recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
 }
 export const FECHAS_V6: FechasV6 = ${JSON.stringify(F, null, 2)};
@@ -1320,6 +1373,8 @@ export function fechaRealDe(plan: string, frente?: string): string {
   for (const [r, de] of Object.entries(c.alias)) if (de === plan) return r;
   // v6.12: el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic)
   for (const s of c.sabado_habil ?? []) if (planSabadoHabilDe(s) === plan) return s;
+  // v7.00a: la fila RECORTADA de ese frente (corrida_s1.recortes) no tiene día real: la propia fecha de plan (no el sábado o el domingo del reparto)
+  if (frente && (c.recortes?.[plan]?.frentes ?? []).includes(frente)) return plan;
   const ids = frente ? (BLOQUES_POR_FRENTE[frente] ?? []) : null;
   // v6.07a: primero la parte que lleva el bloque PRINCIPAL del frente (vie 13 ENCAPS → el dom 15 de la sesión de las 16:15, no el sáb 14 de la mañana)
   const pri = frente ? (PRINCIPAL_POR_FRENTE[frente] ?? []) : [];
@@ -1529,6 +1584,8 @@ module.exports = {
   planesSinDia, ordenRealDe,
   // v6.11 fase 2: por frente
   FRENTES_CORRIDA, FILAS_FUERA_CORRIDA, planesHechosDe, comprobarPorFrente,
+  // v7.00a: filas recortadas del reparto del fin de semana (corrida_s1.recortes)
+  comprobarRecortes, recortadaDe,
 };
 
 if (require.main === module) main();

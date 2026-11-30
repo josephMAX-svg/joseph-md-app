@@ -183,7 +183,11 @@ const _A1 = (F6.corrida_s1 && F6.corrida_s1.alias) || {};
 // v6.12 (mar 24-nov-2026): el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic, día
 //   de estudio completo) → su día real es ese sábado (gen_fechas_v6.planSabadoHabilDe): su mañana va ahí, 07:15-12:00, como un L-V
 const PLAN_SAB_HABIL = new Map(((F6.corrida_s1 && F6.corrida_s1.sabado_habil) || []).map((s) => [require('./gen_fechas_v6').planSabadoHabilDe(s, F6), s]).filter(([p]) => p));
-const realDe = (f) => { for (const [r, de] of Object.entries(_A1)) if (de === f) return r; return PLAN_SAB_HABIL.get(f) || f; };
+// v7.00a (lun 30-nov-2026): + la fecha de plan REPARTIDA en un fin de semana (corrida_s1.reparto: el plan del vie 4-dic va el sáb 5 —mini-sim 04:45 y sus
+//   18:00 a las 07:15— y el dom 6 —la mañana 5/21, 07:15-12:00—) → su día real es el de gen_fechas_v6.fechaRealDe del frente encaps (el del bloque de las 16:15:
+//   sáb 5): lo que sus 18:00 mandan «al domingo» (cifras y flashcards → dom 6) sigue siendo posterior a ese día real
+const REPARTIDAS = new Set(Object.values((F6.corrida_s1 && F6.corrida_s1.reparto) || {}).map((x) => x && x.de).filter(Boolean));
+const realDe = (f) => { for (const [r, de] of Object.entries(_A1)) if (de === f) return r; return PLAN_SAB_HABIL.get(f) || (REPARTIDAS.has(f) ? require('./gen_fechas_v6').fechaRealDe(f, F6, 'encaps') : f); };
 const durTxt = (m) => (m < 60 ? `${m}′` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}′`);
 const vel = (v) => String(v).replace('.', ',') + '×';
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -285,7 +289,8 @@ for (const [f, motivo] of EXTRA) {
 //   jue 31): su mañana va a un día extra posterior (mar 5-ene) y su 16:15 al sábado a hora fija (corrida_s1.extra { hora, plan })
 const _AV = new Set(Object.values((F6.corrida_s1 && F6.corrida_s1.alias) || {}));
 // v6.12: salvo el plan que hace un SÁBADO HÁBIL (PLAN_SAB_HABIL: el lun 21-dic, el sáb 26-dic): su mañana se espera en su fecha de plan, como un día más de F1
-const SIN_DIA_REAL = new Set(Object.keys((F6.corrida_s1 && F6.corrida_s1.alias) || {}).filter((r) => !_AV.has(r) && !PLAN_SAB_HABIL.has(r)));
+// v7.00a: ni la fecha de plan REPARTIDA en el fin de semana (corrida_s1.reparto: el vie 4-dic, cuya mañana va el dom 6): su mañana se espera en su fecha de plan
+const SIN_DIA_REAL = new Set(Object.keys((F6.corrida_s1 && F6.corrida_s1.alias) || {}).filter((r) => !_AV.has(r) && !PLAN_SAB_HABIL.has(r) && !REPARTIDAS.has(r)));
 // v6.11 fase 2 (lun 23-nov): igual en F1: un hábil de F1 cuyo PLAN no tiene día real en el alias GLOBAL (el mié 30-dic: el alias global llega al plan del mar 29)
 //   no espera mañana en su fecha: su mañana (19/21, el simulacro de cierre) va a un día extra (mar 5-ene) y su 16:15, al sábado a hora fija (corrida_s1.extra)
 for (const d of [...ESPERADAS]) if (d >= F6.f1.inicio && d <= F6.f1.fin && SIN_DIA_REAL.has(d) && !EXTRA.has(d)) ESPERADAS.splice(ESPERADAS.indexOf(d), 1);

@@ -9,6 +9,7 @@
 >   - Anki USMLE ≤10′ a las 05:00 (el lun 30, el preset «APEX USMLE»).
 >   - **Examen provisional lun 20-dic-2027** (plan B 27-dic). Tramo 2 desde cero, NBME 25 → 33.
 > - **Frentes de tarde** (vibecoding, SYNAPSE, Business, Derma, AURUM, MIR, LIVIANO): D1 = lun 30-nov. **Research EN SUSPENSO** (hueco libre).
+> - **v7.00a (lun 30-nov-2026, orden de Joseph «hoy no avanzamos; corre nada más esta semana»):** semana corrida por ALIAS en `corrida_s1` (nada se re-fecha; Supabase, runners y guías siguen con su fecha de plan). Lun 30 sin sesión · mar 1 → vie 4 = plan del hábil anterior · el plan del vie 4, repartido el sáb 5 (04:45 mini-sim 1/3 · 07:15 sus 18:00 · 08:00 Business D5) y el dom 6 (05:00 Anki · 07:15-12:00 mañana ENCAPS 5/21; la recuperación fija pasa a 12:45; su paso de vibecoding, dentro del SHIP: `alias_frente.vibecoding.en_ship`). Recortados (clave nueva `corrida_s1.recortes`): MIR D5, AURUM D5, Derma d3, LIVIANO D5 y SYNAPSE del vie 4 + el SYNAPSE del sáb 5. Desde el lun 7-dic, todo igual.
 > - **Detalle:**
 >   - Fechas: `DATA/_scripts/_fechas_v6.json` (v7.00) → `gen_fechas_v6.js` → `src/lib/fechasV6.ts`.
 >   - ENCAPS: `DATA/ENCAPS/PLAN_PRIMER_PUESTO_2027-I.md`.
