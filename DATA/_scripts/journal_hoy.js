@@ -179,7 +179,10 @@ if (!fs.existsSync(file)) {
   L.push(`# ${SEM} · ${fmt(LUNES)} → ${fmt(DOMINGO)} ${LUNES.slice(0, 4)}${STEP1_TXT}`);
   L.push('');
   if (proySemana) {
-    L.push(`**Proyecto de la semana**: S${proySemana.s} · ${proySemana.nombre}${proySemana.tipo ? ` (taper · ${proySemana.tipo})` : ''} · ${_REAL(proySemana.ini) !== proySemana.ini || [0, 6].includes(dow(_REAL(proySemana.ini))) ? 'días' : 'L-V'} ${fmt(_REAL(proySemana.ini))} → ${fmt(_REAL(proySemana.fin))}${proySemana.tipo ? '' : ` · SHIP ${fmt(_REAL(proySemana.ship))} (PC del domingo, flexible) → \`node DATA/_scripts/verify_vibecoding.js ${proySemana.s}\``}`);
+    // v7.00a (lun 30-nov-2026, chat de plan): el SHIP de un domingo A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[día real].ship_hora: dom 6-dic 14:45-16:45, por la
+    //   semana corrida) lo dice con su hora; los demás, «flexible» como siempre (misma fuente que la app: shipHoraDe)
+    const _shipH = !proySemana.tipo && _V6.shipHoraDe ? _V6.shipHoraDe(_REAL(proySemana.ship), _F6) : null;
+    L.push(`**Proyecto de la semana**: S${proySemana.s} · ${proySemana.nombre}${proySemana.tipo ? ` (taper · ${proySemana.tipo})` : ''} · ${_REAL(proySemana.ini) !== proySemana.ini || [0, 6].includes(dow(_REAL(proySemana.ini))) ? 'días' : 'L-V'} ${fmt(_REAL(proySemana.ini))} → ${fmt(_REAL(proySemana.fin))}${proySemana.tipo ? '' : ` · SHIP ${fmt(_REAL(proySemana.ship))} (PC del domingo, ${_shipH ? `${_shipH.ini}-${_shipH.fin}, a hora fija` : 'flexible'}) → \`node DATA/_scripts/verify_vibecoding.js ${proySemana.s}\``}`);
     if (proySemana.aceptacion.length) { L.push(''); L.push('Criterios de aceptación (definition of done):'); for (const a of proySemana.aceptacion) L.push(`- [ ] ${a}`); }
   } else {
     L.push('**Proyecto de la semana**: fuera del plan del vibecoding (src/lib/vibecodingPlan.ts) — semana libre o pre-D1.');

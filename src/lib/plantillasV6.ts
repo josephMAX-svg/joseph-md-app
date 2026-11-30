@@ -151,7 +151,7 @@
  *  Fines de semana de F1: sin el Anki USMLE del sábado a las 21:30 (regla de 0 pantallas desde las 20:30; el Anki del Step es de L-V); el del domingo, opcional.
  *  Se quitan las ramas con fechas de las capas viejas (CONFIGURACIÓN del 18/19-nov y config_anki; el 31-dic «que recupera un día perdido»).
  */
-import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
+import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
 import { fechasRealesEnTexto, relativosReales } from './corridaTexto'; // v6.10d: títulos, notas y nombres de bloque con fechas de PLAN → su día real (como las guías)
 import { FRANJAS_F4, FRANJA_F3_REENTRADA, estadoUSMLE, esHito, esFilaT2, DIAS_TODOS } from './usmleStep1Daily'; // v6.09b: sin diaPorD (el domingo de llegada ya no lleva Anki) · v6.10b: + DIAS_TODOS (nombres de los bloques de Step del nivel 0-1)
@@ -390,7 +390,13 @@ function bloqueBiz(iso: string): BloqueV6 | null {
 function bloquePCDomingo(iso: string): BloqueV6 | null {
   const g = guiaShipDe(iso);
   if (!g) return null;
-  return bloque('pc', null, null, `IA · ${g.titulo.replace(/ · domingo, sin hora fija$/, '')} (PC del domingo)`, 'vibecoding', 'vibecoding', undefined, g.totalMin, `flexible · ${fmtH(g.totalMin)}`);
+  // v7.00a (lun 30-nov-2026): el sufijo del título de la guía, «sin hora fija» o, el domingo a hora fija, «14:45-16:45, a hora fija», fuera del nombre del bloque
+  const nombre = `IA · ${g.titulo.replace(/ · domingo(?:, sin hora fija| \d{2}:\d{2}-\d{2}:\d{2}, a hora fija)$/, '')} (PC del domingo)`;
+  // v7.00a: el domingo cuyo SHIP va A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[iso].ship_hora: dom 6-dic 14:45-16:45) → bloque CON HORA (antes
+  //   «flexible · 2 h»; el Home pintaba «flexible» y la guía, su franja de ejemplo); los demás domingos, flexible como siempre
+  const fija = shipHoraDe(iso);
+  if (fija) return bloque('pc', fija.ini, fija.fin, nombre, 'vibecoding', 'vibecoding');
+  return bloque('pc', null, null, nombre, 'vibecoding', 'vibecoding', undefined, g.totalMin, `flexible · ${fmtH(g.totalMin)}`);
 }
 /** «2 h» · «30′» · «4 h» (hora de los bloques flexibles) */
 const fmtH = (m: number): string => (m % 60 === 0 ? `${m / 60} h` : m > 60 ? `${Math.floor(m / 60)} h ${m % 60}′` : `${m}′`);

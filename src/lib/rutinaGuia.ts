@@ -11,7 +11,7 @@
  *   17:15 LIVIANO (L-V)               guiaLivianoDe       · 45′ = 25′ estudio (sección + palabras) + 20′ aplicación · viernes = caso
  *   sáb 14:00 REVISIÓN SEMANAL        guiaRevisionDe      · 30′ con el fichero S<NN>_<sábado>.md (v6.07: 14:00 en F1 y la transición; 07:15 en el resto)
  *   sáb 13:30 SYNAPSE A/B/C           guiaSynapseDe       · 30′ (v6.07; en F2/F3 a las 15:00) — hasta v6.06 iba dentro del PC del sábado 15:00
- *   dom SHIP del vibecoding (PC)      guiaShipDe          · 120′ flexible, sin hora fija (v6.07; hasta v6.06 sáb 15:00 con el SYNAPSE A/B/C)
+ *   dom SHIP del vibecoding (PC)      guiaShipDe          · 120′ flexible, sin hora fija (v6.07; hasta v6.06 sáb 15:00 con el SYNAPSE A/B/C) · v7.00a: a hora fija el domingo con corrida_s1.reparto.ship_hora (dom 6-dic 14:45-16:45)
  *   dom FEYNMAN (opcional)            guiaFeynmanDe       · 10′ flexible
  * Hecho A MANO (no es un .ts generado): REGLAS para todos los días de cada plan (lee las filas de los .ts generados, que NO cambian) +
  * CURADURÍA de la semana 1 (v6.02: lun 19 → dom 25-oct-2026; v6.05: lun 26-oct → dom 1-nov; v6.06: lun 2 → dom 8-nov; desde v6.03 la curaduría va por PASO / PIEZA / FILA del plan y no por fecha, así
@@ -135,7 +135,7 @@ import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
 import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
 import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS } from './encapsGuia'; // v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
-import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, ordenRealDe, esSabadoHabil, usmleMantDe, USMLE_MANT_SESIONES } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
+import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, usmleMantDe, USMLE_MANT_SESIONES } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
 
 // ─────────────────────────────────────────── utilidades ───────────────────────────────────────────
 const PPM_EN = 100;                       // palabras/min leyendo en inglés (nivel de arranque)
@@ -365,6 +365,12 @@ const JOURNAL_CMD_ABS = 'node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js 
  *  paso 1», el del SHIP) salen de VIBE_DIAS / VIBE_PROYECTOS, así siguen al plan si vuelve a correr. Mismo contenido, mismos minutos.
  *  v6.05 (24-oct-2026): D1 = lun 26-oct → S1 = lun 26 → vie 30-oct entera en la semana del D1 y SHIP el sáb 31-oct (sin sábado de avance).
  *  v6.06 (31-oct-2026): D1 = lun 2-nov → S1 = lun 2 → vie 6-nov y SHIP el sáb 7-nov (igual que v6.05, una semana después). */
+/** v7.00a (lun 30-nov-2026, chat de plan): franja FIJA del SHIP del domingo de PLAN `dom` cuando una semana corrida lo pone a hora fija (_fechas_v6.json ›
+ *  corrida_s1.reparto[día real].ship_hora; dom 6-dic 14:45-16:45: la mañana es la ENCAPS 5/21 del vie 4 y a las 14:15 hay un compromiso) o null (el SHIP de
+ *  siempre, flexible y sin hora). Una sola fuente para la guía del SHIP (franja, título, aviso), el Feynman, el bloque PC (plantillasV6) y los textos que lo nombran. */
+function shipFijaDe(dom: string): { ini: string; fin: string } | null { return dom ? shipHoraDe(fechaRealDe(dom, 'vibecoding')) : null; }
+/** v7.00a: «flexible» o, ese domingo, «14:45-16:45, a hora fija» (lo que va entre paréntesis detrás de «SHIP S<n> del dom …») */
+function shipModoTxt(dom: string): string { const h = shipFijaDe(dom); return h ? `${h.ini}-${h.fin}, a hora fija` : 'flexible'; }
 function vibeS1(k: number): GuiaPaso[] | undefined {
   const dia = (kk: number): string => { const x = VIBE_DIAS.find((y) => y.semana === 1 && y.k === kk); return x ? fCorta(x.fecha) : `paso ${kk}`; };
   // v6.10y · v6.11 (lun 23-nov): el día REAL de la CONFIGURACIÓN del Anki USMLE (la fila del 1.er día de F1: plan del mié 18 = mar 24 real) escrito como la fecha
@@ -435,7 +441,7 @@ function vibeS1(k: number): GuiaPaso[] | undefined {
       //   «git commit -- …» («<lo añadido>» tecleado tal cual falla: «<» es un operador en PowerShell y una redirección en cmd)
       P(10, 'Commit [S1] en joseph-md-app', '`pushd D:\\joseph-md-app` → `git add DATA/USMLE/_apex_e2e_prueba.json` (+ la nota del redeploy si la escribiste) → `git commit -m "[S1] APEX end-to-end: redeploy de 2 nodos + evidencia" -- DATA/USMLE/_apex_e2e_prueba.json` (+ la ruta de la nota, si la añadiste: con el «--» el commit lleva solo lo tuyo). D:\\agente_estudio NO es repo git (init local = decisión tuya).'),
       P(10, 'node DATA/_scripts/verify_vibecoding.js 1', `Desde D:\\joseph-md-app. Esperado hoy: 3/4 (el 4.º es MANUAL: se acepta en ${ship} con --ok-manual 4 tras mirarlo). Anota en el journal qué criterio falla.`),
-      P(15, 'Cerrar lo que el verify marque en rojo (no manual)', `Lo que no cierre → ${ship.replace(/^el /, '')} (flexible; nunca a S2) · Test rojo → mira el nombre del caso; sin commit → repite el commit con [S1]; sin fichero → paso 4 (${dia(4)}).`), // v6.09b lote 1-quater (QS · c de R2): el destino, al principio del «cómo» (antes en el carácter 148: el Calendar lo cortaba)
+      P(15, 'Cerrar lo que el verify marque en rojo (no manual)', `Lo que no cierre → ${ship.replace(/^el /, '')} (${p1 ? shipModoTxt(p1.ship) : 'flexible'}; nunca a S2) · Test rojo → mira el nombre del caso; sin commit → repite el commit con [S1]; sin fichero → paso 4 (${dia(4)}).`), // v6.09b lote 1-quater (QS · c de R2): el destino, al principio del «cómo» (antes en el carácter 148: el Calendar lo cortaba)
     ];
     default: return undefined;
   }
@@ -445,7 +451,8 @@ function vibeS1(k: number): GuiaPaso[] | undefined {
  *  estos proyectos piden YA está construido (anki_telemetria.js v2, el KPI de la 1.ª review en CockpitStatusBar, plan_checks APLICADA el 12-sep-2026,
  *  studyProgressSync.ts y el panel «Exportar / Importar progreso»), así que cada paso de 35′ se parte en PREDICE (lo escribes antes) · CORRE (comando
  *  exacto) · INVESTIGA (Claude Code te explica la línea; no se hace commit de lo que no sabes explicar —Willison—). Mismos 35′ por paso y mismas fechas;
- *  el paso 4 termina con un sub-paso de 10′ que se salta si el plan B del SHIP del domingo manda aquí el verify (CONSTRUIR = 25′). */
+ *  el paso 4 termina con un sub-paso de 10′ que se salta si el plan B del SHIP del domingo manda aquí el verify (CONSTRUIR = 25′).
+ *  v7.00a: si ese SHIP absorbió un paso (en_ship: dom 6-dic), el plan B manda el commit + verify (20′) → CONSTRUIR = 15′ (guiaVibeDe › saltaPB / recortePB). */
 function vibeDiaTxt(s: number, kk: number): string { const x = VIBE_DIAS.find((y) => y.semana === s && y.k === kk); return x ? fCorta(x.fecha) : `paso ${kk}`; }
 /** v6.10 · BASE CERO: línea de FASE del vibecoding (vibecodingPlan › VIBE_FASES_BC) al final del aviso, solo en F1 (hasta el 3-ene; 2027 conserva su texto
  *  y la fase vive en VIBE_FASES_BC): el 1.er día de la fase dice qué cambia; los demás, la fase y su gate (el SHIP del último proyecto con verify 4/4). */
@@ -494,7 +501,7 @@ function vibeS2(k: number): GuiaPaso[] | undefined {
     case 5: return [
       P(10, 'Commit [S2]: predice qué saldrá en `git status` y añade SOLO lo de S2', '`pushd D:\\joseph-md-app` → `git status` (¿coincide con tu predicción?) → `git add DATA/USMLE/_anki_telemetria.json` (+ lo que tocaste de S2; nunca `git add .`: el repo es público) → `git commit -m "[S2] telemetría Anki v2 + KPI 1.ª review" -- <lo añadido>` (con «-- <lo añadido>» el commit lleva solo lo tuyo).'),
       P(10, '`node DATA/_scripts/verify_vibecoding.js 2` → x/4', `${ship}: ahí se acepta el 3.º, que es MANUAL (ver el instrumento ANKI con la hora), con --ok-manual 3. Desde D:\\joseph-md-app; anota qué criterio falla.`),
-      P(15, 'Cerrar lo rojo + enlazar la regla «Anki finde = due × 20 s» (DATA/SYNC_ANKI_OBSIDIAN_APP.md)', `Lo que no cierre → ${ship} (flexible; nunca a S3) · <5 entradas en el JSON → la tarea las irá sumando cada noche (es normal) · sin tarea → paso 3 (${vibeDiaTxt(2, 3)}).`),
+      P(15, 'Cerrar lo rojo + enlazar la regla «Anki finde = due × 20 s» (DATA/SYNC_ANKI_OBSIDIAN_APP.md)', `Lo que no cierre → ${ship} (${p ? shipModoTxt(p.ship) : 'flexible'}; nunca a S3) · <5 entradas en el JSON → la tarea las irá sumando cada noche (es normal) · sin tarea → paso 3 (${vibeDiaTxt(2, 3)}).`),
     ];
     default: return undefined;
   }
@@ -521,12 +528,12 @@ function vibeS3(k: number): GuiaPaso[] | undefined {
     case 4: return [
       P(10, 'PREDICE + localiza el panel «Exportar / Importar progreso» del Home (CockpitStatusBar)', 'Ya existe (exportProgresoJSON). Escribe qué crees que copiará al portapapeles (los ✓ de los 10 planes + jmd-modo-log).'),
       P(15, 'CORRE: Exportar en el navegador 1 → Importar en el 2 → mismos % en 1 plan', 'Pega el JSON en el campo del panel si el navegador no deja leer el portapapeles. Anota los 2 % en el journal.'),
-      P(10, 'CORRE: `node DATA/_scripts/gen_revision_semanal.js --dry-run` → métricas 6, 7 y 9', `Lo que salga «sin dato» → ${ship} (flexible). ¿Leen de plan_checks? Anota cuáles sí y cuáles no.`),
+      P(10, 'CORRE: `node DATA/_scripts/gen_revision_semanal.js --dry-run` → métricas 6, 7 y 9', `Lo que salga «sin dato» → ${ship} (${p ? shipModoTxt(p.ship) : 'flexible'}). ¿Leen de plan_checks? Anota cuáles sí y cuáles no.`),
     ];
     case 5: return [
       P(10, 'Commit [S3]: predice `git status` y añade SOLO lo de S3', '`pushd D:\\joseph-md-app` → `git status` → `git add` de lo que tocaste en S3 (nunca `git add .`) → `git commit -m "[S3] espejo plan_checks verificado + export/import" -- <lo añadido>` (con «-- <lo añadido>» el commit lleva solo lo tuyo). Si no tocaste código, el commit lleva la nota de la verificación (DATA/SYNAPSE).'),
       P(10, '`node DATA/_scripts/verify_vibecoding.js 3` → x/4', `${ship}: ahí se aceptan el 2.º y el 3.º, MANUALES (los viste el ${vibeDiaTxt(3, 2)} y el ${vibeDiaTxt(3, 4)}), con --ok-manual 2,3. Desde D:\\joseph-md-app.`),
-      P(15, 'Cerrar lo rojo (no manual)', `Lo que no cierre → ${ship} (flexible; nunca a S4) · <5 filas en plan_checks → marca en la app los días que hiciste · sin commit → repite con [S3].`),
+      P(15, 'Cerrar lo rojo (no manual)', `Lo que no cierre → ${ship} (${p ? shipModoTxt(p.ship) : 'flexible'}; nunca a S4) · <5 filas en plan_checks → marca en la app los días que hiciste · sin commit → repite con [S3].`),
     ];
     default: return undefined;
   }
@@ -571,7 +578,7 @@ function vibeComoTipoDe(dia: DiaVibe, p: VibeProyecto | undefined, iso: string):
   const cuerpo = (t?.sensores.length ? base.replace('node DATA/_scripts/verify_vibecoding.js <n> (+ --ok-manual <i> si ya viste el criterio manual)', 'node DATA/_scripts/verify_vibecoding.js --sensores') : base)
     .replace(' (+ --ok-manual <i> si ya viste el criterio manual)', okManual).replace(/<n>/g, nS);
   if (!p || !textosQSDe(iso)) return cuerpo;
-  return `Lo que falle → SHIP S${p.s} del ${fCorta(p.ship)} (flexible). ${cuerpo.replace(' Lo que falle va al SHIP del domingo.', '')}`;
+  return `Lo que falle → SHIP S${p.s} del ${fCorta(p.ship)} (${shipModoTxt(p.ship)}). ${cuerpo.replace(' Lo que falle va al SHIP del domingo.', '')}`; // v7.00a: + «a hora fija» (shipModoTxt)
 }
 /** v6.10l (rev. c15, cambios #14): el aviso de una semana con flag deload sale de los minutos REALES de sus días (VIBE_DIAS): S7 = «carga al 50 % (2 días
  *  de 45′ + 3 de 15′)» · S13-S16 (taper, todos de 15′) = «Mantenimiento: 15′/día» · S17-S20 (todos de 5′) = «Deload total: journal 5′». Antes el texto de
@@ -592,22 +599,25 @@ function vibeDeloadTxt(semana: number): string {
  *  proyecto (`git add <ficheros>` + `git commit -m … -- <ficheros>`: con las rutas, el commit deja fuera lo que otro chat tenga en el índice —remate de la
  *  revisión «verdad» #5—; a medias, «WIP» en el mensaje) y nunca `git add .` ni `git stash`. `conSubpasos` = el día trae los sub-pasos
  *  de vibeS1/S2/S3 (S2 y S3 solo en F1). */
-function vibeCierre45(dia: DiaVibe, p: VibeProyecto | undefined, fxV: boolean, conSubpasos: boolean): { que: string; como: string; hecho: string } {
+// v7.00a (lun 30-nov-2026): `commitPB` = el commit de OTRO proyecto que el plan B de un SHIP que absorbió su último paso manda a este día («el commit [S1] si el
+//   dom 6-dic no hubo PC»; guiaVibeDe) → los cierres sin commit (1) y (2) lo dejan hacer («salvo …»); sin él, el texto de siempre
+function vibeCierre45(dia: DiaVibe, p: VibeProyecto | undefined, fxV: boolean, conSubpasos: boolean, commitPB = ''): { que: string; como: string; hecho: string } {
   const sN = `S${p ? p.s : dia.semana}`;
+  const salvo = commitPB ? `, salvo ${commitPB}` : '';
   const fin = fxV ? 'El bloque termina a las 05:00, con la rutina (hoy el Anki es a las 21:30).' : '05:00 = Anki sin excepción.';
   const jSin = 'Journal: qué construí · qué aprendí · % del código que entiendo · bloqueo.';
   const jCon = 'Journal: qué construí · commit/URL · qué aprendí · % del código que entiendo · bloqueo.';
   // (1) v6.10e (revisión del 18-nov · dias-1920-13): en S1 no hay nada que commitear ni guardar con stash (el trabajo es en n8n; D:\\agente_estudio no es repo
   //   git y un `git stash` en joseph-md-app se llevaría los cambios de otros chats): como el kit v3, nota de estado en el journal; el commit [S1] es el del paso 5
   if (dia.semana === 1 && dia.k < 5) return {
-    que: 'CIERRE · 04:55 nota de estado + journal (S1: sin commit ni stash)',
-    como: `A las 04:55 paras: SIN \`git commit\` ni \`git stash\` (D:\\agente_estudio no es repo git y en joseph-md-app hay cambios de otros chats; el commit [S1] es el del paso 5): deja en el journal dónde quedaste (paso, nodo, ejecución). ${jSin} ${fin}`,
-    hecho: 'paso del día hecho + nota de estado a las 04:55 (S1: sin commit ni stash) + entrada del journal',
+    que: `CIERRE · 04:55 nota de estado + journal (S1: sin commit ni stash${salvo})`,
+    como: `A las 04:55 paras: SIN \`git commit\`${commitPB ? ` (salvo ${commitPB})` : ''} ni \`git stash\` (D:\\agente_estudio no es repo git y en joseph-md-app hay cambios de otros chats; el commit [S1] es el del paso 5): deja en el journal dónde quedaste (paso, nodo, ejecución). ${jSin} ${fin}`,
+    hecho: `paso del día hecho + nota de estado a las 04:55 (S1: sin commit ni stash${salvo}) + entrada del journal`,
   };
   if (conSubpasos && ((dia.semana === 2 && dia.k < 5) || (dia.semana === 3 && [1, 2, 4].includes(dia.k)))) return {
-    que: 'CIERRE · 04:55 nota de estado + journal (hoy sin cambios de código: ni commit ni stash)',
-    como: `A las 04:55 paras: hoy no se cambia código, así que ni \`git commit\` ni \`git stash\` (en joseph-md-app hay cambios de otros chats y un \`git stash\` se los llevaría): deja en el journal dónde quedaste. ${jSin} ${fin}`,
-    hecho: 'paso del día hecho + nota de estado a las 04:55 (hoy sin cambios de código: ni commit ni stash) + entrada del journal',
+    que: `CIERRE · 04:55 nota de estado + journal (hoy sin cambios de código: ni commit ni stash${salvo})`,
+    como: `A las 04:55 paras: hoy no se cambia código, así que ni \`git commit\`${commitPB ? ` (salvo ${commitPB})` : ''} ni \`git stash\` (en joseph-md-app hay cambios de otros chats y un \`git stash\` se los llevaría): deja en el journal dónde quedaste. ${jSin} ${fin}`,
+    hecho: `paso del día hecho + nota de estado a las 04:55 (hoy sin cambios de código: ni commit ni stash${salvo}) + entrada del journal`,
   };
   if (dia.tipo === 'ship-prep') return {
     que: `CIERRE · 04:55 journal (el commit [${sN}] es el de hoy, selectivo; nunca git stash)`,
@@ -640,6 +650,7 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
   const objetivo = P(dia.min >= 45 ? 5 : dia.min >= 15 ? 2 : 1, `OBJETIVO del día (${VIBE_TIPO_LABEL[dia.tipo]})`,
     `\`${dia.semana === 1 || textosQSDe(iso) ? JOURNAL_CMD_ABS : JOURNAL_CMD}\` (crea ${vibeJournalPath(iso)} con la sección de hoy si no existe y la abre) → escribe en 1 línea el objetivo = el paso de hoy.`, journal);
   let pasos: GuiaPaso[];
+  let commitPBv = ''; // v7.00a: la excepción del CIERRE («salvo el commit [S1] si el dom 6-dic no hubo PC»), también en el «Hecho»
   if (dia.min >= 45) {
     // v6.03: por PASO de S1, no por fecha · v6.10 · BASE CERO: + S2 y S3 (fase 1 «guiado», PRIMM predice → corre → investiga), solo en F1
     const cur = dia.semana === 1 ? vibeS1(dia.k) : dia.semana === 2 && textosQSDe(iso) ? vibeS2(dia.k) : dia.semana === 3 && textosQSDe(iso) ? vibeS3(dia.k) : undefined;
@@ -648,10 +659,40 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
     //   transición) manda el verify al lun 4-ene, que ya es F2 → antes ese lunes no lo decía
     const domPB = [addDias(iso, -1), addDias(iso, -2)].find((x) => textosQSDe(x) && shipPBDestDe(x) === iso);
     const pPB = domPB ? (vibePCDomingo(domPB).at(-1)?.proyecto ?? null) : null;
-    const pbTxt = domPB && pPB ? `Si el ${fCorta(domPB)} no hubo PC: primero el verify (10′) y lo rojo de S${pPB.s} (node DATA/_scripts/verify_vibecoding.js ${pPB.s}); hoy CONSTRUIR = 25′. ` : '';
+    // v7.00a (lun 30-nov-2026): si el SHIP de ese domingo ABSORBE pasos (corrida_s1.alias_frente.vibecoding.en_ship: dom 6-dic = el paso 5/5 de S1), su plan B
+    //   (guiaShipDe: «Sin PC el domingo: el lun 7-dic a las 04:15 empieza por el commit [S1] del paso 5/5 y el verify (20′), y cierra lo rojo …») manda aquí el
+    //   COMMIT y el verify (20′; con pasos anteriores absorbidos, también esos pasos, con sus minutos) → CONSTRUIR = 35′ − 20′ = 15′; con sub-pasos se saltan los
+    //   del final que quepan en esos minutos y lo que falte se recorta del 1.º (S2 1/5: INVESTIGA 15′ + 5′ del PREDICE → PREDICE 5′ + CORRE 10′) y el CIERRE deja
+    //   hacer ese commit. Sin paso absorbido, como siempre: el verify (10′) y CONSTRUIR = 25′
+    const absPB = domPB && pPB ? enShipDe(domPB).map((f) => vibeDiaDe(f)).filter((x): x is DiaVibe => !!x && x.semana === pPB.s) : [];
+    const ultAbs = absPB[absPB.length - 1];
+    const nPB = pPB ? VIBE_DIAS.filter((y) => y.semana === pPB.s).length : 0;
+    const mPasoPB = (x: DiaVibe): number => (pPB?.s === 1 ? vibeS1(x.k)?.reduce((a, y) => a + y.min, 0) : undefined) ?? 35; // = los sub-pasos que pinta guiaShipDe
+    const pbMin = ultAbs ? absPB.slice(0, -1).reduce((a, x) => a + mPasoPB(x), 0) + 20 : 10;
+    const pbQue = ultAbs && pPB ? `${absPB.slice(0, -1).map((x) => `el paso ${x.k}/${nPB} (${mPasoPB(x)}′), `).join('')}el commit [S${pPB.s}] del paso ${ultAbs.k}/${nPB} y el verify (20′)` : 'el verify (10′)';
+    const CONSTRUIR_MIN = 35;
+    // sub-pasos (S2/S3) con el plan B de un SHIP que absorbió pasos: desde el final, los que caben enteros en pbMin se saltan; lo que falte, se recorta del 1.º
+    const saltaPB = new Set<number>(); let recortePB = 0;
+    if (ultAbs && cur && dia.semana > 1) {
+      let falta = pbMin;
+      for (let i = cur.length - 1; i > 0 && (cur[i]?.min ?? 0) <= falta; i--) { saltaPB.add(i); falta -= cur[i]?.min ?? 0; }
+      if (falta >= (cur[0]?.min ?? 0)) saltaPB.add(0); else recortePB = falta;
+    }
+    const verboPB = (x: GuiaPaso, i: number): string => (/^\p{Lu}{3,}(?![\p{L}])/u.exec(x.que)?.[0] ?? `sub-paso ${i + 1}`);
+    const subPB = saltaPB.size || recortePB
+      ? ` (${(cur ?? []).map((x, i) => (saltaPB.has(i) ? '' : `${verboPB(x, i)} ${x.min - (i === 0 ? recortePB : 0)}′`)).filter(Boolean).join(' + ')}; ${[...saltaPB].sort((a, b) => a - b).map((i) => verboPB(cur![i]!, i)).join(' y ')} se salta${saltaPB.size > 1 ? 'n' : ''})`
+      : '';
+    const pbTxt = domPB && pPB ? `Si el ${fCorta(domPB)} no hubo PC: primero ${pbQue} y lo rojo de S${pPB.s} (node DATA/_scripts/verify_vibecoding.js ${pPB.s}); hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. ` : '';
+    const hechoPB = ultAbs ? 'ese commit y verify' : 'ese verify';
     // v6.10 · base cero: con sub-pasos (S2/S3) y plan B del domingo, el verify va delante (en el «cómo» del 1.º) y el último sub-paso (10′) se salta
-    const construir = cur ? cur.map((x, i, xs) => (pbTxt && dia.semana > 1 ? (i === 0 ? { ...x, como: `${pbTxt}${x.como}` } : i === xs.length - 1 ? { ...x, que: `${x.que} (se salta si hoy hiciste ese verify)` } : { ...x }) : { ...x })) : [P(35, `CONSTRUIR · ${dia.paso}`, `${pbTxt}${vibeComoTipoDe(dia, p, iso)}${p ? ` Repo: ${p.repoGit}.` : ''}`, docs ? { t: 'docs ↗', url: docs.url } : undefined)];
-    const cierre = vibeCierre45(dia, p, !!fxV, !!cur);
+    const construir = cur ? cur.map((x, i, xs) => (pbTxt && dia.semana > 1
+      ? (ultAbs
+        ? { ...x, ...(saltaPB.has(i) ? { que: `${x.que} (se salta si hoy hiciste ${hechoPB})` } : i === 0 && recortePB ? { que: `${x.que} (${x.min - recortePB}′ si hoy hiciste ${hechoPB})` } : {}), ...(i === 0 ? { como: `${pbTxt}${x.como}` } : {}) }
+        : (i === 0 ? { ...x, como: `${pbTxt}${x.como}` } : i === xs.length - 1 ? { ...x, que: `${x.que} (se salta si hoy hiciste ${hechoPB})` } : { ...x }))
+      : { ...x })) : [P(35, `CONSTRUIR · ${dia.paso}`, `${pbTxt}${vibeComoTipoDe(dia, p, iso)}${p ? ` Repo: ${p.repoGit}.` : ''}`, docs ? { t: 'docs ↗', url: docs.url } : undefined)];
+    const commitPB = ultAbs && domPB && pPB ? `el commit [S${pPB.s}] si el ${fCorta(domPB)} no hubo PC` : '';
+    commitPBv = commitPB;
+    const cierre = vibeCierre45(dia, p, !!fxV, !!cur, commitPB);
     pasos = [objetivo, ...construir, P(5, cierre.que, cierre.como, journal)];
   } else if (dia.min >= 15) {
     // v6.09b lote 1-quater FX1 (revisión V2/V3): en F1 la hora de parada es la de ESTE paso (jue 31-dic: 04:27; antes «A las 04:55», fuera de su franja de 15′) y la
@@ -665,11 +706,11 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
   }
   const primerDia = iso === VIBE_META.inicio;
   return bloque(franja, 'vibecoding', `${nombre} — ${VIBE_TIPO_LABEL[dia.tipo]}`, pasos, recursos,
-    dia.min >= 45 ? vibeCierre45(dia, p, !!fxV, dia.semana === 1 || ((dia.semana === 2 || dia.semana === 3) && textosQSDe(iso))).hecho : 'entrada del journal del día',
+    dia.min >= 45 ? vibeCierre45(dia, p, !!fxV, dia.semana === 1 || ((dia.semana === 2 || dia.semana === 3) && textosQSDe(iso)), commitPBv).hecho : 'entrada del journal del día',
     {
       flex: Math.max(0, pasos.length - 2),
       // v6.09b lote 1-quater (QS · e): en F1 el plan B dice a qué SHIP va el paso (el del proyecto en curso, con fecha); fuera de F1, sin cambio
-      planB: `Si el día se recorta: pierde el proyecto${fxV && faseV6(iso) === 'TRANSICION' ? '' : `, nunca el Anki${fxV ? ' (hoy, a las 21:30)' : ' de las 05:00'}`}. Sin PC: journal en el móvil (3 líneas) y ${dia.semana === 1 && dia.k === 2 ? 'el redeploy NO pasa al SHIP (los pasos 3 y 4 dependen de él): cuándo va lo decide el chat de plan' : dia.semana === 1 && dia.k === 1 && p && textosQSDe(iso) ? `el respaldo (15′) va al principio del paso 2 (${fCorta(VIBE_DIAS.find((y) => y.semana === 1 && y.k === 2)?.fecha ?? addDias(iso, 1))}: sin él no se pega ni se publica); el test y los hashes, al SHIP S1 del ${fCorta(p.ship)} (flexible)` : `el paso pasa al ${p && textosQSDe(iso) ? `SHIP S${p.s} del ${fCorta(p.ship)} (flexible)` : 'bloque PC de la semana'}`}.`, // rev. v6.10y: el respaldo del paso 1 de S1 no va al SHIP: el paso 2 no pega sin él // v6.10s (chat Vibe, 19-nov): el redeploy (S1 k=2) no se arrastra al SHIP: lo decide el chat de plan (como el Publish y el kit v5)
+      planB: `Si el día se recorta: pierde el proyecto${fxV && faseV6(iso) === 'TRANSICION' ? '' : `, nunca el Anki${fxV ? ' (hoy, a las 21:30)' : ' de las 05:00'}`}. Sin PC: journal en el móvil (3 líneas) y ${dia.semana === 1 && dia.k === 2 ? 'el redeploy NO pasa al SHIP (los pasos 3 y 4 dependen de él): cuándo va lo decide el chat de plan' : dia.semana === 1 && dia.k === 1 && p && textosQSDe(iso) ? `el respaldo (15′) va al principio del paso 2 (${fCorta(VIBE_DIAS.find((y) => y.semana === 1 && y.k === 2)?.fecha ?? addDias(iso, 1))}: sin él no se pega ni se publica); el test y los hashes, al SHIP S1 del ${fCorta(p.ship)} (${shipModoTxt(p.ship)})` : `el paso pasa al ${p && textosQSDe(iso) ? `SHIP S${p.s} del ${fCorta(p.ship)} (${shipModoTxt(p.ship)})` : 'bloque PC de la semana'}`}.`, // v7.00a: + «a hora fija» (shipModoTxt) // rev. v6.10y: el respaldo del paso 1 de S1 no va al SHIP: el paso 2 no pega sin él // v6.10s (chat Vibe, 19-nov): el redeploy (S1 k=2) no se arrastra al SHIP: lo decide el chat de plan (como el Publish y el kit v5)
       // v6.10u (auditoría c19 · diffs #23): el PRIMER día del vibecoding la fase y su gate van DELANTE y cortos (los avisos del journal y del respaldo la
       //   dejaban detrás del corte de 240 del Calendar: «Base cero · empieza …»); el del journal, más corto, para que quepan los 3; los demás días, al final
       aviso: [
@@ -1266,6 +1307,10 @@ export function feynmanAlEmpezarShip(iso: string): boolean {
   return iso >= FEYNMAN_AL_EMPEZAR_DESDE && shipEjemploIni(iso) === SHIP_EJ.tarde && !FEYNMAN_ANTES_SHIP_F1.has(iso);
 }
 export function shipEjemploIni(iso: string): string {
+  // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (corrida_s1.reparto[dom].ship_hora: dom 6-dic 14:45-16:45) empieza a esa hora: no es un
+  //   ejemplo (guiaShipDe, el Feynman de ese día y el bloque PC de plantillasV6 la usan)
+  const fija = shipFijaDe(iso);
+  if (fija) return fija.ini;
   // v6.09 (16-nov-2026): si ese domingo el SYNAPSE trae A/B/C (dom 29-nov, domingo de recuperación), el ejemplo de tarde empieza esos minutos antes
   //   (14:15 con 30′) para que el bloque —SHIP 2 h + A/B/C— siga terminando a las 16:45, antes del Anki del domingo
   const extra = (synDiaDe(iso)?.bloques ?? []).filter((b) => b.tag === 'A' || b.tag === 'B' || b.tag === 'C').reduce((x, b) => x + b.min, 0);
@@ -1325,7 +1370,9 @@ function critCorto(a: string): string {
   return `${r} …`;
 }
 /** v6.07: PC del DOMINGO (SHIP · avance · PC opcional del taper; vibePCDomingo), flexible y sin hora fija: la franja de la guía es solo un ejemplo
- *  (shipEjemploIni; el bloque de plantillasV6 no tiene hora). Si ese día el SYNAPSE trajera A/B/C, van detrás (hoy el domingo solo trae R + PC). */
+ *  (shipEjemploIni; el bloque de plantillasV6 no tiene hora). Si ese día el SYNAPSE trajera A/B/C, van detrás (hoy el domingo solo trae R + PC).
+ *  v7.00a (lun 30-nov-2026): salvo un domingo con _fechas_v6.json › corrida_s1.reparto[dom].ship_hora (dom 6-dic 14:45-16:45, semana corrida): ahí va A HORA
+ *  FIJA (shipFijaDe): franja, título («· domingo 14:45-16:45, a hora fija») y aviso con esa hora, y el bloque PC de plantillasV6 con hora. */
 export function guiaShipDe(iso: string): GuiaBloque | null {
   if (dow(iso) !== 0) return null;
   if (domingoLlegadaDe(iso)) return null; // v6.09b: domingo de llegada (dom 22-nov): sin PC; su A/B/C de recuperación, a hora fija en guiaSynapseDe
@@ -1339,6 +1386,10 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
   const pasos: GuiaPaso[] = [];
   const recursos: GuiaRecurso[] = [R(`journal ${vibeJournalSemanaDe(iso)}.md`, vibeJournalUrl(iso))]; // v6.10q: semana del journal del proyecto (SHIP S1 → 2026-W47)
   const masABC = abc.length ? ' + SYNAPSE A/B/C' : '';
+  // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (corrida_s1.reparto[dom].ship_hora: dom 6-dic) lo dice en el título, con la hora (plantillasV6
+  //   quita este sufijo para el nombre del bloque PC); los demás, «sin hora fija» como siempre
+  const fijaShip = shipFijaDe(iso);
+  const domTxt = fijaShip ? ` · domingo ${fijaShip.ini}-${fijaShip.fin}, a hora fija` : ' · domingo, sin hora fija';
   let titulo = 'SYNAPSE del domingo';
   let hecho = 'A/B/C del SYNAPSE hechos';
   let aviso: string | undefined;
@@ -1371,7 +1422,7 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
     const previos = pasosEn.slice(0, -1);
     const nDiasP = VIBE_DIAS.filter((y) => y.semana === p.s).length;
     const ksTxt = pasosEn.map((x) => `${x.k}/${nDiasP}`).join(' + ');
-    titulo = `${main.tipo === 'ship' ? `${pasoEn ? `S${p.s} ${ksTxt} + ` : ''}SHIP S${p.s} · ${p.nombre}` : `AVANCE S${p.s} (aún no termina)`}${masABC} · domingo, sin hora fija`;
+    titulo = `${main.tipo === 'ship' ? `${pasoEn ? `S${p.s} ${ksTxt} + ` : ''}SHIP S${p.s} · ${p.nombre}` : `AVANCE S${p.s} (aún no termina)`}${masABC}${domTxt}`;
     p.docs.forEach((d) => recursos.push(R(d.label, d.url)));
     if (main.tipo === 'ship' && pasoEn) {
       const etq = `PASO ${pasoEn.k}/${nDiasP}`;
@@ -1476,7 +1527,7 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
     }
     const hayPC = pasos.length > 0;
     const lista = piezas.length > 1 ? ` (${piezas.join(' · ')})` : '';
-    titulo = hayPC ? `PC opcional del taper${lista}${masABC} · domingo, sin hora fija` : `SYNAPSE A/B/C (taper: PC de 0′${lista})`;
+    titulo = hayPC ? `PC opcional del taper${lista}${masABC}${domTxt}` : `SYNAPSE A/B/C (taper: PC de 0′${lista})`;
     hecho = hayPC ? `sensores en verde (o el rojo anotado)${masABC}` : 'SYNAPSE A/B/C';
     if (ceros.length) aviso = `Además hoy: ${ceros.join(' · ')}`;
   }
@@ -1485,7 +1536,8 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
   const total = sumMin(pasos);
   if (!total) return null;
   const ej = shipEjemploIni(iso); // v6.08 (rev. dia7): 14:45 (antes 15:00, encima del Anki del domingo 16:45-17:00) o 07:25 si el ENCAPS ocupa la tarde
-  const flexTxt = `Domingo flexible: sin hora fija, a la hora que puedas (la franja ${franjaDesde(ej, total).replace('–', '-')} es solo un ejemplo).`;
+  // v7.00a: el domingo a hora fija (ship_hora) no es flexible: el aviso dice la hora (corrida_s1.reemplazos del dom 6-dic añade el porqué en la app)
+  const flexTxt = fijaShip ? `Hoy, a hora fija: de ${fijaShip.ini} a ${fijaShip.fin} (semana corrida).` : `Domingo flexible: sin hora fija, a la hora que puedas (la franja ${franjaDesde(ej, total).replace('–', '-')} es solo un ejemplo).`;
   return bloque(franjaDesde(ej, total), 'vibecoding', titulo, pasos, recursos, hecho, { aviso: [flexTxt, avisoF1, aviso].filter(Boolean).join(' '), flex: 2, planB });
 }
 export function guiaFeynmanDe(iso: string): GuiaBloque | null {

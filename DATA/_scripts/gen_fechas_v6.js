@@ -364,6 +364,16 @@ function comprobarCorridaS1(c, F) {
     if (!x.partes.some((pt) => pt.de === x.de)) err.push(`«corrida_s1.reparto» ${r}: ninguna parte es del día repartido ${x.de}`);
     // v6.06a: título y nota opcionales del día de reparto (si faltan, plantillasV6 usa los textos de la v6.04a)
     for (const k of ['titulo', 'nota']) if (k in x && typeof x[k] !== 'string') err.push(`«corrida_s1.reparto» ${r}: «${k}» debe ser texto`);
+    // v7.00a (lun 30-nov-2026, chat de plan): «ship_hora» opcional = el SHIP del vibecoding de ESE domingo va A HORA FIJA («HH:MM-HH:MM»; shipHoraDe), no flexible
+    //   (dom 6-dic: 14:45-16:45, la mañana es la ENCAPS 5/21 del vie 4 y a las 14:15 hay un compromiso). Solo un domingo cuyo reparto lleva el bloque 'pc', dentro
+    //   de la ventana fija del domingo. Lo leen rutinaGuia (guías del SHIP y textos que lo nombran), plantillasV6 (bloque PC con hora) y journal_hoy.js (cabecera).
+    if ('ship_hora' in x) {
+      const mm = typeof x.ship_hora === 'string' ? /^((?:[01]\d|2[0-3]):[0-5]\d)-((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(x.ship_hora) : null;
+      if (!mm || !(hm(mm[1]) < hm(mm[2]))) err.push(`«corrida_s1.reparto» ${r}: «ship_hora» ${JSON.stringify(x.ship_hora)} debe ser «HH:MM-HH:MM» (inicio < fin)`);
+      else if (wd(r) !== 0) err.push(`«corrida_s1.reparto» ${r}: «ship_hora» solo en un domingo (el SHIP del vibecoding es el domingo)`);
+      else if (!x.partes.some((pt) => pt && pt.bloques && Object.prototype.hasOwnProperty.call(pt.bloques, 'pc'))) err.push(`«corrida_s1.reparto» ${r}: «ship_hora» sin el bloque 'pc' en ninguna de sus partes`);
+      else if (!VENTANAS_FINDE[0].some(([i, f2]) => hm(mm[1]) >= hm(i) && hm(mm[2]) <= hm(f2))) err.push(`«corrida_s1.reparto» ${r}: «ship_hora» ${x.ship_hora} fuera de las ventanas fijas del domingo (${VENTANAS_FINDE[0].map((y) => y.join('-')).join(' · ')})`);
+    }
   }
   return err;
 }
@@ -644,6 +654,13 @@ const aliasFrenteDe = (F, frente) => (frente && F.corrida_s1 && F.corrida_s1.ali
 /** v6.10q · v6.10y · gemelo node de enShipDe del .ts: fechas de PLAN de los pasos del `frente` que el SHIP del domingo `dom` absorbe, en el orden en que van
  *  (primero, dentro de él); [] si ninguno. v6.11 (mar 24-nov): lista (dom 29-nov = los pasos 4 y 5 de S1). */
 const enShipDe = (dom, F = fechasPorDefecto(), frente = 'vibecoding') => { const a = aliasFrenteDe(F, frente); return enShipLista(a && a.en_ship ? a.en_ship[dom] : null); };
+/** v7.00a · gemelo node de shipHoraDe del .ts: franja FIJA del SHIP del domingo `dom` (día real; corrida_s1.reparto[dom].ship_hora) o null (flexible). */
+const shipHoraDe = (dom, F = fechasPorDefecto()) => {
+  const h = (((F.corrida_s1 || {}).reparto || {})[dom] || {}).ship_hora;
+  if (typeof h !== 'string' || !h) return null;
+  const [ini, fin] = h.split('-');
+  return ini && fin ? { ini, fin } : null;
+};
 /** Fecha de PLAN de un día real (gemelo node de fechaPlanDe del .ts). Con `frente`, en un día de reparto = la parte con un bloque de ese frente. */
 const fechaPlanDe = (s, F = fechasPorDefecto(), frente) => {
   // v6.10y: el alias propio del frente manda sobre el global (vibecoding S1: mié 25 = plan del mié 18 … vie 27 = plan del vie 20)
@@ -1014,7 +1031,8 @@ export interface FechasV6 {
     decidido: string; version: string; motivo: string;
     sin_sesion: string[];
     alias: Record<string, string>;
-    reparto: Record<string, { de: string; partes: { de: string; bloques: Record<string, number> }[]; titulo?: string; nota?: string }>;
+    /** v7.00a: + ship_hora («HH:MM-HH:MM») = ese domingo el SHIP del vibecoding va a hora fija, no flexible (shipHoraDe) */
+    reparto: Record<string, { de: string; partes: { de: string; bloques: Record<string, number> }[]; titulo?: string; nota?: string; ship_hora?: string }>;
     /** v6.06a: texto de la nota de la semana corrida (opcional; si falta, plantillasV6 la arma con los datos) */
     resumen?: string;
     /** v6.07a: textos de la guía de un día de PLAN que no valen el día real en que se pinta (corridaTexto.reemplazosCorrida) */
@@ -1423,6 +1441,14 @@ export function enShipDe(dom: string, frente: string = 'vibecoding'): string[] {
   const v = FECHAS_V6.corrida_s1.alias_frente?.[frente]?.en_ship?.[dom];
   return v == null ? [] : Array.isArray(v) ? [...v] : [v];
 }
+/** v7.00a (lun 30-nov-2026): franja FIJA del SHIP del vibecoding del domingo \`dom\` (día real) cuando una semana corrida lo pone a hora fija
+ *  (corrida_s1.reparto[dom].ship_hora${Object.entries(F.corrida_s1.reparto).filter(([, x]) => x.ship_hora).map(([r, x]) => `: ${f(r)} ${x.ship_hora}`).join('')}); null = el SHIP de siempre, flexible y sin hora. */
+export function shipHoraDe(dom: string): { ini: string; fin: string } | null {
+  const h = FECHAS_V6.corrida_s1.reparto[dom]?.ship_hora;
+  if (!h) return null;
+  const [ini, fin] = h.split('-');
+  return ini && fin ? { ini, fin } : null;
+}
 /** v6.11 (lun 23-nov-2026) · fechas de PLAN que se quedan SIN DÍA REAL con el alias (gen_fechas_v6.planesSinDia, calculado al generar; v6.11 fase 2: por frente y unidos): ninguna (el plan del mié 30-dic tiene día en cada frente).
  *  corridaTexto las pinta «(día por fijar)» (no un día real que hace otro plan) y los repartos por día real las ordenan tras el último día del alias. */
 export const PLANES_SIN_DIA: string[] = ${L(planesSinDia(F))};
@@ -1484,6 +1510,7 @@ function compararTS(T, F, d) {
     for (const fr of [...Object.keys(BLOQUES_POR_FRENTE), 'otro']) eq(`fechaRealDe ${s} ${fr}`, T.fechaRealDe(s, fr), fechaRealDe(s, F, fr));
     for (const fr of [...Object.keys(BLOQUES_POR_FRENTE), 'otro']) eq(`enShipDe ${s} ${fr}`, T.enShipDe(s, fr), enShipDe(s, F, fr)); // v6.10y
     eq('enShipDe ' + s, T.enShipDe(s), enShipDe(s, F));
+    eq('shipHoraDe ' + s, T.shipHoraDe(s), shipHoraDe(s, F)); // v7.00a
     eq('planSabadoHabilDe ' + s, T.planSabadoHabilDe(s), planSabadoHabilDe(s, F)); // v6.12
     for (const fr of [undefined, 'encaps']) eq(`ordenRealDe ${s} ${fr}`, T.ordenRealDe(s, fr), ordenRealDe(s, F, fr)); // v6.12
     if (err.length > 20) break;
@@ -1578,6 +1605,8 @@ module.exports = {
   planSabadoHabilDe,
   // v6.10y: alias propio de un frente (corrida_s1.alias_frente) · el paso que absorbe un SHIP del domingo
   comprobarAliasFrente, aliasFrenteDe, enShipDe, enShipLista,
+  // v7.00a: el SHIP de un domingo a hora fija (corrida_s1.reparto[dom].ship_hora)
+  shipHoraDe,
   // v6.10d: alias → los generadores no cuentan como perdido el día cuyo plan hace otro día real
   sinSesionPlan, corrimientoRefecha,
   // v6.11: planes que se quedan sin día real (el mié 30-dic) y su clave de orden

@@ -13,7 +13,7 @@ import { useDone } from '../../lib/useDone';
 // racha por día REAL y semana/fase/total con las filas sin sesión contadas como hechas al llegar su día (con el alias las filas no van en orden de días reales)
 import { synHoyReal, synFilaDeReal, synFilaSinSesion, synContarHechas, synDoneEfectivo, synGruposSemana, synRacha, synSinDiaPropio, synRunsDesde, synFilaVecina, synDiaRealDe, synSesionDeReal } from '../../lib/synapseProgreso';
 import { useHoyReal, useSelDeHoy } from '../../lib/useHoyReal'; // c45: la pestaña abierta de un día para otro vuelve a la fila de hoy
-import { FECHAS_V6, fechaPlanDe, fechaRealDe, enShipDe } from '../../lib/fechasV6'; // v6.10y: + FECHAS_V6 (alias propio del vibecoding, vibeFechaDe) y enShipDe (el paso que absorbe el SHIP del domingo)
+import { FECHAS_V6, fechaPlanDe, fechaRealDe, enShipDe, shipHoraDe } from '../../lib/fechasV6'; // v6.10y: + FECHAS_V6 (alias propio del vibecoding, vibeFechaDe) y enShipDe (el paso que absorbe el SHIP del domingo)
 import { synObsUrl } from '../../lib/obsidianVaultMap';
 import { PERIWINKLE, statusGlyph, tagBar, PromptGlyph } from './synapseConsole';
 import {
@@ -138,6 +138,9 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
   const sigV = mMan ? VIBE_DIAS.find((y) => fechaRealDe(y.fecha, 'vibecoding') > manana) : undefined;
   const sigTxt = sigV && sigV.semana !== mMan?.s ? ` S${sigV.semana} sigue el ${fmtFecha(fechaRealDe(sigV.fecha, 'vibecoding'))}.` : '';
   const pcSab = vibePCDomingo(fecha); // v6.07: el PC es el domingo (nombre de la variable, histórico)
+  // v7.00a (lun 30-nov-2026): el domingo (de plan) cuyo SHIP va A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[día real].ship_hora: dom 6-dic 14:45-16:45) →
+  //   «14:45-16:45, a hora fija» en vez de «flexible» / «a la hora que puedas»; null = el domingo flexible de siempre
+  const shipModo = (dom: string): string | null => { const h = shipHoraDe(fechaRealDe(dom, 'vibecoding')); return h ? `${h.ini}-${h.fin}, a hora fija` : null; };
   const pcMain = pcSab.length ? pcSab[pcSab.length - 1] : undefined;
   const pcExtra = pcSab.slice(0, -1).map((x) => x.taper ? (
     <Text key={'pc' + x.s} style={st.vibeStep}>› + PC propio de S{x.s} · {x.taper.nombre} ({x.taper.tipo === 'mantenimiento' ? "30' opcional" : "0'"}): {x.taper.shipTxt}</Text>
@@ -192,7 +195,7 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
         {vd ? (
           <Text style={st.vibeStep}>› {wdDe(fechaRealDe(vd.fecha, 'vibecoding'))} · {VIBE_TIPO_LABEL[vd.tipo]} ({vd.min}'): {vd.paso}</Text>
         ) : wd === VIBE_META.diaShip && pcSab.length ? (
-          <Text style={st.vibeStep}>› DOMINGO (flexible): {t.shipTxt}</Text>
+          <Text style={st.vibeStep}>› DOMINGO ({shipModo(fecha) ?? 'flexible'}): {t.shipTxt}</Text>
         ) : wd === VIBE_META.diaShip ? (
           <Text style={st.vibeStep}>› DOMINGO: sin PC del vibecoding (día protegido o sin sesión).{((x) => (x ? ` El vibecoding sigue el ${fmtFecha(fechaRealDe(x.fecha, 'vibecoding'))} (S${x.semana}).` : ''))(VIBE_DIAS.find((y) => fechaRealDe(y.fecha, 'vibecoding') > fecha))}</Text>
         ) : wd === 6 ? (
@@ -230,16 +233,16 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
       {vd ? (
         <Text style={st.vibeStep}>› {wdDe(fechaRealDe(vd.fecha, 'vibecoding'))} · {VIBE_TIPO_LABEL[vd.tipo]}{vd.min !== 45 ? ` (${vd.min}')` : ''}: {vd.paso}</Text>
       ) : wd === VIBE_META.diaShip && pcMain?.tipo === 'avance' ? (
-        <Text style={st.vibeStep}>› DOMINGO PC (2 h, a la hora que puedas) = AVANCE. El proyecto aún no termina: último día {fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}. Avanza los pasos que faltan; hoy no hay verify. Feynman (10′) opcional.</Text>
+        <Text style={st.vibeStep}>› DOMINGO PC (2 h, {shipModo(fecha) ?? 'a la hora que puedas'}) = AVANCE. El proyecto aún no termina: último día {fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}. Avanza los pasos que faltan; hoy no hay verify. Feynman (10′) opcional.</Text>
       ) : wd === VIBE_META.diaShip && !pcMain ? (
         <Text style={st.vibeStep}>› DOMINGO: sin PC del vibecoding (S{p.s} arranca el {fmtFecha(fechaRealDe(p.ini, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}). Feynman (10′) opcional.</Text>
       ) : wd === VIBE_META.diaShip ? (
-        <Text style={st.vibeStep}>› DOMINGO PC (2 h, a la hora que puedas) = {((xs) => (xs.length === 1 ? `primero el paso ${xs[0]!.k}/5 de S${p.s} (${VIBE_TIPO_LABEL[xs[0]!.tipo]}: commit [S${p.s}] + verify ${p.s}; márcalo con su botón), después el `
+        <Text style={st.vibeStep}>› DOMINGO PC (2 h, {shipModo(fecha) ?? 'a la hora que puedas'}) = {((xs) => (xs.length === 1 ? `primero el paso ${xs[0]!.k}/5 de S${p.s} (${VIBE_TIPO_LABEL[xs[0]!.tipo]}: commit [S${p.s}] + verify ${p.s}; márcalo con su botón), después el `
           : xs.length ? `primero los pasos ${xs.map((x, i) => `${x.k}/5 (${VIBE_TIPO_LABEL[x.tipo]}${i === xs.length - 1 ? `: commit [S${p.s}] + verify ${p.s}` : ''})`).join(' y ')} de S${p.s}, en ese orden (márcalos con su botón); después el ` : ''))(vdShips.filter((x) => x.semana === p.s))}SHIP: {p.shipTxt} Antes de marcar: node DATA/_scripts/verify_vibecoding.js {p.s}. Después, Feynman (10′, opcional): explica en voz alta qué construiste.</Text>
       ) : wd === 6 ? (
         <Text style={st.vibeStep}>› SÁBADO: sin vibecoding (15:00-17:00 es la clase EN VIVO de Theomed). {mMan?.tipo === 'avance'
           ? `Mañana (${fmtFecha(manana)}), AVANCE de S${p.s} (aún no termina: último día ${fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}).`
-          : mMan ? `Mañana (${fmtFecha(manana)}), el SHIP de S${p.s} (flexible).${sigTxt}`
+          : mMan ? `Mañana (${fmtFecha(manana)}), el SHIP de S${p.s} (${shipModo(manana) ?? 'flexible'}).${sigTxt}`
           : `El SHIP de S${p.s} es el domingo ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}.`}</Text>
       ) : (
         <Text style={st.vibeStep}>› Hoy no hay paso del vibecoding (feriado). SHIP de S{p.s}: {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}.</Text>

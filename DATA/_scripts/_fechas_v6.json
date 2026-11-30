@@ -394,6 +394,7 @@
             }
           }
         ],
+        "ship_hora": "14:45-16:45",
         "titulo": "Domingo · MAÑANA ENCAPS 5/21 del vie 4 (07:15-12:00) + recuperación 12:45 + SHIP S1 (semana corrida)",
         "nota": "Hoy: 04:15-05:00 los primeros pasos NO opcionales del ENCAPS del domingo (PPT de SP 2/11, las cifras y las 18 flashcards que quedaron pendientes) · 05:00-05:45 el Anki del vie 4 · 07:15-12:00 la mañana ENCAPS 5/21 del vie 4 (CI S3-S5), a sus horas · 12:00-12:45 almuerzo · 12:45-14:00 la recuperación fija (grabación de la ET 2/3 + 3 PPT), hoy después de la mañana · 14:00-14:15 y 16:45-17:00 las 30 flashcards de ayer y las vencidas (lo que falte de los NO opcionales) · 14:15-14:45 tu compromiso · 14:45-16:45 el SHIP S1 (hace primero el paso del vie 4: commit + verify). Hoy no van: los banqueos N°08 y N°09 (opcionales), el Feynman (opcional) ni el Anki de las 16:45 (ya hiciste el de las 05:00). Del vie 4 no caben y se recortan (nada pasa a después de hoy): MIR D5, AURUM D5, Derma d3, LIVIANO D5 y el SYNAPSE."
       }
@@ -643,13 +644,8 @@
         },
         {
           "frente": "vibecoding",
-          "a": "Domingo flexible: sin hora fija, a la hora que puedas (la franja 08:40-10:40 es solo un ejemplo).",
-          "por": "Hoy, de 14:45 a 16:45 (la mañana es la ENCAPS 5/21 del viernes y a las 14:15 está tu compromiso)."
-        },
-        {
-          "frente": "vibecoding",
-          "a": "08:40–10:40",
-          "por": "14:45–16:45"
+          "a": "(semana corrida).",
+          "por": "(la mañana es la ENCAPS 5/21 del viernes y a las 14:15 está tu compromiso)."
         }
       ],
       "2026-12-07": [

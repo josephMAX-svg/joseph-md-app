@@ -72,7 +72,8 @@ export interface FechasV6 {
     decidido: string; version: string; motivo: string;
     sin_sesion: string[];
     alias: Record<string, string>;
-    reparto: Record<string, { de: string; partes: { de: string; bloques: Record<string, number> }[]; titulo?: string; nota?: string }>;
+    /** v7.00a: + ship_hora («HH:MM-HH:MM») = ese domingo el SHIP del vibecoding va a hora fija, no flexible (shipHoraDe) */
+    reparto: Record<string, { de: string; partes: { de: string; bloques: Record<string, number> }[]; titulo?: string; nota?: string; ship_hora?: string }>;
     /** v6.06a: texto de la nota de la semana corrida (opcional; si falta, plantillasV6 la arma con los datos) */
     resumen?: string;
     /** v6.07a: textos de la guía de un día de PLAN que no valen el día real en que se pinta (corridaTexto.reemplazosCorrida) */
@@ -488,6 +489,7 @@ export const FECHAS_V6: FechasV6 = {
             }
           }
         ],
+        "ship_hora": "14:45-16:45",
         "titulo": "Domingo · MAÑANA ENCAPS 5/21 del vie 4 (07:15-12:00) + recuperación 12:45 + SHIP S1 (semana corrida)",
         "nota": "Hoy: 04:15-05:00 los primeros pasos NO opcionales del ENCAPS del domingo (PPT de SP 2/11, las cifras y las 18 flashcards que quedaron pendientes) · 05:00-05:45 el Anki del vie 4 · 07:15-12:00 la mañana ENCAPS 5/21 del vie 4 (CI S3-S5), a sus horas · 12:00-12:45 almuerzo · 12:45-14:00 la recuperación fija (grabación de la ET 2/3 + 3 PPT), hoy después de la mañana · 14:00-14:15 y 16:45-17:00 las 30 flashcards de ayer y las vencidas (lo que falte de los NO opcionales) · 14:15-14:45 tu compromiso · 14:45-16:45 el SHIP S1 (hace primero el paso del vie 4: commit + verify). Hoy no van: los banqueos N°08 y N°09 (opcionales), el Feynman (opcional) ni el Anki de las 16:45 (ya hiciste el de las 05:00). Del vie 4 no caben y se recortan (nada pasa a después de hoy): MIR D5, AURUM D5, Derma d3, LIVIANO D5 y el SYNAPSE."
       }
@@ -737,13 +739,8 @@ export const FECHAS_V6: FechasV6 = {
         },
         {
           "frente": "vibecoding",
-          "a": "Domingo flexible: sin hora fija, a la hora que puedas (la franja 08:40-10:40 es solo un ejemplo).",
-          "por": "Hoy, de 14:45 a 16:45 (la mañana es la ENCAPS 5/21 del viernes y a las 14:15 está tu compromiso)."
-        },
-        {
-          "frente": "vibecoding",
-          "a": "08:40–10:40",
-          "por": "14:45–16:45"
+          "a": "(semana corrida).",
+          "por": "(la mañana es la ENCAPS 5/21 del viernes y a las 14:15 está tu compromiso)."
         }
       ],
       "2026-12-07": [
@@ -1185,6 +1182,14 @@ export function extraDePlan(plan: string, frente: string): { real: string; ini: 
 export function enShipDe(dom: string, frente: string = 'vibecoding'): string[] {
   const v = FECHAS_V6.corrida_s1.alias_frente?.[frente]?.en_ship?.[dom];
   return v == null ? [] : Array.isArray(v) ? [...v] : [v];
+}
+/** v7.00a (lun 30-nov-2026): franja FIJA del SHIP del vibecoding del domingo `dom` (día real) cuando una semana corrida lo pone a hora fija
+ *  (corrida_s1.reparto[dom].ship_hora: dom 6-dic 14:45-16:45); null = el SHIP de siempre, flexible y sin hora. */
+export function shipHoraDe(dom: string): { ini: string; fin: string } | null {
+  const h = FECHAS_V6.corrida_s1.reparto[dom]?.ship_hora;
+  if (!h) return null;
+  const [ini, fin] = h.split('-');
+  return ini && fin ? { ini, fin } : null;
 }
 /** v6.11 (lun 23-nov-2026) · fechas de PLAN que se quedan SIN DÍA REAL con el alias (gen_fechas_v6.planesSinDia, calculado al generar; v6.11 fase 2: por frente y unidos): ninguna (el plan del mié 30-dic tiene día en cada frente).
  *  corridaTexto las pinta «(día por fijar)» (no un día real que hace otro plan) y los repartos por día real las ordenan tras el último día del alias. */

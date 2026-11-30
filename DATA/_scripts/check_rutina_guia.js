@@ -222,6 +222,10 @@ const esperado = [
   // v6.09: el domingo del 1.er sábado con sesión (dom 29-nov) trae además el A/B/C del SYNAPSE (30′) → SHIP de ejemplo 14:15-16:45 y Feynman 14:05-14:15
   ...(() => { const dom = addDias(SAB1R, 1), ex = ((S.synDiaDe(dom) || {}).bloques || []).filter((b) => /^[ABC]$/.test(b.tag)).reduce((a, b) => a + b.min, 0), hmx = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; // v7.00 (28-nov): si el ENCAPS del domingo ocupa la tarde (dom 6-dic: 11:10-16:45 con su pausa), el ejemplo va por la mañana, al terminar su bloque ENCAPS fijo (07:15-08:30) + 10′ de Feynman
     const EMs = cargarModuloTS(path.join('src', 'lib', 'encapsManana.ts'), cache), gE = EMs.guiaEncapsDomingoDe(dom), mE = gE && /^(\d\d):(\d\d)–(\d\d):(\d\d)$/.exec(gE.franja);
+    // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[dom].ship_hora: dom 6-dic 14:45-16:45, decisión del chat de
+    //   plan por la semana corrida) no tiene franja de ejemplo: el SHIP va a esa hora y el Feynman, al empezarlo (o justo antes, según feynmanAlEmpezarShip)
+    const fijaS = FV.shipHoraDe ? FV.shipHoraDe(dom) : null;
+    if (fijaS) { const i0 = +fijaS.ini.slice(0, 2) * 60 + +fijaS.ini.slice(3); return [[dom, RG.guiaShipDe, `${fijaS.ini}–${fijaS.fin}`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${fijaS.ini}–${hmx(i0 + 10)}` : `${hmx(i0 - 10)}–${fijaS.ini}`]]; }
     const tarde = 14 * 60 + 45 - ex, pisa = mE && (+mE[1] * 60 + +mE[2]) < tarde + 120 && (+mE[3] * 60 + +mE[4]) > tarde - 10;
     if (pisa) { const rec = EMs.encapsRecuperaDe(dom), r0 = rec ? +rec.fin.slice(0, 2) * 60 + +rec.fin.slice(3) + 10 : 7 * 60 + 25, i0 = Math.max(7 * 60 + 25, r0); return [[dom, RG.guiaShipDe, `${hmx(i0)}–${hmx(i0 + 120)}`], [dom, RG.guiaFeynmanDe, `${hmx(i0 - 10)}–${hmx(i0)}`]]; }
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1R, RG.guiaSynapseDe, '07:15–07:45'] /* v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
@@ -1003,12 +1007,24 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         const s = frm(sh.franja), p = PL.plantillaDelDia(iso), an = p.bloques.find((b) => b.id === 'anki-dom');
         const en = EM2.guiaEncapsDomingoDe(iso), fe = RG2.guiaFeynmanDe(iso);
         if (an && cruza(s, [hm(an.ini), hm(an.fin)])) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el Anki del domingo ${an.ini}-${an.fin}`);
-        if (en && cruza(s, frm(en.franja))) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el ejemplo del ENCAPS del domingo ${en.franja}`);
+        // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (corrida_s1.reparto[iso].ship_hora: dom 6-dic 14:45-16:45) va exactamente a esa hora; el ejemplo
+        //   del ENCAPS del domingo de ese día (banqueos opcionales 14:45-16:45) no va (corrida_s1.reemplazos lo dice en la app) → ahí no se exige que no se crucen
+        const fijaS = F62.shipHoraDe ? F62.shipHoraDe(iso) : null;
+        if (fijaS && sh.franja !== `${fijaS.ini}–${fijaS.fin}`) errores.push(`${iso} (16): el SHIP a hora fija ${fijaS.ini}-${fijaS.fin} (corrida_s1.reparto.ship_hora) tiene franja ${sh.franja}`);
+        if (en && !fijaS && cruza(s, frm(en.franja))) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el ejemplo del ENCAPS del domingo ${en.franja}`);
         // v6.08 (Calendar): desde el dom 6-dic, con el ejemplo de tarde, el Feynman va en los 10′ iniciales del SHIP (RG2.feynmanAlEmpezarShip)
         const alEmp = RG2.feynmanAlEmpezarShip(iso);
         if (fe && (!frm(fe.franja) || (alEmp ? frm(fe.franja)[0] !== s[0] || frm(fe.franja)[1] > s[1] : frm(fe.franja)[1] !== s[0]))) errores.push(`${iso} (16): el Feynman ${fe.franja} no va ${alEmp ? 'al empezar' : 'justo antes'} del SHIP ${sh.franja}`);
-        if (fe && en && cruza(frm(fe.franja), frm(en.franja))) errores.push(`${iso} (16): el ejemplo del Feynman ${fe.franja} pisa el ejemplo del ENCAPS ${en.franja}`);
+        if (fe && en && !fijaS && cruza(frm(fe.franja), frm(en.franja))) errores.push(`${iso} (16): el ejemplo del Feynman ${fe.franja} pisa el ejemplo del ENCAPS ${en.franja}`); // v7.00a: salvo el domingo a hora fija (arriba)
         if (s && s[0] < hm('07:15')) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} empieza antes de las 07:15 (caminata, ducha y desayuno)`);
+        // v7.00a (lun 30-nov-2026): un SHIP que ABSORBE pasos (corrida_s1.alias_frente.vibecoding.en_ship: dom 6-dic = el paso 5/5 de S1) manda en su plan B «el commit
+        //   [S<n>] del paso k/n y el verify (20′)» a la sesión siguiente → esa sesión lo dice igual («primero <lo mismo> y lo rojo …») y su CONSTRUIR = 35′ − esos minutos
+        if (F62.enShipDe(iso).length) {
+          const mPB = /empieza por (.+?), y cierra lo rojo/.exec(sh.planB || ''), minPB = mPB ? [...mPB[1].matchAll(/\((\d+)′\)/g)].reduce((a, x) => a + Number(x[1]), 0) : 0;
+          const gsPB = [addDias(iso, 1), addDias(iso, 2)].map((d) => RG2.guiaVibeDe(d)).filter(Boolean);
+          const okPB = mPB && gsPB.some((g) => g.pasos.some((p) => (p.como || '').includes(`primero ${mPB[1]} y lo rojo`) && (p.como || '').includes(`hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`)));
+          if (!okPB) errores.push(`${iso} (16): el plan B del SHIP que absorbe pasos («${mPB ? mPB[1] : '—'}») no sale igual, con CONSTRUIR = ${35 - minPB}′, en la sesión siguiente`);
+        }
         nDom16++;
       }
       if (w === 6 && SY2.synDiaDe(iso) && SY2.synDiaDe(iso).bloques.some((b) => /^[ABC]$/.test(b.tag))) {
