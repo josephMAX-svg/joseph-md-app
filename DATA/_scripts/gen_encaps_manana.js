@@ -145,6 +145,11 @@
  *   techo—, NO opcional, delante de la verificación en la norma) · recorte_max hasta 55′ (dom 29: 53′; la corrección del simulacro opcional queda en 27′ —31
  *   preguntas— y las 69 que no se corrigen van al dom 6-dic, CORR_PEND, 53′) · % CIEGO = correctas Y seguras ÷ total (en la corrección, con la clave; como
  *   FASE_INTENSIVA_2027-I.md) · post-tests de Theomed: POST_TEST_ENVIO (sin terminar no se envía; al terminarlo, solo la nota; la revisión, en la corrección).
+ * v7.00b (lun 30-nov-2026, orden de Joseph «en esta semana se abarca lo que hoy no avanzamos»): RECUPERACIÓN PARTIDA (domingos[].recupera.ppt_antes =
+ *   { fecha: la víspera, franja, motivo }): los PPT van la víspera, sábado, a hora fija (recuperación 1/2: un bloque fijo más del sábado, REC_SAB/GR_SAB, el
+ *   mecanismo de la v6.10z-d; sáb 5-dic 04:15-04:45, los 3 PPT, el de la clase grabada primero) y el domingo solo la grabación (2/2: su franja = la grabación;
+ *   dom 6-dic 07:15-08:00 de plan, que el reparto de corrida_s1 lleva a las 13:30). Validación: la víspera, en las ventanas del sábado, sin pisar la rutina,
+ *   Σ PPT = su franja, sin plan_b. El plan B de la grabación (GRAB_PEND → dom 13-dic) y el mínimo ROJO de encaps-rec no cambian.
  */
 'use strict';
 const fs = require('fs');
@@ -2104,6 +2109,11 @@ for (const d of J.domingos.filter((x) => x.modo && !['simulacro', 'sin_sesion', 
 //   ese domingo no tenía ningún paso que los nombrara. El ENCAPS opcional del día (simulacro) sigue aparte, de ejemplo después (franja_ejemplo).
 const REC = {}, GR = {};
 const REC_PPT_MIN = []; // minutos de PPT de cada recuperación (ENCAPS_MINIMO de encaps-rec)
+// v7.00b (lun 30-nov-2026, orden de Joseph «en esta semana se abarca lo que hoy no avanzamos»): RECUPERACIÓN PARTIDA (domingos[].recupera.ppt_antes =
+//   { fecha, franja, motivo }): los PPT van la VÍSPERA (sábado) a hora fija, como recuperación 1/2 (un bloque fijo más del sábado: REC_SAB / GR_SAB, el
+//   mecanismo de la v6.10z-d), y el domingo solo la grabación (2/2; el PPT de la clase grabada va así antes de su grabación). Se validan y se añaden a REC_SAB
+//   tras declararlo (más abajo, con las ventanas del sábado)
+const REC_PPT_ANTES = [];
 // v6.09b lote 1-bis (hallazgo 3): plan B de una recuperación → la clase que pasa a una 18:00 de 45′ lleva su PPT + (45′ − PPT) de tramos útiles; lo que falta
 //   hasta el 60 % (= los minutos del PPT) va al domingo con ENCAPS siguiente, en su plan B (antes «primero su PPT y después 45′» en un paso de 45′)
 const PLANB_DOM = [];
@@ -2123,12 +2133,23 @@ for (const d of J.domingos.filter((x) => x.recupera)) {
   //   Σ pasos = la franja exacta (dom 22: 45 + 5 × 9 = 90′)
   const grabMin = vivoMin(durMin(r.grabacion.duracion));
   if (r.ppt_min < 9 || r.ppt_min > PPT_MIN) aborta(`domingo ${d.fecha}: ppt_min ${r.ppt_min}′ fuera de 9-${PPT_MIN}′ (un PPT de clase en vivo ≈ 40 p × 50 % × 0,5′)`);
-  if (grabMin + r.ppt.length * r.ppt_min !== G.minutosFranja(fr(ini, fin))) aborta(`domingo ${d.fecha}: grabación (${grabMin}′) + ${r.ppt.length} PPT × ${r.ppt_min}′ ≠ la franja ${ini}-${fin}`);
+  // v7.00b: con ppt_antes, los PPT van la víspera (1/2) y la franja del domingo es solo la grabación (2/2)
+  const pa = r.ppt_antes || null;
+  if (pa) {
+    for (const k of Object.keys(pa)) if (!['fecha', 'franja', 'motivo'].includes(k)) aborta(`domingo ${d.fecha}: recupera.ppt_antes › clave no prevista «${k}»`);
+    if (pa.fecha !== addDias(d.fecha, -1) || !Array.isArray(pa.franja) || pa.franja.length !== 2 || !pa.franja.every((h) => /^\d\d:\d\d$/.test(h)) || !pa.motivo) aborta(`domingo ${d.fecha}: recupera.ppt_antes = { fecha: la víspera (${addDias(d.fecha, -1)}), franja [ini, fin], motivo }`);
+    if (d.llegada || d.modo === 'sin_sesion') aborta(`domingo ${d.fecha}: recupera.ppt_antes en un domingo de llegada o sin sesión`);
+    if (r.ppt.some((x) => x.de >= pa.fecha)) aborta(`domingo ${d.fecha}: recupera.ppt_antes › un PPT de una clase del ${pa.fecha} o posterior`);
+    if (G.minutosFranja(fr(pa.franja[0], pa.franja[1])) !== r.ppt.length * r.ppt_min) aborta(`domingo ${d.fecha}: recupera.ppt_antes › ${r.ppt.length} PPT × ${r.ppt_min}′ ≠ la franja ${pa.franja.join('-')}`);
+  }
+  if (grabMin + (pa ? 0 : r.ppt.length * r.ppt_min) !== G.minutosFranja(fr(ini, fin))) aborta(`domingo ${d.fecha}: grabación (${grabMin}′)${pa ? '' : ` + ${r.ppt.length} PPT × ${r.ppt_min}′`} ≠ la franja ${ini}-${fin}`);
   const pptG = r.ppt.find((x) => x.clase === r.grabacion.clase) || null;
-  const pasos = [
-    ...(pptG ? [P(r.ppt_min, `PPT de ${pptG.clase} (${corta(pptG.de)}), antes de su grabación`, `${comoPPT} Ruta: ${RUTA.vivo(areaDe(pptG.clase))}.`, L99)] : []),
-    P(grabMin, `Grabación de ${vivoQue(`${r.grabacion.clase} (${corta(r.grabacion.de)})`, durMin(r.grabacion.duracion), grabMin).replace(' · clase de ', '; clase de ')}`, `${cap(MODO.vivo_diferido)}. Primero el PPT; el vídeo solo donde el PPT no explica. Notas SOLO en forma de pregunta. Ruta: ${RUTA.vivo(areaDe(r.grabacion.clase))}.`, L99),
-    ...r.ppt.filter((x) => x !== pptG).map((x) => P(r.ppt_min, `PPT de ${x.clase} (${corta(x.de)}, en diferido)`, `${comoPPT} Ruta: ${RUTA.vivo(areaDe(x.clase))}.`, L99)),
+  const pasoPPT = (x) => P(r.ppt_min, x === pptG ? `PPT de ${x.clase} (${corta(x.de)}), antes de su grabación${pa ? ' (mañana, en la 2/2)' : ''}` : `PPT de ${x.clase} (${corta(x.de)}, en diferido)`, `${comoPPT} Ruta: ${RUTA.vivo(areaDe(x.clase))}.`, L99);
+  const pasoGrab = P(grabMin, `Grabación de ${vivoQue(`${r.grabacion.clase} (${corta(r.grabacion.de)})`, durMin(r.grabacion.duracion), grabMin).replace(' · clase de ', '; clase de ')}`, `${cap(MODO.vivo_diferido)}. Primero el PPT${pa ? ` (${pptG ? 'lo leíste ayer, en la 1/2' : 'el de la clase'})` : ''}; el vídeo solo donde el PPT no explica. Notas SOLO en forma de pregunta. Ruta: ${RUTA.vivo(areaDe(r.grabacion.clase))}.`, L99);
+  const pasos = pa ? [pasoGrab] : [
+    ...(pptG ? [pasoPPT(pptG)] : []),
+    pasoGrab,
+    ...r.ppt.filter((x) => x !== pptG).map(pasoPPT),
   ];
   // v6.09b (a1-12): PLAN B CON FECHA — Theomed cuelga la grabación 1-3 días después de la clase: si a la hora de la recuperación la de r.grabacion aún no
   //   está, ese día va la de plan_b.grabacion (ya publicada; mismo molde: su PPT + 60 % a 2×) y la que faltaba pasa a plan_b.pasa (una 18:00 que hoy
@@ -2164,6 +2185,33 @@ for (const d of J.domingos.filter((x) => x.recupera)) {
   // v6.10d (fix revisión 18-nov): «clase EN VIVO del …» — la fecha de la clase es REAL (Theomed) y corridaTexto no debe traducirla (antes «(clase del lun 23-nov,
 //   después de hoy)» se pintaba «(clase del mar 24-nov…)»: la SP 2/11 en vivo es el lun 23 a las 19:30)
 const sigTxt = sigPPT.map((c) => `PPT de ${c.clase} (clase en vivo del ${corta(c.de)}, después de hoy) → ${corta(c.dom)}, primer paso de su ENCAPS del domingo. `).join('');
+  // v7.00b (lun 30-nov-2026): RECUPERACIÓN PARTIDA (ppt_antes) → 1/2 = los PPT, la víspera a hora fija (REC_SAB) · 2/2 = la grabación, este domingo (REC)
+  if (pa) {
+    if (pb) aborta(`domingo ${d.fecha}: recupera.ppt_antes con plan_b (no previsto: el plan B intercambia una grabación con su PPT)`);
+    const lista = r.ppt.map((x) => x.clase).join(' · '), n = r.ppt.length, gp = GRAB_PEND[d.fecha];
+    const [pI, pF] = pa.franja;
+    const pptOrden = [...(pptG ? [pptG] : []), ...r.ppt.filter((x) => x !== pptG)];
+    REC_PPT_ANTES.push({ dom: d.fecha, fecha: pa.fecha, ini: pI, fin: pF,
+      g: guia(fr(pI, pF), `ENCAPS · RECUPERACIÓN 1/2 (fija) · ${n} PPT en diferido`, pptOrden.map(pasoPPT), [R99],
+        `los ${n} PPT leídos (${lista}), con las notas en forma de pregunta`, {
+          aviso: `Fijo, no opcional: la 1/2 de la recuperación de lo de los días sin sesión que no tiene otra mañana: los ${n} PPT que las notas de esos días mandan a este fin de semana (${lista}). La 2/2, la grabación de la ${r.grabacion.clase}, mañana domingo, a hora fija. ${pa.motivo}`,
+          planB: `Si no llegas a los ${n}: primero el de la ${r.grabacion.clase} (su grabación va mañana); los que falten, mañana, primeros pasos de su ENCAPS del domingo (NO opcionales).`,
+        }),
+      rec: { fecha: pa.fecha, ini: pI, fin: pF, nombre: `ENCAPS · recuperación 1/2 (fija): ${n} PPT en diferido`, tema: `PPT ${lista} (${r.ppt_min}′ c/u; el de la ${r.grabacion.clase}, antes de su grabación)`, clases: r.ppt.map((x) => x.clase), motivo: pa.motivo,
+        sub: `fijo, no opcional · ${n} PPT de ${r.ppt_min}′, el de la ${r.grabacion.clase} primero (su grabación es la 2/2) · notas en forma de pregunta`,
+        // v7.00b (revisión): sinMinimo, como los bloques fijos de la v6.10z: el mínimo ROJO de encaps-rec («Solo los PPT …; la grabación … → dom 13-dic») es este
+        //   bloque entero y su «la grabación → dom 13-dic» contradecía la 2/2 del día siguiente
+        sinMinimo: true } });
+    GR[d.fecha] = guia(fr(ini, fin), `ENCAPS · RECUPERACIÓN 2/2 (fija) · grabación ${r.grabacion.clase}`, pasos, [R99],
+      `${r.grabacion.clase} vista en sus tramos útiles, con las notas en forma de pregunta`, {
+        aviso: `${sigTxt}Fijo, no opcional: la 2/2 de la recuperación de lo de los días sin sesión que no tiene otra mañana: la grabación de la ${r.grabacion.clase}. Sus ${n} PPT (${lista}) fueron la 1/2, ayer a las ${pI}.`,
+        planB: `Si no llegas (o a su hora la grabación aún no está publicada): la grabación de ${gp.clases}, ${gp.conSim ? `el ${corta(gp.dest)}, en lugar del simulacro opcional de ese domingo` : `NO opcional (${gp.min}′) → ${destPBDom(gp.dest)}`}.`,
+      });
+    REC_PPT_MIN.push(n * r.ppt_min);
+    REC[d.fecha] = { fecha: d.fecha, ini, fin, nombre: `ENCAPS · recuperación 2/2 (fija): grabación ${r.grabacion.clase}`, tema: `Grabación ${r.grabacion.clase} a 2× en sus tramos útiles (sus PPT fueron la 1/2, la víspera)`, clases: [r.grabacion.clase], motivo: r.motivo,
+      sub: 'fijo, no opcional · la grabación a 2× solo en los tramos que el PPT (la víspera) no explica · notas en forma de pregunta' };
+    continue;
+  }
   // v7.00: «recuperación» a secas (antes «del viaje»: la v7 recupera los días sin sesión del 19-oct al 29-nov)
   GR[d.fecha] = guia(fr(ini, fin), `ENCAPS · RECUPERACIÓN (fija) · grabación ${r.grabacion.clase} + ${r.ppt.length} PPT en diferido`, pasos, [R99],
     `${r.grabacion.clase} vista en sus tramos útiles y los ${r.ppt.length} PPT leídos, con las notas en forma de pregunta`, {
@@ -2248,6 +2296,15 @@ const SAB_VENTANAS = [['04:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']
 //   una; pueden ser TODAS las Q de la mañana): q × 72 s sin material + vuelta a las marcadas sin clave (el resto de la franja, 1-5′); su corrección va al domingo
 //   del ítem «correccion» (obligatorio) · el paso del banqueo de la mañana lo dice.
 const REC_SAB = {}, GR_SAB = {};
+// v7.00b (lun 30-nov-2026): la 1/2 de una recuperación PARTIDA (domingos[].recupera.ppt_antes: sáb 5-dic 04:15-04:45, los 3 PPT) = un bloque fijo del sábado
+for (const x of REC_PPT_ANTES) {
+  if (dow(x.fecha) !== 6 || x.fecha > F6.f1.fin) aborta(`domingo ${x.dom}: recupera.ppt_antes ${x.fecha} no es un sábado de F1`);
+  if (!SAB_VENTANAS.some(([a, b]) => aMin(x.ini) >= aMin(a) && aMin(x.fin) <= aMin(b))) aborta(`domingo ${x.dom}: recupera.ppt_antes ${x.ini}-${x.fin} fuera de las ventanas de estudio del sábado (${SAB_VENTANAS.map((v) => v.join('-')).join(' · ')})`);
+  if (aMin(x.ini) < aMin(RUTINA_AM[1]) && aMin(x.fin) > aMin(RUTINA_AM[0])) aborta(`domingo ${x.dom}: recupera.ppt_antes ${x.ini}-${x.fin} pisa la rutina de la mañana`);
+  if (REC[x.fecha]) aborta(`domingo ${x.dom}: recupera.ppt_antes ${x.fecha}: ese sábado ya tiene un bloque fijo (REC)`);
+  (REC_SAB[x.fecha] = REC_SAB[x.fecha] || []).push(x.rec);
+  (GR_SAB[x.fecha] = GR_SAB[x.fecha] || []).push(x.g);
+}
 for (const x of NO_CUPO.filter((y) => dow(y.fecha) !== 0)) { // v6.10z-b: los de un domingo van como primeros pasos de su ENCAPS (SUN_AUTO, más arriba)
   const m = J.mananas.find((d) => d.fecha === x.de);
   if (!m || !GM[x.de]) aborta(`_meta.no_cupo ${x.fecha}: «de» ${x.de} no es una mañana ENCAPS`);

@@ -21,6 +21,9 @@
 //   pinta su bloque en su franja, dentro de las ventanas fijas del fin de semana, sin solaparse con otro bloque con hora. v6.10c (decisión de Joseph del 17-nov
 //   17:20): los días extra son el sáb 2-ene (la última sesión de F1 de cada frente, en las ventanas del sábado) y el dom 3-ene 05:00 (SYNAPSE de recuperación);
 //   el mismo control (f) los cubre (y el sáb 28, el dom 29-nov y el dom 6-dic ya no traen bloques de recuperación).
+// v7.00b (lun 30-nov-2026): (f) un L-V de la semana corrida admite un bloque de corrida_s1.extra (mié 2-dic 13:30, LIVIANO del plan del mar 1) en VENTANA_LV_CORRIDA,
+//   con la fecha de plan de la entrada · (h) HUECOS LIBRES (corrida_s1.alias_frente[fr].huecos): cada uno es un día-Research del R↔D con el Research en suspenso
+//   y ningún bloque de ese frente lo hace ningún día.
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
@@ -225,16 +228,21 @@ const VENTANA_RESCAN = [['09:45', '12:00']];
 // v6.12 (mar 24-nov-2026): un SÁBADO HÁBIL (corrida_s1.sabado_habil: día de estudio completo, sin gimnasio ni baile) admite sus extras de 04:15 a 20:30
 //   (= gen_fechas_v6.VENTANA_SABADO_HABIL)
 const VENTANA_SABADO_HABIL = [['04:15', '20:30']];
+// v7.00b (lun 30-nov-2026): un L-V de la SEMANA CORRIDA (día del alias global) admite un bloque extra a hora fija (mié 2-dic 13:30, LIVIANO del plan del mar 1)
+//   (= gen_fechas_v6.VENTANA_LV_CORRIDA: sin la rutina 05:45-07:15 y nada después de las 20:30); el control de solapes de abajo es el que manda
+const VENTANA_LV_CORRIDA = [['04:15', '05:45'], ['07:15', '20:30']];
 const ID_EXTRA = { vibecoding: ['vibe'], synapse: ['syn-rec', 'syn-rec2'], business: ['biz'], 'research-derma': ['rd'], aurum: ['aurum'], mir: ['mir'], encaps: ['encaps'], liviano: ['liv'] };
 function controlExtra(iso, p) {
   const xs = F6.extraCorridaDe(iso);
   if (!xs.length) return [];
   const e = [], w = new Date(iso + 'T12:00:00Z').getUTCDay();
+  const lvCorr = w >= 1 && w <= 5 && iso !== F6.FECHAS_V6.encaps.intensiva_desde && !!(F6.FECHAS_V6.corrida_s1.alias || {})[iso]; // v7.00b
   for (const x of xs) {
-    const b = p.bloques.find((y) => (ID_EXTRA[x.frente] || []).includes(y.id) && y.ini === x.ini && y.fin === x.fin);
-    if (!b) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin}`);
-    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : VENTANAS_FINDE[w] || [];
-    if (!ven.some(([a, z]) => hm(x.ini) >= hm(a) && hm(x.fin) <= hm(z))) e.push(`corrida_s1.extra: ${x.frente} ${x.ini}-${x.fin} fuera de las ventanas fijas del fin de semana (o de la holgura del RE-SCAN o del sábado hábil)`);
+    // v7.00b: + con la fecha de plan de la entrada (un L-V lleva además el bloque del mismo frente de su propia fecha de plan, a su hora)
+    const b = p.bloques.find((y) => (ID_EXTRA[x.frente] || []).includes(y.id) && y.ini === x.ini && y.fin === x.fin && (!y.fechaPlan || y.fechaPlan === x.plan));
+    if (!b) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin} (plan del ${x.plan})`);
+    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : VENTANAS_FINDE[w] || [];
+    if (!ven.some(([a, z]) => hm(x.ini) >= hm(a) && hm(x.fin) <= hm(z))) e.push(`corrida_s1.extra: ${x.frente} ${x.ini}-${x.fin} fuera de las ventanas fijas del fin de semana (o de la holgura del RE-SCAN, del sábado hábil o del L-V de la semana corrida)`);
   }
   const conHora = p.bloques.filter((b) => b.ini && b.fin && b.ini !== b.fin);
   for (let i = 0; i < conHora.length; i++) for (let j = i + 1; j < conHora.length; j++) { const a = conHora[i], b = conHora[j]; if (hm(a.ini) < hm(b.fin) && hm(b.ini) < hm(a.fin)) e.push(`día de corrida_s1.extra: ${a.id} ${a.hora} ⟂ ${b.id} ${b.hora}`); }
@@ -257,6 +265,24 @@ function controlReparto(iso, p) {
   for (let i = 0; i < conHora.length; i++) for (let j = i + 1; j < conHora.length; j++) { const a = conHora[i], b = conHora[j]; if (hm(a.ini) < hm(b.fin) && hm(b.ini) < hm(a.fin)) e.push(`reparto: ${a.id} ${a.hora} ⟂ ${b.id} ${b.hora}`); }
   return e;
 }
+// v7.00b (lun 30-nov-2026): (h) HUECOS LIBRES que ceden su franja (_fechas_v6.json › corrida_s1.alias_frente[fr].huecos: el Research en suspenso del mar 1 y del jue
+//   3-dic de plan) → (h1) una vez: cada uno es de verdad un hueco libre sin contenido = un día-Research del R↔D con el Research en suspenso (researchData:
+//   diaEstudioTipo + researchSuspendidoEn, lo mismo que pinta plantillasV6 «RESEARCH EN SUSPENSO · hueco libre»); otro frente o un día con contenido no puede
+//   quedarse sin día · (h2) cada día: ningún bloque de ese frente hace esa fecha de plan (no se pinta en ningún día real)
+const RDdat = L('researchData');
+function controlHuecosGlobal() {
+  const e = [];
+  for (const [fr, a] of Object.entries(F6.FECHAS_V6.corrida_s1.alias_frente || {})) for (const h of a.huecos || []) {
+    const [y, m, d] = h.split('-').map(Number);
+    if (fr !== 'research-derma' || !RDdat.researchSuspendidoEn(h) || RDdat.diaEstudioTipo(new Date(y, m - 1, d)) !== 'research') e.push(`corrida_s1.alias_frente.${fr}.huecos ${h}: no es un hueco libre (solo un día-Research del R↔D con el Research en suspenso puede quedarse sin día)`);
+  }
+  return e;
+}
+function controlHuecos(iso, p) {
+  const e = [];
+  for (const [fr, a] of Object.entries(F6.FECHAS_V6.corrida_s1.alias_frente || {})) for (const b of p.bloques) if (b.frente === fr && b.fechaPlan && (a.huecos || []).includes(b.fechaPlan)) e.push(`${b.hora} ${b.id}: hace la fecha de plan ${b.fechaPlan}, que es un hueco libre de ${fr} sin día (corrida_s1.alias_frente.${fr}.huecos)`);
+  return e;
+}
 // v6.09 (fix revisión 16-nov, joseph 7): la nota de un día SKIP solo dice que el 31-dic «es / fue día de plan» si lo es de verdad
 function controlSkip31(iso, p) {
   if (p.plantilla !== 'SKIP') return [];
@@ -272,6 +298,7 @@ function controlSkip31(iso, p) {
 }
 let errores = 0;
 const resumen = [];
+for (const e of controlHuecosGlobal()) { errores++; resumen.push(e); } // v7.00b (h1)
 for (const iso of dias) {
   const p = P.plantillaDelDia(iso);
   if (!rango) console.log(`\n══ ${WD[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${iso} · ${p.plantilla} · ${p.titulo}${p.usmle ? ` · Step D${p.usmle.d}` : ''}`);
@@ -290,7 +317,7 @@ for (const iso of dias) {
     for (const g of gs || []) console.log(`   ${''.padEnd(16)} ${''.padEnd(13)}   ↳ ${flexible ? `(ejemplo ${g.franja})` : g.franja} ${g.titulo.slice(0, 96)}${fuera.includes(g) ? '  ⚠ FUERA DEL BLOQUE' : ''}`);
   }
   // v6.09 (fix revisión 16-nov): aserciones del día (PPT remitidos a un domingo · nota SKIP del 31-dic), tras recorrer sus bloques
-  for (const e of [...controlPPT(iso, textosDe(p, gsDia)), ...controlSkip31(iso, p), ...controlRutina(iso, p), ...controlLlegada(iso, p), ...controlAnkiEncaps(iso, p), ...controlCifrasAm(iso, p), ...controlExtra(iso, p), ...controlReparto(iso, p)]) { errores++; resumen.push(`${iso} ${e}`); }
+  for (const e of [...controlPPT(iso, textosDe(p, gsDia)), ...controlSkip31(iso, p), ...controlRutina(iso, p), ...controlLlegada(iso, p), ...controlAnkiEncaps(iso, p), ...controlCifrasAm(iso, p), ...controlExtra(iso, p), ...controlReparto(iso, p), ...controlHuecos(iso, p)]) { errores++; resumen.push(`${iso} ${e}`); }
 }
 if (resumen.length) console.log(`\n✗ ${errores} problema(s):\n  ` + resumen.join('\n  '));
 console.log(`\n${errores ? '✗' : '✓'} ${dias.length} día(s) simulados · guías fuera de su bloque o bloques sin contenido: ${errores}`);

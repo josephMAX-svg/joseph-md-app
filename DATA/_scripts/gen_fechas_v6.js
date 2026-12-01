@@ -68,6 +68,16 @@
  *   dom 6 (corrida_s1.reparto) además de lo suyo · desde el lun 7-dic, todo igual. CLAVE NUEVA `corrida_s1.recortes` (comprobarRecortes): los frentes del vie 4
  *   cuyo bloque no cabe en las ventanas del fin de semana (nada pasa a después del dom 6) → su fila no tiene día real (fechaRealDe la devuelve tal cual) y
  *   comprobarPorFrente no la pide. planesHechosDe cuenta el reparto (antes solo alias, extra y SHIP: con un reparto, la fecha repartida salía «sin día»).
+ * v7.00b (lun 30-nov-2026 ≈19:10, orden de Joseph: «en esta semana se abarca lo que hoy no avanzamos; todo inicia desde mañana»): lo que la v7.00a recortó
+ *   del vie 4 se recupera DENTRO de la semana (mar 1 → dom 6), sin tocar ninguna fecha fuera de ella. Tres extensiones genéricas y mínimas:
+ *   · `corrida_s1.alias_frente[fr].alias` admite día real = fecha de plan (antes solo hacia atrás): ese día el frente NO corre (hace su propia fecha de plan)
+ *     aunque el alias global corra a los demás (LIVIANO mié 2 → vie 4 · Derma vie 4).
+ *   · `corrida_s1.alias_frente[fr].huecos` (clave nueva) = fechas de plan del frente cuyo bloque es un HUECO LIBRE sin contenido (Research en suspenso) y que
+ *     ceden su franja: se quedan sin día real a propósito (planesSinDia no las pide; fechaRealDe las devuelve tal cual). Cada una tiene que ser la fecha de
+ *     plan del alias global de un día real en que el frente no la hace (sin_sesion o alias propio a otra fecha); sim_plantilla_dia comprueba que su bloque es
+ *     de verdad un hueco libre.
+ *   · `corrida_s1.extra` admite un L-V de la semana corrida (un día del alias global), solo con { hora, plan } (plan anterior) y dentro de VENTANA_LV_CORRIDA:
+ *     un bloque más a hora fija ese día (mié 2-dic 13:30 = LIVIANO d2, plan del mar 1, en el hueco del Research); plantillasV6 lo pinta en la rama del alias.
  */
 const fs = require('fs');
 const path = require('path');
@@ -401,10 +411,14 @@ const extraHabilesDe = (frente, F = fechasPorDefecto()) => {
 const VENTANA_RESCAN = [['09:45', '12:00']];
 /** v6.12 · ventana de un SÁBADO HÁBIL (corrida_s1.sabado_habil): el día entero, como un L-V (04:15-20:30; sin gimnasio ni baile ese día). */
 const VENTANA_SABADO_HABIL = [['04:15', '20:30']];
+/** v7.00b · ventana de un L-V de la SEMANA CORRIDA (día del alias global) para un bloque extra a hora fija: el día de estudio sin la rutina de la mañana
+ *  (05:45-07:15) y nada después de las 20:30 (0 pantallas); que no pise otro bloque con hora lo comprueba sim_plantilla_dia (controlExtra). */
+const VENTANA_LV_CORRIDA = [['04:15', '05:45'], ['07:15', '20:30']];
 /** v6.10 · `corrida_s1.extra` = { día de fin de semana: { frente: 'HH:MM-HH:MM' } }: el día que cada plan recupera, a hora fija, el día perdido.
  *  v6.10w (dom 22-nov): el valor también puede ser { hora: 'HH:MM-HH:MM', plan: fecha de PLAN } = ese día real hace, a esa hora, la fila de ese frente
  *  de otra fecha de plan (sáb 2-ene = el plan del jue 31-dic, que no tiene día real; dom 3-ene = el del sáb 2-ene); fechaPlanDe / fechaRealDe lo
- *  traducen por frente. Un L-V solo vale el lunes del RE-SCAN (encaps.intensiva_desde) dentro de VENTANA_RESCAN. */
+ *  traducen por frente. Un L-V solo vale el lunes del RE-SCAN (encaps.intensiva_desde) dentro de VENTANA_RESCAN · v7.00b: o un L-V de la semana corrida
+ *  (día del alias global), solo con { hora, plan } y dentro de VENTANA_LV_CORRIDA. */
 function comprobarExtra(c, F) {
   const err = [];
   const x = c.extra;
@@ -415,13 +429,17 @@ function comprobarExtra(c, F) {
     if (!esISO(d)) { err.push(`«corrida_s1.extra» ${d}: fecha inválida`); continue; }
     const w = wd(d);
     const rescan = !!(F && F.encaps && d === F.encaps.intensiva_desde && w >= 1 && w <= 5); // v6.10w
-    if (w !== 0 && w !== 6 && !rescan) err.push(`«corrida_s1.extra» ${d}: no es sábado ni domingo (ni el lunes del RE-SCAN)`);
+    // v7.00b (lun 30-nov): un L-V de la SEMANA CORRIDA (día del alias global: mié 2-dic) admite un bloque extra a hora fija, solo con { hora, plan }
+    const lvCorr = w >= 1 && w <= 5 && !rescan && !!(c.alias || {})[d];
+    if (w !== 0 && w !== 6 && !rescan && !lvCorr) err.push(`«corrida_s1.extra» ${d}: no es sábado ni domingo (ni el lunes del RE-SCAN ni un L-V del alias global)`);
     if (skip.has(d) || prot.has(d)) err.push(`«corrida_s1.extra» ${d}: es SKIP o protegido`);
     if (sin.has(d)) err.push(`«corrida_s1.extra» ${d}: es un día sin sesión`);
     if (!fr || typeof fr !== 'object' || Array.isArray(fr) || !Object.keys(fr).length) { err.push(`«corrida_s1.extra» ${d}: { frente: franja } vacío o inválido`); continue; }
     const tramos = [];
     for (const [k, v] of Object.entries(fr)) {
       if (!(k in BLOQUES_POR_FRENTE)) err.push(`«corrida_s1.extra» ${d}: frente «${k}» no está en BLOQUES_POR_FRENTE`);
+      // v7.00b: en un L-V, la fila de OTRA fecha de plan (anterior): su propia fila ya la hace el bloque del día
+      if (lvCorr && !(v && typeof v === 'object' && !Array.isArray(v))) err.push(`«corrida_s1.extra» ${d} ${k}: en un L-V de la semana corrida solo { hora, plan } (la fila de otra fecha de plan)`);
       if (v && typeof v === 'object' && !Array.isArray(v)) {
         for (const kk of Object.keys(v)) if (!['hora', 'plan'].includes(kk)) err.push(`«corrida_s1.extra» ${d} ${k}: clave no prevista «${kk}» (solo hora y plan)`);
         if (!esISO(v.plan) || !(v.plan < d)) err.push(`«corrida_s1.extra» ${d} ${k}: plan «${v.plan}» inválido (fecha de plan anterior al día)`);
@@ -434,8 +452,8 @@ function comprobarExtra(c, F) {
       const a = m ? hm(m[1]) : NaN, b = m ? hm(m[2]) : NaN;
       if (!m || !(a < b)) { err.push(`«corrida_s1.extra» ${d} ${k}: franja «${hv}» inválida (HH:MM-HH:MM)`); continue; }
       const habil = Array.isArray(c.sabado_habil) && c.sabado_habil.includes(d); // v6.12
-      const ven = rescan ? VENTANA_RESCAN : habil ? VENTANA_SABADO_HABIL : VENTANAS_FINDE[w] || [];
-      if (!ven.some(([i, f2]) => a >= hm(i) && b <= hm(f2))) err.push(`«corrida_s1.extra» ${d} ${k}: ${hv} fuera de las ventanas fijas del ${rescan ? 'lunes del RE-SCAN' : w === 6 ? 'sábado' : 'domingo'} (${ven.map((y) => y.join('-')).join(' · ')})`);
+      const ven = rescan ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : habil ? VENTANA_SABADO_HABIL : VENTANAS_FINDE[w] || [];
+      if (!ven.some(([i, f2]) => a >= hm(i) && b <= hm(f2))) err.push(`«corrida_s1.extra» ${d} ${k}: ${hv} fuera de las ventanas fijas del ${rescan ? 'lunes del RE-SCAN' : lvCorr ? 'L-V de la semana corrida' : w === 6 ? 'sábado' : 'domingo'} (${ven.map((y) => y.join('-')).join(' · ')})`);
       tramos.push([a, b, k]);
     }
     tramos.sort((p, q) => p[0] - q[0]);
@@ -450,6 +468,10 @@ function comprobarExtra(c, F) {
  * orden) de los pasos que absorbe el SHIP de ese domingo (van PRIMERO dentro de él, en ese orden; solo vibecoding) · `sin_sesion` (opcional) = días reales L-V
  * del alias global en que ESE frente no tiene sesión (su fecha de plan la hace otro día real del alias propio; los demás frentes siguen ese día). Ninguna fecha
  * de plan se repite dentro del alias propio.
+ * v7.00b (lun 30-nov-2026): `alias` admite día real = fecha de plan (ese día el frente no corre: hace su propia fila, aunque el alias global corra a los demás) ·
+ * `huecos` (opcional) = fechas de plan del frente cuyo bloque es un HUECO LIBRE sin contenido (Research en suspenso) que cede su franja: se quedan sin día real a
+ * propósito. Cada una es la fecha de plan del alias global de un día real en que ESTE frente no la hace (sin_sesion, o alias propio a otra fecha) y nada más la
+ * hace (en_ship, corrida_s1.extra); sim_plantilla_dia comprueba que su bloque, en la plantilla de esa fecha de plan, es de verdad un hueco libre.
  */
 // v7.00 (28-nov-2026): sin `corrida_s1.config_anki` (v6.11: la configuración del Anki USMLE que no se hizo su día real y adónde iba cada parte; con el rebase
 //   nativo la configuración es el preset «APEX USMLE» del lun 30-nov 05:00, en su día; la clave ya no se admite).
@@ -458,13 +480,13 @@ const enShipLista = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
 function comprobarAliasFrente(c) {
   const err = [];
   const x = c.alias_frente;
-  if (!x || typeof x !== 'object' || Array.isArray(x)) return ['«corrida_s1.alias_frente» debe ser un objeto { frente: { decidido, motivo, alias, en_ship?, sin_sesion? } }'];
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return ['«corrida_s1.alias_frente» debe ser un objeto { frente: { decidido, motivo, alias, en_ship?, sin_sesion?, huecos? } }'];
   const sin = new Set(c.sin_sesion || []);
   for (const [fr, a] of Object.entries(x)) {
     const q = `«corrida_s1.alias_frente.${fr}»`;
     if (!(fr in BLOQUES_POR_FRENTE)) err.push(`${q}: frente no está en BLOQUES_POR_FRENTE`);
     if (!a || typeof a !== 'object' || Array.isArray(a)) { err.push(`${q}: debe ser un objeto`); continue; }
-    for (const k of Object.keys(a)) if (!['decidido', 'motivo', 'alias', 'en_ship', 'sin_sesion'].includes(k)) err.push(`${q}: clave no prevista «${k}»`);
+    for (const k of Object.keys(a)) if (!['decidido', 'motivo', 'alias', 'en_ship', 'sin_sesion', 'huecos'].includes(k)) err.push(`${q}: clave no prevista «${k}»`); // v7.00b: + huecos
     if (!esISO(a.decidido) || typeof a.motivo !== 'string' || !a.motivo) err.push(`${q}: decidido (fecha) y motivo (texto)`);
     if (!a.alias || typeof a.alias !== 'object' || Array.isArray(a.alias)) { err.push(`${q}.alias: { día real: fecha de plan }`); continue; }
     // v6.11 (mar 24-nov): días reales del alias global sin sesión de ESTE frente (el vibecoding del mar 24: el paso 1 de S1 va el mié 25)
@@ -478,7 +500,9 @@ function comprobarAliasFrente(c) {
     }
     const planes = new Set();
     for (const [r, de] of Object.entries(a.alias)) {
-      if (!esISO(r) || !esISO(de) || !(de < r)) err.push(`${q}.alias ${r} → ${de}: fechas inválidas o no hacia atrás`);
+      // v7.00b: = r vale (ese día el frente no corre: hace su propia fila); hacia adelante, no
+      if (!esISO(r) || !esISO(de) || !(de <= r)) err.push(`${q}.alias ${r} → ${de}: fechas inválidas o hacia adelante`);
+      if (de === ((c.alias || {})[r])) err.push(`${q}.alias ${r} → ${de}: es la misma fecha de plan del alias global (sobra)`);
       if (wd(r) === 0 || wd(r) === 6) err.push(`${q}.alias ${r}: el día real debe ser L-V (un domingo va en en_ship)`);
       if (sin.has(r)) err.push(`${q}.alias ${r}: es un día sin sesión`);
       // plantillasV6 (Home y export del Calendar) aplica el alias propio SOLO en un día de alias global (rama c.tipo === 'alias'); fechaPlanDe / fechaRealDe
@@ -502,9 +526,22 @@ function comprobarAliasFrente(c) {
         });
       }
     }
+    // v7.00b (lun 30-nov-2026): HUECOS LIBRES que ceden su franja (Research en suspenso: mar 1 y jue 3-dic de plan) → sin día real a propósito
+    if ('huecos' in a) {
+      if (!Array.isArray(a.huecos) || !a.huecos.length || !a.huecos.every(esISO) || new Set(a.huecos).size !== a.huecos.length) err.push(`${q}.huecos: lista no vacía de fechas, sin repetir`);
+      else for (const h of a.huecos) {
+        const r = Object.keys(c.alias || {}).find((k) => c.alias[k] === h);
+        if (!r) { err.push(`${q}.huecos ${h}: debe ser la fecha de plan del alias global de algún día real`); continue; }
+        if (!(a.sin_sesion || []).includes(r) && !(a.alias[r] && a.alias[r] !== h)) err.push(`${q}.huecos ${h}: el ${r} (alias global → ${h}) aún la hace este frente: ponlo en su sin_sesion o dale otra fecha en su alias propio`);
+        if (planes.has(h)) err.push(`${q}.huecos ${h}: la hace el alias propio o un SHIP`);
+        for (const [d, xs] of Object.entries(c.extra || {})) { const v = (xs || {})[fr]; if (v && extraNorm(v, d).plan === h) err.push(`${q}.huecos ${h}: la hace corrida_s1.extra del ${d}`); }
+      }
+    }
   }
   return err;
 }
+/** v7.00b · ¿es `plan` un HUECO LIBRE de `frente` que cede su franja (corrida_s1.alias_frente[frente].huecos)? → sin día real a propósito. */
+const huecoDe = (plan, F, frente) => !!(frente && F.corrida_s1 && F.corrida_s1.alias_frente && F.corrida_s1.alias_frente[frente] && (F.corrida_s1.alias_frente[frente].huecos || []).includes(plan));
 /**
  * v7.00a (lun 30-nov-2026, orden de Joseph «lo del viernes para el sábado y el domingo … no modifiques otras fechas»): `corrida_s1.recortes` =
  * { fecha de PLAN repartida: { frentes, motivo } } → los frentes cuyo bloque de esa fecha de plan NO cabe en ninguna parte del reparto del fin de semana y
@@ -530,6 +567,9 @@ function comprobarRecortes(c) {
       const pri = PRINCIPAL_POR_FRENTE[fr] || [];
       for (const [r, rp] of Object.entries(c.reparto || {})) for (const p of rp.partes || []) if (p.de === d && Object.keys(p.bloques || {}).some((id) => pri.includes(id))) err.push(`${q}: ${fr} está recortado y el ${r} lleva su bloque de esa fecha de plan`);
       if (enShipLista(Object.values(((c.alias_frente || {})[fr] || {}).en_ship || {}).flat()).includes(d)) err.push(`${q}: ${fr} está recortado y un SHIP absorbe ese paso (alias_frente.${fr}.en_ship)`);
+      // v7.00b: ni lo hace su alias propio (alias_frente[fr].alias: LIVIANO vie 4 = su plan del vie 4) ni un bloque extra (corrida_s1.extra)
+      for (const [r, de] of Object.entries((((c.alias_frente || {})[fr] || {}).alias) || {})) if (de === d) err.push(`${q}: ${fr} está recortado y su alias propio lo hace el ${r} (alias_frente.${fr}.alias)`);
+      for (const [dd, xs] of Object.entries(c.extra || {})) { const v = (xs || {})[fr]; if (v && extraNorm(v, dd).plan === d) err.push(`${q}: ${fr} está recortado y corrida_s1.extra lo hace el ${dd}`); }
     }
   }
   return err;
@@ -599,7 +639,8 @@ function planesSinDia(F = fechasPorDefecto(), frente) {
   const hechas = planesHechosDe(F, frente), skip = new Set(F.skip || []), fer = new Set(F.feriados || []);
   const out = [];
   // v7.00a: sin las filas RECORTADAS de ese frente (corrida_s1.recortes): no se quedan «por fijar», no tienen día
-  for (let d = vals[0]; d <= keys[keys.length - 1]; d = add(d, 1)) if (wd(d) >= 1 && wd(d) <= 5 && !skip.has(d) && !fer.has(d) && !hechas.has(d) && !recortadaDe(d, F, frente)) out.push(d);
+  // v7.00b: ni sus HUECOS LIBRES que ceden la franja (alias_frente[frente].huecos: el Research en suspenso del mar 1 y del jue 3-dic)
+  for (let d = vals[0]; d <= keys[keys.length - 1]; d = add(d, 1)) if (wd(d) >= 1 && wd(d) <= 5 && !skip.has(d) && !fer.has(d) && !hechas.has(d) && !recortadaDe(d, F, frente) && !huecoDe(d, F, frente)) out.push(d);
   return out;
 }
 /** v6.11 fase 2 · comprobación por FRENTE (FRENTES_CORRIDA): con el alias global, el alias_frente, el SHIP, los días extra y FILAS_FUERA_CORRIDA, (1) ninguna fecha
@@ -720,6 +761,8 @@ const fechaRealDe = (plan, F = fechasPorDefecto(), frente) => {
   }
   // v6.10w: con `frente`, la fecha de plan que un día extra hace de ese frente (corrida_s1.extra { hora, plan })
   if (frente) for (const r of Object.keys(c.extra || {}).sort()) { const x = extraListaDe(r, F).find((y) => y.frente === frente && y.plan === plan); if (x && r !== plan) return r; }
+  // v7.00b: el HUECO LIBRE de ese frente que cede su franja (alias_frente[frente].huecos) no tiene día real: la propia fecha de plan (no el día del alias global)
+  if (huecoDe(plan, F, frente)) return plan;
   for (const [r, de] of Object.entries(c.alias)) if (de === plan) return r;
   // v6.12: el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic)
   for (const s of c.sabado_habil || []) if (planSabadoHabilDe(s, F) === plan) return s;
@@ -1040,12 +1083,14 @@ export interface FechasV6 {
     /** v6.07a ronda 4: notas del Home por día real (las pinta plantillaDelDia arriba de las demás) */
     notas?: Record<string, string[]>;
     /** v6.10: día de fin de semana → { frente (clave de BLOQUES_POR_FRENTE): 'HH:MM-HH:MM' } = el bloque L-V de ese frente que recupera, a hora fija,
-     *  el día perdido (plantillasV6 lo pinta con bloqueCorrido; cada generador tiene su fila ese día) */
+     *  el día perdido (plantillasV6 lo pinta con bloqueCorrido; cada generador tiene su fila ese día) · v7.00b: también un L-V del alias global, con
+     *  { hora, plan } (un bloque más ese día: mié 2-dic 13:30 = LIVIANO del plan del mar 1) */
     extra?: Record<string, Record<string, string | { hora: string; plan?: string }>>;
     /** v6.10q · v6.10y: alias PROPIO de un frente que manda sobre el global en su consulta (fechaPlanDe / fechaRealDe con \`frente\`): alias = día real L-V →
      *  plan · en_ship = domingo → fecha(s) de plan de los pasos que su SHIP absorbe (primero, en ese orden) · sin_sesion = días reales del alias global sin
-     *  sesión de ese frente */
-    alias_frente?: Record<string, { decidido: string; motivo: string; alias: Record<string, string>; en_ship?: Record<string, string | string[]>; sin_sesion?: string[] }>;
+     *  sesión de ese frente · v7.00b: alias admite día real = fecha de plan (ese día el frente no corre) · huecos = fechas de plan del frente cuyo bloque es un
+     *  HUECO LIBRE sin contenido (Research en suspenso) que cede su franja: sin día real (fechaRealDe la devuelve tal cual) */
+    alias_frente?: Record<string, { decidido: string; motivo: string; alias: Record<string, string>; en_ship?: Record<string, string | string[]>; sin_sesion?: string[]; huecos?: string[] }>;
     /** v6.12 (mar 24-nov): sábados que pasan a ser un día de estudio completo (sin gimnasio ni baile): sus extras, de 04:15 a 20:30 */
     sabado_habil?: string[];
     /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
@@ -1388,6 +1433,8 @@ export function fechaRealDe(plan: string, frente?: string): string {
   }
   // v6.10w: con \`frente\`, la fecha de plan que un día extra hace de ese frente (corrida_s1.extra { hora, plan })
   if (frente) { const x = extraDePlan(plan, frente); if (x && x.real !== plan) return x.real; }
+  // v7.00b: el HUECO LIBRE de ese frente que cede su franja (alias_frente[frente].huecos: Research en suspenso) no tiene día real: la propia fecha de plan
+  if (af && (af.huecos ?? []).includes(plan)) return plan;
   for (const [r, de] of Object.entries(c.alias)) if (de === plan) return r;
   // v6.12: el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic)
   for (const s of c.sabado_habil ?? []) if (planSabadoHabilDe(s) === plan) return s;
@@ -1615,6 +1662,8 @@ module.exports = {
   FRENTES_CORRIDA, FILAS_FUERA_CORRIDA, planesHechosDe, comprobarPorFrente,
   // v7.00a: filas recortadas del reparto del fin de semana (corrida_s1.recortes)
   comprobarRecortes, recortadaDe,
+  // v7.00b: huecos libres que ceden su franja (alias_frente[fr].huecos) · ventana de un bloque extra en un L-V de la semana corrida
+  huecoDe, VENTANA_LV_CORRIDA,
 };
 
 if (require.main === module) main();

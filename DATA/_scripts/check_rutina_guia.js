@@ -1231,17 +1231,23 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const EX = FVs.FECHAS_V6.corrida_s1.extra || {};
   const HOY0 = '2026-11-17';
   const enExtra = Object.keys(EX).length > 0 && FVs.FECHAS_V6.corrida_s1.sin_sesion.includes(HOY0);
+  // v7.00b (lun 30-nov-2026): (s0) y (s2) son anclas de la v6.10 (el mar 17-nov sin sesión, el sáb 2-ene que recupera): desde el rebase nativo de la v7.00 ya no
+  //   valen (con la v7.00 y la v7.00a no corrían: corrida_s1.extra estaba vacío). La v7.00b vuelve a traer un extra (mié 2-dic, L-V) → solo con un JSON anterior a
+  //   la v7.00; (s1) extras, (s3) L de AURUM, (s4) LIVIANO y (s5) siguen valiendo y corren
+  const ANCLAS_V610 = FVs.FECHAS_V6.version < 'v7.00';
   if (enExtra) {
     // (s0) mar 17-nov: sin sesión en los planes secundarios
-    if (V.vibeDiaDe(HOY0)) secErr.push(`(v610-s0) vibecoding con fila el ${HOY0}`);
-    const s17 = S.synDiaDe(HOY0);
-    if (!s17 || s17.bloques.some((b) => b.tag !== 'R' || b.min !== 0)) secErr.push(`(v610-s0) SYNAPSE del ${HOY0} con bloques que no son R de 0′`);
-    const b17 = B.bizDiaDe(HOY0);
-    if (b17 && B.bizModo(b17) !== 'DESCANSO') secErr.push(`(v610-s0) Business con lectura/OUTPUT el ${HOY0}`);
-    if (A.aurumDiaDe(HOY0)) secErr.push(`(v610-s0) AURUM con lección el ${HOY0}`);
-    if (L.livDiaDe(HOY0)) secErr.push(`(v610-s0) LIVIANO con lección el ${HOY0}`);
-    if (MDp.mirDiaDe(HOY0)) secErr.push(`(v610-s0) MIR con sesión el ${HOY0}`);
-    if (RDp.DIAS.some((x) => x.fecha === HOY0)) secErr.push(`(v610-s0) Research con átomo el ${HOY0}`);
+    if (ANCLAS_V610) {
+      if (V.vibeDiaDe(HOY0)) secErr.push(`(v610-s0) vibecoding con fila el ${HOY0}`);
+      const s17 = S.synDiaDe(HOY0);
+      if (!s17 || s17.bloques.some((b) => b.tag !== 'R' || b.min !== 0)) secErr.push(`(v610-s0) SYNAPSE del ${HOY0} con bloques que no son R de 0′`);
+      const b17 = B.bizDiaDe(HOY0);
+      if (b17 && B.bizModo(b17) !== 'DESCANSO') secErr.push(`(v610-s0) Business con lectura/OUTPUT el ${HOY0}`);
+      if (A.aurumDiaDe(HOY0)) secErr.push(`(v610-s0) AURUM con lección el ${HOY0}`);
+      if (L.livDiaDe(HOY0)) secErr.push(`(v610-s0) LIVIANO con lección el ${HOY0}`);
+      if (MDp.mirDiaDe(HOY0)) secErr.push(`(v610-s0) MIR con sesión el ${HOY0}`);
+      if (RDp.DIAS.some((x) => x.fecha === HOY0)) secErr.push(`(v610-s0) Research con átomo el ${HOY0}`);
+    }
     // (s1) cada día extra de un frente secundario tiene su sesión y su guía
     const LV = { vibecoding: '04:15–05:00', business: '13:00–13:25', aurum: '14:15–15:15', mir: '15:15–16:15', liviano: '17:15–18:00', 'research-derma': '13:30–14:15' };
     let nEx = 0;
@@ -1252,7 +1258,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       if (frente === 'encaps') continue;
       const m = minF(franja);
       const dw = new Date(f + 'T12:00:00Z').getUTCDay();
-      if (dw !== 0 && dw !== 6 && f !== FVs.FECHAS_V6.encaps.intensiva_desde) secErr.push(`(v610-s1) corrida_s1.extra ${f} no es fin de semana (ni el lunes del RE-SCAN)`);
+      // v7.00b (lun 30-nov-2026): + un L-V de la semana corrida (día del alias global: mié 2-dic 13:30, LIVIANO del plan del mar 1), como admite gen_fechas_v6.comprobarExtra
+      if (dw !== 0 && dw !== 6 && f !== FVs.FECHAS_V6.encaps.intensiva_desde && !(FVs.FECHAS_V6.corrida_s1.alias || {})[f]) secErr.push(`(v610-s1) corrida_s1.extra ${f} no es fin de semana (ni el lunes del RE-SCAN ni un L-V del alias global)`);
       const chkGuia = (g, nom) => {
         if (!g) { secErr.push(`(v610-s1) ${f} ${frente}: sin guía (${nom})`); return; }
         if (sumP(g) !== m) secErr.push(`(v610-s1) ${f} ${frente}: Σ pasos ${sumP(g)} ≠ ${m}′ de la franja ${franja}`);
@@ -1300,7 +1307,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     }
     // (s2) anclas de identidad · v6.10c (decisión de Joseph del 17-nov 17:20, corrimiento LITERAL): cada frente corre un hábil hasta fin de año, su última
     //   sesión de F1 va el sáb 2-ene y desde el lun 4-ene todo cae como en la v6.09 (antes: identidad desde el lun 30-nov / lun 7-dic / sáb 28 21:00)
-    const ancla = (cond, txt) => { if (!cond) secErr.push(`(v610-s2) ${txt}`); };
+    // v7.00b: solo con un JSON anterior a la v7.00 (ANCLAS_V610, arriba)
+    const ancla = (cond, txt) => { if (ANCLAS_V610 && !cond) secErr.push(`(v610-s2) ${txt}`); };
     const SAB2 = '2027-01-02', LUN4 = '2027-01-04';
     const v32 = V.VIBE_DIAS.find((x) => x.d === 32), v33 = V.VIBE_DIAS.find((x) => x.d === 33); ancla(v32 && v32.fecha === SAB2 && v33 && v33.fecha === LUN4, `vibecoding d32/d33 = ${v32 && v32.fecha} / ${v33 && v33.fecha} (esperado sáb 2-ene / lun 4-ene)`);
     // v6.10w: 94 días (el d31 del jue 31-dic, sin día real: sus pasos se reparten en la semana deload S7 con los mismos minutos)

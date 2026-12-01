@@ -150,6 +150,10 @@
  *   · F2: el sábado 04:15-05:45 deja el «STEP 1 VIVO» y es la sesión USMLE de mantenimiento (usmle-mant) hasta el sáb 27-feb; el Anki L-V, USMLE ≤10′ + ENCAPS.
  *  Fines de semana de F1: sin el Anki USMLE del sábado a las 21:30 (regla de 0 pantallas desde las 20:30; el Anki del Step es de L-V); el del domingo, opcional.
  *  Se quitan las ramas con fechas de las capas viejas (CONFIGURACIÓN del 18/19-nov y config_anki; el 31-dic «que recupera un día perdido»).
+ * v7.00b (lun 30-nov-2026, orden de Joseph «en esta semana se abarca lo que hoy no avanzamos»): un día del alias global (L-V de la semana corrida) pinta además
+ *  sus bloques EXTRA a hora fija (corrida_s1.extra en un L-V: mié 2-dic 13:30 = LIVIANO del plan del mar 1; bloquesExtraDe, como los de fin de semana) y la nota
+ *  del día los nombra con el hueco libre que les cede la franja (corrida_s1.alias_frente[fr].huecos: el Research en suspenso); el resto de la v7.00b son datos
+ *  (_fechas_v6.json › corrida_s1: alias_frente de LIVIANO y de Research ↔ Derma, reparto del sáb 5 y del dom 6, recortes).
  */
 import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
@@ -1397,19 +1401,28 @@ function plantillaDelDiaCorrida(iso: string, turno?: Turno): PlantillaDia {
     };
     const bsA: BloqueV6[] = p.bloques.filter((b) => propio.has(b.id) || !quitar.has(b.id)).map((b) => { const x = propio.get(b.id); return x ? alReal(x, b) : bloqueCorrido(b, c.de, 0); });
     for (const [id, x] of propio) if (!p.bloques.some((b) => b.id === id)) bsA.push(bloqueCorrido(x.b, x.de, 0));
+    // v7.00b (lun 30-nov-2026): + los bloques EXTRA a hora fija de este L-V de la semana corrida (corrida_s1.extra en un día del alias global: mié 2-dic 13:30 =
+    //   LIVIANO, la fila del plan del mar 1, en el hueco del Research en suspenso, que ese día no va: alias_frente['research-derma'].sin_sesion); cada uno con
+    //   su fecha de plan y su desfase (bloquesExtraDe), como los de fin de semana
+    const xsA = extraCorridaDe(iso);
+    bsA.push(...bloquesExtraDe(iso));
     // v6.11 fase 2: la nota resume en UNA línea qué fecha de plan hace cada parte del día («… salvo las 04:15 y la tarde, que hacen el plan del mar 1-dic»); fechas de
     //   PLAN, como la del alias global de la misma frase (la nota no pasa por conFechasReales)
     const ETQ_P: Record<string, string> = { vibe: 'las 04:15', syn: 'SYNAPSE', biz: 'Business', rd: 'Research ↔ Derma', aurum: 'AURUM', mir: 'MIR', liv: 'LIVIANO' };
     const TARDE_P = ['syn', 'biz', 'rd', 'aurum', 'mir', 'liv'];
     const yLista = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
     const porDe = new Map<string, string[]>();
-    for (const b of ordenar(bsA)) { const x = propio.get(b.id); if (x) porDe.set(x.de, [...(porDe.get(x.de) ?? []), b.id]); }
+    // v7.00b: solo el bloque del alias propio (un bloque extra del mismo frente, con otra fecha de plan, se nombra aparte: xTxt)
+    for (const b of ordenar(bsA)) { const x = propio.get(b.id); if (x && b.fechaPlan === x.de && !(porDe.get(x.de) ?? []).includes(b.id)) porDe.set(x.de, [...(porDe.get(x.de) ?? []), b.id]); }
+    // v7.00b: un frente con alias propio cuyo plan de hoy en el alias global es un HUECO LIBRE (alias_frente[fr].huecos: el Research en suspenso del jue 3-dic,
+    //   vie 4 real) lo dice: ese día su franja hace otra fecha de plan (la Derma d3 del vie 4)
+    const enHueco = (id: string): boolean => (FECHAS_V6.corrida_s1.alias_frente?.[FRENTE_DE_ID[id] ?? '']?.huecos ?? []).includes(c.de);
     const salvo = [...porDe].map(([de, ids]) => {
       const tarde = TARDE_P.filter((t) => bsA.some((b) => b.id === t));
       const todaLaTarde = tarde.length > 1 && tarde.every((t) => ids.includes(t));
       // v6.11 fase 2 (remate, revisiones «cobertura»/«textos» BAJA): «la tarde» se leía también como las 16:15 y las 18:00 (que siguen el plan del día): se nombran
       //   los planes de la tarde y, al final, qué sigue el plan del día
-      const ns = todaLaTarde ? [...ids.filter((i) => !TARDE_P.includes(i)).map((i) => ETQ_P[i] ?? i), `los planes de la tarde (${yLista(tarde.map((t) => ETQ_P[t] ?? t))})`] : ids.map((i) => ETQ_P[i] ?? i);
+      const ns = todaLaTarde ? [...ids.filter((i) => !TARDE_P.includes(i)).map((i) => ETQ_P[i] ?? i), `los planes de la tarde (${yLista(tarde.map((t) => ETQ_P[t] ?? t))})`] : ids.map((i) => `${ETQ_P[i] ?? i}${enHueco(i) ? ' (en su hueco libre: Research en suspenso)' : ''}`);
       return `${yLista(ns)}, que ${ns.length > 1 ? 'hacen' : 'hace'} el plan del ${fCorta(de)}${todaLaTarde ? `; la mañana, las 16:15, las 18:00 y el Anki, el del ${fCorta(c.de)}` : ''}`;
     }).join('; ');
     // v6.11 (mar 24-nov): el frente sin sesión hoy lo dice en la misma nota, con el día REAL en que se hace su fila (la del plan de hoy)
@@ -1417,13 +1430,18 @@ function plantillaDelDiaCorrida(iso: string, turno?: Turno): PlantillaDia {
     // v6.11 (mar 24-nov · orden «hoy solo ENCAPS»): los frentes sin sesión que la hacen el mismo día van juntos, en el orden del día (04:15 · 12:30 · 13:00 · 13:30 · 14:15)
     const ORDEN_F = ['vibecoding', 'synapse', 'business', 'research-derma', 'aurum', 'mir', 'liviano'];
     const sinG = new Map<string, string[]>();
-    for (const fr of [...sinHoy].sort((a, b) => ORDEN_F.indexOf(a) - ORDEN_F.indexOf(b))) { const d = fCorta(fechaRealDe(fechaPlanDe(iso, fr), fr)); sinG.set(d, [...(sinG.get(d) ?? []), ETQ_F[fr] ?? fr]); }
+    // v7.00b: el frente sin sesión hoy cuyo plan de hoy es un HUECO LIBRE que cede su franja (alias_frente[fr].huecos) no «va» otro día: se nombra aparte (huecoTxt)
+    const huecoHoy = (fr: string): boolean => (FECHAS_V6.corrida_s1.alias_frente?.[fr]?.huecos ?? []).includes(c.de);
+    for (const fr of [...sinHoy].filter((x) => !huecoHoy(x)).sort((a, b) => ORDEN_F.indexOf(a) - ORDEN_F.indexOf(b))) { const d = fCorta(fechaRealDe(fechaPlanDe(iso, fr), fr)); sinG.set(d, [...(sinG.get(d) ?? []), ETQ_F[fr] ?? fr]); }
     const sinTxt = [...sinG].map(([d, ns]) => `${yLista(ns)}, que hoy no ${ns.length > 1 ? 'tienen sesión (sus sesiones van' : 'tiene sesión (su sesión va'} el ${d})`).join('; ');
     const salvoT = [salvo, sinTxt].filter(Boolean).join('; ');
+    // v7.00b: los bloques extra a hora fija de hoy (corrida_s1.extra) y el hueco libre que hoy no va y les cede la franja
+    const huecos = sinHoy.filter(huecoHoy).map((fr) => `el hueco libre de ${ETQ_F[fr] ?? fr} (Research en suspenso), que hoy no va`);
+    const xTxt = xsA.length ? `; además, a hora fija: ${xsA.map((x) => `${x.ini}-${x.fin} ${ETQ_EXTRA[x.frente] ?? x.frente} (plan del ${fCorta(x.plan)})`).join(' · ')}${huecos.length ? `, en ${yLista(huecos)}` : ''}` : huecos.length ? `; ${yLista(huecos)}` : '';
     return {
       ...p, fecha: iso, corrida: 'alias', bloques: ordenar(bsA),
       titulo: `${p.titulo} · plan del ${fCorta(c.de)}`, // v6.07a: un martes con «mañana ENCAPS (lun · mié · vie)» tiene que decir de qué día es
-      notas: [`Hoy toca el plan del ${fCorta(c.de)}, a sus mismas horas${salvoT ? `, salvo ${salvoT}` : ''} (las fechas que citan las guías ya salen con su día real).`, NOTA_CORRIDA, ...p.notas],
+      notas: [`Hoy toca el plan del ${fCorta(c.de)}, a sus mismas horas${salvoT ? `, salvo ${salvoT}` : ''}${xTxt} (las fechas que citan las guías ya salen con su día real).`, NOTA_CORRIDA, ...p.notas],
     };
   }
   const bs: BloqueV6[] = [];

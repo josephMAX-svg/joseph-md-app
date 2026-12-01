@@ -1680,7 +1680,8 @@ function aurumAMin(x: DiaAurum): number {
   //   ya reparta esos minutos («Los 3′ que sobran: …» → paso ANOTAR aparte); desde el 4-ene, igual
   return seg && !x.min30 && !/^Los \d+′ que sobran:/.test(cur ? cur.nota : '') ? minDe(seg) : Math.max(A.min, seg ? minDe(seg) : 0);
 }
-interface AurumF1Dia { d: number; fecha: string; aMin: number; lin: number; fuera: number; sab: string | null; adelantado: boolean; tracyA?: [number, number]; tracyL?: [number, number] }
+/** v7.00b: `sinL` = su semana no tiene «L de la semana» (sabSinLAurum): lo que no cabe en la hora es lectura de huecos */
+interface AurumF1Dia { d: number; fecha: string; aMin: number; lin: number; fuera: number; sab: string | null; adelantado: boolean; sinL?: boolean; tracyA?: [number, number]; tracyL?: [number, number] }
 interface AurumLSab { sab: string; dia?: string /* v6.11 (mar 24-nov): día REAL en que se hace, si no es el sábado (dom 29-nov) */; ini: string; fin: string; min: number; items: Array<{ x: DiaAurum; min: number }>; tracy: { min: number; seg: [number, number]; dias: number[]; adelantados: number[]; deSig?: { min: number; sab: string } } | null }
 let AURUM_F1_CACHE: { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab> } | null = null;
 /** Reparto de F1 (memo): por sesión, minutos de A y de L que caben en los 60′ (misma cuenta que guiaAurumDe) y lo que no cabe → sábado 04:15 de su
@@ -1688,6 +1689,14 @@ let AURUM_F1_CACHE: { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
  *  terminar el libro (incluida, adelantada, la parte que no cabe del 28 al 31-dic: no hay sábado de F1 después). */
 /** v6.12 · franja de la «L de la semana» de AURUM en un SÁBADO HÁBIL (corrida_s1.sabado_habil): tras la mañana ENCAPS (12:00) y el almuerzo, antes de la revisión (14:00). */
 const L_SAB_HABIL: [string, string] = ['12:30', '14:00'];
+/** v7.00b (lun 30-nov-2026, orden de Joseph «en esta semana se abarca lo que hoy no avanzamos»): SÁBADO SIN «L DE LA SEMANA» de AURUM = un sábado de REPARTO
+ *  (_fechas_v6.json › corrida_s1.reparto) cuya parte propia no lleva el bloque 'aurum-l' (sáb 5-dic: su 04:15 es la recuperación ENCAPS 1/2 y AURUM hace la D5 el
+ *  dom 6 a las 12:30). Esa semana (lunes → domingo) no tiene L: lo que no cabe en la hora de cada sesión es lectura de huecos, sin fecha (no va al sábado
+ *  siguiente, que es de otra semana y no cambia). Sin reparto, ningún sábado (= antes). */
+const sabSinLAurum = (s: string): boolean => {
+  const c = corridaS1De(s);
+  return !!c && c.tipo === 'reparto' && dow(s) === 6 && !c.partes.some((p) => p.de === s && Object.prototype.hasOwnProperty.call(p.bloques, 'aurum-l'));
+};
 function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab> } {
   if (AURUM_F1_CACHE) return AURUM_F1_CACHE;
   const W = 60, INI_SAB = '04:15';
@@ -1700,7 +1709,8 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
   //   AURUM D32 a las 14:30) no es sábado de «L de la semana»: su 04:15 es del vibecoding y no le quedan minutos → lo que no cabe del 28-dic al 2-ene va
   //   ADELANTADO al último sábado de F1 con L (sáb 26-dic, hilo de Tracy), como ya pasaba con el 28-31-dic
   // v6.11 fase 2: solo el sábado de la TRANSICIÓN (sáb 2-ene); los de F1 con un día extra (sáb 28-nov: AURUM D5 a las 04:30 · sáb 5-dic) conservan su L de 04:15
-  for (let s = siguienteDow(addDias((xs[0] as DiaAurum).fecha, -1), 6); s <= (xs[xs.length - 1] as DiaAurum).fecha; s = addDias(s, 7)) if (!sabadoLibre(s) && !SKIP_V6.has(s) && !motivoProtegido(s) && !(extraCorridaDe(s).length && faseV6(s) === 'TRANSICION')) listaSab.push(s);
+  // v7.00b: ni el sábado de reparto sin «L de la semana» (sabSinLAurum: sáb 5-dic)
+  for (let s = siguienteDow(addDias((xs[0] as DiaAurum).fecha, -1), 6); s <= (xs[xs.length - 1] as DiaAurum).fecha; s = addDias(s, 7)) if (!sabadoLibre(s) && !SKIP_V6.has(s) && !motivoProtegido(s) && !(extraCorridaDe(s).length && faseV6(s) === 'TRANSICION') && !sabSinLAurum(s)) listaSab.push(s);
   // v6.11 (mar 24-nov-2026, orden «hoy solo ENCAPS»): un sábado de F1 con AURUM a hora fija (corrida_s1.extra: sáb 28-nov 04:45-05:45, el D4) lleva su «L de la
   //   semana» DETRÁS de esa sesión, con lo que no cupo esa semana y en esa misma sesión: ese sábado, si cabe antes de la rutina de las 05:45; si no, detrás de la
   //   sesión de AURUM a hora fija del domingo siguiente (dom 29-nov 14:40-15:40 → 15:40). Antes iba a las 04:15 y lo de la sesión del sábado, al sábado siguiente,
@@ -1721,10 +1731,12 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
     const fuera = Math.max(0, lPlan - lin);
     // v6.10d (18-nov-2026): el sábado SIGUIENTE AL DÍA REAL (con el alias, la sesión del vie 4-dic se hace el lun 7: lo que no cabe va al sáb 12, no al 5)
     // v6.11 (mar 24-nov): la sesión que se hace a hora fija un sábado con su L detrás (exAurSab) deja lo que no cabe en la L de ese MISMO sábado
-    let sab = listaSab.find((s) => s > fechaRealDe(x.fecha, 'aurum') || (s === fechaRealDe(x.fecha, 'aurum') && !!exAurSab(s))) ?? null;
+    // v7.00b: una sesión cuyo día REAL cae en una semana sin «L de la semana» (sabSinLAurum: el sábado de su semana, de lunes a domingo) no manda nada a un sábado
+    const sinL = sabSinLAurum(addDias(lunesDeIso(fechaRealDe(x.fecha, 'aurum')), 5));
+    let sab = sinL ? null : listaSab.find((s) => s > fechaRealDe(x.fecha, 'aurum') || (s === fechaRealDe(x.fecha, 'aurum') && !!exAurSab(s))) ?? null;
     let adelantado = false;
-    if (!sab && tr && fuera > 0) { sab = listaSab[listaSab.length - 1] ?? null; adelantado = true; }
-    dias.set(x.fecha, { d: x.d, fecha: x.fecha, aMin, lin, fuera, sab: fuera > 0 ? sab : null, adelantado });
+    if (!sab && !sinL && tr && fuera > 0) { sab = listaSab[listaSab.length - 1] ?? null; adelantado = true; }
+    dias.set(x.fecha, { d: x.d, fecha: x.fecha, aMin, lin, fuera, sab: fuera > 0 ? sab : null, adelantado, ...(sinL && fuera > 0 ? { sinL: true } : {}) });
     const S = fuera > 0 && sab ? sabs.get(sab) : undefined;
     if (S && tr) { S.tracy = S.tracy ?? { min: 0, seg: [0, 0], dias: [], adelantados: [] }; S.tracy.min += fuera; (adelantado ? S.tracy.adelantados : S.tracy.dias).push(x.d); }
     else if (S) S.items.push({ x, min: fuera });
@@ -1789,6 +1801,7 @@ export function aurumLSabadoDe(iso: string): { ini: string; fin: string; min: nu
 const aurumLCupoDe = (S: AurumLSab): string => (S.items.every((it) => !extraDePlan(it.x.fecha, 'aurum')) ? 'a las 14:15' : 'en su sesión');
 /** Destino legible de lo que no cabe hoy («sáb 28-nov 04:15-05:05»). */
 function aurumDestinoDe(r: AurumF1Dia | undefined): string {
+  if (r?.sinL) return 'lectura de huecos (no es núcleo: esta semana no hay «L de la semana»)'; // v7.00b: semana sin L (sabSinLAurum)
   const S = r?.sab ? aurumF1().sabs.get(r.sab) : undefined;
   return S ? `${fCorta(S.dia ?? S.sab)} ${S.ini}-${S.fin} (AURUM · L de la semana)` : 'el próximo sábado 04:15 (AURUM · L de la semana)';
 }
@@ -2338,7 +2351,10 @@ export function guiaLivianoDe(iso: string): GuiaBloque | null {
   // v6.10 (17-nov-2026): domingo de recuperación a hora fija (corrida_s1.extra › liviano: dom 6-dic 08:15-09:00) — la franja sigue siendo la de PLAN
   //   (17:15-18:00); plantillasV6 › bloqueCorrido + moverGuia la llevan a su hora real. El aviso nombra la hora real.
   const fxL = franjaExtraDe(iso, 'liviano'); // v6.10w: por fecha de plan
-  if (fxL) avisos.unshift(extraOtroDia(iso, fxL) && faseV6(fxL.real) !== 'TRANSICION'
+  // v7.00b (lun 30-nov-2026): un L-V de la semana corrida con un bloque extra (corrida_s1.extra: mié 2-dic 13:30 = la del plan del mar 1) → esa sesión va adelantada
+  //   y la de la tarde (17:15) de ese mismo día es la siguiente. Sin «17:15» en el texto: moverGuia lo movería a la hora del bloque extra
+  if (fxL && extraOtroDia(iso, fxL) && dow(fxL.real) >= 1 && dow(fxL.real) <= 5) avisos.unshift(`Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la sesión que toca en orden, adelantada; la de la tarde de hoy es la siguiente y desde mañana, una por día. Mismo paso a paso que en la tarde.`);
+  else if (fxL) avisos.unshift(extraOtroDia(iso, fxL) && faseV6(fxL.real) !== 'TRANSICION'
     ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la sesión que toca en orden; desde ${dow(fxL.real) === 0 ? 'mañana' : 'el lunes'}, una por día. Mismo paso a paso que entre semana.` // v6.11 fase 2
     : extraOtroDia(iso, fxL)
     ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la lección que toca en orden (su día de plan ya tiene otra lección de LIVIANO: nada se compacta). Mismo paso a paso que entre semana.`
