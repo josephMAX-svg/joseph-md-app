@@ -296,8 +296,8 @@
   ],
   "corrida_s1": {
     "decidido": "2026-12-01",
-    "version": "v7.00d",
-    "motivo": "v7.00a (lun 30-nov-2026, ≈16:30, orden de Joseph): «hoy no avanzamos; corre nada más esta semana: lo de hoy para el martes, lo del martes para el miércoles, lo del miércoles para el jueves, lo del jueves para el viernes y lo del viernes para el sábado y el domingo; si sobra algún tiempo libre, mejor; no modifiques otras fechas, no hace falta una reestructuración total». Semana corrida por ALIAS en la consulta (patrón v6.02d / v6.04a / v6.07a; nada se re-fecha: planes, Supabase, runners y guías conservan su fecha de plan): lun 30 sin sesión · mar 1 = plan del lun 30 · mié 2 = plan del mar 1 · jue 3 = plan del mié 2 · vie 4 = plan del jue 3 · el plan del vie 4 se reparte entre el sáb 5 y el dom 6, además de lo que esos días ya tenían, dentro de sus ventanas fijas (sáb 04:15-05:45 · 07:15-08:25 · 14:00-17:00; dom 04:15-05:45 · 07:15-14:15 · 14:45-17:00, con almuerzo y el compromiso de las 14:15). Prioridad: ENCAPS > USMLE > MIR > AURUM > Derma > LIVIANO > Business > SYNAPSE; lo que no cabe se recorta (recortes) y nada pasa a después del dom 6. Desde el lun 7-dic todo en su fecha. (Base: rebase nativo v7.00 del sáb 28-nov con D1 = lun 30-nov.) v7.00b (lun 30-nov ≈19:10, orden de Joseph: «Tú decides cómo hacerlo. La cosa es que en esta semana se abarca lo que hoy no avanzamos. Y todo inicia desde mañana.»): lo que la v7.00a recortaba del vie 4 se recupera DENTRO de la semana (mar 1 → dom 6), sin tocar ninguna fecha fuera de ella, en sus huecos reales (el «Research en suspenso · hueco libre» 13:30-14:15 del mié 2 y del vie 4 y 55′ del fin de semana): LIVIANO adelanta una sesión (mié 2 13:30 = d2, plan del mar 1, en el hueco del Research: corrida_s1.extra en un L-V; desde el mié 2, a las 17:15, cada día su propia fecha de plan: d3 mié 2 · d4 jue 3 · d5 vie 4: alias_frente.liviano) · Derma d3 (plan del vie 4) el vie 4 13:30, en el hueco del Research (alias_frente['research-derma']; los huecos del Research del mar 1 y del jue 3 de plan ceden su franja y se quedan sin día: huecos) · AURUM D5 (plan del vie 4) el dom 6 12:30-13:30 (reparto) · la recuperación fija del ENCAPS del dom 6 se parte en dos: los 3 PPT el sáb 5 04:15-04:45, en lugar de la L de AURUM, que esta semana no va (lo que no cabe en sus sesiones es lectura de huecos), y la grabación de la ET 2/3 el dom 6 13:30-14:15 (_encaps_manana_v607.json › recupera.ppt_antes) · el almuerzo del dom 6, 12:00-12:30. Siguen recortados, a propósito: MIR D5 (su TEST DE CIERRE de Bioética va el lun 7 15:15, editado a mano en el Calendar; su lectura de Cardiología básica pasa a la 2.ª vuelta) y el SYNAPSE del vie 4 y del sáb 5 (lo siguiente corre desde el lun 7, a mano por su chat). v7.00c (lun 30-nov, tras la v7.00b, aviso del chat ENCAPS): el sáb 5 el ENCAPS MINI-SIM 1/3 del vie 4 va PRIMERO, 04:15-05:15 (desfase −720 en el reparto), y la recuperación ENCAPS 1/2 (los 3 PPT en diferido) DESPUÉS, 05:15-05:45 (_encaps_manana_v607.json › recupera.ppt_antes): el mini-sim es un test ciego con ítems reales de INV (IV) y ET (III), y los PPT de esas clases suelen traer preguntas tipo examen con su clave (verlos media hora antes contaminaba el test). Misma ventana del sábado (04:15-05:45), sin tocar Supabase ni las fechas de plan del ENCAPS; el PPT de la ET 2/3 sigue antes de su grabación (dom 6 13:30) y la línea de la pizarra tapada vuelve al mini-sim, que es otra vez el primer bloque ENCAPS del día. v7.00d (mar 1-dic-2026 ≈09:40, orden de Joseph en el chat de plan: «todo inicia a partir de mañana; los temas que faltan, colócalos en este sábado y domingo y el siguiente, de tal manera que solo corramos este sábado y domingo para que inicie el día 2 de diciembre todo, de tal manera que no tengamos que reestructurar todo»; opción elegida: «mañana = día 1; mié 2 hace el día 1, jue 3 el 2 y vie 4 el 3; los días 4 y 5 van a este sáb/dom y al siguiente; todo sigue en orden; no cabe completo: prioriza ENCAPS»): la v7.00a/b/c queda sin efecto en la semana. El lun 30 y el mar 1 sin sesión · alias global mié 2 = plan del lun 30 (día 1) · jue 3 = plan del mar 1 (día 2) · vie 4 = plan del mié 2 (día 3). LIVIANO adelanta: jue 3 13:30 el d2 (en el hueco del Research en suspenso: corrida_s1.extra) y, a las 17:15, jue 3 el d3 y vie 4 el d4 (alias_frente.liviano); el hueco del Research del plan del jue 3 se queda sin día (alias_frente.research-derma.huecos). Los días 4 y 5 (planes del jue 3 y del vie 4) van al sáb 5 y al dom 6, en orden, con prioridad estricta ENCAPS > vibecoding > Anki > el resto, dentro de sus ventanas (sáb 04:15-05:45 · 07:15-08:25 · 14:00-14:45, Theomed en vivo 14:45-17:00 fijo; dom 04:15-05:45 · 07:15-14:15 · 14:45-17:00, almuerzo 12:00-12:30 y el compromiso de las 14:15): la mañana ENCAPS 4/21 entera en 4 TRAMOS (clave nueva: tramos de un bloque repartido; sáb 04:15 · 07:15 · 14:00 y dom 04:15; su teoría y su banqueo, partidos en la guía: _encaps_manana_v607.json › mananas[].cortes) · la mañana ENCAPS 5/21 entera, dom 07:15-12:00 · el MINI-SIM 1/3 dom 12:30 (test ciego, antes de cualquier PPT de INV o ET) · vibecoding S1 4/5 dom 13:30 y el SHIP S1 dom 14:45-16:45 a hora fija, que absorbe el paso 5/5 · el Anki del domingo, 16:45-17:00. No caben y se recortan (corrida_s1.recortes): MIR D4 y D5, AURUM D4 y D5 (y la L de la semana del sáb 5), Business D4 y D5 (y el cierre del OUTPUT S1 del sáb 5), Derma d3, LIVIANO d5, el SYNAPSE del jue 3, del vie 4 y del sáb 5, la sesión USMLE de mantenimiento 2/18 y las 18:00 del vie 4 (la CI 2/8 en diferido; sus cifras y flashcards van al dom 13). Lo que no depende del orden y no cupo va al sáb 12 y al dom 13 como PIEZAS SUELTAS (clave nueva: partes con resto: true en un reparto de su propio día, con lo suyo de siempre): sáb 12 04:45 el ENCAPS de las 16:15 del jue 3 (banco III-5) y 07:45 la revisión semanal S01 · dom 13 04:15-05:30 la recuperación fija del ENCAPS del dom 6 (3 PPT + grabación de la ET 2/3) y, en su ENCAPS del domingo, los NO opcionales del dom 6 (PPT de SP 2/11, 18 flashcards, cifras y 30 flashcards: _encaps_manana_v607.json). Desde el lun 7-dic, todo en su fecha; las fechas de plan del ENCAPS en Supabase no cambian (el alias es de visualización).",
+    "version": "v7.00e",
+    "motivo": "v7.00a (lun 30-nov-2026, ≈16:30, orden de Joseph): «hoy no avanzamos; corre nada más esta semana: lo de hoy para el martes, lo del martes para el miércoles, lo del miércoles para el jueves, lo del jueves para el viernes y lo del viernes para el sábado y el domingo; si sobra algún tiempo libre, mejor; no modifiques otras fechas, no hace falta una reestructuración total». Semana corrida por ALIAS en la consulta (patrón v6.02d / v6.04a / v6.07a; nada se re-fecha: planes, Supabase, runners y guías conservan su fecha de plan): lun 30 sin sesión · mar 1 = plan del lun 30 · mié 2 = plan del mar 1 · jue 3 = plan del mié 2 · vie 4 = plan del jue 3 · el plan del vie 4 se reparte entre el sáb 5 y el dom 6, además de lo que esos días ya tenían, dentro de sus ventanas fijas (sáb 04:15-05:45 · 07:15-08:25 · 14:00-17:00; dom 04:15-05:45 · 07:15-14:15 · 14:45-17:00, con almuerzo y el compromiso de las 14:15). Prioridad: ENCAPS > USMLE > MIR > AURUM > Derma > LIVIANO > Business > SYNAPSE; lo que no cabe se recorta (recortes) y nada pasa a después del dom 6. Desde el lun 7-dic todo en su fecha. (Base: rebase nativo v7.00 del sáb 28-nov con D1 = lun 30-nov.) v7.00b (lun 30-nov ≈19:10, orden de Joseph: «Tú decides cómo hacerlo. La cosa es que en esta semana se abarca lo que hoy no avanzamos. Y todo inicia desde mañana.»): lo que la v7.00a recortaba del vie 4 se recupera DENTRO de la semana (mar 1 → dom 6), sin tocar ninguna fecha fuera de ella, en sus huecos reales (el «Research en suspenso · hueco libre» 13:30-14:15 del mié 2 y del vie 4 y 55′ del fin de semana): LIVIANO adelanta una sesión (mié 2 13:30 = d2, plan del mar 1, en el hueco del Research: corrida_s1.extra en un L-V; desde el mié 2, a las 17:15, cada día su propia fecha de plan: d3 mié 2 · d4 jue 3 · d5 vie 4: alias_frente.liviano) · Derma d3 (plan del vie 4) el vie 4 13:30, en el hueco del Research (alias_frente['research-derma']; los huecos del Research del mar 1 y del jue 3 de plan ceden su franja y se quedan sin día: huecos) · AURUM D5 (plan del vie 4) el dom 6 12:30-13:30 (reparto) · la recuperación fija del ENCAPS del dom 6 se parte en dos: los 3 PPT el sáb 5 04:15-04:45, en lugar de la L de AURUM, que esta semana no va (lo que no cabe en sus sesiones es lectura de huecos), y la grabación de la ET 2/3 el dom 6 13:30-14:15 (_encaps_manana_v607.json › recupera.ppt_antes) · el almuerzo del dom 6, 12:00-12:30. Siguen recortados, a propósito: MIR D5 (su TEST DE CIERRE de Bioética va el lun 7 15:15, editado a mano en el Calendar; su lectura de Cardiología básica pasa a la 2.ª vuelta) y el SYNAPSE del vie 4 y del sáb 5 (lo siguiente corre desde el lun 7, a mano por su chat). v7.00c (lun 30-nov, tras la v7.00b, aviso del chat ENCAPS): el sáb 5 el ENCAPS MINI-SIM 1/3 del vie 4 va PRIMERO, 04:15-05:15 (desfase −720 en el reparto), y la recuperación ENCAPS 1/2 (los 3 PPT en diferido) DESPUÉS, 05:15-05:45 (_encaps_manana_v607.json › recupera.ppt_antes): el mini-sim es un test ciego con ítems reales de INV (IV) y ET (III), y los PPT de esas clases suelen traer preguntas tipo examen con su clave (verlos media hora antes contaminaba el test). Misma ventana del sábado (04:15-05:45), sin tocar Supabase ni las fechas de plan del ENCAPS; el PPT de la ET 2/3 sigue antes de su grabación (dom 6 13:30) y la línea de la pizarra tapada vuelve al mini-sim, que es otra vez el primer bloque ENCAPS del día. v7.00d (mar 1-dic-2026 ≈09:40, orden de Joseph en el chat de plan: «todo inicia a partir de mañana; los temas que faltan, colócalos en este sábado y domingo y el siguiente, de tal manera que solo corramos este sábado y domingo para que inicie el día 2 de diciembre todo, de tal manera que no tengamos que reestructurar todo»; opción elegida: «mañana = día 1; mié 2 hace el día 1, jue 3 el 2 y vie 4 el 3; los días 4 y 5 van a este sáb/dom y al siguiente; todo sigue en orden; no cabe completo: prioriza ENCAPS»): la v7.00a/b/c queda sin efecto en la semana. El lun 30 y el mar 1 sin sesión · alias global mié 2 = plan del lun 30 (día 1) · jue 3 = plan del mar 1 (día 2) · vie 4 = plan del mié 2 (día 3). LIVIANO adelanta: jue 3 13:30 el d2 (en el hueco del Research en suspenso: corrida_s1.extra) y, a las 17:15, jue 3 el d3 y vie 4 el d4 (alias_frente.liviano); el hueco del Research del plan del jue 3 se queda sin día (alias_frente.research-derma.huecos). Los días 4 y 5 (planes del jue 3 y del vie 4) van al sáb 5 y al dom 6, en orden, con prioridad estricta ENCAPS > vibecoding > Anki > el resto, dentro de sus ventanas (sáb 04:15-05:45 · 07:15-08:25 · 14:00-14:45, Theomed en vivo 14:45-17:00 fijo; dom 04:15-05:45 · 07:15-14:15 · 14:45-17:00, almuerzo 12:00-12:30 y el compromiso de las 14:15): la mañana ENCAPS 4/21 entera en 4 TRAMOS (clave nueva: tramos de un bloque repartido; sáb 04:15 · 07:15 · 14:00 y dom 04:15; su teoría y su banqueo, partidos en la guía: _encaps_manana_v607.json › mananas[].cortes) · la mañana ENCAPS 5/21 entera, dom 07:15-12:00 · el MINI-SIM 1/3 dom 12:30 (test ciego, antes de cualquier PPT de INV o ET) · vibecoding S1 4/5 dom 13:30 y el SHIP S1 dom 14:45-16:45 a hora fija, que absorbe el paso 5/5 · el Anki del domingo, 16:45-17:00. No caben y se recortan (corrida_s1.recortes): MIR D4 y D5, AURUM D4 y D5 (y la L de la semana del sáb 5), Business D4 y D5 (y el cierre del OUTPUT S1 del sáb 5), Derma d3, LIVIANO d5, el SYNAPSE del jue 3, del vie 4 y del sáb 5, la sesión USMLE de mantenimiento 2/18 y las 18:00 del vie 4 (la CI 2/8 en diferido; sus cifras y flashcards van al dom 13). Lo que no depende del orden y no cupo va al sáb 12 y al dom 13 como PIEZAS SUELTAS (clave nueva: partes con resto: true en un reparto de su propio día, con lo suyo de siempre): sáb 12 04:45 el ENCAPS de las 16:15 del jue 3 (banco III-5) y 07:45 la revisión semanal S01 · dom 13 04:15-05:30 la recuperación fija del ENCAPS del dom 6 (3 PPT + grabación de la ET 2/3) y, en su ENCAPS del domingo, los NO opcionales del dom 6 (PPT de SP 2/11, 18 flashcards, cifras y 30 flashcards: _encaps_manana_v607.json). Desde el lun 7-dic, todo en su fecha; las fechas de plan del ENCAPS en Supabase no cambian (el alias es de visualización). v7.00e (mar 1-dic-2026, decisión del chat de plan: «ENCAPS va antes que el vibecoding»): el dom 6 13:30-14:15 son las 18:00 ENCAPS del día 5 (plan del vie 4: la CI 2/8 en diferido, lo que no cupo en la mañana 5/21), enteras (45′; bloque encaps-pm en el reparto, desfase −270), y salen de lo recortado; el vibecoding S1 4/5 (plan del jue 3) deja de tener bloque propio: el SHIP S1 del dom 6 (14:45-16:45, ship_hora) lo absorbe primero, junto con el 5/5, en el orden 4/5 → 5/5 → SHIP (alias_frente.vibecoding.en_ship = lista, como en la v6.10y/v6.11; el plan B de cada paso, 35′). Las cifras y las 30 flashcards de esas 18:00 no caben en sus 45′ (la CI 2/8 los llena, también en el plan base, donde iban al domingo con ENCAPS siguiente: _encaps_manana_v607.json › mananas[].destinos_18) y siguen en el dom 13; su norma, el lun 14. Los textos que citan esas 18:00 dicen su hora real (gen_encaps_manana.js › HORA_18). Nada más cambia.",
     "sin_sesion": [
       "2026-10-19",
       "2026-10-20",
@@ -387,7 +387,7 @@
           }
         ],
         "titulo": "Sábado · día 4 (plan del jue 3): MAÑANA ENCAPS 4/21 en 3 tramos (04:15 · 07:15 · 14:00) + Theomed en vivo 15:00 (semana corrida)",
-        "nota": "Hoy, día 4 del plan (el del jue 3), lo que cabe antes y después del gimnasio, en orden: la MAÑANA ENCAPS 4/21 entera en tramos · 04:15-05:40 tramo 1/4 (arranque en frío → teoría, 1.ª parte: GES S5-S7 y el Banqueo 1/19 grabado) · 07:15-08:20 tramo 2/4 (teoría, 2.ª parte: la revisión normativa del MCI → post-test de GES S5-S7 → pausa) · 14:00-14:45 tramo 3/4 (banqueo 30Q de GES + MCI, 1.ª parte); el tramo 4/4 (lo que queda del banqueo → corrección → tarjetas), mañana a las 04:15. Después, lo del sábado: 14:45 preparar la clase · 15:00-17:00 Theomed en vivo (Gestión 4/6). No caben hoy: del jue 3, el vibecoding 4/5 (mañana 13:30), el banco III-5 de las 16:15 (sáb 12-dic 04:45), MIR D4, AURUM D4, Business D4, el SYNAPSE, el Anki de las 05:00 (con sus cifras ENCAPS) y la sesión USMLE de mantenimiento 2/18 (recortados; el TEST DE CIERRE de Epidemiología del MIR D4 no se pierde: su hora la fija el chat de plan); del sábado, la revisión semanal S01 (sáb 12-dic 07:45), el cierre del OUTPUT S1 de Business, la L de AURUM y el SYNAPSE (recortados). Pizarra de cifras tapada, como siempre, hasta el mini-sim 3/3 del vie 18-dic."
+        "nota": "Hoy, día 4 del plan (el del jue 3), lo que cabe antes y después del gimnasio, en orden: la MAÑANA ENCAPS 4/21 entera en tramos · 04:15-05:40 tramo 1/4 (arranque en frío → teoría, 1.ª parte: GES S5-S7 y el Banqueo 1/19 grabado) · 07:15-08:20 tramo 2/4 (teoría, 2.ª parte: la revisión normativa del MCI → post-test de GES S5-S7 → pausa) · 14:00-14:45 tramo 3/4 (banqueo 30Q de GES + MCI, 1.ª parte); el tramo 4/4 (lo que queda del banqueo → corrección → tarjetas), mañana a las 04:15. Después, lo del sábado: 14:45 preparar la clase · 15:00-17:00 Theomed en vivo (Gestión 4/6). No caben hoy: del jue 3, el vibecoding 4/5 (mañana, dentro del SHIP S1 de las 14:45, antes del 5/5), el banco III-5 de las 16:15 (sáb 12-dic 04:45), MIR D4, AURUM D4, Business D4, el SYNAPSE, el Anki de las 05:00 (con sus cifras ENCAPS) y la sesión USMLE de mantenimiento 2/18 (recortados; el TEST DE CIERRE de Epidemiología del MIR D4 no se pierde: su hora la fija el chat de plan); del sábado, la revisión semanal S01 (sáb 12-dic 07:45), el cierre del OUTPUT S1 de Business, la L de AURUM y el SYNAPSE (recortados). Pizarra de cifras tapada, como siempre, hasta el mini-sim 3/3 del vie 18-dic."
       },
       "2026-12-06": {
         "de": "2026-12-04",
@@ -402,15 +402,15 @@
                   "desfase": -375,
                   "que": "banqueo, 2.ª parte → corrección → tarjetas"
                 }
-              ],
-              "vibe": 555
+              ]
             }
           },
           {
             "de": "2026-12-04",
             "bloques": {
               "encaps-am": 0,
-              "encaps": -225
+              "encaps": -225,
+              "encaps-pm": -270
             }
           },
           {
@@ -422,8 +422,8 @@
           }
         ],
         "ship_hora": "14:45-16:45",
-        "titulo": "Domingo · día 4 y día 5: tramo 4/4 de la MAÑANA ENCAPS 4/21 04:15 + MAÑANA ENCAPS 5/21 07:15-12:00 + mini-sim 1/3 12:30 + vibecoding 4/5 13:30 + SHIP S1 14:45 (semana corrida)",
-        "nota": "Hoy, en orden: 04:15-05:45 el tramo 4/4 de la mañana ENCAPS 4/21 (lo que queda del banqueo → corrección → tarjetas) · 07:15-12:00 la MAÑANA ENCAPS 5/21 (día 5, plan del vie 4: CI S3-S5), a sus horas · 12:00-12:30 almuerzo · 12:30-13:30 ENCAPS MINI-SIM 1/3 (minisim_2026-12-04, el de las 16:15 del vie 4): test ciego, antes de cualquier PPT de INV o ET · 13:30-14:15 vibecoding S1, paso 4/5 (el del jue 3) · 14:15-14:45 tu compromiso · 14:45-16:45 el SHIP S1 (primero el paso 5/5, el del vie 4: commit + verify) · 16:45-17:00 el Anki del domingo (hoy no opcional: vencidas de ENCAPS primero, USMLE si sobra). Hoy no van: las 18:00 del vie 4 (la CI 2/8 en diferido; recortada: sus cifras y sus 30 flashcards van al dom 13-dic), el ENCAPS del domingo (sus NO opcionales y la recuperación fija van al dom 13-dic; los banqueos N°08 y N°09, opcionales, no van) ni el Feynman. Del vie 4 no caben y se recortan: MIR D5, AURUM D5, Derma d3, LIVIANO d5, Business D5, el SYNAPSE y el Anki de las 05:00 (el del domingo, 16:45, va primero con ENCAPS). Tras el mini-sim, antes del lun 7: los runners ENCAPS del lun 7 al jue 10 (regla de las 16:15 del lun 7; la revisión S01, que los comprobaba, va el sáb 12)."
+        "titulo": "Domingo · día 4 y día 5: tramo 4/4 de la MAÑANA ENCAPS 4/21 04:15 + MAÑANA ENCAPS 5/21 07:15-12:00 + mini-sim 1/3 12:30 + 18:00 ENCAPS 13:30 + SHIP S1 14:45 con los pasos 4/5 y 5/5 (semana corrida)",
+        "nota": "Hoy, en orden: 04:15-05:45 el tramo 4/4 de la mañana ENCAPS 4/21 (lo que queda del banqueo → corrección → tarjetas) · 07:15-12:00 la MAÑANA ENCAPS 5/21 (día 5, plan del vie 4: CI S3-S5), a sus horas · 12:00-12:30 almuerzo · 12:30-13:30 ENCAPS MINI-SIM 1/3 (minisim_2026-12-04, el de las 16:15 del vie 4): test ciego, antes de cualquier PPT de INV o ET · 13:30-14:15 las 18:00 ENCAPS del vie 4, enteras: la CI 2/8 en diferido, lo que no cupo en la mañana 5/21 (ENCAPS va antes que el vibecoding) · 14:15-14:45 tu compromiso · 14:45-16:45 el SHIP S1, que empieza por los pasos 4/5 (el del jue 3) y 5/5 (el del vie 4: commit + verify), en ese orden, y sigue con el SHIP · 16:45-17:00 el Anki del domingo (hoy no opcional: vencidas de ENCAPS primero, USMLE si sobra). Hoy no van: las cifras y las 30 flashcards de esas 18:00 (la CI 2/8 llena sus 45′: van al dom 13-dic; su norma, al lun 14-dic), el ENCAPS del domingo (sus NO opcionales y la recuperación fija van al dom 13-dic; los banqueos N°08 y N°09, opcionales, no van) ni el Feynman. Del vie 4 no caben y se recortan: MIR D5, AURUM D5, Derma d3, LIVIANO d5, Business D5, el SYNAPSE y el Anki de las 05:00 (el del domingo, 16:45, va primero con ENCAPS). Tras el mini-sim, antes del lun 7: los runners ENCAPS del lun 7 al jue 10 (regla de las 16:15 del lun 7; la revisión S01, que los comprobaba, va el sáb 12)."
       },
       "2026-12-12": {
         "de": "2026-12-12",
@@ -482,7 +482,7 @@
           "synapse",
           "usmle"
         ],
-        "motivo": "v7.00d (mar 1-dic-2026): el día 5 (plan del vie 4) va al dom 6 detrás del día 4: caben la mañana ENCAPS 5/21, el mini-sim 1/3 y el paso 5/5 del vibecoding (dentro del SHIP). No caben y se recortan: MIR D5 (60′; su TEST DE CIERRE de Bioética va el lun 7 15:15, editado a mano en el Calendar), AURUM D5 (60′), Business D5 (25′, el OUTPUT S1 1/2), Derma d3 (45′), LIVIANO d5 (45′) y el SYNAPSE (30′). USMLE: el Anki de las 05:00 (45′) tampoco cabe (el del fin de semana es el del domingo, 16:45). Sus 18:00 de ENCAPS (la CI 2/8 en diferido, 45′) tampoco caben; sus cifras y sus 30 flashcards, al dom 13."
+        "motivo": "v7.00d (mar 1-dic-2026): el día 5 (plan del vie 4) va al dom 6 detrás del día 4: caben la mañana ENCAPS 5/21, el mini-sim 1/3, sus 18:00 de ENCAPS (13:30, desde la v7.00e) y el paso 5/5 del vibecoding (dentro del SHIP). No caben y se recortan: MIR D5 (60′; su TEST DE CIERRE de Bioética va el lun 7 15:15, editado a mano en el Calendar), AURUM D5 (60′), Business D5 (25′, el OUTPUT S1 1/2), Derma d3 (45′), LIVIANO d5 (45′) y el SYNAPSE (30′). USMLE: el Anki de las 05:00 (45′) tampoco cabe (el del fin de semana es el del domingo, 16:45). v7.00e (mar 1-dic-2026, chat de plan: «ENCAPS va antes que el vibecoding»): sus 18:00 de ENCAPS (la CI 2/8 en diferido, 45′) ya no se recortan: van enteras el dom 6 13:30-14:15, en lugar del vibecoding 4/5 (que absorbe el SHIP). Sus cifras y sus 30 flashcards no caben en esos 45′ (tampoco en el plan base: mananas[].destinos_18) y siguen en el dom 13; su norma, el lun 14."
       },
       "2026-12-05": {
         "frentes": [
@@ -501,7 +501,7 @@
         }
       }
     },
-    "resumen": "SEMANA CORRIDA v7.00d (orden de Joseph del mar 1-dic): el lun 30 y el mar 1 no se estudió → todo arranca el mié 2: mié 2 = día 1 (plan del lun 30) · jue 3 = día 2 (plan del mar 1) · vie 4 = día 3 (plan del mié 2); LIVIANO adelanta una sesión (jue 3 13:30, en el hueco del Research en suspenso, y desde el jue 3, a las 17:15, la del día siguiente). Los días 4 y 5 (planes del jue 3 y del vie 4) van a este fin de semana, en orden y ENCAPS primero: sáb 5 la mañana ENCAPS 4/21 en 3 tramos (04:15 · 07:15 · 14:00) + Theomed en vivo 15:00 · dom 6 su tramo 4/4 (04:15), la mañana ENCAPS 5/21 (07:15-12:00), el mini-sim 1/3 (12:30), el vibecoding 4/5 (13:30), el SHIP S1 con el paso 5/5 (14:45) y el Anki (16:45). Lo que no depende del orden, al fin de semana siguiente: sáb 12 el banco III-5 del jue 3 (04:45) y la revisión S01 (07:45) · dom 13 la recuperación fija del ENCAPS (04:15) y los NO opcionales del ENCAPS del dom 6. No caben y se recortan: MIR D4-D5, AURUM D4-D5 y la L de la semana, Business D4-D5 y el cierre del OUTPUT S1, Derma d3, LIVIANO d5, el SYNAPSE del jue 3 al sáb 5, la sesión USMLE de mantenimiento 2/18, el Anki de las 05:00 de los días 4 y 5 (con las cifras ENCAPS del día 4) y las 18:00 del día 5 (la CI 2/8 en diferido). Desde el lun 7-dic, todo en su fecha.",
+    "resumen": "SEMANA CORRIDA v7.00e (orden de Joseph del mar 1-dic): el lun 30 y el mar 1 no se estudió → todo arranca el mié 2: mié 2 = día 1 (plan del lun 30) · jue 3 = día 2 (plan del mar 1) · vie 4 = día 3 (plan del mié 2); LIVIANO adelanta una sesión (jue 3 13:30, en el hueco del Research en suspenso, y desde el jue 3, a las 17:15, la del día siguiente). Los días 4 y 5 (planes del jue 3 y del vie 4) van a este fin de semana, en orden y ENCAPS primero: sáb 5 la mañana ENCAPS 4/21 en 3 tramos (04:15 · 07:15 · 14:00) + Theomed en vivo 15:00 · dom 6 su tramo 4/4 (04:15), la mañana ENCAPS 5/21 (07:15-12:00), el mini-sim 1/3 (12:30), sus 18:00 ENCAPS (13:30: la CI 2/8), el SHIP S1 con los pasos 4/5 y 5/5 (14:45) y el Anki (16:45). Lo que no depende del orden, al fin de semana siguiente: sáb 12 el banco III-5 del jue 3 (04:45) y la revisión S01 (07:45) · dom 13 la recuperación fija del ENCAPS (04:15) y los NO opcionales del ENCAPS del dom 6. No caben y se recortan: MIR D4-D5, AURUM D4-D5 y la L de la semana, Business D4-D5 y el cierre del OUTPUT S1, Derma d3, LIVIANO d5, el SYNAPSE del jue 3 al sáb 5, la sesión USMLE de mantenimiento 2/18 y el Anki de las 05:00 de los días 4 y 5 (con las cifras ENCAPS del día 4). Desde el lun 7-dic, todo en su fecha.",
     "reemplazos": {
       "2026-11-30": [
         {
@@ -546,7 +546,7 @@
         {
           "frente": "encaps",
           "a": "las que hoy no quepan → vie 4-dic 18:00",
-          "por": "las que hoy no quepan → dom 13-dic, detrás de esas 18 (las 18:00 del día 5 no caben este fin de semana)"
+          "por": "las que hoy no quepan → dom 13-dic, detrás de esas 18 (las 18:00 del día 5, el dom 6 a las 13:30, son la CI 2/8 entera)"
         },
         {
           "frente": "encaps",
@@ -579,21 +579,6 @@
           "frente": "encaps",
           "a": "PPT de la SP 2/11 (lun 23-nov) → dom 13-dic;",
           "por": "Pizarra tapada entera hasta que termine el mini-sim 3/3 del vie 18-dic (16:15-17:15). PPT de la SP 2/11 (lun 23-nov) → dom 13-dic;"
-        },
-        {
-          "frente": "vibecoding",
-          "a": "Si el día se recorta: pierde el proyecto, nunca el Anki de las 05:00.",
-          "por": "Si el día se recorta: pierde el proyecto, nunca la mañana ENCAPS."
-        },
-        {
-          "frente": "vibecoding",
-          "a": "05:00 = Anki sin excepción.",
-          "por": "A las 14:15, tu compromiso: no se alarga."
-        },
-        {
-          "frente": "vibecoding",
-          "a": "paso del día hecho + nota de estado a las 04:55",
-          "por": "paso del día hecho + nota de estado a las 14:10"
         },
         {
           "frente": "encaps",
@@ -630,7 +615,7 @@
         {
           "frente": "encaps",
           "a": "A las 18:00, la CI 2/8 (sáb 14-nov) en diferido: sus cifras, su norma y sus flashcards llevan fecha en esa guía.",
-          "por": "Sus 18:00 (la CI 2/8, sáb 14-nov, en diferido) no caben este fin de semana y se recortan; sus cifras y sus 30 flashcards van al dom 13-dic y su norma, al lun 14-dic."
+          "por": "Sus 18:00 van hoy a las 13:30, enteras, tras el mini-sim: la CI 2/8 (sáb 14-nov) en diferido; sus cifras, su norma y sus flashcards llevan fecha en esa guía."
         },
         {
           "frente": "encaps",
@@ -639,8 +624,8 @@
         },
         {
           "frente": "encaps",
-          "a": "No cabe en 105′ → a las 18:00 de hoy: CI 2/8.",
-          "por": "No cabe en 105′: la CI 2/8 iba a las 18:00, que este fin de semana no caben (recortada)."
+          "a": "Hoy la teoría no cupo entera en 07:30-09:15: lo que falta va primero (45′).",
+          "por": "Es el bloque de la tarde del día 5, hoy a las 13:30 (semana corrida: ENCAPS va antes que el vibecoding), entero: la teoría de la mañana 5/21 no cupo en sus 07:30-09:15 y lo que falta, la CI 2/8, llena sus 45′."
         },
         {
           "frente": "encaps",
@@ -696,24 +681,12 @@
         {
           "frente": "encaps",
           "a": "(con las del vie 4-dic, que no se hicieron a sus 18:00)",
-          "por": "(con las vencidas de las 18:00 del día 5, que este fin de semana no tuvieron hora)"
+          "por": "(con las vencidas de las 18:00 del día 5, que el dom 6 a las 13:30 fueron la CI 2/8)"
         },
         {
           "frente": "encaps",
           "a": "en el mini-sim del viernes",
           "por": "en el mini-sim del domingo"
-        }
-      ],
-      "2026-12-13": [
-        {
-          "frente": "encaps",
-          "a": "(no cupieron a las 18:00 del vie 4-dic)",
-          "por": "(las de las 18:00 del día 5, sin hora este fin de semana)"
-        },
-        {
-          "frente": "encaps",
-          "a": "(las del vie 4-dic: no cupieron a las 18:00)",
-          "por": "(las de las 18:00 del día 5: sin hora este fin de semana)"
         }
       ],
       "2027-03-03": [
@@ -727,10 +700,13 @@
     "alias_frente": {
       "vibecoding": {
         "decidido": "2026-12-01",
-        "motivo": "v7.00d (mar 1-dic-2026): con todo arrancando el mié 2, el vibecoding S1 hace mié 2 = paso 1 (plan del lun 30) · jue 3 = paso 2 · vie 4 = paso 3 (alias global) · dom 6 13:30 = paso 4 (plan del jue 3, en el reparto) y el paso 5/5 (plan del vie 4: doc + commit + preparar SHIP) lo absorbe el SHIP S1 del dom 6 (14:45-16:45, a hora fija), primero y en sus mismos 120′. S2 empieza el lun 7.",
+        "motivo": "v7.00d (mar 1-dic-2026): con todo arrancando el mié 2, el vibecoding S1 hace mié 2 = paso 1 (plan del lun 30) · jue 3 = paso 2 · vie 4 = paso 3 (alias global) · dom 6 13:30 = paso 4 (plan del jue 3, en el reparto) y el paso 5/5 (plan del vie 4: doc + commit + preparar SHIP) lo absorbe el SHIP S1 del dom 6 (14:45-16:45, a hora fija), primero y en sus mismos 120′. S2 empieza el lun 7. v7.00e (mar 1-dic-2026, chat de plan: «ENCAPS va antes que el vibecoding»): el dom 6 13:30-14:15 pasa a las 18:00 ENCAPS del día 5 y el paso 4/5 deja de tener bloque propio: el SHIP S1 del dom 6 absorbe los pasos 4/5 y 5/5, en ese orden y en sus mismos 120′ (4/5 → 5/5 → SHIP; en_ship = lista, como en la v6.11; el plan B de cada paso, 35′).",
         "alias": {},
         "en_ship": {
-          "2026-12-06": "2026-12-04"
+          "2026-12-06": [
+            "2026-12-03",
+            "2026-12-04"
+          ]
         }
       },
       "liviano": {

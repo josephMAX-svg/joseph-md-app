@@ -679,11 +679,16 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
       if (falta >= (cur[0]?.min ?? 0)) saltaPB.add(0); else recortePB = falta;
     }
     const verboPB = (x: GuiaPaso, i: number): string => (/^\p{Lu}{3,}(?![\p{L}])/u.exec(x.que)?.[0] ?? `sub-paso ${i + 1}`);
+    // v7.00e (mar 1-dic-2026): con el plan B de un SHIP que absorbió dos pasos (dom 6-dic: 4/5 + 5/5 = 55′) se saltan TODOS los sub-pasos → sin la lista vacía
+    //   delante («(; PREDICE y CORRE y INVESTIGA se saltan)») y la de los que se saltan, con comas («PREDICE, CORRE e INVESTIGA»)
+    const quedaPB = (cur ?? []).map((x, i) => (saltaPB.has(i) ? '' : `${verboPB(x, i)} ${x.min - (i === 0 ? recortePB : 0)}′`)).filter(Boolean).join(' + ');
+    const saltanPB = [...saltaPB].sort((a, b) => a - b).map((i) => verboPB(cur![i]!, i));
+    const listaPB = saltanPB.length > 2 ? `${saltanPB.slice(0, -1).join(', ')} ${/^[IiÍí]/.test(saltanPB[saltanPB.length - 1]!) ? 'e' : 'y'} ${saltanPB[saltanPB.length - 1]}` : saltanPB.join(' y ');
     const subPB = saltaPB.size || recortePB
-      ? ` (${(cur ?? []).map((x, i) => (saltaPB.has(i) ? '' : `${verboPB(x, i)} ${x.min - (i === 0 ? recortePB : 0)}′`)).filter(Boolean).join(' + ')}; ${[...saltaPB].sort((a, b) => a - b).map((i) => verboPB(cur![i]!, i)).join(' y ')} se salta${saltaPB.size > 1 ? 'n' : ''})`
+      ? ` (${quedaPB ? `${quedaPB}; ` : ''}${listaPB} se salta${saltaPB.size > 1 ? 'n' : ''})`
       : '';
     const pbTxt = domPB && pPB ? `Si el ${fCorta(domPB)} no hubo PC: primero ${pbQue} y lo rojo de S${pPB.s} (node DATA/_scripts/verify_vibecoding.js ${pPB.s}); hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. ` : '';
-    const hechoPB = ultAbs ? 'ese commit y verify' : 'ese verify';
+    const hechoPB = ultAbs ? (absPB.length > 1 ? `ese paso ${absPB.slice(0, -1).map((x) => x.k).join(' y ')}, el commit y el verify` : 'ese commit y verify') : 'ese verify'; // v7.00e: + el SHIP que absorbió 2 pasos (dom 6-dic)
     // v6.10 · base cero: con sub-pasos (S2/S3) y plan B del domingo, el verify va delante (en el «cómo» del 1.º) y el último sub-paso (10′) se salta
     const construir = cur ? cur.map((x, i, xs) => (pbTxt && dia.semana > 1
       ? (ultAbs

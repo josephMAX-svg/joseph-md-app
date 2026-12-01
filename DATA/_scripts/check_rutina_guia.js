@@ -1020,7 +1020,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         // v7.00a (lun 30-nov-2026): un SHIP que ABSORBE pasos (corrida_s1.alias_frente.vibecoding.en_ship: dom 6-dic = el paso 5/5 de S1) manda en su plan B «el commit
         //   [S<n>] del paso k/n y el verify (20′)» a la sesión siguiente → esa sesión lo dice igual («primero <lo mismo> y lo rojo …») y su CONSTRUIR = 35′ − esos minutos
         if (F62.enShipDe(iso).length) {
-          const mPB = /empieza por (.+?), y cierra lo rojo/.exec(sh.planB || ''), minPB = mPB ? [...mPB[1].matchAll(/\((\d+)′\)/g)].reduce((a, x) => a + Number(x[1]), 0) : 0;
+          // v7.00e (mar 1-dic-2026): con dos pasos absorbidos (dom 6-dic: 4/5 + 5/5 = 55′) el plan B del SHIP añade «(55′: lo que no quepa en esa sesión de 45′ sigue el
+          //   <sesión> a las 04:15)»; la sesión siguiente nombra lo mismo sin ese paréntesis (en su «cómo» la fecha caería tras el corte de 100 del Calendar: 26e)
+          const mPB0 = /empieza por (.+?), y cierra lo rojo/.exec(sh.planB || '');
+          const mPB = mPB0 ? [mPB0[0], mPB0[1].replace(/ \(\d+′: lo que no quepa en esa sesión de 45′ sigue [^)]*\)$/, '')] : null, minPB = mPB ? [...mPB[1].matchAll(/\((\d+)′\)/g)].reduce((a, x) => a + Number(x[1]), 0) : 0;
           const gsPB = [addDias(iso, 1), addDias(iso, 2)].map((d) => RG2.guiaVibeDe(d)).filter(Boolean);
           const okPB = mPB && gsPB.some((g) => g.pasos.some((p) => (p.como || '').includes(`primero ${mPB[1]} y lo rojo`) && (p.como || '').includes(`hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`)));
           if (!okPB) errores.push(`${iso} (16): el plan B del SHIP que absorbe pasos («${mPB ? mPB[1] : '—'}») no sale igual, con CONSTRUIR = ${35 - minPB}′, en la sesión siguiente`);

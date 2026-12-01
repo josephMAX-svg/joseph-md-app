@@ -162,6 +162,12 @@
  *   el domingo al que iría su plan B (corrida_s1.reparto, resto: la del dom 6, el dom 13 04:15-05:30) no se añade allí como paso condicional; su plan B, «hoy mismo».
  *   La recuperación del dom 6 vuelve a ser una (75′, sin ppt_antes) y los NO opcionales del dom 6 (PPT de SP 2/11 y las flashcards y cifras de las 18:00 que no
  *   cupieron) van al dom 13 (domingos[].ppt y mananas[].destinos_18).
+ * v7.00e (mar 1-dic-2026, chat de plan: «ENCAPS va antes que el vibecoding»): las 18:00 del vie 4-dic de plan vuelven a tener hora (dom 6 13:30-14:15: bloque encaps-pm
+ *   en una parte de corrida_s1.reparto, desfase −270) → SIN_18 queda vacío y HORA_18 (fechas de plan cuyas 18:00 van a OTRA hora en un reparto) hace que los textos
+ *   que las citan digan su hora real: el título y el aviso de la teoría de su mañana («(CI 2/8 → 13:30)», «→ a las 13:30 de hoy (sus 18:00)»: solo si la mañana va
+ *   ese mismo día real), lo que no cupo en ellas y va a un domingo o a una pizarra («que no cupieron en las 18:00 del vie 4-dic (ese día, a las 13:30)») y, en la
+ *   guía de esas 18:00, el destino de la pizarra sin «18:00» (moverGuia lo correría con el desfase). Sus cifras y sus 30 flashcards siguen en el dom 13 (la CI 2/8
+ *   llena sus 45′) y su norma, el lun 14.
  */
 'use strict';
 const fs = require('fs');
@@ -216,6 +222,22 @@ const SIN_18 = (() => {
 })();
 const SIN_18_MAN = (de) => { const m = J.mananas.find((y) => y.fecha === de); return `la mañana ${m && m.n ? `${m.n}/${NM} ` : ''}(${corta(de)})`; };
 const SIN_18_TXT = (de) => `de ${SIN_18_MAN(de)}, cuyas 18:00 no tuvieron hora en la semana corrida`;
+// v7.00e: «a las 18:00 del <fecha>» o, con sus 18:00 a otra hora (HORA_18), «en las 18:00 del <fecha> (ese día, a las HH:MM)»
+const H18_DEL = (de) => (HORA_18.has(de) ? `en las 18:00 del ${corta(de)} (ese día, a las ${HORA_18.get(de).hora})` : `a las 18:00 del ${corta(de)}`);
+// v7.00e (mar 1-dic-2026, chat de plan: «ENCAPS va antes que el vibecoding»): fechas de plan REPARTIDAS cuyas 18:00 (bloque encaps-pm) van en una parte del reparto
+//   (no pieza suelta) a OTRA hora (desfase ≠ 0: el vie 4-dic de plan, el dom 6 a las 13:30) → { real, hora, conManana } (conManana: su mañana va ese mismo día real,
+//   entera). Los textos que las citan dicen su hora real («en las 18:00 del vie 4-dic (ese día, a las 13:30)»: la app pinta la fecha con su día real) y la guía de
+//   esas 18:00 no lleva horas de 18:00-18:45 que no sean suyas (moverGuia las correría con el desfase: «lun 14-dic 18:00» → «lun 14-dic 13:30»)
+const HORA_18 = (() => {
+  const rp = Object.entries((F6.corrida_s1 && F6.corrida_s1.reparto) || {}), out = new Map();
+  for (const [r, x] of rp) for (const p of x.partes || []) {
+    const d = p && !p.resto ? (p.bloques || {})['encaps-pm'] : undefined;
+    if (typeof d !== 'number' || !d) continue;
+    const conManana = (x.partes || []).some((q) => q && !q.resto && q.de === p.de && (q.bloques || {})['encaps-am'] === 0);
+    out.set(p.de, { real: r, hora: hhmm(aMin('18:00') + d), conManana });
+  }
+  return out;
+})();
 const durTxt = (m) => (m < 60 ? `${m}′` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}′`);
 const vel = (v) => String(v).replace('.', ',') + '×';
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -1048,7 +1070,9 @@ for (const dia of J.mananas) {
       return !m || !ss.length || !noCabe.some((u) => u.item_k === k) ? nom : `${m[1]} S${ss[0]}${ss.length > 1 ? `-S${ss.at(-1)}` : ''}`;
     };
     // v7.00d (revisión): con las 18:00 de este día de plan sin hora en la semana corrida (SIN_18: el vie 4-dic), lo que iba a ellas sale «recortado», no «→ 18:00»
-    const colaT = fueraT.length ? ` (${fueraT.join(' + ')}${SIN_18.has(dia.fecha) ? `: ${fueraT.length > 1 ? 'recortadas' : 'recortada'}` : ` → ${esDomPlan(dia.fecha) ? 'al terminar la mañana' : '18:00'}`})` : '';
+    // v7.00e: con sus 18:00 a otra hora del mismo día real que la mañana (HORA_18: el vie 4-dic de plan, dom 6 a las 13:30), «→ 13:30»
+    const h18 = HORA_18.get(dia.fecha), h18Hoy = h18 && h18.conManana ? h18.hora : null;
+    const colaT = fueraT.length ? ` (${fueraT.join(' + ')}${SIN_18.has(dia.fecha) ? `: ${fueraT.length > 1 ? 'recortadas' : 'recortada'}` : ` → ${esDomPlan(dia.fecha) ? 'al terminar la mañana' : h18Hoy || '18:00'}`})` : '';
     const resumenT = dia.teoria.filter((t, k) => t.modo !== 'theoesencial' && !fueraK.has(k)).map((t) => (t.modo === 'preguntas' ? `${t.n}Q cronometradas` : nombreT(t, dia.teoria.indexOf(t)))).join(' + ') + (dia.teoria.some((t) => t.modo === 'theoesencial') ? ' + Theoesencial' : '')
       + colaT;
     // v6.10l (auditoría c15 · diffs #36): la cabecera del día (RESUMEN = tema.manana.resumen) nombra la teoría como este título: sin lo que va entero a las 18:00
@@ -1056,7 +1080,7 @@ for (const dia of J.mananas) {
     RES_T[dia.fecha] = { fueraK, nombres: dia.teoria.map((t, k) => nombreT(t, k)), cola: colaT };
     // v6.09: en un domingo de plan lo pendiente va a sus cifras, normas y flashcards FLEXIBLES (a las 18:00 está el baile)
     // v6.09 (fix revisión 16-nov, joseph 3): ese bloque ya no es flexible: va a hora fija al terminar la mañana (sin la hora escrita: la mañana se desplaza)
-    const a18Txt = esDomPlan(dia.fecha) ? 'a las cifras, normas y flashcards de hoy (al terminar la mañana)' : 'a las 18:00 de hoy';
+    const a18Txt = esDomPlan(dia.fecha) ? 'a las cifras, normas y flashcards de hoy (al terminar la mañana)' : h18Hoy ? `a las ${h18Hoy} de hoy (sus 18:00)` : 'a las 18:00 de hoy'; // v7.00e: + HORA_18
     const avisoT = [noCabe.length ? `No cabe en 105′ → ${a18Txt}: ${noCabe.map((u) => `${u.postTest || u.que}`).join(' + ')}.` : '',
       a18.length ? `A las 18:00 de hoy, además: ${a18.map((u) => `${u.postTest || u.que}`).join(' + ')} en diferido (no cabe en ninguna mañana).` : ''].filter(Boolean).join(' ') || undefined;
     gs.push(guia(fr('07:30', '09:15'), `${tag} · TEORÍA · ${resumenT}`, pasosT, [R99, ...(dia.teoria.some((t) => /^Banqueo|^Revisión normativa/.test(t.item)) ? [R116] : [])],
@@ -1501,18 +1525,21 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
     const condTxt = (alt) => (x.cond ? `${condDe(x)}; si fueron las normales, ${alt}. ` : '');
     if (domConEncaps(f)) {
       (SUN_AUTO[f] = SUN_AUTO[f] || []).push({ de: x.de, min: 10, corto: x.tipo === 'cifras' ? `cifras del ${corta(x.de)}` : `norma del ${corta(x.de)}`, cond: x.cond ? condCorta(x) : null,
-        desc: `${x.nombre} (10′), ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 del ${corta(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00d (revisión): + SIN_18
-        paso: P(10, `${x.tipo === 'cifras' ? `${x.que} (las del ${corta(x.de)}: no cupieron a las 18:00)` : cap(x.que)} · NO opcional`, `${condTxt(`ya ${x.tipo === 'cifras' ? 'las dijiste' : 'la hiciste'} ese día: este paso no va y el bloque ${acortaDom(f, 10)}`)}${como(f)}`, x.tipo === 'norma' ? L99 : undefined) });
+        desc: `${x.nombre} (10′), ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} ${H18_DEL(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00d (revisión): + SIN_18 · v7.00e: + HORA_18
+        paso: P(10, `${x.tipo === 'cifras' ? `${x.que} (las del ${corta(x.de)}: no cupieron ${HORA_18.has(x.de) ? `en sus 18:00, a las ${HORA_18.get(x.de).hora}` : 'a las 18:00'})` : cap(x.que)} · NO opcional`, `${condTxt(`ya ${x.tipo === 'cifras' ? 'las dijiste' : 'la hiciste'} ese día: este paso no va y el bloque ${acortaDom(f, 10)}`)}${como(f)}`, x.tipo === 'norma' ? L99 : undefined) });
       add(x.de, `${x.av} → ${corta(f)} (su ENCAPS, 10′)`);
     } else if (GT[f] && GT[f].pasos.some(esPiz) && !PIZ_USADA.has(f)) {
       const i = GT[f].pasos.findIndex(esPiz);
       // v7.00d (revisión): la NORMA de unas 18:00 sin hora en la semana corrida (SIN_18) lo dice así; las cifras no cambian (el bucle de cifras lee «(no cupieron»)
       const sin18N = x.tipo === 'norma' && SIN_18.has(x.de);
-      GT[f].pasos[i] = P(10, `Pizarra del mes · hoy con ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}: ${x.que.replace(/^Cifras y plazos de /, '')}` : x.que} (${sin18N ? 'sin hora en la semana corrida' : `no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 de ese día`})`,
+      // v7.00e: con sus 18:00 a otra hora (HORA_18: dom 6 13:30), «no cupo en las 18:00 de ese día, a las 13:30»
+      const h18N = HORA_18.has(x.de) ? HORA_18.get(x.de).hora : null;
+      GT[f].pasos[i] = P(10, `Pizarra del mes · hoy con ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}: ${x.que.replace(/^Cifras y plazos de /, '')}` : x.que} (${sin18N ? 'sin hora en la semana corrida' : `no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} ${h18N ? `en las 18:00 de ese día, a las ${h18N}` : 'a las 18:00 de ese día'}`})`,
         `${condTxt(`estos 10′ son la pizarra del mes de siempre (${PIZARRA_COMO.replace(/^Cifras y definiciones del mes en la pizarra: /, '').replace(/\. Lo que se aprende.*$/, '')})`)}${como(f)} Es el repaso de la pizarra del mes, con ese material.`, x.tipo === 'norma' ? L99 : undefined);
       PIZ_USADA.set(f, x.de);
-      add(x.de, `${x.av} → ${corta(f)} 18:00 (pizarra del mes, 10′)`);
-      if (f < INT_DESDE) recTxt[f] = `Hoy la pizarra del mes ES ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}` : sin18N ? `la norma de ${SIN_18_MAN(x.de).replace(/\)$/, `: ${x.av})`)}` : `la norma del ${corta(x.de)} (${x.av})`}, ${sin18N ? 'cuyas 18:00 no tuvieron hora en la semana corrida' : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 de ese día`}${x.cond ? ` (si las 18:00 de ese día no fueron las normales; si lo fueron, la pizarra de siempre)` : ''}: sus 10′ son para eso y el repaso general de la pizarra no se hace hoy (es repaso sin material propio).`;
+      // v7.00e: en la guía de unas 18:00 que van a otra hora (HORA_18), sin «18:00» (moverGuia lo correría con el desfase: «lun 14-dic 13:30»)
+      add(x.de, `${x.av} → ${corta(f)}${h18N ? '' : ' 18:00'} (pizarra del mes, 10′)`);
+      if (f < INT_DESDE) recTxt[f] = `Hoy la pizarra del mes ES ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}` : sin18N ? `la norma de ${SIN_18_MAN(x.de).replace(/\)$/, `: ${x.av})`)}` : `la norma del ${corta(x.de)} (${x.av})`}, ${sin18N ? 'cuyas 18:00 no tuvieron hora en la semana corrida' : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} ${h18N ? `en las 18:00 de ese día (a las ${h18N})` : 'a las 18:00 de ese día'}`}${x.cond ? ` (si las 18:00 de ese día no fueron las normales; si lo fueron, la pizarra de siempre)` : ''}: sus 10′ son para eso y el repaso general de la pizarra no se hace hoy (es repaso sin material propio).`;
     } else aborta(`${x.de} 18:00: destinos_18.${x.tipo} = ${f}: no es un domingo con ENCAPS ni una 18:00 con la pizarra del mes libre${PIZ_USADA.has(f) ? ` (ya la usa lo del ${PIZ_USADA.get(f)})` : ''}`);
   }
   for (const x of DESPL.filter((y) => y.tipo === 'flash')) {
@@ -1523,10 +1550,10 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
     // v6.09b lote 1-quater FX1 (revisión V1 · flashcards): las vencidas que van con las nuevas tienen sus minutos (5′ ≈ 20 repasos a 15 s; antes 0′: «30 nuevas → 25′ + vencidas»)
     const VENC_DOM = 5, minN = Math.round(x.faltan * 50 / 60), min = minN + (conVenc ? VENC_DOM : 0);
     (SUN_AUTO[f] = SUN_AUTO[f] || []).push({ de: x.de, min, corto: `${x.faltan} flashcards del ${corta(x.de)}`, cond: x.cond ? condCorta(x) : null,
-      desc: `las ${x.faltan} flashcards nuevas (${minN}′)${conVenc ? ` y las vencidas (${VENC_DOM}′)` : ''} ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no cupieron a las 18:00 del ${corta(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00d (revisión): + SIN_18
+      desc: `las ${x.faltan} flashcards nuevas (${minN}′)${conVenc ? ` y las vencidas (${VENC_DOM}′)` : ''} ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no cupieron ${H18_DEL(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00e: + HORA_18 · v7.00d (revisión): + SIN_18
       // v6.10p (auditoría c18 · dias-clave #1): sin vencidas, la alternativa sin el mazo de DR LOPEZ en el «qué», detrás del nombre del mazo (en el «cómo» iba al
       //   final y el Calendar la cortaba; «(no cupieron …)» para caber en los 150 con «· NO opcional»). Con vencidas, ya se ve en el «cómo» («Primero las vencidas … (sin el mazo de DR LOPEZ: …»)
-      paso: P(min, `Flashcards APEX::ENCAPS${conVenc ? '' : ' (sin mazo DR LOPEZ → ENCAPS::Cifras)'} · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron a las 18:00 del ${corta(x.de)}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
+      paso: P(min, `Flashcards APEX::ENCAPS${conVenc ? '' : ' (sin mazo DR LOPEZ → ENCAPS::Cifras)'} · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron ${HORA_18.has(x.de) ? `en las 18:00 del ${corta(x.de)}, a las ${HORA_18.get(x.de).hora}` : `a las 18:00 del ${corta(x.de)}`}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
         `${x.cond ? `${condDe(x)}; si fueron las normales, ya las hiciste ese día: este paso no va y el bloque ${acortaDom(f, min)}. ` : ''}Anki, ≈50 s por tarjeta nueva: son las siguientes de la cola del mazo, en el orden del temario.${conVenc ? ` Primero las vencidas de APEX::ENCAPS (sin mazo DR LOPEZ → ENCAPS::Cifras; ${VENC_DOM}′, ≈20 a 15 s); después, las nuevas del ${corta(x.de)}.` : ''} Si aún no importaste el mazo de DR LOPEZ (decisión tuya), haz las nuevas de ENCAPS::Cifras.`) }); // v6.10o (auditoría c17 · diffs #17): la condición de DR LOPEZ, también en las vencidas (la fecha de las nuevas alarga el corte del Calendar hasta ahí)
     if (x.paso) {
       // FX1: el destino al principio del «cómo» (en el «qué», tras «vencidas primero…», quedaba en la pos. 164 y el Calendar lo cortaba)

@@ -429,16 +429,16 @@ const PASO_ARRANQUE = (runners, sinRunner = '') => ({
 });
 // v6.11 (lun 23-nov, chat ENCAPS · pendiente 23.2): la EVAL ANCLADA de un día con TEST CIEGO detrás (pre-test de arranque; en F1 el mini-sim no lleva eval) se
 //   responde SIN «Terminar y corregir» ni soluciones y se corrige DESPUÉS del test, en su paso de corrección (que absorbe sus 2′ de solución); el «Empezar» del
-//   test, solo al salir de la eval. Botones = los del runner (public/encaps/bp/*.html: «Empezar» · «Terminar y corregir» · «Descargar .json», y este último solo
+//   test, solo al salir de la eval. Botones = los del runner de esa eval (public/encaps/bp/eval_*.html antes de un test ciego, v7.00e · aviso del chat ENCAPS 1-dic: «Empezar» · «Terminar» (guarda sin enseñar nada) · «Ver soluciones» (después del test) · «Descargar .json»; los demás runners: «Terminar y corregir»), y este último solo
 //   aparece tras corregir). El runner guarda el avance en el navegador: la eval cerrada a medias se reabre igual, con su reloj donde quedó (con la pestaña
 //   abierta, al llegar a 0 se corregiría sola: por eso se cierra).
 const EVAL_ANTES_CIEGO = {
   arranque: (test) => `«Empezar» primero en la eval; el «Empezar» del ${test}, solo al salir de la eval.`,
   como: (test, conRunner) => (conRunner
-    ? `SIN «Terminar y corregir» y sin mirar soluciones: la eval se corrige después del ${test}. De memoria y sin material: 72 s/Q (6′), cada una con su confianza; al responder la 5.ª, cierra la pestaña de la eval (el runner guarda el avance en este navegador; si su reloj llega a 0 antes, se corrige sola: ciérrala sin mirar) y pasa al ${test}.`
+    ? `Sin «Ver soluciones»: la eval se corrige después del ${test}. De memoria y sin material: 72 s/Q (6′), cada una con su confianza; al responder la 5.ª pulsa «Terminar» (guarda tus respuestas en este navegador sin enseñar nada) y pasa al ${test}.`
     : `Sin mirar la clave: la eval se corrige después del ${test}. De memoria y sin material: 72 s/Q (6′), cada una con su confianza; anota tu respuesta y pasa al ${test}.`),
   correccion: (conRunner) => (conRunner
-    ? 'Primero la eval: reábrela en el mismo navegador y pulsa «Terminar y corregir» enseguida (al reabrirla, su reloj vuelve a correr); lee la solución de cada fallo con su regla en 1 línea.'
+    ? 'Primero la eval: reábrela en el mismo navegador y pulsa «Ver soluciones»; lee la solución de cada fallo con su regla en 1 línea.'
     : 'Primero la eval: la solución de cada fallo y su regla en 1 línea.'),
 };
 // v6.10m (auditoría c16 · cambios-c16 #9): en el CARRIL SÁBADO la vía (b) nombra la fila del viernes host y, en la MISMA cláusula, su --pull (la fecha alarga el
