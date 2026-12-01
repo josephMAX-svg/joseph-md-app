@@ -600,7 +600,8 @@ function vibeDeloadTxt(semana: number): string {
  *  revisión «verdad» #5—; a medias, «WIP» en el mensaje) y nunca `git add .` ni `git stash`. `conSubpasos` = el día trae los sub-pasos
  *  de vibeS1/S2/S3 (S2 y S3 solo en F1). */
 // v7.00a (lun 30-nov-2026): `commitPB` = el commit de OTRO proyecto que el plan B de un SHIP que absorbió su último paso manda a este día («el commit [S1] si el
-//   dom 6-dic no hubo PC»; guiaVibeDe) → los cierres sin commit (1) y (2) lo dejan hacer («salvo …»); sin él, el texto de siempre
+//   dom 6-dic no hubo PC»; guiaVibeDe) → los cierres sin commit (1) y (2) lo dejan hacer («salvo …»); sin él, el texto de siempre · v7.00f: si ese plan B desborda la
+//   sesión de 45′, también la sesión siguiente («el commit [S1] si quedó pendiente del plan B del lun 7-dic»)
 function vibeCierre45(dia: DiaVibe, p: VibeProyecto | undefined, fxV: boolean, conSubpasos: boolean, commitPB = ''): { que: string; como: string; hecho: string } {
   const sN = `S${p ? p.s : dia.semana}`;
   const salvo = commitPB ? `, salvo ${commitPB}` : '';
@@ -629,6 +630,32 @@ function vibeCierre45(dia: DiaVibe, p: VibeProyecto | undefined, fxV: boolean, c
     como: `A las 04:55, solo lo del proyecto: \`git add <ficheros>\` + \`git commit -m "[${sN}] <qué>" -- <ficheros>\` (a medias: «WIP»). Nunca \`git add .\` ni \`git stash\`: en joseph-md-app hay cambios de otros chats (el «-- <ficheros>» deja fuera lo que otro chat tenga en el índice). Sin cambios de código, solo la nota de estado. ${jCon} ${fin}`,
     hecho: `paso del día hecho + commit selectivo [${sN}] a las 04:55 (o nota de estado si no hubo código) + entrada del journal con los 6 campos`,
   };
+}
+/** v7.00f (mar 1-dic-2026, chat de vibecoding): lo que un SHIP de domingo que ABSORBE pasos (corrida_s1.alias_frente.vibecoding.en_ship: dom 6-dic = los pasos
+ *  4/5 y 5/5 de S1) manda en su plan B a las sesiones de 04:15 (guiaVibeDe; los mismos minutos que pinta guiaShipDe): `abs` = los pasos absorbidos, en orden;
+ *  `min` = los pasos anteriores al último, con sus minutos, + el commit y el verify del último (20′) (dom 6-dic: 35′ + 20′ = 55′). null sin pasos absorbidos. */
+function shipAbsPBDe(dom: string): { p: VibeProyecto; abs: DiaVibe[]; n: number; mPaso: (x: DiaVibe) => number; min: number } | null {
+  const p = vibePCDomingo(dom).at(-1)?.proyecto;
+  if (!p) return null;
+  const abs = enShipDe(dom).map((f) => vibeDiaDe(f)).filter((x): x is DiaVibe => !!x && x.semana === p.s);
+  if (!abs.length) return null;
+  const mPaso = (x: DiaVibe): number => (p.s === 1 ? vibeS1(x.k)?.reduce((a, y) => a + y.min, 0) : undefined) ?? 35; // = los sub-pasos que pinta guiaShipDe
+  return { p, abs, n: VIBE_DIAS.filter((y) => y.semana === p.s).length, mPaso, min: abs.slice(0, -1).reduce((a, x) => a + mPaso(x), 0) + 20 };
+}
+/** v7.00f: la sesión de vibecoding siguiente a `iso` en orden REAL (como su sigV / sigV2 en guiaShipDe); devuelve su fecha de PLAN (corridaTexto la pinta con su día real) */
+function vibeSigRealDe(iso: string): string | undefined {
+  const rV = (x: string): string => fechaRealDe(x, 'vibecoding'), r = rV(iso);
+  return VIBE_DIAS.map((x) => x.fecha).filter((x) => rV(x) > r).sort((a, b) => (rV(a) < rV(b) ? -1 : rV(a) > rV(b) ? 1 : 0))[0];
+}
+/** v7.00f: el plan B de un SHIP que absorbe pasos DESBORDA la sesión de 45′ que lo recibe con el mismo umbral que guiaShipDe («(55′: lo que no quepa en esa sesión
+ *  de 45′ sigue el mar 8-dic a las 04:15)») → `dest` = esa sesión (shipPBDestDe: lun 7-dic) y `sig` = la siguiente (mar 8-dic), que termina lo que quedó */
+const PB_SESION_MIN = 45;
+function shipPBDesbordaDe(dom: string): { dest: string; sig: string; a: NonNullable<ReturnType<typeof shipAbsPBDe>> } | null {
+  if (dow(dom) !== 0 || !textosQSDe(dom)) return null;
+  const dest = shipPBDestDe(dom), a = shipAbsPBDe(dom);
+  if (!dest || !a || a.min <= PB_SESION_MIN) return null;
+  const sig = vibeSigRealDe(dest);
+  return sig ? { dest, sig, a } : null;
 }
 export function guiaVibeDe(iso: string): GuiaBloque | null {
   const dia: DiaVibe | undefined = vibeDiaDe(iso);
@@ -664,12 +691,23 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
     //   COMMIT y el verify (20′; con pasos anteriores absorbidos, también esos pasos, con sus minutos) → CONSTRUIR = 35′ − 20′ = 15′; con sub-pasos se saltan los
     //   del final que quepan en esos minutos y lo que falte se recorta del 1.º (S2 1/5: INVESTIGA 15′ + 5′ del PREDICE → PREDICE 5′ + CORRE 10′) y el CIERRE deja
     //   hacer ese commit. Sin paso absorbido, como siempre: el verify (10′) y CONSTRUIR = 25′
-    const absPB = domPB && pPB ? enShipDe(domPB).map((f) => vibeDiaDe(f)).filter((x): x is DiaVibe => !!x && x.semana === pPB.s) : [];
+    const aPB = domPB && pPB ? shipAbsPBDe(domPB) : null; // v7.00f: los pasos absorbidos y sus minutos, en shipAbsPBDe (también los usa la sesión siguiente)
+    const absPB = aPB?.abs ?? [];
     const ultAbs = absPB[absPB.length - 1];
     const nPB = pPB ? VIBE_DIAS.filter((y) => y.semana === pPB.s).length : 0;
-    const mPasoPB = (x: DiaVibe): number => (pPB?.s === 1 ? vibeS1(x.k)?.reduce((a, y) => a + y.min, 0) : undefined) ?? 35; // = los sub-pasos que pinta guiaShipDe
-    const pbMin = ultAbs ? absPB.slice(0, -1).reduce((a, x) => a + mPasoPB(x), 0) + 20 : 10;
+    const mPasoPB = (x: DiaVibe): number => aPB?.mPaso(x) ?? 35; // = los sub-pasos que pinta guiaShipDe
+    const pbMin = ultAbs && aPB ? aPB.min : 10;
     const pbQue = ultAbs && pPB ? `${absPB.slice(0, -1).map((x) => `el paso ${x.k}/${nPB} (${mPasoPB(x)}′), `).join('')}el commit [S${pPB.s}] del paso ${ultAbs.k}/${nPB} y el verify (20′)` : 'el verify (10′)';
+    // v7.00f (mar 1-dic-2026, chat de vibecoding): si ese plan B DESBORDA esta sesión de 45′ (shipPBDesbordaDe: dom 6-dic = paso 4/5 35′ + commit y verify 20′ = 55′),
+    //   el arranque lo dice en orden («primero el paso 4/5 (35′; escribe <evidencia>: sin él, el commit [S1] falla), después el commit [S1] del paso 5/5 y el verify
+    //   (20′; node …) y lo rojo de S1; lo que no quepa antes de las 04:55 sigue el mar 8-dic a las 04:15.») y la sesión siguiente lo recoge (pb2Txt / commitPB2, abajo)
+    const desbPB = domPB && ultAbs ? shipPBDesbordaDe(domPB) : null;
+    // el fichero que escribe un paso absorbido y que el commit del último añade (S1 4/5: DATA/USMLE/_apex_e2e_prueba.json; sin él, el `git add` del commit [S1] falla)
+    const fichPB = (x: DiaVibe): string => {
+      const subDe = (k: number): GuiaPaso[] => (pPB?.s === 1 ? vibeS1(k) : undefined) ?? [];
+      const f = subDe(x.k).map((y) => /^Escribir (\S+\.\w+)/.exec(y.que)?.[1]).find(Boolean);
+      return f && ultAbs && pPB && subDe(ultAbs.k).some((y) => y.como.includes(`git add ${f}`)) ? `; escribe ${f}: sin él, el commit [S${pPB.s}] falla` : '';
+    };
     const CONSTRUIR_MIN = 35;
     // sub-pasos (S2/S3) con el plan B de un SHIP que absorbió pasos: desde el final, los que caben enteros en pbMin se saltan; lo que falte, se recorta del 1.º
     const saltaPB = new Set<number>(); let recortePB = 0;
@@ -687,15 +725,23 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
     const subPB = saltaPB.size || recortePB
       ? ` (${quedaPB ? `${quedaPB}; ` : ''}${listaPB} se salta${saltaPB.size > 1 ? 'n' : ''})`
       : '';
-    const pbTxt = domPB && pPB ? `Si el ${fCorta(domPB)} no hubo PC: primero ${pbQue} y lo rojo de S${pPB.s} (node DATA/_scripts/verify_vibecoding.js ${pPB.s}); hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. ` : '';
+    const pbTxt = domPB && pPB ? (desbPB && ultAbs
+      ? `Si el ${fCorta(domPB)} no hubo PC: primero ${absPB.slice(0, -1).map((x) => `el paso ${x.k}/${nPB} (${mPasoPB(x)}′${fichPB(x)})`).join(', ')}, después el commit [S${pPB.s}] del paso ${ultAbs.k}/${nPB} y el verify (20′; node DATA/_scripts/verify_vibecoding.js ${pPB.s}) y lo rojo de S${pPB.s}; lo que no quepa antes de las 04:55 sigue el ${fCorta(desbPB.sig)} a las 04:15. Hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. `
+      : `Si el ${fCorta(domPB)} no hubo PC: primero ${pbQue} y lo rojo de S${pPB.s} (node DATA/_scripts/verify_vibecoding.js ${pPB.s}); hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. `) : '';
+    // v7.00f (b · c): la sesión SIGUIENTE a la que recibió un plan B que desborda (mar 8-dic) empieza, solo en ese caso, por lo que quedó de él (en el «cómo» del
+    //   1.er paso) y su CIERRE deja hacer el commit de ese proyecto si quedó pendiente («salvo el commit [S1] si quedó pendiente del plan B del lun 7-dic»)
+    const domPB2 = domPB ? undefined : [2, 3, 4, 5, 6, 7].map((n) => addDias(iso, -n)).find((x) => shipPBDesbordaDe(x)?.sig === iso);
+    const desb2 = domPB2 ? shipPBDesbordaDe(domPB2) : null;
+    const pb2Txt = desb2 ? `Si el ${fCorta(desb2.dest)} no terminó el plan B de S${desb2.a.p.s}: primero lo que quedó (${desb2.a.abs.slice(0, -1).map((x) => `paso ${x.k}/${desb2.a.n}, `).join('')}commit [S${desb2.a.p.s}], verify), en ese orden; el S${p ? p.s : dia.semana} de hoy, con lo que sobre. ` : '';
+    const commitPB2 = desb2 ? `el commit [S${desb2.a.p.s}] si quedó pendiente del plan B del ${fCorta(desb2.dest)}` : '';
     const hechoPB = ultAbs ? (absPB.length > 1 ? `ese paso ${absPB.slice(0, -1).map((x) => x.k).join(' y ')}, el commit y el verify` : 'ese commit y verify') : 'ese verify'; // v7.00e: + el SHIP que absorbió 2 pasos (dom 6-dic)
     // v6.10 · base cero: con sub-pasos (S2/S3) y plan B del domingo, el verify va delante (en el «cómo» del 1.º) y el último sub-paso (10′) se salta
     const construir = cur ? cur.map((x, i, xs) => (pbTxt && dia.semana > 1
       ? (ultAbs
         ? { ...x, ...(saltaPB.has(i) ? { que: `${x.que} (se salta si hoy hiciste ${hechoPB})` } : i === 0 && recortePB ? { que: `${x.que} (${x.min - recortePB}′ si hoy hiciste ${hechoPB})` } : {}), ...(i === 0 ? { como: `${pbTxt}${x.como}` } : {}) }
         : (i === 0 ? { ...x, como: `${pbTxt}${x.como}` } : i === xs.length - 1 ? { ...x, que: `${x.que} (se salta si hoy hiciste ${hechoPB})` } : { ...x }))
-      : { ...x })) : [P(35, `CONSTRUIR · ${dia.paso}`, `${pbTxt}${vibeComoTipoDe(dia, p, iso)}${p ? ` Repo: ${p.repoGit}.` : ''}`, docs ? { t: 'docs ↗', url: docs.url } : undefined)];
-    const commitPB = ultAbs && domPB && pPB ? `el commit [S${pPB.s}] si el ${fCorta(domPB)} no hubo PC` : '';
+      : (i === 0 && pb2Txt ? { ...x, como: `${pb2Txt}${x.como}` } : { ...x }))) : [P(35, `CONSTRUIR · ${dia.paso}`, `${pbTxt}${pb2Txt}${vibeComoTipoDe(dia, p, iso)}${p ? ` Repo: ${p.repoGit}.` : ''}`, docs ? { t: 'docs ↗', url: docs.url } : undefined)];
+    const commitPB = ultAbs && domPB && pPB ? `el commit [S${pPB.s}] si el ${fCorta(domPB)} no hubo PC` : commitPB2;
     commitPBv = commitPB;
     const cierre = vibeCierre45(dia, p, !!fxV, !!cur, commitPB);
     pasos = [objetivo, ...construir, P(5, cierre.que, cierre.como, journal)];

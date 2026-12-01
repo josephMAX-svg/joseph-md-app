@@ -1025,8 +1025,35 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
           const mPB0 = /empieza por (.+?), y cierra lo rojo/.exec(sh.planB || '');
           const mPB = mPB0 ? [mPB0[0], mPB0[1].replace(/ \(\d+′: lo que no quepa en esa sesión de 45′ sigue [^)]*\)$/, '')] : null, minPB = mPB ? [...mPB[1].matchAll(/\((\d+)′\)/g)].reduce((a, x) => a + Number(x[1]), 0) : 0;
           const gsPB = [addDias(iso, 1), addDias(iso, 2)].map((d) => RG2.guiaVibeDe(d)).filter(Boolean);
-          const okPB = mPB && gsPB.some((g) => g.pasos.some((p) => (p.como || '').includes(`primero ${mPB[1]} y lo rojo`) && (p.como || '').includes(`hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`)));
-          if (!okPB) errores.push(`${iso} (16): el plan B del SHIP que absorbe pasos («${mPB ? mPB[1] : '—'}») no sale igual, con CONSTRUIR = ${35 - minPB}′, en la sesión siguiente`);
+          // v7.00f (mar 1-dic-2026, chat de vibecoding): si el plan B DESBORDA la sesión de 45′ («(55′: lo que no quepa en esa sesión de 45′ sigue el mar 8-dic a las
+          //   04:15)»), esa sesión lo dice en orden y con la fecha: «primero el paso 4/5 (35′[; escribe …]), después el commit [S1] del paso 5/5 y el verify (20′; node
+          //   DATA/_scripts/verify_vibecoding.js 1) y lo rojo de S1; lo que no quepa antes de las 04:55 sigue el mar 8-dic a las 04:15. Hoy CONSTRUIR = 0′» y la sesión
+          //   de esa fecha empieza por «Si el lun 7-dic no terminó el plan B de S1: primero lo que quedó (paso 4/5, commit [S1], verify), en ese orden; …» y su CIERRE
+          //   (qué, cómo y hecho) deja hacer «el commit [S1] si quedó pendiente del plan B del lun 7-dic». Sin desborde, como hasta la v7.00e
+          const desbPB = mPB0 ? / \((\d+)′: lo que no quepa en esa sesión de 45′ sigue el (.+?) a las 04:15\)$/.exec(mPB0[1]) : null;
+          const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          let okPB;
+          if (desbPB) {
+            const prev = [...mPB[1].matchAll(/el paso (\d+\/\d+) \((\d+)′\), /g)], ult = /el commit \[S(\d+)\] del paso (\d+\/\d+) y el verify \((\d+)′\)$/.exec(mPB[1]);
+            const destPB = /^Sin PC el domingo: el (.+?) a las 04:15 empieza por/.exec(sh.planB || '');
+            const reA = ult && prev.length ? new RegExp(`primero ${prev.map((x) => `el paso ${escRe(x[1])} \\(${x[2]}′(?:; [^()]*)?\\)`).join(', ')}, después el commit \\[S${ult[1]}\\] del paso ${escRe(ult[2])} y el verify \\(${ult[3]}′; node DATA/_scripts/verify_vibecoding\\.js ${ult[1]}\\) y lo rojo de S${ult[1]}; lo que no quepa antes de las 04:55 sigue el ${escRe(desbPB[2])} a las 04:15\\. Hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`) : null;
+            okPB = !!reA && gsPB.some((g) => g.pasos.some((p) => reA.test(p.como || '')));
+            if (!okPB) errores.push(`${iso} (16): el plan B del SHIP que absorbe pasos y desborda la sesión de 45′ («${mPB[1]}», sigue el ${desbPB[2]}) no sale igual, en orden y con CONSTRUIR = ${Math.max(0, 35 - minPB)}′, en la sesión siguiente`);
+            // la sesión de esa fecha (corta: lun, mar … + día-mes) recoge lo que quedó, al principio de su 1.er paso, y su CIERRE deja hacer el commit
+            const DOWc = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MESc16 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            const fc = (d) => `${DOWc[dow(d)]} ${Number(d.slice(8))}-${MESc16[Number(d.slice(5, 7)) - 1]}`;
+            const dSig = [2, 3, 4, 5, 6, 7].map((n) => addDias(iso, n)).find((d) => fc(d) === desbPB[2]), gSig = dSig ? RG2.guiaVibeDe(dSig) : null;
+            const s16 = ult ? ult[1] : '?', dTxt = destPB ? destPB[1] : '?';
+            const ini2 = `Si el ${dTxt} no terminó el plan B de S${s16}: primero lo que quedó (${prev.map((x) => `paso ${x[1]}, `).join('')}commit [S${s16}], verify), en ese orden; el S`;
+            const salvo2 = `salvo el commit [S${s16}] si quedó pendiente del plan B del ${dTxt}`;
+            const ci2 = gSig ? gSig.pasos[gSig.pasos.length - 1] : null;
+            if (!gSig || !destPB || !ult) errores.push(`${iso} (16): el plan B que desborda manda lo que no quepa al ${desbPB[2]} y esa sesión de vibecoding no existe`);
+            else {
+              if (!((gSig.pasos[1] || {}).como || '').startsWith(ini2)) errores.push(`${dSig} (16): la sesión que sigue al plan B desbordado del ${dTxt} no empieza su 1.er paso (tras el OBJETIVO) por «${ini2}…»`);
+              if (!ci2 || !/^CIERRE/.test(ci2.que) || !(ci2.que || '').includes(salvo2) || !(ci2.como || '').includes(`(${salvo2})`) || !(gSig.hecho || '').includes(salvo2)) errores.push(`${dSig} (16): el CIERRE (qué, cómo y hecho) no deja hacer «${salvo2}»`);
+            }
+          } else okPB = mPB && gsPB.some((g) => g.pasos.some((p) => (p.como || '').includes(`primero ${mPB[1]} y lo rojo`) && (p.como || '').includes(`hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`)));
+          if (!desbPB && !okPB) errores.push(`${iso} (16): el plan B del SHIP que absorbe pasos («${mPB ? mPB[1] : '—'}») no sale igual, con CONSTRUIR = ${35 - minPB}′, en la sesión siguiente`);
         }
         nDom16++;
       }
@@ -1137,7 +1164,12 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         //   vie 27 que se hace el jue 3-dic): sus fechas de destino se miden desde su día real
         const isoR = n === 'SYNAPSE' && FV.fechaRealDe(iso, 'synapse') > iso ? FV.fechaRealDe(iso, 'synapse') : iso;
         for (const e of fut(p.que, isoR, 140)) errores.push(`(26e) ${iso} ${n}: fecha de destino ${e} del «qué» (> 140: el Calendar la corta) · «${p.que.slice(0, 60)}…»`);
-        for (const e of fut(p.como, isoR, 100)) errores.push(`(26e) ${iso} ${n}: fecha de destino ${e} del «cómo» (> 100: el Calendar la corta) · «${p.como.slice(0, 60)}…»`);
+        // v7.00f (mar 1-dic-2026, chat de vibecoding): única excepción, el arranque del plan B de un SHIP que absorbe pasos y desborda la sesión de 45′ (lun 7-dic: «…
+        //   lo que no quepa antes de las 04:55 sigue el mar 8-dic a las 04:15.», texto exacto pedido): esa fecha es la misma que da el plan B del SHIP del domingo
+        //   («(55′: … sigue el mar 8-dic a las 04:15)», en su descripción) y la sesión de esa fecha empieza por lo que quedó (control 16)
+        const pbSig = n === 'VIBECODING' ? (/lo que no quepa antes de las 04:55 sigue el (.+?) a las 04:15\./.exec(p.como || '') || [])[1] : undefined;
+        const pbSigOk = pbSig && [addDias(iso, -1), addDias(iso, -2)].some((d) => { const s = RG2.guiaShipDe(d); return !!s && (s.planB || '').includes(`sigue el ${pbSig} a las 04:15)`); }) ? `«${pbSig}» en ` : null;
+        for (const e of fut(p.como, isoR, 100)) if (!pbSigOk || !e.startsWith(pbSigOk)) errores.push(`(26e) ${iso} ${n}: fecha de destino ${e} del «cómo» (> 100: el Calendar la corta) · «${p.como.slice(0, 60)}…»`);
         if (['SYNAPSE', 'SYNAPSE cola', 'Business', 'VIBECODING', 'SHIP', 'Feynman'].includes(n)) { nSinF++; const m = SIN_F.exec(`${p.que} ${p.como}`); if (m) errores.push(`(26f) ${iso} ${n}: destino sin fecha «${m[0]}» · «${p.que.slice(0, 60)}…»`); }
       }
     }
