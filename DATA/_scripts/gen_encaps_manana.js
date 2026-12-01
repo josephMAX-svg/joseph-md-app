@@ -150,6 +150,10 @@
  *   mecanismo de la v6.10z-d; sáb 5-dic 04:15-04:45, los 3 PPT, el de la clase grabada primero) y el domingo solo la grabación (2/2: su franja = la grabación;
  *   dom 6-dic 07:15-08:00 de plan, que el reparto de corrida_s1 lleva a las 13:30). Validación: la víspera, en las ventanas del sábado, sin pisar la rutina,
  *   Σ PPT = su franja, sin plan_b. El plan B de la grabación (GRAB_PEND → dom 13-dic) y el mínimo ROJO de encaps-rec no cambian.
+ * v7.00c (lun 30-nov-2026, aviso del chat ENCAPS): la 1/2 del sáb 5-dic pasa a 05:15-05:45, DETRÁS del mini-sim 1/3 del vie 4 (04:15-05:15, desfase −720 en el
+ *   reparto de corrida_s1): el mini-sim es un test ciego con ítems reales de INV y ET, y los PPT de esas clases traen preguntas tipo examen con su clave. Solo
+ *   datos (ppt_antes.franja y su motivo), salvo la regla de la pizarra: la hora real de las 16:15 mira también el reparto (PIZARRA.ini16De, común con
+ *   gen_encaps_guia.js) y la línea de la pizarra tapada vuelve al mini-sim, el primer bloque ENCAPS de ese sábado.
  */
 'use strict';
 const fs = require('fs');
@@ -188,7 +192,7 @@ const _A1 = (F6.corrida_s1 && F6.corrida_s1.alias) || {};
 // v6.12 (mar 24-nov-2026): el plan que el alias global deja sin día y hace un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic = el plan del lun 21-dic, día
 //   de estudio completo) → su día real es ese sábado (gen_fechas_v6.planSabadoHabilDe): su mañana va ahí, 07:15-12:00, como un L-V
 const PLAN_SAB_HABIL = new Map(((F6.corrida_s1 && F6.corrida_s1.sabado_habil) || []).map((s) => [require('./gen_fechas_v6').planSabadoHabilDe(s, F6), s]).filter(([p]) => p));
-// v7.00a (lun 30-nov-2026): + la fecha de plan REPARTIDA en un fin de semana (corrida_s1.reparto: el plan del vie 4-dic va el sáb 5 —mini-sim 04:45 y sus
+// v7.00a (lun 30-nov-2026): + la fecha de plan REPARTIDA en un fin de semana (corrida_s1.reparto: el plan del vie 4-dic va el sáb 5 —mini-sim 04:45 (v7.00c: 04:15) y sus
 //   18:00 a las 07:15— y el dom 6 —la mañana 5/21, 07:15-12:00—) → su día real es el de gen_fechas_v6.fechaRealDe del frente encaps (el del bloque de las 16:15:
 //   sáb 5): lo que sus 18:00 mandan «al domingo» (cifras y flashcards → dom 6) sigue siendo posterior a ese día real
 const REPARTIDAS = new Set(Object.values((F6.corrida_s1 && F6.corrida_s1.reparto) || {}).map((x) => x && x.de).filter(Boolean));
@@ -2296,7 +2300,7 @@ const SAB_VENTANAS = [['04:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']
 //   una; pueden ser TODAS las Q de la mañana): q × 72 s sin material + vuelta a las marcadas sin clave (el resto de la franja, 1-5′); su corrección va al domingo
 //   del ítem «correccion» (obligatorio) · el paso del banqueo de la mañana lo dice.
 const REC_SAB = {}, GR_SAB = {};
-// v7.00b (lun 30-nov-2026): la 1/2 de una recuperación PARTIDA (domingos[].recupera.ppt_antes: sáb 5-dic 04:15-04:45, los 3 PPT) = un bloque fijo del sábado
+// v7.00b (lun 30-nov-2026): la 1/2 de una recuperación PARTIDA (domingos[].recupera.ppt_antes: sáb 5-dic 04:15-04:45, los 3 PPT; v7.00c: 05:15-05:45, tras el mini-sim) = un bloque fijo del sábado
 for (const x of REC_PPT_ANTES) {
   if (dow(x.fecha) !== 6 || x.fecha > F6.f1.fin) aborta(`domingo ${x.dom}: recupera.ppt_antes ${x.fecha} no es un sábado de F1`);
   if (!SAB_VENTANAS.some(([a, b]) => aMin(x.ini) >= aMin(a) && aMin(x.fin) <= aMin(b))) aborta(`domingo ${x.dom}: recupera.ppt_antes ${x.ini}-${x.fin} fuera de las ventanas de estudio del sábado (${SAB_VENTANAS.map((v) => v.join('-')).join(' · ')})`);
@@ -2710,7 +2714,9 @@ for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [
   const EGI_AL_DIA = EGI.ENCAPS_GUIA_META && EGI.ENCAPS_GUIA_META.version === F6.version;
   if (!EGI_AL_DIA) AVISOS.push(`encapsGuia.ts es de ${EGI.ENCAPS_GUIA_META && EGI.ENCAPS_GUIA_META.version} y _fechas_v6.json de ${F6.version}: sus 16:15 no entran en la regla de la pizarra → corre gen_encaps_guia.js y vuelve a correr este script`);
   if (!EGI_AL_DIA && CHECK) process.exitCode = 1;
-  for (const f of EGI_AL_DIA ? EGI.GUIA_ENCAPS_FECHAS : []) { const r = realO(f), x = FRV.extraListaDe(r, F6).find((y) => y.frente === 'encaps' && y.plan === f); mete(`16 ${f}`, f, [EGI.guiaEncapsDe(f)], x ? x.ini : '16:15', r); }
+  // v7.00c (lun 30-nov-2026): la hora real de las 16:15 = PIZARRA.ini16De (bloque movido de corrida_s1.extra o del REPARTO del fin de semana: sáb 5-dic 04:15,
+  //   el mini-sim 1/3 del vie 4, primer bloque ENCAPS del día; la recuperación 1/2 va detrás, 05:15-05:45), la misma que usa gen_encaps_guia.js
+  for (const f of EGI_AL_DIA ? EGI.GUIA_ENCAPS_FECHAS : []) { const r = realO(f); mete(`16 ${f}`, f, [EGI.guiaEncapsDe(f)], PIZARRA.ini16De(f, r, F6, FRV), r); }
   const L = PIZARRA.lineas(RUNNERS_PIZ, bloques, corta);
   // remate de la c42: el paso «Pizarra: HOY NO» de las 18:00 dice «Sigue tapada» si un bloque ENCAPS anterior del mismo día real lleva la línea (las 18:00 no
   //   son el primer bloque del día: la línea no va en ellas) y «Tápala … desde …» si las 18:00 son el primer bloque ENCAPS del día

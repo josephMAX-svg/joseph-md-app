@@ -129,16 +129,22 @@ export function franjaDentro(franja: string, ini: string, fin: string): boolean 
  * v6.02d (semana 1 corrida): la misma guía `desfaseMin` minutos más tarde (o antes si es negativo). Cambian la franja y las horas
  * «HH:MM» escritas en el título, los pasos (qué/cómo) y el aviso que caen DENTRO de la franja original (p. ej. los sub-tramos
  * «15:15–15:30 · TEST DE CIERRE» del MIR); minutos y Σ pasos quedan intactos (validarGuia sigue cuadrando). 0 → la misma guía.
+ * v7.00c (lun 30-nov-2026): salvo la franja del RUNNER CIEGO que nombra la regla de la pizarra («… hasta que termine el mini-sim 3/3 del vie 18-dic (16:15-17:15)»,
+ * encaps_guia_catalogo.PIZARRA.hastaTxt): es la de OTRO bloque, en su fecha, no la de esta guía. El sáb 5-dic el mini-sim del vie 4 (franja de plan 16:15-17:15)
+ * va a las 04:15 con la línea de la pizarra y, sin esta excepción, «(16:15-17:15)» del mini-sim 3/3 salía «(04:15-05:15)».
  */
+const RUNNER_PIZARRA = /(que termine el [^().]* \(\d{2}:\d{2}-\d{2}:\d{2}\))/;
 export function moverGuia(g: GuiaBloque, desfaseMin: number): GuiaBloque {
   const p = partesFranja(g.franja);
   if (!desfaseMin || !p) return g;
   const a = aMinutos(p.ini), b = aMinutos(p.fin);
   const hhmm = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-  const mover = (t: string): string => t.replace(/\b(\d{2}):(\d{2})\b/g, (x, h: string, m: string) => {
+  const moverHoras = (t: string): string => t.replace(/\b(\d{2}):(\d{2})\b/g, (x, h: string, m: string) => {
     const v = Number(h) * 60 + Number(m);
     return v >= a && v <= b ? hhmm(v + desfaseMin) : x;
   });
+  // v7.00c: split con grupo → los índices impares son las referencias al runner de la pizarra (no se mueven)
+  const mover = (t: string): string => t.split(RUNNER_PIZARRA).map((s, i) => (i % 2 ? s : moverHoras(s))).join('');
   return {
     ...g, franja: `${hhmm(a + desfaseMin)}–${hhmm(b + desfaseMin)}`, titulo: mover(g.titulo),
     pasos: g.pasos.map((x) => ({ ...x, que: mover(x.que), como: mover(x.como) })),

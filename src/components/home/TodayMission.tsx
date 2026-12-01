@@ -229,7 +229,8 @@ export function encapsLabelDe(iso: string): string | null {
   if (s) {
     const tarde = s.tipo === 'pretest' ? `D${s.dia} · pre-test ${s.pretest?.parte ?? 1}/${s.pretest?.de ?? 2}` : s.tipo === 'minisim' ? `D${s.dia} · mini-sim 25Q` : `D${s.dia} · banco ${s.codigo ?? ''}`.trim();
     // v6.07d: la hora real del bloque (los domingos de plan va a las 16:00 o a las 15:00), no «16:15» fijo
-    // v7.00b (revisión): en orden de hora (sáb 5-dic: la recuperación 1/2 de las 04:15 va antes del mini-sim de las 04:45; antes salía detrás)
+    // v7.00b (revisión): en orden de hora (sáb 5-dic: la recuperación 1/2 de las 04:15 iba antes del mini-sim de las 04:45; antes salía detrás) · v7.00c: el
+    //   mini-sim va primero (04:15) y la recuperación 1/2 detrás (05:15): «ENCAPS 04:15 D5 · mini-sim 25Q + 05:15 recuperación 1/2»
     if (bOtro || bRec) return `ENCAPS ${[bOtro ? `${bOtro.ini} ${corto(bOtro.nombre)}` : null, `${b16?.ini ?? '16:15'} ${tarde}`, bRec ? `${bRec.ini} ${corto(bRec.nombre)}` : null].filter((x): x is string => !!x).sort((a, b) => a.slice(0, 5).localeCompare(b.slice(0, 5))).join(' + ')}`;
     return pre ? `${pre} + ${b16?.ini ?? '16:15'} ${tarde}` : `ENCAPS ${tarde}`;
   }

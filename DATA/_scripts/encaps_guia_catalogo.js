@@ -486,6 +486,21 @@ const PIZARRA = {
     const s = real >= F6.encaps.intensiva_desde ? PIZARRA.simSQL(plan) || PIZARRA.carrilSQL(plan) : null;
     return s ? { ...s, fuente: 'sql' } : { ini: '16:15', fin: '17:15', fuente: real >= F6.encaps.intensiva_desde ? 'sin_fuente' : 'f1' };
   },
+  /** v7.00c (lun 30-nov-2026, aviso del chat ENCAPS): hora REAL de inicio de la sesión de las 16:15 de la fecha de plan `plan` en su día real `real`, para la
+   *  regla del primer bloque (PIZARRA.lineas; la usan gen_encaps_guia.js y gen_encaps_manana.js): la de su bloque movido (corrida_s1.extra) · la de su bloque en un
+   *  REPARTO del fin de semana (corrida_s1.reparto[real], parte de `plan`, bloque 'encaps' + su desfase: sáb 5-dic 16:15 − 720′ = 04:15, el mini-sim 1/3 del vie 4,
+   *  primer bloque ENCAPS de ese sábado) · si no, 16:15. Antes no miraba el reparto: el mini-sim del sáb 5 contaba como si fuera a las 16:15 y la línea de la
+   *  pizarra iba a otro bloque del día. Solo la regla del primer bloque: la hora del runner (PIZARRA.horaDe) no cambia. */
+  ini16De: (plan, real, F6, FR) => {
+    const x = FR.extraListaDe(real, F6).find((y) => y.frente === 'encaps' && y.plan === plan);
+    if (x) return x.ini;
+    const rp = ((F6.corrida_s1 || {}).reparto || {})[real];
+    const pt = rp && (rp.partes || []).find((p) => p && p.de === plan && p.bloques && Number.isInteger(p.bloques.encaps));
+    if (!pt) return '16:15';
+    const m = pzMin('16:15') + pt.bloques.encaps;
+    if (m < 0 || m >= 24 * 60) throw new Error(`PIZARRA.ini16De ${plan} (día real ${real}): el desfase ${pt.bloques.encaps} del reparto saca la sesión de las 16:15 del día`);
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  },
   /** los runners de la pizarra = los de BANCO_PROPIO + el pre-test 2026-II (encaps.pretest) aunque aún no tenga JSON (gen_encaps_minisim.js --pretest lo arma
    *  antes del lun 4-ene): su ventana de 2 días no depende de cuándo se genere. Solo para la pizarra: sin ítems, no aparta filas de cifras */
   conPretest: (runners, F6, FR) => {

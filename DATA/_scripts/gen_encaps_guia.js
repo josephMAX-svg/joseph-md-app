@@ -936,7 +936,9 @@ let MANANA_DESFASADA = null; // ronda c40 (remate): encapsManana.ts generado con
     ...JM.mananas.flatMap((m) => [{ key: `am ${m.fecha}`, real: realO(m.fecha), ini: '07:15' }, { key: `18 ${m.fecha}`, real: realO(m.fecha), ini: '18:00' }]),
     ...JM.sabados.filter((s) => s.vivo && !s.sin_sesion).map((s) => ({ key: `sab ${s.fecha}`, real: s.fecha, ini: '14:45' })),
     ...JM.domingos.filter((d) => d.modo !== 'sin_sesion').map((d) => ({ key: `dom ${d.fecha}`, real: d.fecha, ini: '07:15' })),
-    ...FILAS.map((r) => { const real = realO(r.fecha), x = FRV.extraListaDe(real, F6).find((y) => y.frente === 'encaps' && y.plan === r.fecha); return { key: `16 ${r.fecha}`, real, ini: x ? x.ini : '16:15' }; }),
+    // v7.00c (lun 30-nov-2026): la hora real de las 16:15 = PIZARRA.ini16De (bloque movido de corrida_s1.extra o, desde la v7.00c, del REPARTO del fin de semana:
+    //   el mini-sim 1/3 del vie 4 va el sáb 5 a las 04:15, el primer bloque ENCAPS de ese día, y lleva la línea de la pizarra)
+    ...FILAS.map((r) => { const real = realO(r.fecha); return { key: `16 ${r.fecha}`, real, ini: CAT.PIZARRA.ini16De(r.fecha, real, F6, FRV) }; }),
   ].filter((b) => CAT.PIZARRA.cubre(b.real, F6)); // F1 + transición + semana 1 de la intensiva hasta el pre-test (después manda el SQL de la intensiva)
   const RUN = CAT.PIZARRA.runners(BP, F6, FRV);
   const L = CAT.PIZARRA.lineas(CAT.PIZARRA.conProgramados(RUN, F6, FRV), bloques, corta); // remate c42: + el pre-test 2026-II aunque aún no tenga JSON · ronda c44: + los mini-sims de F1 programados sin runner
