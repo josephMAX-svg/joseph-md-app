@@ -935,7 +935,14 @@ const REAL_CADENA = new Map(CADENAS_V610W.flatMap((c) => c.filas.map((f, k) => [
 // v6.11: una fila cuyo plan se quedó SIN DÍA real (gen_fechas_v6.planesSinDia: el mié 30-dic) va, para el orden, tras el último día del alias (sin hueco en la
 //   progresión de los días que sí tienen día real; su A-unit es la siguiente y la coloca otra ronda)
 const SIN_DIA_SYN = new Set(require('./gen_fechas_v6').planesSinDia());
-const realDe = (f) => REAL_CADENA.get(f) || ALIAS_INV.get(f) || (SIN_DIA_SYN.has(f) ? require('./gen_fechas_v6').ordenRealDe(f) : f); // v6.10 · base cero: día REAL de una fecha de plan (alias inverso de corrida_s1; sin alias, la misma) · v6.10w: + cadenas
+// v7.00d (mar 1-dic-2026): una fila RECORTADA del SYNAPSE (corrida_s1.recortes: jue 3, vie 4 y sáb 5-dic de plan; «lo siguiente corre», a mano por su chat) no
+//   tiene día real: para el orden va, como las de sin día, tras el último día del alias (antes contaba con su propia fecha de plan y, con el alias de la v7.00d —vie 4
+//   real = plan del mié 2—, la del jue 3 se ordenaba delante de la del mié 2 y se cruzaban sus lecciones)
+const REC_SYN = (() => {
+  const FV = require('./gen_fechas_v6'), F6r = FV.cargarFechasV6(), ks = Object.keys((F6r.corrida_s1 || {}).alias || {}).sort();
+  return new Map(Object.keys((F6r.corrida_s1 || {}).recortes || {}).filter((d) => FV.recortadaDe(d, F6r, 'synapse') && ks.length).map((d) => [d, `${ks[ks.length - 1]}~`]));
+})();
+const realDe = (f) => REAL_CADENA.get(f) || ALIAS_INV.get(f) || REC_SYN.get(f) || (SIN_DIA_SYN.has(f) ? require('./gen_fechas_v6').ordenRealDe(f) : f); // v6.10 · base cero: día REAL de una fecha de plan (alias inverso de corrida_s1; sin alias, la misma) · v6.10w: + cadenas · v7.00d: + recortadas
 {
   const F1_HASTA = '2027-01-03';
   const conA = dias.filter((x) => x.fecha >= START_ISO && x.fecha <= F1_HASTA && x.bloques.filter((b) => b.tag === 'A').length === 1);

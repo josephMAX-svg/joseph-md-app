@@ -78,6 +78,18 @@
  *     de verdad un hueco libre.
  *   · `corrida_s1.extra` admite un L-V de la semana corrida (un día del alias global), solo con { hora, plan } (plan anterior) y dentro de VENTANA_LV_CORRIDA:
  *     un bloque más a hora fija ese día (mié 2-dic 13:30 = LIVIANO d2, plan del mar 1, en el hueco del Research); plantillasV6 lo pinta en la rama del alias.
+ * v7.00d (mar 1-dic-2026 ≈09:40, orden de Joseph: «todo inicia a partir de mañana; los temas que faltan, en este sábado y domingo y el siguiente; que solo corramos
+ *   este sábado y domingo»): lun 30 y mar 1 sin sesión · mié 2 → vie 4 = días 1-3 (alias) · los días 4 y 5 (planes del jue 3 y del vie 4) en el sáb 5 y el dom 6 ·
+ *   lo que no depende del orden, en el sáb 12 y el dom 13. Cuatro extensiones genéricas:
+ *   · TRAMOS de un bloque repartido: `reparto[r].partes[].bloques[id]` = número (desfase, como siempre) o [{ desde, hasta, desfase, que? }] (trozos de su hora de
+ *     PLAN; comprobarTramos: todos los tramos de esa fecha de plan y ese bloque, en todos los días, sin huecos ni solapes y en orden de día real y hora). La mañana
+ *     ENCAPS 4/21 va en 4 tramos (sáb 5 04:15 · 07:15 · 14:00 · dom 6 04:15); plantillasV6 pinta un bloque por tramo (encaps-am · encaps-am2 · …: tramosRepartoDe)
+ *     y sim_plantilla_dia comprueba que cubren la mañana entera.
+ *   · PIEZAS SUELTAS: una parte con `resto: true` = un bloque de esa fecha de plan cuyo día real es otro (fechaRealDe, fechaPlanDe y planesHechosDe no la miran):
+ *     sáb 12 el ENCAPS de las 16:15 del jue 3 y la revisión S01 · dom 13 la recuperación fija del dom 6. Y `reparto[r].de = r` = el día con lo suyo de siempre
+ *     (su plantilla nativa) más esas piezas (todas sus partes, resto).
+ *   · `alias_frente[fr].huecos` admite la fecha de plan de una parte de un reparto que no lleva ningún bloque del frente (el Research del jue 3 de plan).
+ *   · `recortes[fecha].frentes` admite 'usmle' (la sesión de mantenimiento 2/18 y el Anki de las 05:00 de los días repartidos), fuera del orden por frente.
  */
 const fs = require('fs');
 const path = require('path');
@@ -364,14 +376,35 @@ function comprobarCorridaS1(c, F) {
     nuevo(r, 'alias');
     if (!esISO(r) || !esISO(de) || !(de < r)) err.push(`«corrida_s1.alias» ${r} → ${de}: fechas inválidas o no hacia atrás`);
   }
+  const desfOk = (m) => Number.isInteger(m) && m % 5 === 0 && Math.abs(m) <= 15 * 60;
   for (const [r, x] of Object.entries(c.reparto || {})) {
     nuevo(r, 'reparto');
-    if (!esISO(r) || !x || !esISO(x.de) || !(x.de < r) || !Array.isArray(x.partes) || !x.partes.length) { err.push(`«corrida_s1.reparto» ${r}: { de, partes[] } inválido`); continue; }
+    // v7.00d (mar 1-dic-2026): `de` = el propio día real (`r`) = un día con lo suyo de siempre (su plantilla nativa) más PIEZAS SUELTAS de otras fechas de plan
+    //   (todas sus partes con resto: true; sáb 12 y dom 13-dic)
+    const propio = !!x && x.de === r;
+    if (!esISO(r) || !x || !esISO(x.de) || !(x.de < r || propio) || !Array.isArray(x.partes) || !x.partes.length) { err.push(`«corrida_s1.reparto» ${r}: { de, partes[] } inválido`); continue; }
     for (const pt of x.partes) {
       if (!pt || !esISO(pt.de) || pt.de > r || !pt.bloques || typeof pt.bloques !== 'object') { err.push(`«corrida_s1.reparto» ${r}: parte inválida ${JSON.stringify(pt)}`); continue; }
-      for (const [id, m] of Object.entries(pt.bloques)) if (!/^[a-z][a-z0-9-]*$/.test(id) || !Number.isInteger(m) || m % 5 !== 0 || Math.abs(m) > 15 * 60) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: bloque «${id}» con desfase ${m} (minutos enteros, múltiplo de 5, |·| ≤ 12 h)`);
+      for (const k of Object.keys(pt)) if (!['de', 'bloques', 'resto'].includes(k)) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: clave no prevista «${k}»`);
+      // v7.00d: «resto» = PIEZA SUELTA de esa fecha de plan, cuyo día real es otro (fechaRealDe, fechaPlanDe y planesHechosDe no la miran); anterior al día
+      if ('resto' in pt && (pt.resto !== true || !(pt.de < r))) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: «resto» solo true y en una parte de una fecha de plan anterior al día`);
+      if (propio && pt.resto !== true) err.push(`«corrida_s1.reparto» ${r}: con de = el propio día, todas sus partes son piezas sueltas (resto: true; lo suyo sale de su plantilla nativa)`);
+      for (const [id, m] of Object.entries(pt.bloques)) {
+        if (!/^[a-z][a-z0-9-]*$/.test(id)) { err.push(`«corrida_s1.reparto» ${r} ${pt.de}: id de bloque «${id}» no válido`); continue; }
+        // v7.00d (mar 1-dic-2026): TRAMOS = el bloque partido en trozos de su hora de PLAN, cada uno con su desfase: [{ desde, hasta, desfase }] (la mañana ENCAPS
+        //   4/21, 285′, entre el sáb 5 y el dom 6-dic); la cobertura entera y el orden, en comprobarTramos
+        if (Array.isArray(m)) {
+          if (!m.length) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: bloque «${id}» con una lista de tramos vacía`);
+          for (const t of m) {
+            const ok = t && typeof t === 'object' && /^\d\d:\d\d$/.test(t.desde) && /^\d\d:\d\d$/.test(t.hasta) && hm(t.desde) < hm(t.hasta) && hm(t.desde) % 5 === 0 && hm(t.hasta) % 5 === 0 && desfOk(t.desfase)
+              && Object.keys(t).every((k) => ['desde', 'hasta', 'desfase', 'que'].includes(k)) && (!('que' in t) || (typeof t.que === 'string' && t.que));
+            if (!ok) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: bloque «${id}», tramo ${JSON.stringify(t)} inválido ({ desde, hasta: HH:MM de PLAN múltiplos de 5, desde < hasta; desfase múltiplo de 5, |·| ≤ 15 h; que opcional })`);
+            else if (hm(t.desde) + t.desfase < 0 || hm(t.hasta) + t.desfase > 24 * 60) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: bloque «${id}», el tramo ${t.desde}-${t.hasta} con desfase ${t.desfase} sale del día`);
+          }
+        } else if (!desfOk(m)) err.push(`«corrida_s1.reparto» ${r} ${pt.de}: bloque «${id}» con desfase ${m} (minutos enteros, múltiplo de 5, |·| ≤ 15 h; o una lista de tramos)`);
+      }
     }
-    if (!x.partes.some((pt) => pt.de === x.de)) err.push(`«corrida_s1.reparto» ${r}: ninguna parte es del día repartido ${x.de}`);
+    if (!propio && !x.partes.some((pt) => pt.de === x.de)) err.push(`«corrida_s1.reparto» ${r}: ninguna parte es del día repartido ${x.de}`);
     // v6.06a: título y nota opcionales del día de reparto (si faltan, plantillasV6 usa los textos de la v6.04a)
     for (const k of ['titulo', 'nota']) if (k in x && typeof x[k] !== 'string') err.push(`«corrida_s1.reparto» ${r}: «${k}» debe ser texto`);
     // v7.00a (lun 30-nov-2026, chat de plan): «ship_hora» opcional = el SHIP del vibecoding de ESE domingo va A HORA FIJA («HH:MM-HH:MM»; shipHoraDe), no flexible
@@ -385,8 +418,41 @@ function comprobarCorridaS1(c, F) {
       else if (!VENTANAS_FINDE[0].some(([i, f2]) => hm(mm[1]) >= hm(i) && hm(mm[2]) <= hm(f2))) err.push(`«corrida_s1.reparto» ${r}: «ship_hora» ${x.ship_hora} fuera de las ventanas fijas del domingo (${VENTANAS_FINDE[0].map((y) => y.join('-')).join(' · ')})`);
     }
   }
+  if (!err.length) err.push(...comprobarTramos(c));
   return err;
 }
+/**
+ * v7.00d (mar 1-dic-2026, orden de Joseph «todo inicia a partir de mañana; los temas que faltan, en este sábado y domingo»): TRAMOS de un bloque repartido
+ * (corrida_s1.reparto[r].partes[].bloques[id] = [{ desde, hasta, desfase, que? }], horas de PLAN). Todos los tramos de la misma fecha de plan y el mismo bloque,
+ * en todos los días del reparto, forman UNA lista: en orden de hora de plan, sin huecos ni solapes (la mañana ENCAPS entera, 285′: la cobertura de punta a punta
+ * la comprueba sim_plantilla_dia contra la plantilla de esa fecha de plan) y en orden de hora REAL (el tramo k va antes que el k+1). Un bloque con tramos no
+ * puede ir además entero (desfase de número) en otro día. Devuelve la lista de errores.
+ */
+function comprobarTramos(c) {
+  const err = [], porBloque = new Map(), enteros = new Set();
+  for (const [r, x] of Object.entries(c.reparto || {})) for (const pt of x.partes || []) for (const [id, m] of Object.entries(pt.bloques || {})) {
+    const k = `${pt.de}|${id}`;
+    if (Array.isArray(m)) { if (!porBloque.has(k)) porBloque.set(k, []); for (const t of m) porBloque.get(k).push({ r, ...t }); } else enteros.add(k);
+  }
+  for (const [k, ts] of porBloque) {
+    const [de, id] = k.split('|');
+    if (enteros.has(k)) err.push(`«corrida_s1.reparto»: el bloque «${id}» del ${de} va entero en un día y en tramos en otro`);
+    const s = [...ts].sort((a, b) => hm(a.desde) - hm(b.desde));
+    for (let i = 1; i < s.length; i++) {
+      if (s[i].desde !== s[i - 1].hasta) err.push(`«corrida_s1.reparto»: el bloque «${id}» del ${de} tiene un hueco o un solape entre sus tramos ${s[i - 1].desde}-${s[i - 1].hasta} y ${s[i].desde}-${s[i].hasta}`);
+      const a = `${s[i - 1].r} ${String(hm(s[i - 1].desde) + s[i - 1].desfase).padStart(4, '0')}`, b = `${s[i].r} ${String(hm(s[i].desde) + s[i].desfase).padStart(4, '0')}`;
+      if (!(a < b)) err.push(`«corrida_s1.reparto»: el bloque «${id}» del ${de}: el tramo ${s[i].desde}-${s[i].hasta} va antes (día real y hora) que el ${s[i - 1].desde}-${s[i - 1].hasta}`);
+    }
+  }
+  return err;
+}
+/** v7.00d · tramos de un bloque repartido (fecha de plan `de`, id de bloque `id`) en todos los días del reparto, en orden: [{ real, desde, hasta, desfase, que, k, n }]. */
+const tramosRepartoDe = (de, id, F = fechasPorDefecto()) => {
+  const out = [];
+  for (const [r, x] of Object.entries(((F.corrida_s1 || {}).reparto) || {})) for (const pt of x.partes || []) if (pt.de === de && Array.isArray((pt.bloques || {})[id])) for (const t of pt.bloques[id]) out.push({ real: r, ...t });
+  out.sort((a, b) => hm(a.desde) - hm(b.desde));
+  return out.map((t, i) => ({ ...t, k: i + 1, n: out.length }));
+};
 /** v6.10 · ventanas fijas de estudio del fin de semana: sáb (gimnasio 08:30-14:00 y baile 17:00-20:00) y dom (baile desde las 17:00; el día
  *  empieza a las 05:00 porque el sábado acaba a las 22:00). La rutina personal 05:45-07:15 queda fuera de ambas. */
 const VENTANAS_FINDE = { 6: [['04:15', '05:45'], ['07:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']], 0: [['05:00', '05:45'], ['07:15', '17:00']] };
@@ -531,8 +597,14 @@ function comprobarAliasFrente(c) {
       if (!Array.isArray(a.huecos) || !a.huecos.length || !a.huecos.every(esISO) || new Set(a.huecos).size !== a.huecos.length) err.push(`${q}.huecos: lista no vacía de fechas, sin repetir`);
       else for (const h of a.huecos) {
         const r = Object.keys(c.alias || {}).find((k) => c.alias[k] === h);
-        if (!r) { err.push(`${q}.huecos ${h}: debe ser la fecha de plan del alias global de algún día real`); continue; }
-        if (!(a.sin_sesion || []).includes(r) && !(a.alias[r] && a.alias[r] !== h)) err.push(`${q}.huecos ${h}: el ${r} (alias global → ${h}) aún la hace este frente: ponlo en su sin_sesion o dale otra fecha en su alias propio`);
+        // v7.00d (mar 1-dic-2026): o la fecha de plan REPARTIDA de un fin de semana (una parte que no es pieza suelta) cuyo reparto no lleva ningún bloque de este frente
+        //   (el Research en suspenso del jue 3-dic de plan: sus días van al sáb 5 y al dom 6 sin su hueco)
+        const partesH = Object.values(c.reparto || {}).flatMap((x) => (x.partes || []).filter((p) => p && p.de === h && !p.resto));
+        if (!r && partesH.length) {
+          const ids = BLOQUES_POR_FRENTE[fr] || [];
+          if (Object.values(c.reparto || {}).some((x) => (x.partes || []).some((p) => p && p.de === h && Object.keys(p.bloques || {}).some((id) => ids.includes(id))))) err.push(`${q}.huecos ${h}: el reparto de esa fecha de plan lleva un bloque de este frente`);
+        } else if (!r) { err.push(`${q}.huecos ${h}: debe ser la fecha de plan del alias global de algún día real (o la de una parte de un reparto)`); continue; }
+        else if (!(a.sin_sesion || []).includes(r) && !(a.alias[r] && a.alias[r] !== h)) err.push(`${q}.huecos ${h}: el ${r} (alias global → ${h}) aún la hace este frente: ponlo en su sin_sesion o dale otra fecha en su alias propio`);
         if (planes.has(h)) err.push(`${q}.huecos ${h}: la hace el alias propio o un SHIP`);
         for (const [d, xs] of Object.entries(c.extra || {})) { const v = (xs || {})[fr]; if (v && extraNorm(v, d).plan === h) err.push(`${q}.huecos ${h}: la hace corrida_s1.extra del ${d}`); }
       }
@@ -563,7 +635,9 @@ function comprobarRecortes(c) {
     if (typeof v.motivo !== 'string' || !v.motivo) err.push(`${q}: motivo (texto)`);
     if (!Array.isArray(v.frentes) || !v.frentes.length || new Set(v.frentes).size !== v.frentes.length) { err.push(`${q}: frentes = lista no vacía y sin repetir`); continue; }
     for (const fr of v.frentes) {
-      if (!FRENTES_CORRIDA.includes(fr)) err.push(`${q}: frente «${fr}» no está en FRENTES_CORRIDA`);
+      // v7.00d (mar 1-dic-2026): + 'usmle' (la sesión de mantenimiento 2/18 del jue 3 de plan y el Anki de las 05:00 de los días repartidos, que no caben en el fin de
+      //   semana): no entra en el orden por frente (comprobarPorFrente), pero su fila recortada no tiene día real (fechaRealDe la devuelve tal cual)
+      if (!FRENTES_CORRIDA.includes(fr) && fr !== 'usmle') err.push(`${q}: frente «${fr}» no está en FRENTES_CORRIDA (ni es usmle)`);
       const pri = PRINCIPAL_POR_FRENTE[fr] || [];
       for (const [r, rp] of Object.entries(c.reparto || {})) for (const p of rp.partes || []) if (p.de === d && Object.keys(p.bloques || {}).some((id) => pri.includes(id))) err.push(`${q}: ${fr} está recortado y el ${r} lleva su bloque de esa fecha de plan`);
       if (enShipLista(Object.values(((c.alias_frente || {})[fr] || {}).en_ship || {}).flat()).includes(d)) err.push(`${q}: ${fr} está recortado y un SHIP absorbe ese paso (alias_frente.${fr}.en_ship)`);
@@ -621,7 +695,8 @@ function planesHechosDe(F, frente) {
   //   frente, en su día real (fechaRealDe: el del bloque PRINCIPAL si lo hay; el ENCAPS del vie 4 va el sáb 5 —mini-sim y 18:00— y el dom 6 —la mañana—)
   const ids = BLOQUES_POR_FRENTE[frente] || [];
   for (const [r, x] of Object.entries(c.reparto || {})) for (const p of x.partes || []) {
-    if (p.de === r || !Object.keys(p.bloques || {}).some((id) => ids.includes(id))) continue;
+    // v7.00d: una PIEZA SUELTA (resto) no hace la fecha de plan: su día real es otro
+    if (p.resto || p.de === r || !Object.keys(p.bloques || {}).some((id) => ids.includes(id))) continue;
     if (fechaRealDe(p.de, F, frente) === r && !(out.get(p.de) || []).some((y) => y.real === r)) put(p.de, r, true);
   }
   return out;
@@ -683,7 +758,7 @@ function corridaS1De(s, F = fechasPorDefecto()) {
 }
 /** Ids de bloque de plantillasV6 de cada frente (para elegir la parte del reparto que le toca a una vista). Mismo literal que el .ts. */
 const BLOQUES_POR_FRENTE = {
-  usmle: ['anki', 'usmle', 'eval', 'anki-sab', 'anki-dom', 'usmle-mant'], mir: ['mir'], encaps: ['encaps', 'encaps-am', 'encaps-am2', 'encaps-pm', 'encaps-dom', 'encaps-rec', 'theomed-prep', 'theomed-vivo'], 'research-derma': ['rd'], aurum: ['aurum'],
+  usmle: ['anki', 'usmle', 'eval', 'anki-sab', 'anki-dom', 'usmle-mant'], mir: ['mir'], encaps: ['encaps', 'encaps-am', 'encaps-am2', 'encaps-am3', 'encaps-am4', 'encaps-pm', 'encaps-dom', 'encaps-rec', 'theomed-prep', 'theomed-vivo'], 'research-derma': ['rd'], aurum: ['aurum'],
   liviano: ['liv'], synapse: ['syn', 'syn-rec', 'syn-rec2', 'pc', 'feynman'], vibecoding: ['vibe', 'pc', 'feynman'], business: ['biz'], revision: ['revision'],
 };
 /** v6.07a: bloque PRINCIPAL de cada frente (en un reparto con varias partes del mismo frente, manda la que lo lleva). Mismo literal que el .ts. */
@@ -726,11 +801,13 @@ const fechaPlanDe = (s, F = fechasPorDefecto(), frente) => {
   }
   if (c.tipo === 'alias' || !frente) return c.de;
   // v6.07a: la parte con el bloque PRINCIPAL del frente; entre varias vigentes, la más antigua (lo que se recupera ese día)
+  // v7.00d: sin las PIEZAS SUELTAS (resto): su fecha de plan se hace otro día
   const pri = PRINCIPAL_POR_FRENTE[frente] || [];
-  const dp = c.partes.filter((p) => Object.keys(p.bloques).some((id) => pri.includes(id))).map((p) => p.de).filter((d) => d >= c.de).sort();
+  const partes = c.partes.filter((p) => !p.resto);
+  const dp = partes.filter((p) => Object.keys(p.bloques).some((id) => pri.includes(id))).map((p) => p.de).filter((d) => d >= c.de).sort();
   if (dp.length) return dp[0];
   const ids = BLOQUES_POR_FRENTE[frente] || [];
-  const ds = c.partes.filter((p) => Object.keys(p.bloques).some((id) => ids.includes(id))).map((p) => p.de).sort();
+  const ds = partes.filter((p) => Object.keys(p.bloques).some((id) => ids.includes(id))).map((p) => p.de).sort();
   // v6.06e: entre varias partes del frente, la vigente; lo atrasado (SHIP de semanas pasadas) no mueve la posición del frente, salvo la revisión
   const vig = ds.filter((d) => d >= c.de);
   if (vig.length) return vig[vig.length - 1];
@@ -771,10 +848,11 @@ const fechaRealDe = (plan, F = fechasPorDefecto(), frente) => {
   const ids = frente ? (BLOQUES_POR_FRENTE[frente] || []) : null;
   // v6.07a: primero la parte que lleva el bloque PRINCIPAL del frente (vie 13 ENCAPS → el dom 15 de la sesión de las 16:15, no el sáb 14 de la mañana)
   const pri = frente ? (PRINCIPAL_POR_FRENTE[frente] || []) : [];
-  if (pri.length) for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (p.de === plan && Object.keys(p.bloques).some((id) => pri.includes(id))) return r;
-  for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (p.de === plan && (!ids || Object.keys(p.bloques).some((id) => ids.includes(id)))) return r;
+  // v7.00d: sin las PIEZAS SUELTAS (resto: el banco III-5 del jue 3 el sáb 12 · la revisión S01 el sáb 12 · la recuperación del dom 6 el dom 13): su día real es otro
+  if (pri.length) for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (!p.resto && p.de === plan && Object.keys(p.bloques).some((id) => pri.includes(id))) return r;
+  for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (!p.resto && p.de === plan && (!ids || Object.keys(p.bloques).some((id) => ids.includes(id)))) return r;
   // v6.06e: la guía de un frente que cita un sábado cuyo bloque es de otro frente (p. ej. la revisión desde USMLE): vale cualquier parte de esa fecha
-  if (ids) for (const [r, x] of Object.entries(c.reparto)) if (x.partes.some((p) => p.de === plan)) return r;
+  if (ids) for (const [r, x] of Object.entries(c.reparto)) if (x.partes.some((p) => !p.resto && p.de === plan)) return r;
   return plan;
 };
 /** v6.07 · días de Step 1 de F1 = hábiles de F1 cuyo día de la semana está en step1.f1_dias_semana (v6.07: mar · jue → 15; L-V = f1.dias).
@@ -1075,7 +1153,7 @@ export interface FechasV6 {
     sin_sesion: string[];
     alias: Record<string, string>;
     /** v7.00a: + ship_hora («HH:MM-HH:MM») = ese domingo el SHIP del vibecoding va a hora fija, no flexible (shipHoraDe) */
-    reparto: Record<string, { de: string; partes: { de: string; bloques: Record<string, number> }[]; titulo?: string; nota?: string; ship_hora?: string }>;
+    reparto: Record<string, { de: string; partes: { de: string; bloques: Record<string, number | TramoCorridaS1[]>; resto?: boolean }[]; titulo?: string; nota?: string; ship_hora?: string }>;
     /** v6.06a: texto de la nota de la semana corrida (opcional; si falta, plantillasV6 la arma con los datos) */
     resumen?: string;
     /** v6.07a: textos de la guía de un día de PLAN que no valen el día real en que se pinta (corridaTexto.reemplazosCorrida) */
@@ -1348,7 +1426,11 @@ export function semanaStep1(iso: string, extras: SemanaStep1Extras = {}): Semana
 
 // ── ${F.corrida_s1.version}: semana 1 corrida (orden de Joseph del ${fy(F.corrida_s1.decidido)}) ──
 /** Parte de un día de reparto: bloques de la plantilla de la fecha de plan «de» (id de bloque de plantillasV6 → desfase en minutos). */
-export interface ParteCorridaS1 { de: string; bloques: Record<string, number> }
+/** v7.00d (mar 1-dic-2026): TRAMO de un bloque repartido = un trozo de su hora de PLAN (desde-hasta) llevado al día real con su desfase (la mañana ENCAPS 4/21 entre
+ *  el sáb 5 y el dom 6-dic); «que» = qué lleva ese tramo (para el nombre del bloque). */
+export interface TramoCorridaS1 { desde: string; hasta: string; desfase: number; que?: string }
+/** v7.00d: «resto» = PIEZA SUELTA de esa fecha de plan, cuyo día real es otro (fechaPlanDe, fechaRealDe y el orden por frente no la miran). */
+export interface ParteCorridaS1 { de: string; bloques: Record<string, number | TramoCorridaS1[]>; resto?: boolean }
 export type CorridaS1 =
   | { tipo: 'sin_sesion' }
   | { tipo: 'alias'; de: string }
@@ -1371,7 +1453,7 @@ export function corridaS1De(iso: string): CorridaS1 | null {
 }
 /** Ids de bloque de plantillasV6 de cada frente (en un día de reparto, la vista de un frente sigue a la parte que tiene su bloque). */
 export const BLOQUES_POR_FRENTE: Record<string, string[]> = {
-  usmle: ['anki', 'usmle', 'eval', 'anki-sab', 'anki-dom', 'usmle-mant'], mir: ['mir'], encaps: ['encaps', 'encaps-am', 'encaps-am2', 'encaps-pm', 'encaps-dom', 'encaps-rec', 'theomed-prep', 'theomed-vivo'], 'research-derma': ['rd'], aurum: ['aurum'],
+  usmle: ['anki', 'usmle', 'eval', 'anki-sab', 'anki-dom', 'usmle-mant'], mir: ['mir'], encaps: ['encaps', 'encaps-am', 'encaps-am2', 'encaps-am3', 'encaps-am4', 'encaps-pm', 'encaps-dom', 'encaps-rec', 'theomed-prep', 'theomed-vivo'], 'research-derma': ['rd'], aurum: ['aurum'],
   liviano: ['liv'], synapse: ['syn', 'syn-rec', 'syn-rec2', 'pc', 'feynman'], vibecoding: ['vibe', 'pc', 'feynman'], business: ['biz'], revision: ['revision'],
 };
 /** v6.07a: bloque PRINCIPAL de cada frente (en un reparto con varias partes del mismo frente, manda la que lo lleva). */
@@ -1407,11 +1489,13 @@ export function fechaPlanDe(iso: string, frente?: string): string {
   if (c.tipo === 'alias' || !frente) return c.de;
   // v6.07a: la parte con el bloque PRINCIPAL del frente; entre varias vigentes, la más antigua (lo que se recupera ese día: sáb 14 SYNAPSE/Business =
   //   el d5 del vie 13; dom 15 ENCAPS = la sesión de las 16:15 del vie 13)
+  // v7.00d: sin las PIEZAS SUELTAS (resto): su fecha de plan se hace otro día
   const pri = PRINCIPAL_POR_FRENTE[frente] ?? [];
-  const dp = c.partes.filter((p) => Object.keys(p.bloques).some((id) => pri.includes(id))).map((p) => p.de).filter((d) => d >= c.de).sort();
+  const partes = c.partes.filter((p) => !p.resto);
+  const dp = partes.filter((p) => Object.keys(p.bloques).some((id) => pri.includes(id))).map((p) => p.de).filter((d) => d >= c.de).sort();
   if (dp.length) return dp[0] as string;
   const ids = BLOQUES_POR_FRENTE[frente] ?? [];
-  const ds = c.partes.filter((p) => Object.keys(p.bloques).some((id) => ids.includes(id))).map((p) => p.de).sort();
+  const ds = partes.filter((p) => Object.keys(p.bloques).some((id) => ids.includes(id))).map((p) => p.de).sort();
   // v6.06e: entre varias partes del frente, la vigente; lo atrasado (SHIP de semanas pasadas) no mueve la posición del frente, salvo la revisión
   const vig = ds.filter((d) => d >= c.de);
   if (vig.length) return vig[vig.length - 1] as string;
@@ -1443,11 +1527,20 @@ export function fechaRealDe(plan: string, frente?: string): string {
   const ids = frente ? (BLOQUES_POR_FRENTE[frente] ?? []) : null;
   // v6.07a: primero la parte que lleva el bloque PRINCIPAL del frente (vie 13 ENCAPS → el dom 15 de la sesión de las 16:15, no el sáb 14 de la mañana)
   const pri = frente ? (PRINCIPAL_POR_FRENTE[frente] ?? []) : [];
-  if (pri.length) for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (p.de === plan && Object.keys(p.bloques).some((id) => pri.includes(id))) return r;
-  for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (p.de === plan && (!ids || Object.keys(p.bloques).some((id) => ids.includes(id)))) return r;
+  // v7.00d: sin las PIEZAS SUELTAS (resto): su día real es otro
+  if (pri.length) for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (!p.resto && p.de === plan && Object.keys(p.bloques).some((id) => pri.includes(id))) return r;
+  for (const [r, x] of Object.entries(c.reparto)) for (const p of x.partes) if (!p.resto && p.de === plan && (!ids || Object.keys(p.bloques).some((id) => ids.includes(id)))) return r;
   // v6.06e: la guía de un frente que cita un sábado cuyo bloque es de otro frente (p. ej. la revisión desde USMLE): vale cualquier parte de esa fecha
-  if (ids) for (const [r, x] of Object.entries(c.reparto)) if (x.partes.some((p) => p.de === plan)) return r;
+  if (ids) for (const [r, x] of Object.entries(c.reparto)) if (x.partes.some((p) => !p.resto && p.de === plan)) return r;
   return plan;
+}
+/** v7.00d (mar 1-dic-2026) · TRAMOS de un bloque repartido (fecha de plan «de», id de bloque «id») en todos los días del reparto, en orden de hora de plan, con
+ *  su número (k de n) y su día real: [{ real, desde, hasta, desfase, que?, k, n }] ([] si ese bloque no va en tramos). Lo usa plantillasV6 (id y nombre de cada tramo). */
+export function tramosRepartoDe(de: string, id: string): (TramoCorridaS1 & { real: string; k: number; n: number })[] {
+  const out: (TramoCorridaS1 & { real: string })[] = [];
+  for (const [r, x] of Object.entries(FECHAS_V6.corrida_s1.reparto)) for (const p of x.partes) { const v = p.de === de ? p.bloques[id] : undefined; if (Array.isArray(v)) for (const t of v) out.push({ real: r, ...t }); }
+  out.sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+  return out.map((t, i) => ({ ...t, k: i + 1, n: out.length }));
 }
 /** v6.12 (mar 24-nov-2026) · ¿es \`iso\` un SÁBADO HÁBIL (corrida_s1.sabado_habil: un día de estudio completo, sin gimnasio ni baile)? */
 export function esSabadoHabil(iso: string): boolean { return (FECHAS_V6.corrida_s1.sabado_habil ?? []).includes(iso); }
@@ -1648,6 +1741,8 @@ module.exports = {
   fasesV6, faseV6, esProtegido, enPausaStep1, esDiaPlan, semanaStep1, extraListaDe, extraNorm, extraHabilesDe, // v6.10w: + extraListaDe, extraNorm, extraHabilesDe
   // v6.02d: semana 1 corrida (alias en la consulta)
   comprobarCorridaS1, corridaS1De, fechaPlanDe, fechaRealDe, BLOQUES_POR_FRENTE,
+  // v7.00d: tramos de un bloque repartido · piezas sueltas (resto) · día propio con piezas
+  comprobarTramos, tramosRepartoDe,
   // v6.12: el plan que hace un sábado hábil (corrida_s1.sabado_habil)
   planSabadoHabilDe,
   // v6.10y: alias propio de un frente (corrida_s1.alias_frente) · el paso que absorbe un SHIP del domingo

@@ -154,8 +154,13 @@
  *  sus bloques EXTRA a hora fija (corrida_s1.extra en un L-V: mié 2-dic 13:30 = LIVIANO del plan del mar 1; bloquesExtraDe, como los de fin de semana) y la nota
  *  del día los nombra con el hueco libre que les cede la franja (corrida_s1.alias_frente[fr].huecos: el Research en suspenso); el resto de la v7.00b son datos
  *  (_fechas_v6.json › corrida_s1: alias_frente de LIVIANO y de Research ↔ Derma, reparto del sáb 5 y del dom 6, recortes).
+ * v7.00d (mar 1-dic-2026, orden de Joseph «todo inicia a partir de mañana; los temas que faltan, en este sábado y domingo y el siguiente»): el reparto pinta
+ *  (1) los TRAMOS de un bloque repartido (corrida_s1.reparto[r].partes[].bloques[id] = [{ desde, hasta, desfase, que? }]: la mañana ENCAPS 4/21 entre el sáb 5 y el
+ *  dom 6) como un bloque por tramo, con su trozo de la hora de plan llevado al día real y su número en el id (encaps-am · encaps-am2 · encaps-am3 · encaps-am4) y en
+ *  el nombre («tramo k/n (qué lleva)»); (2) un día con lo SUYO más PIEZAS SUELTAS (reparto[r].de = r, partes con resto: sáb 12 y dom 13) = su plantilla nativa
+ *  (título, notas y bloques) + esas piezas, con la nota de corrida_s1 arriba.
  */
-import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
+import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
 import { fechasRealesEnTexto, relativosReales } from './corridaTexto'; // v6.10d: títulos, notas y nombres de bloque con fechas de PLAN → su día real (como las guías)
 import { FRANJAS_F4, FRANJA_F3_REENTRADA, estadoUSMLE, esHito, esFilaT2, DIAS_TODOS } from './usmleStep1Daily'; // v6.09b: sin diaPorD (el domingo de llegada ya no lleva Anki) · v6.10b: + DIAS_TODOS (nombres de los bloques de Step del nivel 0-1)
@@ -1448,8 +1453,27 @@ function plantillaDelDiaCorrida(iso: string, turno?: Turno): PlantillaDia {
   for (const parte of c.partes) {
     for (const b of plantillaBase(parte.de).bloques) {
       const d = parte.bloques[b.id];
-      if (d !== undefined) bs.push(bloqueCorrido(b, parte.de, d));
+      if (d === undefined) continue;
+      if (typeof d === 'number') { bs.push(bloqueCorrido(b, parte.de, d)); continue; }
+      // v7.00d (mar 1-dic-2026): TRAMOS de un bloque repartido (corrida_s1.reparto: la mañana ENCAPS 4/21 entre el sáb 5 y el dom 6-dic) → un bloque por tramo, con
+      //   su trozo de la hora de PLAN llevado al día real (desfase) y su número de tramo en el id (encaps-am · encaps-am2 · … como el domingo de plan) y en el nombre;
+      //   las guías salen de la hora de plan del tramo (encapsManana.guiaEncapsMananaEnRango: las franjas que empiezan dentro)
+      const ts = tramosRepartoDe(parte.de, b.id);
+      for (const t of d) {
+        const x = ts.find((y) => y.real === iso && y.desde === t.desde);
+        if (!x || !b.ini) continue;
+        const ini = aHHMM(aMin(t.desde) + t.desfase), fin = aHHMM(aMin(t.hasta) + t.desfase);
+        const nom = `${b.nombre.replace(/\s*\([^()]*\)\s*$/, '')} · tramo ${x.k}/${x.n}${t.que ? ` (${t.que})` : ''}`;
+        bs.push({ ...b, id: x.k === 1 ? b.id : `${b.id}${x.k}`, ini, fin, hora: `${ini}–${fin}`, min: aMin(t.hasta) - aMin(t.desde), nombre: nom, fechaPlan: parte.de, desfaseMin: t.desfase });
+      }
     }
+  }
+  // v7.00d (mar 1-dic-2026): un día con lo SUYO de siempre más PIEZAS SUELTAS de otras fechas de plan (corrida_s1.reparto[iso].de = iso, partes con resto: sáb 12 y
+  //   dom 13-dic) = su plantilla nativa (título, notas y bloques) + esas piezas, con la nota de corrida_s1 arriba
+  if (c.de === iso) {
+    const pN = conFechasReales(plantillaBase(iso, turno));
+    const bsN = _ALIAS_ACTIVO ? bs.map((b) => ({ ...b, nombre: fechasRealesEnTexto(b.nombre, b.plan), ...(b.detalle ? { detalle: fechasRealesEnTexto(b.detalle, b.plan) } : {}) })) : bs;
+    return { ...pN, corrida: 'reparto', bloques: ordenar([...pN.bloques, ...bsN]), titulo: c.titulo ?? pN.titulo, notas: [...(c.nota ? [c.nota] : []), NOTA_CORRIDA, ...pN.notas] };
   }
   const pDe = plantillaBase(c.de, turno);
   const sab = dow(iso) === 6;

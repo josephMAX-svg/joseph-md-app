@@ -232,6 +232,9 @@ export function encapsLabelDe(iso: string): string | null {
     // v7.00b (revisión): en orden de hora (sáb 5-dic: la recuperación 1/2 de las 04:15 iba antes del mini-sim de las 04:45; antes salía detrás) · v7.00c: el
     //   mini-sim va primero (04:15) y la recuperación 1/2 detrás (05:15): «ENCAPS 04:15 D5 · mini-sim 25Q + 05:15 recuperación 1/2»
     if (bOtro || bRec) return `ENCAPS ${[bOtro ? `${bOtro.ini} ${corto(bOtro.nombre)}` : null, `${b16?.ini ?? '16:15'} ${tarde}`, bRec ? `${bRec.ini} ${corto(bRec.nombre)}` : null].filter((x): x is string => !!x).sort((a, b) => a.slice(0, 5).localeCompare(b.slice(0, 5))).join(' + ')}`;
+    // v7.00d (mar 1-dic-2026): un sábado con la clase en vivo y una pieza suelta de las 16:15 de otra fecha de plan (sáb 12-dic 04:45: el banco III-5 del jue 3) nombra las dos
+    const vivS = !pre && pc?.bloques.some((b) => b.id === 'theomed-vivo') ? theomedSabadoDe(iso) : null;
+    if (vivS?.vivo) return `ENCAPS ${b16?.ini ?? '16:15'} ${tarde} + 15:00 Theomed EN VIVO · ${vivS.vivo}`;
     return pre ? `${pre} + ${b16?.ini ?? '16:15'} ${tarde}` : `ENCAPS ${tarde}`;
   }
   // v6.07a ronda 3: sáb 14 de la corrida = mañana del vie 13 + la clase EN VIVO de Theomed del propio sábado
@@ -252,6 +255,9 @@ export function encapsLabelDe(iso: string): string | null {
   const domE = encapsDomingoDe(iso); // v6.07d: la etiqueta sale de encapsManana (domingos de 2 h con banqueos o con el simulacro solo)
   // v6.09 (fix revisión 16-nov, joseph 4): domingo con recuperación FIJA (v6.09, 17-nov: dom 22-nov 15:00, domingo de llegada; antes dom 29-nov 07:15): va primero en la etiqueta
   const recE = encapsRecuperaDe(iso);
+  // v7.00d (mar 1-dic-2026): la recuperación fija de otro domingo pintada hoy como pieza suelta (dom 13-dic 04:15: la del dom 6) va primero, como la propia
+  const bRecPz = pc?.bloques.find((b) => b.id === 'encaps-rec' && !!b.fechaPlan && b.fechaPlan !== iso);
+  if (bRecPz && !recE) return `ENCAPS ${bRecPz.ini} recuperación (fija)${domE ? ` + ${domE.etiqueta.replace(/^ENCAPS · /, '')}` : ''}`;
   if (recE) return `ENCAPS ${recE.ini} ${/clases en diferido/.test(recE.nombre) ? 'clases en diferido' : 'recuperación'} (fija)${domE ? ` + ${domE.etiqueta.replace(/^ENCAPS · /, '')}` : ''}`; // v7.00: + las clases en diferido de los domingos de F2
   if (domE) return domE.etiqueta;
   if (repo) return `ENCAPS · sáb ${sab!.ini} · ${repo}`;
@@ -551,7 +557,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const campus = (lbl: string, url: string, fill = false): Accion => ({ lbl, color: TEAL, url, fill });
       // v6.09 (fix 2, 16-nov): el domingo de plan en tramos (dom 27-dic 04:15-05:45 + 07:15-10:30) trae un bloque por tramo (encaps-am · encaps-am2):
       //   cada uno, las franjas que empiezan dentro (guiaEncapsMananaEnRango; un día normal 07:15-12:00 = todas)
-      if (b.id === 'encaps-am' || b.id === 'encaps-am2') {
+      if (/^encaps-am\d*$/.test(b.id)) { // v7.00d: + los tramos de un bloque repartido (encaps-am3 · encaps-am4: la mañana 4/21 entre el sáb 5 y el dom 6-dic)
         const am = encapsMananaDe(iso);
         const gs = guiaEncapsMananaEnRango(iso, b.ini, b.fin);
         if (am && gs.length) return {

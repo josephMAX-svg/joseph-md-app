@@ -154,6 +154,14 @@
  *   reparto de corrida_s1): el mini-sim es un test ciego con ítems reales de INV y ET, y los PPT de esas clases traen preguntas tipo examen con su clave. Solo
  *   datos (ppt_antes.franja y su motivo), salvo la regla de la pizarra: la hora real de las 16:15 mira también el reparto (PIZARRA.ini16De, común con
  *   gen_encaps_guia.js) y la línea de la pizarra tapada vuelve al mini-sim, el primer bloque ENCAPS de ese sábado.
+ * v7.00d (mar 1-dic-2026, orden de Joseph «todo inicia a partir de mañana; los temas que faltan, en este sábado y domingo y el siguiente»): (1) CORTES de una mañana
+ *   repartida en tramos (mananas[].cortes = horas de PLAN en las que empieza un tramo de corrida_s1.reparto; la 4/21: 08:40 en la TEORÍA y 10:30 en el BANQUEO):
+ *   la franja que cae en un corte se parte en «1.ª parte» / «2.ª parte», en hora de plan (el reparto lleva cada tramo a su día y su hora); cada corte = el inicio de un
+ *   tramo y al revés · (2) modo de domingo 'reparto' = un domingo SIN ENCAPS del domingo porque lo ocupa un reparto de corrida_s1 (dom 6-dic: los días 4 y 5): sin guía
+ *   ni bloque encaps-dom y fuera de los destinos (lo que iba a él va al domingo con ENCAPS siguiente: dom 13) · (3) una recuperación fija pintada como PIEZA SUELTA en
+ *   el domingo al que iría su plan B (corrida_s1.reparto, resto: la del dom 6, el dom 13 04:15-05:30) no se añade allí como paso condicional; su plan B, «hoy mismo».
+ *   La recuperación del dom 6 vuelve a ser una (75′, sin ppt_antes) y los NO opcionales del dom 6 (PPT de SP 2/11 y las flashcards y cifras de las 18:00 que no
+ *   cupieron) van al dom 13 (domingos[].ppt y mananas[].destinos_18).
  */
 'use strict';
 const fs = require('fs');
@@ -197,6 +205,17 @@ const PLAN_SAB_HABIL = new Map(((F6.corrida_s1 && F6.corrida_s1.sabado_habil) ||
 //   sáb 5): lo que sus 18:00 mandan «al domingo» (cifras y flashcards → dom 6) sigue siendo posterior a ese día real
 const REPARTIDAS = new Set(Object.values((F6.corrida_s1 && F6.corrida_s1.reparto) || {}).map((x) => x && x.de).filter(Boolean));
 const realDe = (f) => { for (const [r, de] of Object.entries(_A1)) if (de === f) return r; return PLAN_SAB_HABIL.get(f) || (REPARTIDAS.has(f) ? require('./gen_fechas_v6').fechaRealDe(f, F6, 'encaps') : f); };
+// v7.00d (revisión adversarial, mar 1-dic-2026): fechas de plan REPARTIDAS en un fin de semana (una parte de corrida_s1.reparto que no es pieza suelta) cuyas 18:00
+//   (bloque encaps-pm) no van en ninguna parte del reparto: el vie 4-dic de plan (día 5, en el dom 6 sin sus 18:00). Sus 18:00 no tienen hora → los textos que las
+//   citan no dicen «no cupieron a las 18:00 del <su día real>» (el dom 6 no tiene 18:00: nada después de las 17:00 el fin de semana) ni «(CI 2/8 → 18:00)», sino
+//   «de la mañana 5/21 (<fecha>), cuyas 18:00 no tuvieron hora en la semana corrida» (la fecha, la de plan: la app la pinta con su día real, dom 6) y «(CI 2/8: recortada)»
+const SIN_18 = (() => {
+  const rp = Object.values((F6.corrida_s1 && F6.corrida_s1.reparto) || {});
+  const des = new Set(rp.flatMap((x) => (x.partes || []).filter((p) => p && !p.resto).map((p) => p.de)));
+  return new Set([...des].filter((de) => !rp.some((x) => (x.partes || []).some((p) => p && p.de === de && Object.prototype.hasOwnProperty.call(p.bloques || {}, 'encaps-pm')))));
+})();
+const SIN_18_MAN = (de) => { const m = J.mananas.find((y) => y.fecha === de); return `la mañana ${m && m.n ? `${m.n}/${NM} ` : ''}(${corta(de)})`; };
+const SIN_18_TXT = (de) => `de ${SIN_18_MAN(de)}, cuyas 18:00 no tuvieron hora en la semana corrida`;
 const durTxt = (m) => (m < 60 ? `${m}′` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}′`);
 const vel = (v) => String(v).replace('.', ',') + '×';
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -401,6 +420,14 @@ for (const d of J.domingos) {
   if (DOM_PLAN.has(d.fecha) !== (d.modo === 'manana')) aborta(`domingo ${d.fecha}: modo «${d.modo || 'simulacro'}» y ${DOM_PLAN.has(d.fecha) ? '' : 'no '}está en _meta.domingos_plan`);
   // v6.09 (17-nov): DOMINGO DE LLEGADA (dom 22-nov) = sin sesión + `llegada` + `recupera` (la recuperación fija del viaje, después de la llegada)
   if (d.llegada && (d.modo !== 'sin_sesion' || !d.recupera || !/^\d\d:\d\d$/.test(d.llegada))) aborta(`domingo ${d.fecha}: «llegada» solo en un domingo sin sesión con «recupera» y hora HH:MM`);
+  // v7.00d (mar 1-dic-2026): modo 'reparto' = un domingo SIN ENCAPS del domingo porque lo ocupa un reparto de corrida_s1 (los días del plan corridos: dom 6-dic = la
+  //   mañana 5/21, el mini-sim 1/3 y el tramo 4/4 de la mañana 4/21): sin guía ni bloque encaps-dom, y no cuenta como «domingo con ENCAPS» para los destinos (lo que iba
+  //   a él va al domingo con ENCAPS siguiente). Solo un domingo de corrida_s1.reparto cuyo reparto no lleva el bloque encaps-dom de ese mismo día; sin banqueos ni
+  //   simulacro; su recuperación fija (si la tiene) se pinta como pieza suelta en otro día (GRAB_PEND la comprueba)
+  const rpD = (F6.corrida_s1.reparto || {})[d.fecha];
+  const conEncDom = !!rpD && (rpD.partes || []).some((p) => p.de === d.fecha && Object.prototype.hasOwnProperty.call(p.bloques || {}, 'encaps-dom'));
+  if (d.modo === 'reparto' && (!rpD || conEncDom || d.simulacro || d.banqueos || d.ppt || d.antes || d.antes_hasta)) aborta(`domingo ${d.fecha}: modo «reparto» solo en un domingo de corrida_s1.reparto sin el bloque encaps-dom, y sin simulacro, banqueos, ppt ni primeros pasos`);
+  if (d.recupera && d.modo === 'reparto' && !Object.values(F6.corrida_s1.reparto || {}).some((x) => (x.partes || []).some((p) => p.resto && p.de === d.fecha && Object.prototype.hasOwnProperty.call(p.bloques || {}, 'encaps-rec')))) aborta(`domingo ${d.fecha}: modo «reparto» con recuperación fija que no se pinta como pieza suelta en otro día (corrida_s1.reparto, resto)`);
 }
 const NM = J.mananas.filter((x) => !esColchon(x)).length; // v7.00: sin los colchones
 const NC = COLCHONES.length;
@@ -477,7 +504,7 @@ const RESTOS = [];
 /** v6.09b lote 1-ter (hallazgo 6, CI 3/8): si la clase del sábado se vio EN VIVO, sus minutos de la mañana del domingo de plan (dom 27-dic) son su tramo
  *  17:00-17:30 + los que faltan de OTRA clase con resto (teoria[].si_en_vivo.adelanta), que ese domingo con ENCAPS (el de su resto_en) ya no van. */
 const ADELANTOS = [];
-const domConEncaps = (f) => J.domingos.find((x) => x.fecha === f && !['sin_sesion', 'manana'].includes(x.modo || 'simulacro')) || null;
+const domConEncaps = (f) => J.domingos.find((x) => x.fecha === f && !['sin_sesion', 'manana', 'reparto'].includes(x.modo || 'simulacro')) || null; // v7.00d: + reparto
 const destDomTxt = (f) => `el ${corta(f)}, primer paso de su ENCAPS del domingo`;
 /** v6.10w (remate · revisiones cobertura/textos): destino de un PLAN B («lo que no veas hoy → …») en el domingo con ENCAPS `f`, según cómo es ese domingo:
  *  · el dom 3-ene (modo «previos») va LLENO y a hora fija (05:00-12:00 los planes del sábado, 12:30-14:09 su ENCAPS, SHIP 120′ y nada después de las 17:00) →
@@ -989,7 +1016,7 @@ for (const dia of J.mananas) {
     const domAyer = lunes ? J.domingos.find((x) => x.fecha === addDias(dia.fecha, -1)) : null;
     // v6.09 (16-nov-2026): sin nada del domingo si ese domingo fue SIN SESIÓN (dom 22-nov, viaje) o si fue domingo de PLAN (dom 27-dic: su mañana ya es
     //   «la de ayer»)
-    const delDomingo = !lunes || (domAyer && ['sin_sesion', 'manana'].includes(domAyer.modo)) ? '' : domAyer && ['banqueos', 'banqueos_correccion'].includes(domAyer.modo) ? ' (y las de los banqueos grabados del domingo, si los hiciste)' : ' (y las del simulacro del domingo, si lo hiciste)';
+    const delDomingo = !lunes || (domAyer && ['sin_sesion', 'manana', 'reparto'].includes(domAyer.modo)) ? '' : domAyer && ['banqueos', 'banqueos_correccion'].includes(domAyer.modo) ? ' (y las de los banqueos grabados del domingo, si los hiciste)' : ' (y las del simulacro del domingo, si lo hiciste)';
     gs.push(guia(fr('07:15', '07:30'), `${tag} · ARRANQUE EN FRÍO`, primera
       ? [
         P(15, 'Orientación en el campus (es el primer día: no hay tarjetas de ayer)', 'Cronograma en vivo y asíncrono; dónde están PPT, post-tests, Theoesenciales, glosarios y las 100 normas técnicas. Ruta: Campus › curso 99 (y el 116 de sesiones adicionales).', L99),
@@ -1020,11 +1047,13 @@ for (const dia of J.mananas) {
       const ss = rep.manana.filter((u) => u.item_k === k && u.s).map((u) => u.s);
       return !m || !ss.length || !noCabe.some((u) => u.item_k === k) ? nom : `${m[1]} S${ss[0]}${ss.length > 1 ? `-S${ss.at(-1)}` : ''}`;
     };
+    // v7.00d (revisión): con las 18:00 de este día de plan sin hora en la semana corrida (SIN_18: el vie 4-dic), lo que iba a ellas sale «recortado», no «→ 18:00»
+    const colaT = fueraT.length ? ` (${fueraT.join(' + ')}${SIN_18.has(dia.fecha) ? `: ${fueraT.length > 1 ? 'recortadas' : 'recortada'}` : ` → ${esDomPlan(dia.fecha) ? 'al terminar la mañana' : '18:00'}`})` : '';
     const resumenT = dia.teoria.filter((t, k) => t.modo !== 'theoesencial' && !fueraK.has(k)).map((t) => (t.modo === 'preguntas' ? `${t.n}Q cronometradas` : nombreT(t, dia.teoria.indexOf(t)))).join(' + ') + (dia.teoria.some((t) => t.modo === 'theoesencial') ? ' + Theoesencial' : '')
-      + (fueraT.length ? ` (${fueraT.join(' + ')} → ${esDomPlan(dia.fecha) ? 'al terminar la mañana' : '18:00'})` : '');
+      + colaT;
     // v6.10l (auditoría c15 · diffs #36): la cabecera del día (RESUMEN = tema.manana.resumen) nombra la teoría como este título: sin lo que va entero a las 18:00
     //   y con el rango partido por lo que queda («Banqueo 4/19 + CI S1 (CI S2 → 18:00)»; antes «… + CI S1 + CI S2» bajo un título que ya lo sacaba)
-    RES_T[dia.fecha] = { fueraK, nombres: dia.teoria.map((t, k) => nombreT(t, k)), cola: fueraT.length ? ` (${fueraT.join(' + ')} → ${esDomPlan(dia.fecha) ? 'al terminar la mañana' : '18:00'})` : '' };
+    RES_T[dia.fecha] = { fueraK, nombres: dia.teoria.map((t, k) => nombreT(t, k)), cola: colaT };
     // v6.09: en un domingo de plan lo pendiente va a sus cifras, normas y flashcards FLEXIBLES (a las 18:00 está el baile)
     // v6.09 (fix revisión 16-nov, joseph 3): ese bloque ya no es flexible: va a hora fija al terminar la mañana (sin la hora escrita: la mañana se desplaza)
     const a18Txt = esDomPlan(dia.fecha) ? 'a las cifras, normas y flashcards de hoy (al terminar la mañana)' : 'a las 18:00 de hoy';
@@ -1090,6 +1119,46 @@ for (const dia of J.mananas) {
   let t = '07:15';
   for (const g of gs) { const p = G.partesFranja(g.franja); if (!p || p.ini !== t) aborta(`${dia.fecha}: hueco o solape antes de ${g.franja} (esperaba ${t})`); t = p.fin; }
   if (t !== '12:00') aborta(`${dia.fecha}: la mañana termina a las ${t}, no a las 12:00`);
+  // v7.00d (mar 1-dic-2026, orden de Joseph «los temas que faltan, en este sábado y domingo»): CORTES de una mañana REPARTIDA en tramos (mananas[].cortes = horas de
+  //   PLAN en las que empieza un tramo de corrida_s1.reparto: la 4/21, plan del jue 3-dic, entre el sáb 5 y el dom 6-dic) → la franja que cae en un corte (solo la
+  //   TEORÍA o el BANQUEO) se parte en dos guías («1.ª parte» / «2.ª parte», pasos partidos por minutos), EN HORA DE PLAN: el reparto lleva cada tramo a su día real
+  //   y su hora (moverGuia); un corte en el borde de una franja no parte nada. Cada corte = el inicio de un tramo de esa mañana en el reparto, y al revés.
+  {
+    const trR = Object.values(F6.corrida_s1.reparto || {}).flatMap((x) => (x.partes || []).filter((p) => p.de === dia.fecha && Array.isArray((p.bloques || {})['encaps-am'])).flatMap((p) => p.bloques['encaps-am']));
+    const iniTr = [...new Set(trR.map((x) => x.desde))].filter((h) => h !== PROT_INI).sort();
+    const cortes = dia.cortes || [];
+    if (!Array.isArray(cortes) || cortes.some((h) => !/^\d\d:\d\d$/.test(h))) aborta(`${dia.fecha}: «cortes» = lista de horas HH:MM de plan`);
+    if (cortes.length && DOM_PLAN_H.has(dia.fecha)) aborta(`${dia.fecha}: «cortes» en un domingo de plan (sus tramos ya parten la mañana)`);
+    const dentroDe = (h) => gs.some((g) => { const q = G.partesFranja(g.franja); return aMin(h) > aMin(q.ini) && aMin(h) < aMin(q.fin); });
+    for (const h of cortes) if (!iniTr.includes(h)) aborta(`${dia.fecha}: el corte ${h} no es el inicio de ningún tramo de esta mañana en corrida_s1.reparto (${iniTr.join(' · ') || 'sin tramos'})`);
+    for (const h of iniTr) if (dentroDe(h) && !cortes.includes(h)) aborta(`${dia.fecha}: el tramo del reparto que empieza a las ${h} cae dentro de una franja: falta «${h}» en mananas[].cortes`);
+    if (cortes.length) {
+      const out = [];
+      for (const g of gs) {
+        const p = G.partesFranja(g.franja);
+        const dentro = cortes.filter((h) => aMin(h) > aMin(p.ini) && aMin(h) < aMin(p.fin));
+        if (!dentro.length) { out.push(g); continue; }
+        const teo = / · TEORÍA · /.test(g.titulo), banq = / · BANQUEO /.test(g.titulo);
+        if (dentro.length > 1 || !(teo || banq)) aborta(`${dia.fecha}: el corte ${dentro.join(', ')} cae dentro de «${g.titulo}» (${g.franja}): solo puede caer (una vez) dentro de la TEORÍA o del BANQUEO, o en el borde de una franja`);
+        const k = aMin(dentro[0]) - aMin(p.ini), tot = aMin(p.fin) - aMin(p.ini);
+        const pa = [], pb = []; let s0 = 0;
+        for (const x of g.pasos) {
+          const e = s0 + x.min;
+          if (e <= k) pa.push(x);
+          else if (s0 >= k) pb.push(x);
+          else { const m1 = k - s0, m2 = e - k; pa.push({ ...x, min: m1, que: `${x.que} — 1.ª parte: ${m1}′ (los ${m2}′ restantes, en el tramo siguiente)` }); pb.push({ ...x, min: m2, que: `${x.que} — 2.ª parte: los ${m2}′ restantes` }); }
+          s0 = e;
+        }
+        if (!pa.length || !pb.length) aborta(`${dia.fecha}: el corte ${dentro[0]} deja una parte de «${g.titulo}» sin pasos`);
+        out.push({ ...g, franja: fr(p.ini, dentro[0]), titulo: `${g.titulo} · 1.ª parte (${k}′)`, totalMin: k, pasos: pa,
+          hecho: teo ? 'la 1.ª parte de la teoría vista o leída, con notas SOLO en forma de pregunta' : 'las preguntas de la 1.ª parte respondidas con su confianza (sin clave: la corrección va en el último tramo de esta mañana)',
+          aviso: [g.aviso, `Sigue en el tramo siguiente de esta mañana (${tot - k}′; su hora, en su bloque).`].filter(Boolean).join(' ') });
+        out.push({ ...g, franja: fr(dentro[0], p.fin), titulo: `${g.titulo} · 2.ª parte (${tot - k}′)`, totalMin: tot - k, pasos: pb,
+          aviso: `Es la 2.ª parte (la 1.ª, en el tramo anterior de esta mañana): termina lo que quedó y sigue.` });
+      }
+      gs.splice(0, gs.length, ...out);
+    }
+  }
   // v6.09 (fix revisión 16-nov, joseph 3): DOMINGO DE PLAN con hora propia → las franjas van a su hora real y, con ellas, toda hora del protocolo (07:15-12:00)
   //   escrita en títulos, pasos, plan B y avisos («tarjeta a las 11:40» → 10:10). No se tocan: las horas de OTRO día («las de las 11:40 del mié 23-dic») ni el
   //   aviso del JSON (dia.extra: ya trae las horas reales del domingo).
@@ -1279,7 +1348,7 @@ for (const dia of J.mananas) {
     } else if (ds.cifras) aborta(`${dia.fecha}: destinos_18.cifras sobra (las cifras caben a las 18:00)`);
     if (!kExtra && normaTxt(dia)) {
       if (!ds.norma) aborta(`${dia.fecha} 18:00: la «Norma del día» (${normaTxt(dia)}) no cabe y no tiene destino: pon mananas[].destinos_18.norma`);
-      DESPL.push({ tipo: 'norma', de: dia.fecha, dest: ds.norma, nombre: `una tabla o flujograma más de la norma del día, ${normaTxt(dia)}`, que: `la norma del ${corta(dia.fecha)}: ${normaTxt(dia)} — una tabla o flujograma más → tarjeta`, av: `una tabla más de la ${normaTxt(dia).replace(/\s*\(.*$/, '')}` });
+      DESPL.push({ tipo: 'norma', de: dia.fecha, dest: ds.norma, nombre: `una tabla o flujograma más de la norma del día, ${normaTxt(dia)}`, que: `la norma ${SIN_18.has(dia.fecha) ? `de ${SIN_18_MAN(dia.fecha)}` : `del ${corta(dia.fecha)}`}: ${normaTxt(dia)} — una tabla o flujograma más → tarjeta`, av: `una tabla más de la ${normaTxt(dia).replace(/\s*\(.*$/, '')}` });
     } else if (ds.norma) aborta(`${dia.fecha}: destinos_18.norma sobra (${normaTxt(dia) ? 'la norma cabe' : 'el día no tiene norma'})`);
     // v6.09b lote 1-ter (hallazgo 3): la pizarra no «vuelve»: es repaso sin material propio → no se hace hoy; su hueco lo usa lo que va primero a las 18:00
     if (!kExtra && !normaTxt(dia)) DESPL.push({ tipo: 'pizarra', de: dia.fecha, usa: pend.map((u) => u.postTest || u.que).join(' + ') || 'lo pendiente' });
@@ -1432,16 +1501,18 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
     const condTxt = (alt) => (x.cond ? `${condDe(x)}; si fueron las normales, ${alt}. ` : '');
     if (domConEncaps(f)) {
       (SUN_AUTO[f] = SUN_AUTO[f] || []).push({ de: x.de, min: 10, corto: x.tipo === 'cifras' ? `cifras del ${corta(x.de)}` : `norma del ${corta(x.de)}`, cond: x.cond ? condCorta(x) : null,
-        desc: `${x.nombre} (10′), que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 del ${corta(x.de)}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`,
+        desc: `${x.nombre} (10′), ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 del ${corta(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00d (revisión): + SIN_18
         paso: P(10, `${x.tipo === 'cifras' ? `${x.que} (las del ${corta(x.de)}: no cupieron a las 18:00)` : cap(x.que)} · NO opcional`, `${condTxt(`ya ${x.tipo === 'cifras' ? 'las dijiste' : 'la hiciste'} ese día: este paso no va y el bloque ${acortaDom(f, 10)}`)}${como(f)}`, x.tipo === 'norma' ? L99 : undefined) });
       add(x.de, `${x.av} → ${corta(f)} (su ENCAPS, 10′)`);
     } else if (GT[f] && GT[f].pasos.some(esPiz) && !PIZ_USADA.has(f)) {
       const i = GT[f].pasos.findIndex(esPiz);
-      GT[f].pasos[i] = P(10, `Pizarra del mes · hoy con ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}: ${x.que.replace(/^Cifras y plazos de /, '')}` : x.que} (no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 de ese día)`,
+      // v7.00d (revisión): la NORMA de unas 18:00 sin hora en la semana corrida (SIN_18) lo dice así; las cifras no cambian (el bucle de cifras lee «(no cupieron»)
+      const sin18N = x.tipo === 'norma' && SIN_18.has(x.de);
+      GT[f].pasos[i] = P(10, `Pizarra del mes · hoy con ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}: ${x.que.replace(/^Cifras y plazos de /, '')}` : x.que} (${sin18N ? 'sin hora en la semana corrida' : `no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 de ese día`})`,
         `${condTxt(`estos 10′ son la pizarra del mes de siempre (${PIZARRA_COMO.replace(/^Cifras y definiciones del mes en la pizarra: /, '').replace(/\. Lo que se aprende.*$/, '')})`)}${como(f)} Es el repaso de la pizarra del mes, con ese material.`, x.tipo === 'norma' ? L99 : undefined);
       PIZ_USADA.set(f, x.de);
       add(x.de, `${x.av} → ${corta(f)} 18:00 (pizarra del mes, 10′)`);
-      if (f < INT_DESDE) recTxt[f] = `Hoy la pizarra del mes ES ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}` : `la norma del ${corta(x.de)} (${x.av})`}, que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 de ese día${x.cond ? ` (si las 18:00 de ese día no fueron las normales; si lo fueron, la pizarra de siempre)` : ''}: sus 10′ son para eso y el repaso general de la pizarra no se hace hoy (es repaso sin material propio).`;
+      if (f < INT_DESDE) recTxt[f] = `Hoy la pizarra del mes ES ${x.tipo === 'cifras' ? `las cifras y plazos del ${corta(x.de)}` : sin18N ? `la norma de ${SIN_18_MAN(x.de).replace(/\)$/, `: ${x.av})`)}` : `la norma del ${corta(x.de)} (${x.av})`}, ${sin18N ? 'cuyas 18:00 no tuvieron hora en la semana corrida' : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} a las 18:00 de ese día`}${x.cond ? ` (si las 18:00 de ese día no fueron las normales; si lo fueron, la pizarra de siempre)` : ''}: sus 10′ son para eso y el repaso general de la pizarra no se hace hoy (es repaso sin material propio).`;
     } else aborta(`${x.de} 18:00: destinos_18.${x.tipo} = ${f}: no es un domingo con ENCAPS ni una 18:00 con la pizarra del mes libre${PIZ_USADA.has(f) ? ` (ya la usa lo del ${PIZ_USADA.get(f)})` : ''}`);
   }
   for (const x of DESPL.filter((y) => y.tipo === 'flash')) {
@@ -1452,7 +1523,7 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
     // v6.09b lote 1-quater FX1 (revisión V1 · flashcards): las vencidas que van con las nuevas tienen sus minutos (5′ ≈ 20 repasos a 15 s; antes 0′: «30 nuevas → 25′ + vencidas»)
     const VENC_DOM = 5, minN = Math.round(x.faltan * 50 / 60), min = minN + (conVenc ? VENC_DOM : 0);
     (SUN_AUTO[f] = SUN_AUTO[f] || []).push({ de: x.de, min, corto: `${x.faltan} flashcards del ${corta(x.de)}`, cond: x.cond ? condCorta(x) : null,
-      desc: `las ${x.faltan} flashcards nuevas (${minN}′)${conVenc ? ` y las vencidas (${VENC_DOM}′)` : ''} que no cupieron a las 18:00 del ${corta(x.de)}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`,
+      desc: `las ${x.faltan} flashcards nuevas (${minN}′)${conVenc ? ` y las vencidas (${VENC_DOM}′)` : ''} ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no cupieron a las 18:00 del ${corta(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00d (revisión): + SIN_18
       // v6.10p (auditoría c18 · dias-clave #1): sin vencidas, la alternativa sin el mazo de DR LOPEZ en el «qué», detrás del nombre del mazo (en el «cómo» iba al
       //   final y el Calendar la cortaba; «(no cupieron …)» para caber en los 150 con «· NO opcional»). Con vencidas, ya se ve en el «cómo» («Primero las vencidas … (sin el mazo de DR LOPEZ: …»)
       paso: P(min, `Flashcards APEX::ENCAPS${conVenc ? '' : ' (sin mazo DR LOPEZ → ENCAPS::Cifras)'} · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron a las 18:00 del ${corta(x.de)}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
@@ -1973,8 +2044,13 @@ for (const d of J.domingos.filter((x) => x.recupera && x.recupera.grabacion)) {
   const conSim = (!dD.modo || dD.modo === 'simulacro') && !!dD.simulacro;
   const min = vivoMin(durMin(g1.duracion));
   const clases = `la ${g1.clase}${g2 ? ` (con el plan B, la de la ${g2.clase})` : ''}`;
-  GRAB_PEND[d.fecha] = { dest, conSim, min, clases };
-  if (conSim) continue;
+  // v7.00d (mar 1-dic-2026): la recuperación que se pinta como PIEZA SUELTA en otro día (corrida_s1.reparto[R].partes[] con resto y el bloque 'encaps-rec' de este
+  //   domingo: la del dom 6-dic, el dom 13 04:15-05:30) ya va en el domingo al que iría su plan B: no se añade allí como paso condicional (sería la misma
+  //   grabación dos veces y el ejemplo de ese domingo no cabría); su plan B lo dice ese mismo día («hoy, en cuanto puedas»)
+  const pieza = Object.entries(F6.corrida_s1.reparto || {}).find(([, x]) => (x.partes || []).some((p) => p.resto && p.de === d.fecha && Object.prototype.hasOwnProperty.call(p.bloques || {}, 'encaps-rec')));
+  if (pieza && pieza[0] !== dest) aborta(`domingo ${d.fecha}: su recuperación va como pieza suelta el ${pieza[0]}, que no es el domingo con ENCAPS siguiente (${dest}): su plan B no tendría sitio`);
+  GRAB_PEND[d.fecha] = { dest, conSim, min, clases, ...(pieza ? { pieza: pieza[0] } : {}) };
+  if (conSim || pieza) continue;
   const cond = `si el ${corta(d.fecha)} no llegaste a la grabación de la recuperación`;
   (SUN_AUTO[dest] = SUN_AUTO[dest] || []).push({ de: d.fecha, min, corto: `grabación ${g1.clase}${g2 ? ` (o ${g2.clase})` : ''}`, cond, recurso: R99,
     desc: `la grabación de ${clases} que no cupo en la recuperación del ${corta(d.fecha)} (${min}′ de tramos útiles a ${vel(VIVO_VEL)}; solo si no llegaste)`,
@@ -2001,7 +2077,7 @@ for (const d of J.domingos.filter((x) => !x.modo || x.modo === 'simulacro')) {
     paso: P(min, `Corrección del simulacro del ${corta(d.fecha)}: las ${n} que no cupieron (cada error y cada dudosa) → ${min}′ · NO opcional`,
       `Solo ${cond} (es opcional); si no, este paso no va y el bloque ${acorta}. ${cap(TIPOS_ERROR)} + verificación en la norma. Las «seguras» falladas primero; la nota y los errores repetidos, al registro.`) });
 }
-for (const d of J.domingos.filter((x) => x.modo && !['simulacro', 'sin_sesion', 'manana', 'previos'].includes(x.modo))) { // v6.10w: + previos (más abajo, tras las recuperaciones) // v6.09: sin_sesion (dom 22-nov, viaje) y manana (dom 27-dic, domingo de plan) no llevan el ENCAPS opcional
+for (const d of J.domingos.filter((x) => x.modo && !['simulacro', 'sin_sesion', 'manana', 'previos', 'reparto'].includes(x.modo))) { // v7.00d: + reparto (sin ENCAPS del domingo) // v6.10w: + previos (más abajo, tras las recuperaciones) // v6.09: sin_sesion (dom 22-nov, viaje) y manana (dom 27-dic, domingo de plan) no llevan el ENCAPS opcional
   if (!['banqueos', 'simulacro_2h', 'banqueos_correccion'].includes(d.modo)) aborta(`domingo ${d.fecha}: modo desconocido «${d.modo}»`);
   if (!Array.isArray(d.franja) || d.franja.length !== 2) aborta(`domingo ${d.fecha}: modo ${d.modo} sin franja [ini, fin]`);
   if (d.modo === 'banqueos_correccion' && (!Array.isArray(d.pausa) || d.pausa.length !== 2 || !d.correccion_de)) aborta(`domingo ${d.fecha}: banqueos_correccion sin pausa [ini, fin] o sin correccion_de`);
@@ -2125,6 +2201,7 @@ for (const d of J.domingos.filter((x) => x.recupera)) {
   const r = d.recupera;
   // v6.09 (17-nov): un domingo SIN SESIÓN con «llegada» (dom 22-nov, de vuelta del viaje a las 14:00) sí lleva la recuperación, después de la llegada
   if (d.modo === 'manana' || (d.modo === 'sin_sesion' && !d.llegada)) aborta(`domingo ${d.fecha}: recupera en un domingo ${d.modo}${d.modo === 'sin_sesion' ? ' sin «llegada»' : ''}`);
+  // v7.00d: un domingo 'reparto' (sin ENCAPS del domingo) sí lleva su recuperación fija, pintada como pieza suelta en otro día (validado arriba)
   if (!Array.isArray(r.franja) || r.franja.length !== 2 || !r.grabacion || !Array.isArray(r.ppt) || !r.ppt.length || !(r.ppt_min > 0) || !r.motivo) aborta(`domingo ${d.fecha}: recupera sin franja / grabacion / ppt / ppt_min / motivo`);
   for (const c of [r.grabacion, ...r.ppt]) {
     if (!COD_CLASE.test(c.clase) || !/^20\d\d-\d\d-\d\d$/.test(c.de) || c.de >= d.fecha) aborta(`domingo ${d.fecha}: recupera › «${c.clase}» del ${c.de}: clase o fecha no válida (tiene que ser anterior al domingo)`);
@@ -2221,7 +2298,7 @@ const sigTxt = sigPPT.map((c) => `PPT de ${c.clase} (clase en vivo del ${corta(c
     `${r.grabacion.clase} vista en sus tramos útiles y los ${r.ppt.length} PPT leídos, con las notas en forma de pregunta`, {
       aviso: `${sigTxt}Fijo, no opcional: recupera lo de los días sin sesión que no tiene otra mañana.${llegadaTxt} Los PPT que las notas de esos días mandan a este domingo van aquí (${r.ppt.map((x) => x.clase).join(' · ')}).${conOpcional ? (Lop.length ? ` Al terminar, el ENCAPS del domingo (de ejemplo ${ejI}-${ejF}): primero ${Lop.reduce((a, x) => a + x.min, 0)}′ NO opcionales (${Lop.map((x) => x.corto).join(' + ')}); el simulacro${d.ranking ? ' con RANKING' : ''}, opcional.` : ` Después, el ENCAPS opcional${d.simulacro ? ` (simulacro${d.ranking ? ' con RANKING' : ''})` : ''}, de ejemplo ${ejI}-${ejF}.`) : ''}`,
       // v6.11 (pendiente 21.1): la grabación, con su clase y a un sitio real del domingo con ENCAPS siguiente (GRAB_PEND): sin simulacro opcional, paso NO opcional
-      planB: `${planBTxt.trim()}${planBTxt ? ' ' : ''}Si ${d.llegada ? 'llegas tarde o ' : ''}no llegas a todo: primero los ${r.ppt.length} PPT (${r.ppt.length * r.ppt_min}′). La grabación de ${GRAB_PEND[d.fecha].clases}, ${GRAB_PEND[d.fecha].conSim ? `el ${corta(GRAB_PEND[d.fecha].dest)}, en lugar del simulacro opcional de ese domingo` : `NO opcional (${GRAB_PEND[d.fecha].min}′) → ${destPBDom(GRAB_PEND[d.fecha].dest)}`}.`,
+      planB: `${planBTxt.trim()}${planBTxt ? ' ' : ''}Si ${d.llegada ? 'llegas tarde o ' : ''}no llegas a todo: primero los ${r.ppt.length} PPT (${r.ppt.length * r.ppt_min}′). La grabación de ${GRAB_PEND[d.fecha].clases}, ${GRAB_PEND[d.fecha].pieza ? `NO opcional (${GRAB_PEND[d.fecha].min}′): hoy mismo, en cuanto puedas, antes del ENCAPS del domingo (lo que no quepa, al registro como pendiente)` : GRAB_PEND[d.fecha].conSim ? `el ${corta(GRAB_PEND[d.fecha].dest)}, en lugar del simulacro opcional de ese domingo` : `NO opcional (${GRAB_PEND[d.fecha].min}′) → ${destPBDom(GRAB_PEND[d.fecha].dest)}`}.`,
     });
   REC_PPT_MIN.push(r.ppt.length * r.ppt_min);
   REC[d.fecha] = { fecha: d.fecha, ini, fin, nombre: `ENCAPS · recuperación (fija): grabación ${r.grabacion.clase} + ${r.ppt.length} PPT en diferido`, tema: `Grabación ${r.grabacion.clase} a 2× en sus tramos útiles + PPT ${r.ppt.map((x) => x.clase).join(' · ')}`, clases: r.ppt.map((x) => x.clase), motivo: r.motivo, ...(d.llegada ? { llegada: d.llegada } : {}) };

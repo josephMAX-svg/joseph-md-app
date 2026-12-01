@@ -240,7 +240,10 @@ const SIN_DIA_REAL_VIBE = (() => {
   const af = (c.alias_frente || {}).vibecoding || {};
   const ef = { ...(c.alias || {}), ...(af.alias || {}) };
   for (const r of af.sin_sesion || []) delete ef[r]; // v6.11 (mar 24-nov): el mar 24 real no hace ningún paso (sin sesión del vibecoding)
-  const vals = new Set([...Object.values(ef), ...Object.values(af.en_ship || {}).flat()]); // v6.11 (mar 24-nov): en_ship admite una lista
+  const vals = new Set([...Object.values(ef), ...Object.values(af.en_ship || {}).flat(), // v6.11 (mar 24-nov): en_ship admite una lista
+    // v7.00d (mar 1-dic-2026): + las fechas de plan cuyo paso hace un REPARTO del fin de semana (parte con el bloque 'vibe', no una pieza suelta: el paso 4/5 del
+    //   jue 3 de plan, el dom 6-dic 13:30); antes solo el alias y el SHIP, y la fecha repartida salía «sin día real»
+    ...Object.values(c.reparto || {}).flatMap((x) => (x.partes || []).filter((p) => !p.resto && Object.prototype.hasOwnProperty.call(p.bloques || {}, 'vibe')).map((p) => p.de))]);
   return new Set(Object.keys(ef).filter((r) => !vals.has(r)));
 })();
 const CAP_EXTRA_VIBE = (() => {

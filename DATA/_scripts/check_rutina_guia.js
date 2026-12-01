@@ -539,7 +539,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       case 'mir': return MD2.mirSesionDe(iso) ? [] : null;
       case 'encaps': {
         // v6.07: bloques ENCAPS nuevos con su guía (encapsManana)
-        if (b.id === 'encaps-am' || b.id === 'encaps-am2') { const gs = EM2.guiaEncapsMananaEnRango(iso, b.ini, b.fin); return gs.length ? gs : null; } // v6.09 (fix 2): domingo de plan en tramos
+        if (/^encaps-am\d*$/.test(b.id)) { const gs = EM2.guiaEncapsMananaEnRango(iso, b.ini, b.fin); return gs.length ? gs : null; } // v6.09 (fix 2): domingo de plan en tramos
         if (b.id === 'encaps-pm') { const g = EM2.guiaEncapsTardeDe(iso); return g ? [g] : null; }
         if (b.id === 'theomed-prep') { const g = EM2.guiaTheomedPrepDe(iso); return g ? [g] : null; }
         if (b.id === 'theomed-vivo') { const g = EM2.guiaTheomedVivoDe(iso); return g ? [g] : null; }
@@ -1527,7 +1527,11 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     // v7.00a (lun 30-nov-2026 · semana corrida por alias): la sesión es de FECHA DE PLAN (mant 1/18 = plan mar 1-dic) y se pinta en su día REAL (fechaRealDe del
     //   frente usmle: mié 2-dic), con esa fecha de plan; fuera de la corrida, el mismo día (= antes)
     const MS = F6n.USMLE_MANT_SESIONES, msF = new Set(MS.map((x) => F6n.fechaRealDe(x.fecha, 'usmle'))), msP = new Set(MS.map((x) => x.fecha)); // v7.00a: msF = días REALES · msP = fechas de PLAN (las que citan las guías)
+    // v7.00d (mar 1-dic-2026): la sesión RECORTADA (corrida_s1.recortes, frente usmle: la 2/18 del jue 3 de plan, que no cabe en el fin de semana de los días 4 y 5)
+    //   no tiene día real ni bloque: no se exige (la guía sigue generada con su fecha de plan)
+    const recUs = (f) => (((F6j.corrida_s1.recortes || {})[f] || {}).frentes || []).includes('usmle');
     for (const x of MS) {
+      if (recUs(x.fecha)) continue;
       const xr = F6n.fechaRealDe(x.fecha, 'usmle');
       const b = PLn.plantillaDelDia(xr).bloques.find((y) => y.id === 'usmle-mant' && (y.fechaPlan || xr) === x.fecha);
       if (!b || b.ini !== x.ini || b.fin !== x.fin) { nErr.push(`(v700-c2) ${x.fecha}${xr !== x.fecha ? ` (día real ${xr})` : ''} sesión ${x.n}/${MS.length}: sin bloque usmle-mant ${x.ini}-${x.fin} (${b ? b.hora : '—'})`); continue; }
@@ -1602,7 +1606,11 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     for (const r of M) {
       if (SIN_DIA.has(r.fecha)) continue;
       const real = F6n.fechaRealDe(r.fecha, 'encaps'), p = PLn.plantillaDelDia(real);
-      if (!p.bloques.some((b) => b.plan === 'encaps' && b.id === 'encaps' && (b.fechaPlan || real) === r.fecha)) nErr.push(`(v610-e) fila dia ${r.dia} (plan ${r.fecha}): el día real ${real} no trae su bloque ENCAPS con esa fecha de plan`);
+      // v7.00d (mar 1-dic-2026): o el día en que su bloque de las 16:15 va como PIEZA SUELTA (corrida_s1.reparto[R] con resto y el bloque 'encaps' de esa fecha de
+      //   plan: el banco III-5 del jue 3, el sáb 12-dic 04:45; su día real, el de su mañana repartida, es el sáb 5)
+      const pz = Object.entries(F6j.corrida_s1.reparto || {}).filter(([, x]) => (x.partes || []).some((q) => q.resto && q.de === r.fecha && Object.prototype.hasOwnProperty.call(q.bloques || {}, 'encaps'))).map(([d]) => d);
+      const conB = (d) => PLn.plantillaDelDia(d).bloques.some((b) => b.plan === 'encaps' && b.id === 'encaps' && (b.fechaPlan || d) === r.fecha);
+      if (!conB(real) && !pz.some(conB)) nErr.push(`(v610-e) fila dia ${r.dia} (plan ${r.fecha}): el día real ${real} no trae su bloque ENCAPS con esa fecha de plan`);
     }
     // v7.00 (28-nov-2026, rebase nativo con D1 lun 30-nov · rígido por slots): las 20 filas de banco = las 20 PRIMERAS de la F1 v6.12 (8afd470), en el mismo orden y con el
     //   mismo contenido; los 3 mini-sims = los 3 primeros de la v6.12 (salvo sim_n = dia y el rótulo del CHECKPOINT, que va en el último viernes de F1); lo que no

@@ -21,6 +21,9 @@
 //   pinta su bloque en su franja, dentro de las ventanas fijas del fin de semana, sin solaparse con otro bloque con hora. v6.10c (decisión de Joseph del 17-nov
 //   17:20): los días extra son el sáb 2-ene (la última sesión de F1 de cada frente, en las ventanas del sábado) y el dom 3-ene 05:00 (SYNAPSE de recuperación);
 //   el mismo control (f) los cubre (y el sáb 28, el dom 29-nov y el dom 6-dic ya no traen bloques de recuperación).
+// v7.00d (mar 1-dic-2026): (i) TRAMOS de un bloque repartido (la mañana ENCAPS 4/21 entre el sáb 5 y el dom 6-dic, bloques encaps-am · encaps-am2 · encaps-am3 ·
+//   encaps-am4): cubren entera la mañana de su fecha de plan (controlTramosGlobal) · las cifras de las 05:00 no se piden en un día SIN SESIÓN (mar 1-dic: su plan lo
+//   hace el jue 3).
 // v7.00b (lun 30-nov-2026): (f) un L-V de la semana corrida admite un bloque de corrida_s1.extra (mié 2-dic 13:30, LIVIANO del plan del mar 1) en VENTANA_LV_CORRIDA,
 //   con la fecha de plan de la entrada · (h) HUECOS LIBRES (corrida_s1.alias_frente[fr].huecos): cada uno es un día-Research del R↔D con el Research en suspenso
 //   y ningún bloque de ese frente lo hace ningún día.
@@ -63,7 +66,7 @@ function guiasDe(b, p, iso) {
     case 'revision': { const g = RT.guiaRevisionDe(iso); return g ? [g] : null; }
     case 'mir': { if (!MD.mirSesionDe(iso)) return null; const g = MG.mirGuiaDe(iso, b.ini); return g ? [g] : []; }
     case 'encaps': {
-      if (b.id === 'encaps-am' || b.id === 'encaps-am2') { const gs = EM.guiaEncapsMananaEnRango(iso, b.ini, b.fin); return gs.length ? gs : null; } // v6.09 (fix 2): domingo de plan en tramos = un bloque por tramo (como TodayMission)
+      if (/^encaps-am\d*$/.test(b.id)) { const gs = EM.guiaEncapsMananaEnRango(iso, b.ini, b.fin); return gs.length ? gs : null; } // v6.09 (fix 2): domingo de plan en tramos = un bloque por tramo (como TodayMission)
       if (b.id === 'encaps-pm') { const g = EM.guiaEncapsTardeDe(iso); return g ? [g] : null; }
       if (b.id === 'theomed-prep') { const g = EM.guiaTheomedPrepDe(iso); return g ? [g] : null; }
       if (b.id === 'theomed-vivo') { const g = EM.guiaTheomedVivoDe(iso); return g ? [g] : null; }
@@ -204,6 +207,9 @@ function controlAnkiEncaps(iso0, p) {
 //   lleva, en orden y sin huecos, las CIFRAS ENCAPS 05:00-05:10 (un paso, 40 filas), el Anki USMLE 05:10-05:13 y el Anki ENCAPS 05:13-05:45; sin bloque encaps-pm y
 //   sin nada entre las 12:00 y las 12:30 (almuerzo entero; SYNAPSE 12:30). Lun · mié · vie: sin cifras a las 05:00.
 function controlCifrasAm(iso0, p) {
+  // v7.00d (mar 1-dic-2026): un día real SIN SESIÓN (corrida_s1.sin_sesion: el mar 1-dic, un martes con cifras a las 05:00 en su plan) no tiene bloques: su plan lo
+  //   hace otro día real (el alias: jue 3), que es donde se comprueba. Antes ningún día sin sesión era un mar · jue con cifras (el lun 30 de la v7.00a no lo es)
+  if (p.corrida === 'sin_sesion') return [];
   const iso = fechaPlanAnki(iso0, p); // v7.00a: el de la fecha de plan del día corrido (mié 2 = mar 1: cifras 05:00 + USMLE 18:00)
   const gC = EM.guiaEncapsCifrasAmDe(iso);
   const mant = p.bloques.some((b) => b.id === 'usmle-mant' && b.ini === '18:00'), am = p.bloques.some((b) => b.id === 'encaps-am');
@@ -296,9 +302,27 @@ function controlSkip31(iso, p) {
   if (plan31 && !p.notas.some((n) => (iso < d31 ? /sí es día de plan/ : /fue día de plan/).test(n))) return [`nota SKIP: el 31-dic (${d31}) ${iso < d31 ? 'debe decir «sí es día de plan»' : 'debe decir «fue día de plan»'}`];
   return [];
 }
+// v7.00d (mar 1-dic-2026): (i) TRAMOS de un bloque repartido (corrida_s1.reparto[r].partes[].bloques[id] = [{ desde, hasta, desfase }]: la mañana ENCAPS 4/21 entre el
+//   sáb 5 y el dom 6-dic) → la mañana va ENTERA: sus tramos, juntos (gen_fechas_v6 ya comprueba que no tienen huecos ni solapes), cubren de la 1.ª a la última franja
+//   de su guía en la fecha de plan (07:15-12:00); que cada guía caiga dentro de su tramo lo mira el bucle de los días
+function controlTramosGlobal() {
+  const e = [], vistos = new Set();
+  for (const x of Object.values(F6.FECHAS_V6.corrida_s1.reparto || {})) for (const pt of x.partes || []) for (const [id, v] of Object.entries(pt.bloques || {})) {
+    if (!Array.isArray(v) || vistos.has(`${pt.de}|${id}`)) continue;
+    vistos.add(`${pt.de}|${id}`);
+    const ts = F6.tramosRepartoDe(pt.de, id);
+    if (!/^encaps-am$/.test(id)) { e.push(`corrida_s1.reparto: tramos del bloque «${id}» del ${pt.de}: sin control de cobertura (solo la mañana ENCAPS)`); continue; }
+    const gs = EM.guiaEncapsMananaDe(pt.de).map((g) => G.partesFranja(g.franja)).filter(Boolean);
+    if (!gs.length) { e.push(`corrida_s1.reparto: tramos de la mañana ENCAPS del ${pt.de}, que no tiene mañana`); continue; }
+    if (ts[0].desde !== gs[0].ini || ts[ts.length - 1].hasta !== gs[gs.length - 1].fin) e.push(`corrida_s1.reparto: los tramos de la mañana ENCAPS del ${pt.de} cubren ${ts[0].desde}-${ts[ts.length - 1].hasta} y la mañana va ${gs[0].ini}-${gs[gs.length - 1].fin}`);
+    for (const g of gs) if (!ts.some((t) => hm(g.ini) >= hm(t.desde) && hm(g.fin) <= hm(t.hasta))) e.push(`corrida_s1.reparto: la franja ${g.ini}-${g.fin} de la mañana ENCAPS del ${pt.de} no cae entera en ningún tramo (falta un corte en mananas[].cortes)`);
+  }
+  return e;
+}
 let errores = 0;
 const resumen = [];
 for (const e of controlHuecosGlobal()) { errores++; resumen.push(e); } // v7.00b (h1)
+for (const e of controlTramosGlobal()) { errores++; resumen.push(e); } // v7.00d (i)
 for (const iso of dias) {
   const p = P.plantillaDelDia(iso);
   if (!rango) console.log(`\n══ ${WD[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${iso} · ${p.plantilla} · ${p.titulo}${p.usmle ? ` · Step D${p.usmle.d}` : ''}`);

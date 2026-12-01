@@ -1695,7 +1695,8 @@ const L_SAB_HABIL: [string, string] = ['12:30', '14:00'];
  *  siguiente, que es de otra semana y no cambia). Sin reparto, ningún sábado (= antes). */
 const sabSinLAurum = (s: string): boolean => {
   const c = corridaS1De(s);
-  return !!c && c.tipo === 'reparto' && dow(s) === 6 && !c.partes.some((p) => p.de === s && Object.prototype.hasOwnProperty.call(p.bloques, 'aurum-l'));
+  // v7.00d (mar 1-dic-2026): un sábado con lo suyo de siempre más piezas sueltas (reparto con de = el propio sábado: sáb 12-dic) conserva su L (su plantilla nativa)
+  return !!c && c.tipo === 'reparto' && c.de !== s && dow(s) === 6 && !c.partes.some((p) => p.de === s && Object.prototype.hasOwnProperty.call(p.bloques, 'aurum-l'));
 };
 function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab> } {
   if (AURUM_F1_CACHE) return AURUM_F1_CACHE;
