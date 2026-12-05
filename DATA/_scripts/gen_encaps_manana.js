@@ -180,6 +180,10 @@
  *   (2) FUENTE: «Desde el «ANEXO cifras HH:MM · <día>» de GoodNotes, NO desde la tabla CIFRAS_CRITICAS ni desde el Explorador de Anki» (hora de inicio del bloque y
  *   fecha de plan; enlace en el paso si el dato lo trae). (3) «hecho» de las 05:00 y de las 18:00 = «las N filas del anexo …»; el Anki de las 05:00 de plantillasV6
  *   dice las N reales (cifrasAmFilasDe).
+ * v7.01e (sáb 5-dic-2026, chat ENCAPS): (1) _cifras_anexo_f1.json: la #190 pasa del mini-sim 1/3 al 3/3 (la tarjeta 163 da pista de un ítem del 3/3) y + las
+ *   filas de las evals del mié 9 y del jue 10 (eval_dia). (2) El Anki ENCAPS de las 05:13 de los mar · jue de F1 hasta «hasta»: ENCAPS::Cifras repasa primero las ★
+ *   de hoy (anexo de las 05:00) y las de anoche (anexo de las 18:00) desde esos anexos de GoodNotes, nunca desde el Explorador de Anki; luego las vencidas (y su
+ *   «hecho» lo dice). La línea «reactiva» de las 16:15 (_cifras_anexo_f1.json › reactivar) la pone gen_encaps_guia.js.
  */
 'use strict';
 const fs = require('fs');
@@ -3219,6 +3223,29 @@ const ANEXO_N = {}; // fecha de plan → N de las cifras de las 05:00 (plantilla
   for (const [f, g] of Object.entries(GT)) if (cifrasAm(f) && f < F6.encaps.intensiva_desde && !ANEXO_N[f]) aborta(`${f}: las cifras de las 05:00 sin «las N filas del anexo» en su «hecho» (${g.hecho})`);
 }
 
+// ── v7.01e (sáb 5-dic-2026, chat ENCAPS): el Anki ENCAPS de las 05:13 de los mar · jue de F1 (cifras a las 05:00: cifrasAm) hasta «hasta» de _cifras_anexo_f1.json
+//   repasa PRIMERO las ★ de hoy (anexo de las 05:00) y las de anoche (anexo de las 18:00 del día real anterior) desde esos anexos de GoodNotes, nunca desde el
+//   Explorador de Anki, y luego las vencidas. Mismos minutos y mismo «cómo»; cambian el «qué» de ENCAPS::Cifras y el «hecho». Aborta si el bloque no es el
+//   esperado (05:13, ENCAPS::Cifras primero, 10′) o si falta uno de los dos anexos. Fuera de F1 (desde intensiva_desde) y después de «hasta», sin cambios.
+const ANKI_513_RES = [];
+{
+  const QUE_V = /^ENCAPS::Cifras · vencidas(?: \(y las ★ [^)]*\))?$/, COMO = 'Responde en voz alta antes de girar. FSRS: Good / Again, nunca Hard ni Easy.';
+  const QUE = 'ENCAPS::Cifras · primero las ★ de hoy (anexo de las 05:00) y las de anoche (anexo de las 18:00), desde esos anexos de GoodNotes, nunca desde el Explorador de Anki; luego las vencidas';
+  const HECHO_V = '0 vencidas en ENCAPS::Cifras y APEX::ENCAPS', HECHO = '★ de hoy y de anoche repasadas desde los anexos y 0 vencidas en ENCAPS::Cifras y APEX::ENCAPS';
+  for (const [d, g] of Object.entries(GA).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (d >= F6.encaps.intensiva_desde || d > CR.hasta || !cifrasAm(d)) continue;
+    const p = g.pasos[0], tag = `${d} Anki ENCAPS ${g.franja}`;
+    if (G.partesFranja(g.franja).ini !== GA_INI_CORTO) aborta(`${tag}: el Anki ENCAPS de un mar · jue con cifras a las 05:00 no empieza a las ${GA_INI_CORTO}`);
+    if (!p || p.min !== 10 || !QUE_V.test(p.que) || p.como !== COMO || g.hecho !== HECHO_V) aborta(`${tag}: no es el bloque esperado (1.er paso «10′ ENCAPS::Cifras · vencidas …» → «${COMO}» · hecho «${HECHO_V}»): «${p ? `${p.min}′ ${p.que}` : '—'}» · «${g.hecho}»`);
+    if (!ANEXO_N[d]) aborta(`${tag}: sin «ANEXO cifras 05:00» de hoy (las ★ de hoy salen de él)`);
+    const ayer = addDias(realDe(d), -1);
+    const t18 = Object.entries(GT).find(([f, x]) => realDe(f) === ayer && G.partesFranja(x.franja).ini === '18:00' && x.pasos.some((q) => q.como.includes('«ANEXO cifras 18:00 · ')));
+    if (!t18) aborta(`${tag}: la víspera (${corta(ayer)}) no tiene cifras a las 18:00 con su «ANEXO cifras 18:00» (las ★ de anoche salen de él)`);
+    p.que = QUE; g.hecho = HECHO; ANKI_513_RES.push(`${d} (anoche: ${corta(t18[0])} 18:00)`);
+  }
+  if (!ANKI_513_RES.length) aborta(`v7.01e: ningún Anki ENCAPS de las ${GA_INI_CORTO} de F1 hasta el ${CR.hasta}`);
+}
+
 // ── validación de todas las guías ─────────────────────────────────────────────────────────────────────────────
 const TODAS = [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [f, g])), ...Object.entries(GT), ...Object.entries(GA), ...Object.entries(GSP), ...Object.entries(GSV), ...Object.entries(GD), ...Object.entries(GDT).flatMap(([f, gs]) => gs.slice(1).map((g) => [f, g])), ...Object.entries(GR), ...Object.entries(GR_SAB).flatMap(([f, gs]) => gs.map((g) => [f, g]))]; // v6.10z-d: + los bloques fijos del sábado · v7.01 (rev.): + los tramos 2.º… de un domingo (GDT)
 const ERR = [];
@@ -3432,6 +3459,7 @@ if (INFORME) {
 const resumen = `${NM} mañanas (${Object.values(GM).reduce((a, g) => a + g.length, 0)} franjas) · ${Object.keys(GT_OUT).length} tardes 18:00 + ${Object.keys(GC).length} cifras 05:00 de mar · jue (${Object.values(MD).filter((x) => x.tarde.length).length} con pendiente de la mañana) · ${Object.keys(GA).length} Anki 05:30 · ${Object.keys(GSV).length} sábados en vivo · ${Object.keys(GD).length} domingos · ${Object.keys(GR).length + Object.values(GR_SAB).reduce((a, gs) => a + gs.length, 0)} bloque(s) fijo(s) de recuperación (domingo · L-V en diferido · sábado: lo que no cupo) · post-tests: ${PT_RES.nueva} con la hora del envío, ${PT_RES.antes} sin test ciego con corrección a hora fija detrás`; // v6.10z: ya no solo de domingo · v7.01: + la regla del envío
 // v7.01d: --retenidas → cada fila retenida (_cifras_anexo_f1.json): el último paso de cifras que la saltó y el primero que la lee después
 if (argv.includes('--retenidas')) for (const r of [...CIFRAS_RET_RES].sort((a, b) => a.n - b.n)) console.log(`  retenida #${r.n}: saltada por última vez el ${r.salto} → se lee el ${r.leida}`);
+if (argv.includes('--retenidas')) for (const x of ANKI_513_RES) console.log(`  Anki ENCAPS 05:13 (v7.01e, ★ de los anexos): ${x}`);
 if (AVISOS.length) console.warn(`⚠ ${AVISOS.length} aviso(s):\n  ` + AVISOS.join('\n  '));
 // ronda c42 (ítem 39b): código 1 si falta la pizarra de un runner de F2 en el SQL; antes de la comparación de --check (que sale con process.exit si el .ts está
 //   desfasado), para que el mensaje se vea siempre

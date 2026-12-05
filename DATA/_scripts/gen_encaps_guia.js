@@ -112,6 +112,9 @@
  *   (antes el jue 26 y el vie 27 decían «si no, antes del jue 26-nov»). (2) cambios-c19 #7 / vetadas-cortes #15 / diffs #21: encapsCiego.ts tapa también las
  *   LISTAS que se preguntan (Ley 30421, tipos de vigilancia, muestreo, precauciones, instrumentos, factores de riesgo ocupacional, claves obstétricas): la
  *   GUARDA de abajo las vigila igual que las cifras.
+ * v7.01e (sáb 5-dic-2026, chat ENCAPS): REACTIVAR — las sesiones de las 16:15 de los runners de DATA/ENCAPS/_cifras_anexo_f1.json › reactivar (principal o eval
+ *   de una sesión de F1 a las 16:15 de su día real; si no, aborta) llevan en su aviso «Al terminar (con Anki abierto): escribe «reactiva» en el chat ENCAPS.»
+ *   (al final si cabe en los 240 del «Ojo» del Calendar; si no, al principio, detrás de la línea de la pizarra). Mismos pasos y minutos.
  */
 'use strict';
 const fs = require('fs');
@@ -938,6 +941,7 @@ function construirGuia(fila, sab = null) {
 }
 for (const fila of FILAS) { const { g, ses } = construirGuia(fila); GUIA[fila.fecha] = g; SES[fila.fecha] = ses; }
 let MANANA_DESFASADA = null; // ronda c40 (remate): encapsManana.ts generado con otros runners ciegos que los de BANCO_PROPIO
+const PIZ16 = new Map(); // v7.01e: fecha → línea de la pizarra al principio del aviso de su 16:15 (la línea «reactiva» va detrás)
 // v6.11 · ronda c40 (ítem 36a, chat ENCAPS · PIZARRA FÍSICA = fuga): la hora de las 16:15 que es el PRIMER bloque ENCAPS de su día real (ese día no hay mañana
 //   ENCAPS) lleva al principio de su aviso la línea de la pizarra (encaps_guia_catalogo.PIZARRA): «Pizarra tapada entera hasta …» con un runner ciego pendiente
 //   (ese día o en los 2 días reales siguientes); «Pizarra: ya puedes destaparla.» si es el primer bloque tras un runner y ya no queda ninguno. Los demás bloques
@@ -963,7 +967,41 @@ let MANANA_DESFASADA = null; // ronda c40 (remate): encapsManana.ts generado con
   const mm = /"runnersCiegos": (\[[^\]]*\])/.exec(fs.readFileSync(path.join(ROOT, 'src', 'lib', 'encapsManana.ts'), 'utf8'));
   const ya = mm ? JSON.stringify(JSON.parse(mm[1]).sort()) : null, ahora = JSON.stringify(RUN.map((x) => x.f).sort());
   if (ya !== ahora) MANANA_DESFASADA = `src/lib/encapsManana.ts se generó con otros runners ciegos (${ya || 'sin lista'} → ${ahora}): corre ahora node DATA/_scripts/gen_encaps_manana.js (pizarra de las mañanas y de las 18:00, filtro de cifras, «HOY NO»)`;
-  for (const fila of FILAS) { const l = L.get(`16 ${fila.fecha}`), g = GUIA[fila.fecha]; if (l) g.aviso = `${l.texto}${g.aviso ? ` ${g.aviso}` : ''}`; }
+  for (const fila of FILAS) { const l = L.get(`16 ${fila.fecha}`), g = GUIA[fila.fecha]; if (l) { g.aviso = `${l.texto}${g.aviso ? ` ${g.aviso}` : ''}`; PIZ16.set(fila.fecha, l.texto); } } // v7.01e: + PIZ16 (la línea «reactiva» va detrás)
+}
+// ── v7.01e (sáb 5-dic-2026, chat ENCAPS): REACTIVAR. Las tarjetas de ENCAPS::Cifras que dan pista de un runner ciego están suspendidas en Anki; las de cada runner las
+//   reactiva el chat ENCAPS cuando Joseph termina la sesión de las 16:15 de ese runner y le escribe «reactiva». Dato: DATA/ENCAPS/_cifras_anexo_f1.json › reactivar
+//   (ficheros de BANCO_PROPIO). Cada uno tiene que ser el principal o la eval de una sesión de F1 (FILAS) que va a las 16:15 de su día real (PIZARRA.ini16De; no
+//   una sesión movida a otra hora ni al carril del sábado), o el script aborta. La guía de esa sesión lleva en su AVISO (el «Ojo» del Calendar, que lo corta a
+//   240) la línea REACTIVA: al final si el aviso con ella cabe en 240; si no, al principio (detrás de la línea de la pizarra, que va siempre primera): nunca cortada.
+const REACTIVA = 'Al terminar (con Anki abierto): escribe «reactiva» en el chat ENCAPS.', OJO_MAX = 240, REACT_RES = [];
+{
+  let j = null;
+  try { j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_cifras_anexo_f1.json'), 'utf8')); } catch (e) { aborta(`DATA/ENCAPS/_cifras_anexo_f1.json ilegible (${e.message}): sin él, las sesiones de las 16:15 no dicen cuándo reactivar las tarjetas suspendidas`); }
+  const lista = j.reactivar == null ? [] : j.reactivar;
+  if (!Array.isArray(lista)) aborta('_cifras_anexo_f1.json: «reactivar» no es una lista de runners de BANCO_PROPIO');
+  const FRV = require('./gen_fechas_v6'), vistas = new Map();
+  for (const r of lista) {
+    if (typeof r !== 'string' || !/^[a-z_]+_\d{4}-\d\d-\d\d\.json$/.test(r)) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» no es el fichero de un runner (<tipo>_AAAA-MM-DD.json)`);
+    let x = null;
+    try { x = JSON.parse(fs.readFileSync(path.join(BP, r), 'utf8')); } catch (e) { aborta(`_cifras_anexo_f1.json › reactivar: el runner «${r}» no existe en DATA/ENCAPS/BANCO_PROPIO o es ilegible (${e.message})`); }
+    if (x && x._meta && x._meta.sustituido_por) aborta(`_cifras_anexo_f1.json › reactivar: el runner «${r}» está sustituido (por ${x._meta.sustituido_por})`);
+    const f0 = r.replace(/\.json$/, '');
+    const fila = FILAS.find((y) => SES[y.fecha] && [SES[y.fecha].principal, SES[y.fecha].eval].some((z) => z && z.f === f0));
+    if (!fila) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» no es el principal ni la eval de ninguna sesión de F1 (encapsGuia.ts)`);
+    const g = GUIA[fila.fecha], real = FRV.ordenRealDe(fila.fecha, F6, 'encaps'), ini = CAT.PIZARRA.ini16De(fila.fecha, real, F6, FRV);
+    if (ini !== '16:15' || !/^16:15–/.test(g.franja)) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» (D${fila.dia} ${fila.fecha}) no cae en una sesión de las 16:15 (día real ${real} a las ${ini}; franja ${g.franja})`);
+    if (vistas.has(fila.fecha)) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» y «${vistas.get(fila.fecha)}» son de la misma sesión de las 16:15 (D${fila.dia} ${fila.fecha}): basta uno`);
+    vistas.set(fila.fecha, r);
+    const av = g.aviso || '', piz = PIZ16.get(fila.fecha) || '';
+    if (av.includes(REACTIVA)) aborta(`D${fila.dia} ${fila.fecha}: el aviso ya lleva la línea «reactiva»`);
+    if (piz && !av.startsWith(piz)) aborta(`D${fila.dia} ${fila.fecha}: el aviso no empieza por la línea de la pizarra («${piz}»)`);
+    const alFinal = av ? `${av}${/[.!?»]$/.test(av) ? ' ' : ' · '}${REACTIVA}` : REACTIVA;
+    g.aviso = alFinal.length <= OJO_MAX ? alFinal : [piz, REACTIVA, av.slice(piz.length).trim()].filter(Boolean).join(' ');
+    const i = g.aviso.indexOf(REACTIVA);
+    if (i < 0 || i + REACTIVA.length > OJO_MAX) aborta(`D${fila.dia} ${fila.fecha}: la línea «reactiva» queda más allá de los ${OJO_MAX} del «Ojo» del Calendar`);
+    REACT_RES.push(`D${fila.dia} ${fila.fecha} ${g.franja} (${r}: ${alFinal.length <= OJO_MAX ? 'al final' : 'al principio'} del aviso)`);
+  }
 }
 
 // ── v6.06 (fix) · GUÍA DEL CARRIL SÁBADO (09:30–10:30): las 5 sesiones F1 que pasaron al carril SÁBADO de la intensiva (sáb 9, 16, 23, 30-ene
@@ -1199,6 +1237,7 @@ if (CHECK) {
   if (old && sinGen(old) === sinGen(ts)) console.log(`= src/lib/encapsGuia.ts (sin cambios de contenido; conserva su fecha de generación)`);
   else { fs.writeFileSync(OUT, ts); console.log(`✓ src/lib/encapsGuia.ts (${FILAS.length} sesiones · ${conRunner} con runner publicado · carril SÁBADO ${Object.keys(GUIA_SAB).length} guías · índice F2 ${Object.keys(F2_DIAS).length} filas · ${Math.round(ts.length / 1024)} KB)`); }
 }
+if (REACT_RES.length) console.log(`  «reactiva» (v7.01e, _cifras_anexo_f1.json › reactivar): ${REACT_RES.join(' · ')}`);
 if (avisos.length) console.warn([...new Set(avisos)].map((a) => '⚠ ' + a).join('\n'));
 if (!vaultMontado) console.warn('⚠ vault de Obsidian no montado: no se comprobó que las notas existan');
 if (MANANA_DESFASADA) { console.error(`✗ ${MANANA_DESFASADA}`); process.exitCode = 1; }
