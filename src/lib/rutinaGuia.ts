@@ -459,6 +459,29 @@ function vibeS1(k: number): GuiaPaso[] | undefined {
  *  el paso 4 termina con un sub-paso de 10′ que se salta si el plan B del SHIP del domingo manda aquí el verify (CONSTRUIR = 25′).
  *  v7.00a: si ese SHIP absorbió un paso (en_ship: dom 6-dic), el plan B manda el commit + verify (20′) → CONSTRUIR = 15′ (guiaVibeDe › saltaPB / recortePB). */
 function vibeDiaTxt(s: number, kk: number): string { const x = VIBE_DIAS.find((y) => y.semana === s && y.k === kk); return x ? fCorta(x.fecha) : `paso ${kk}`; }
+/** v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan): las fechas de la [TEST S<s>] en apex_reports = del paso 2 al paso 4 del proyecto («8-10-dic»; como el SHIP S1) */
+function rangoTestDe(s: number): string {
+  const d = (k: number): string | undefined => VIBE_DIAS.find((y) => y.semana === s && y.k === k)?.fecha;
+  const d2 = d(2), d4 = d(4);
+  return d2 && d4 ? `${Number(d2.slice(8))}-${fCorta(d4).replace(/^\S+ /, '')}` : 'de la semana';
+}
+/** v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan, punto a): regla general de --ok-manual en los planes B que mandan el verify a un lunes: si el proyecto tiene
+ *  criterios MANUALES (DATA/SYNAPSE/vibecoding_proyectos.json › verificacion[].tipo 'manual'), `m` = sus números («3» · «2,3») y `paren` = cuándo valen; el flag es
+ *  palabra de Joseph (verify_vibecoding no comprueba nada). S2 y S3 con su texto propio (lun 21-dic · lun 4-ene); los demás, «(el <m> solo si lo viste; si no,
+ *  quítalo y queda rojo)». null sin criterio manual (S4). */
+function okManualPBDe(p: VibeProyecto): { m: string; n: number[]; paren: string } | null {
+  const n = p.verificacion.map((v, i) => (v.tipo === 'manual' ? i + 1 : 0)).filter(Boolean);
+  if (!n.length) return null;
+  const m = n.join(',');
+  if (p.s === 2 && m === '3') return { m, n, paren: '(el 3 solo si viste en la app el instrumento ANKI con la hora de la 1.ª review; si no, quítalo y queda rojo)' };
+  if (p.s === 3 && m === '2,3') {
+    const a = vibeDiaTxt(3, 2), b = vibeDiaTxt(3, 4), mes = /-\p{L}+$/u.exec(b)?.[0];
+    return { m, n, paren: `(el 2 y el 3 solo si los viste el ${mes && a.endsWith(mes) ? a.slice(0, -mes.length) : a} y el ${b} y están en el journal; el que no, fuera del flag, y queda rojo)` };
+  }
+  return n.length > 1
+    ? { m, n, paren: `(el ${n.join(' y el ')} solo si los viste; el que no, fuera del flag, y queda rojo)` }
+    : { m, n, paren: `(el ${m} solo si lo viste; si no, quítalo y queda rojo)` };
+}
 /** v6.10 · BASE CERO: línea de FASE del vibecoding (vibecodingPlan › VIBE_FASES_BC) al final del aviso, solo en F1 (hasta el 3-ene; 2027 conserva su texto
  *  y la fase vive en VIBE_FASES_BC): el 1.er día de la fase dice qué cambia; los demás, la fase y su gate (el SHIP del último proyecto con verify 4/4). */
 /** v6.10u: el día de F1 en que EMPIEZA una fase del vibecoding (1.er paso de su 1.er proyecto) */
@@ -736,12 +759,19 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
     //   el flag no se guarda entre ejecuciones, así que nunca podía dar 4/4)
     const compPB = !!(domPB && pPB && !ultAbs && pPB.s === 1 && cur && dia.semana > 1 && cur.length > 1 && shipVentanaTrasPmDe(domPB) && vibePCDomingo(domPB).at(-1)?.tipo === 'ship');
     const manualPB = compPB && pPB ? pPB.verificacion.map((v, i) => (v.tipo === 'manual' ? i + 1 : 0)).filter(Boolean) : [];
+    // v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan, punto b): la cola de 5′ de la compensación = la higiene de S1 ([TEST S1] → is_test y la «segura» → 1 tarjeta;
+    //   no son criterios de S1 y el verify no las mira) si quedan 5′; si no, van al SHIP del proyecto de hoy (S2, dom 20-dic: guiaShipDe › mHig)
+    const compColaTxt = compPB && pPB && p ? `Si te quedan 5′: [TEST S${pPB.s}] → is_test (apex_blocks por [TEST S${pPB.s}]; apex_reports por fecha ${rangoTestDe(pPB.s)} + USMLE + subtema de la tarjeta de prueba; con tu OK) y la «segura» → 1 tarjeta. Si no, van al SHIP S${p.s} del ${fCorta(p.ship).replace(/-\p{L}+$/u, '')}. ` : '';
     const compTxt = compPB && pPB && cur
-      ? `Si el ${fCorta(domPB!)} no hubo PC o el SHIP S${pPB.s} dejó rojo: primero lo rojo anotado, ≤10′ (commit sin [S${pPB.s}] con el JSON ya commiteado → \`git commit --allow-empty -m "[S${pPB.s}] …"\`), y cierra con \`${VERIFY_CMD} ${pPB.s}${manualPB.length ? ` --ok-manual ${manualPB.join(',')}` : ''}\`${manualPB.length ? ` (el ${manualPB.join(' y el ')} solo si lo viste)` : ''}, 5′. Un test rojo o lo publicado ≠ ficheros no caben: no shipped. Hoy CONSTRUIR = ${cur.slice(0, -1).reduce((a, x) => a + x.min, 0)}′ (${cur.slice(0, -1).map((x, i) => `${verboPB(x, i)} ${x.min}′`).join(' + ')}; ${verboPB(cur[cur.length - 1]!, cur.length - 1)} se salta). `
+      ? `Si el ${fCorta(domPB!)} no hubo PC o el SHIP S${pPB.s} dejó rojo: primero lo rojo anotado, ≤10′ (commit sin [S${pPB.s}] con el JSON ya commiteado → \`git commit --allow-empty -m "[S${pPB.s}] …"\`), y cierra con \`${VERIFY_CMD} ${pPB.s}${manualPB.length ? ` --ok-manual ${manualPB.join(',')}` : ''}\`${manualPB.length ? ` (el ${manualPB.join(' y el ')} solo si lo viste; si no, quítalo y queda rojo)` : ''}, 5′. Un test rojo o lo publicado ≠ ficheros no caben: no shipped. ${compColaTxt}Hoy CONSTRUIR = ${cur.slice(0, -1).reduce((a, x) => a + x.min, 0)}′ (${cur.slice(0, -1).map((x, i) => `${verboPB(x, i)} ${x.min}′`).join(' + ')}; ${verboPB(cur[cur.length - 1]!, cur.length - 1)} se salta). `
       : '';
+    // v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan, punto a): el plan B que manda aquí el verify (10′) de un proyecto con criterios MANUALES lo da con
+    //   --ok-manual y cuándo vale (okManualPBDe: lun 21-dic S2 → 3 · lun 4-ene S3 → 2,3); sin criterio manual, como siempre. El flag es palabra de Joseph
+    //   (verify_vibecoding no comprueba nada) · solo sin pasos absorbidos (los del dom 6-dic ya no están en el plan)
+    const okPB = !ultAbs && pPB ? okManualPBDe(pPB) : null;
     const pbTxt = domPB && pPB ? (compTxt || (desbPB && ultAbs
       ? `Si el ${fCorta(domPB)} no hubo PC: primero ${absPB.slice(0, -1).map((x) => `el paso ${x.k}/${nPB} (${mPasoPB(x)}′${fichPB(x)})`).join(', ')}, después el commit [S${pPB.s}] del paso ${ultAbs.k}/${nPB} y el verify (20′; ${VERIFY_CMD} ${pPB.s}) y lo rojo de S${pPB.s}; lo que no quepa antes de las 04:55 sigue el ${fCorta(desbPB.sig)} a las 04:15. Hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. `
-      : `Si el ${fCorta(domPB)} no hubo PC: primero ${pbQue} y lo rojo de S${pPB.s} (${VERIFY_CMD} ${pPB.s}); hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. `)) : '';
+      : `Si el ${fCorta(domPB)} no hubo PC: primero ${pbQue} y lo rojo de S${pPB.s}${okPB ? `: \`${VERIFY_CMD} ${pPB.s} --ok-manual ${okPB.m}\` ${okPB.paren}` : ` (${VERIFY_CMD} ${pPB.s})`}; hoy CONSTRUIR = ${Math.max(0, CONSTRUIR_MIN - pbMin)}′${subPB}. `)) : '';
     // v7.00f (b · c): la sesión SIGUIENTE a la que recibió un plan B que desborda (mar 8-dic) empieza, solo en ese caso, por lo que quedó de él (en el «cómo» del
     //   1.er paso) y su CIERRE deja hacer el commit de ese proyecto si quedó pendiente («salvo el commit [S1] si quedó pendiente del plan B del lun 7-dic»)
     const domPB2 = domPB ? undefined : [2, 3, 4, 5, 6, 7].map((n) => addDias(iso, -n)).find((x) => shipPBDesbordaDe(x)?.sig === iso);
@@ -1498,12 +1528,19 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
   let avisoF1 = ''; // v6.09 (rev. joseph 10)
   const ventIA = shipVentanaTrasPmDe(iso); // v7.01f
   let avisoVent = ''; // v7.01f
+  // v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan, punto a): el verify del lunes, con --ok-manual si el proyecto tiene criterios manuales (okManualPBDe): en F1
+  //   «(10′; con --ok-manual 3 si ya viste el criterio 3)» (dom 20-dic) · en 2027 la regla general «con --ok-manual 3 (el 3 solo si lo viste; si no, quítalo y queda
+  //   rojo)» (S5 → 2,3 · S6-S12 → 3); sin criterio manual (S4, taper), como siempre
+  const okPBs = main?.tipo === 'ship' && main.proyecto ? okManualPBDe(main.proyecto) : null;
+  const verifPBs = !okPBs ? 'el verify (10′)'
+    : textosQSDe(iso) ? `el verify (10′; con --ok-manual ${okPBs.m} si ya viste ${okPBs.n.length > 1 ? `los criterios ${okPBs.n.join(' y ')}` : `el criterio ${okPBs.m}`})`
+    : `el verify (10′) con --ok-manual ${okPBs.m} ${okPBs.paren}`;
   // v6.09b lote 1-quater (QS · e): en F1 el lunes del plan B va con fecha (dom 3-ene → «el lun 4-ene a las 04:15»); fuera de F1, el texto de siempre
   let planB = textosQSDe(iso) && addDias(iso, 1) > FECHAS_V6.transicion.hasta
     ? 'Sin PC el domingo: el proyecto queda escrito como no shipped en el journal, con lo que falte (el lun 4-ene ya es el vibecoding del proyecto siguiente y no se toca). Nunca se arrastra al proyecto siguiente.'
     // v6.10w (remate · revisión textos): la 1.ª sesión REAL de vibecoding tras el domingo (con la corrida, el lun 30-nov hace el plan del mié 25: antes «el lun 30-nov»
     //   de PLAN, que la app pintaba «jue 3-dic», ya en la 4.ª sesión del proyecto siguiente)
-    : `Sin PC el domingo: ${textosQSDe(iso) ? `el ${fCorta(VIBE_DIAS.map((x) => x.fecha).filter((x) => fechaRealDe(x, 'vibecoding') > iso).sort((a, b) => (fechaRealDe(a, 'vibecoding') < fechaRealDe(b, 'vibecoding') ? -1 : 1))[0] ?? addDias(iso, 1))} a las 04:15` : 'el lunes 04:15'} empieza con el verify (10′) y cierra lo rojo; lo que no cierre queda escrito como no shipped. Nunca se arrastra al proyecto siguiente.`;
+    : `Sin PC el domingo: ${textosQSDe(iso) ? `el ${fCorta(VIBE_DIAS.map((x) => x.fecha).filter((x) => fechaRealDe(x, 'vibecoding') > iso).sort((a, b) => (fechaRealDe(a, 'vibecoding') < fechaRealDe(b, 'vibecoding') ? -1 : 1))[0] ?? addDias(iso, 1))} a las 04:15` : 'el lunes 04:15'} empieza con ${verifPBs} y cierra lo rojo; lo que no cierre queda escrito como no shipped. Nunca se arrastra al proyecto siguiente.`;
   const journal = { t: '📓 journal', url: vibeJournalUrl(iso) };
   // v7.00 · ítem 46 (decidido por el chat de plan el 24-nov): el GATE del SYNAPSE es una condición, no una fecha, y un quiz no aprobado se repite en la A siguiente;
   //   el SHIP ya no lo recoge (antes, desde la v6.10 fix 18-nov, «0) Si no aprobaste el quiz oficial del SYNAPSE (GATE …): repite solo lo fallado …» al abrir el
@@ -1579,6 +1616,12 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
       //   marcar la [TEST S1] como is_test en Supabase (con OK; sin él, apex_reports_daemon/api_server la cuentan como APEX real) y la «segura» fallada → 1 tarjeta.
       //   v6.10u: el SHIP S1 vuelve a ser solo SHIP (el paso 5/5 va el jue 26-nov real, su día); el journal de S1, con la ruta absoluta (v6.10q)
       const mTest = p.s === 1 ? 5 : 0;
+      // v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan, punto b): el SHIP S2 que sigue al SHIP S1 en la ventana de 75′ (dom 13-dic) lleva, antes del CERRAR, 5′ de
+      //   higiene de S1 ([TEST S1] → is_test y la «segura» → 1 tarjeta), solo si el dom 13 no hubo PC y la compensación del lun 14 no las hizo (texto condicional;
+      //   no cuenta para el verify de S2): salen del CERRAR (80′ → 75′) y el SHIP sigue sumando 120′
+      const p1 = p.s === 2 && textosQSDe(iso) ? vibeProyectoDe(1) : undefined;
+      const lunHig = p1 && shipVentanaTrasPmDe(p1.ship) && vibePCDomingo(p1.ship).at(-1)?.tipo === 'ship' && !enShipDe(p1.ship).length ? shipPBDestDe(p1.ship) : null;
+      const mHig = p1 && lunHig ? 5 : 0;
       const critTxt = ((l: string): string => (/…$/.test(l) ? l : `${l}.`))(p.aceptacion.map((a, i) => `(${i + 1}) ${critCorto(a)}`).join(' · '));
       if (s1Vent && ventIA) {
         // v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, puntos 1-6): el SHIP S1 en la ventana de 75′ (dom 13-dic, 15:30-16:45), mismo total: ABRIR 5′ · VERIFY en
@@ -1605,14 +1648,15 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
           P(15, 'JOURNAL · «Cierre de semana»', `shipped sí/no · criterios x/${p.verificacion.length} · evidencia (commit/URL/test) · lección de la semana (1 línea). Si algo sigue rojo: «no shipped» y qué falta (lo que quepa en 10′, a la compensación del lunes 04:15). Lo que no cerró NO pasa a S${p.s + 1}.`, journal),
         );
         hecho = `verify_vibecoding.js ${p.s} con SHIPPED ${p.verificacion.length}/${p.verificacion.length} (o «no shipped» y lo rojo, escritos en el journal)${masABC}`;
-        planB = `Sin PC el domingo: el ${fCorta(pbDest)} a las 04:15, ≤15′ (se salta el ${ultSub} de S${p.s + 1}): lo rojo anotado, ≤10′, y cierra con \`${VERIFY_CMD} ${p.s}${okM}\`${manual.length ? ` (el ${manual.join(' y el ')} solo si lo viste)` : ''}, 5′. Un test rojo o lo publicado ≠ ficheros no caben: no shipped. Nunca se arrastra al proyecto siguiente.`;
+        planB = `Sin PC el domingo: el ${fCorta(pbDest)} a las 04:15, ≤15′ (se salta el ${ultSub} de S${p.s + 1}): lo rojo anotado, ≤10′, y cierra con \`${VERIFY_CMD} ${p.s}${okM}\`${manual.length ? ` (el ${manual.join(' y el ')} solo si lo viste; si no, quítalo y queda rojo)` : ''}, 5′. Un test rojo o lo publicado ≠ ficheros no caben: no shipped. Nunca se arrastra al proyecto siguiente.`;
       } else pasos.push(
         P(5, 'ABRIR el journal de la semana + leer los criterios de aceptación', `\`${p.s === 1 ? JOURNAL_CMD_ABS : JOURNAL_CMD}\` → cabecera «Criterios de aceptación» (${p.aceptacion.length}).`, journal),
         P(10, `VERIFY en seco: node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${p.s} --dry`, 'Desde D:\\joseph-md-app. Lista los criterios ✓/✗ sin escribir nada.'),
         ...(mTest ? [P(mTest, '[TEST S1] → is_test (con tu OK) + la predicción «segura» fallada → 1 tarjeta', 'Primero, solo lectura: Claude Code hace un select de las filas «TEST S1» en apex_blocks y apex_reports y te enseña cuántas son. Con tu OK, un update de is_test = true SOLO en esas filas (nada se borra). La predicción que marcaste «segura» y falló → 1 tarjeta en Anki (el mazo lo decides tú; se crea hoy, con esa 1.ª tarjeta).')] : []),
+        ...(mHig && p1 && lunHig ? [P(mHig, `HIGIENE de S${p1.s} (solo si el ${fCorta(p1.ship)} no hubo PC y el ${fCorta(lunHig)} no las hizo): [TEST S${p1.s}] → is_test + la «segura» → 1 tarjeta`, `Primero, ${mHig}′ de higiene de S${p1.s}: [TEST S${p1.s}] → is_test (con tu OK) y la «segura» → 1 tarjeta. No cuenta para el verify de S${p.s}.`)] : []),
         // v6.10l (rev. c15, cambios #17 · diffs #37): en F1 la prioridad del plan B va delante en una cláusula corta y su detalle (minutos de cada pendiente)
         //   detrás de los criterios, para que el Calendar (corte del «cómo» a 110) enseñe el criterio (1) y no «… a cuenta de estos 80′: los A …»
-        P(shipMin - 40 - mTest, 'CERRAR lo que el verify marque en rojo', `${textosQSDe(iso) ? 'Si hubo días sin PC, su plan B va primero. Luego, en orden' : 'En el orden de los criterios'}: ${((l) => (/…$/.test(l) ? l : `${l}.`))(p.aceptacion.map((a, i) => `(${i + 1}) ${critCorto(a)}`).join(' · '))}${textosQSDe(iso) ? ` El plan B sale de estos ${shipMin - 40 - mTest}′: cada paso de vibecoding, 35′${shipMin - 40 - mTest < 35 ? ' (hoy no cabe uno entero: lo que no quepa, queda escrito como no cerrado)' : ''}.` : ''} Si todo está verde, el tiempo que sobra es libre (o haces el Feynman).`),
+        P(shipMin - 40 - mTest - mHig, 'CERRAR lo que el verify marque en rojo', `${textosQSDe(iso) ? 'Si hubo días sin PC, su plan B va primero. Luego, en orden' : 'En el orden de los criterios'}: ${((l) => (/…$/.test(l) ? l : `${l}.`))(p.aceptacion.map((a, i) => `(${i + 1}) ${critCorto(a)}`).join(' · '))}${textosQSDe(iso) ? ` El plan B sale de estos ${shipMin - 40 - mTest - mHig}′: cada paso de vibecoding, 35′${shipMin - 40 - mTest - mHig < 35 ? ' (hoy no cabe uno entero: lo que no quepa, queda escrito como no cerrado)' : ''}.` : ''} Si todo está verde, el tiempo que sobra es libre (o haces el Feynman).`),
         P(10, manual.length ? `VERIFY definitivo con el criterio manual ${manual.join(',')} visto` : `VERIFY definitivo: node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${p.s}`,
           manual.length ? `${p.verificacion[manual[0] - 1]?.resumen ?? 'comprobación manual'} → si lo viste: \`node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${p.s} --ok-manual ${manual.join(',')}\` → SHIPPED ${p.verificacion.length}/${p.verificacion.length}. Pega en la consola de la app el one-liner que imprime (guarda 'jmd-vibe-ship').`
             : 'Escribe el resultado en DATA/SYNAPSE/_vibecoding_ship.json; pega en la consola de la app el one-liner que imprime.'),
@@ -1633,7 +1677,8 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
         const sigsV = VIBE_DIAS.map((x) => x.fecha).filter((x) => rV(x) > iso).sort((a, b) => (rV(a) < rV(b) ? -1 : rV(a) > rV(b) ? 1 : 0));
         const lunSig = sigsV[0] ?? addDias(iso, 1), dSig = vibeDiaDe(lunSig);
         if (dSig && dSig.tipo === 'ship-prep' && dSig.semana !== p.s) planB = `Sin PC el domingo: el verify (10′) y lo rojo de S${p.s} van el ${fCorta(sigsV[1] ?? addDias(iso, 2))} a las 04:15 (el ${fCorta(lunSig)} es el cierre de S${dSig.semana} —doc + commit + preparar SHIP— y no se toca); lo que no cierre queda escrito como no shipped. Nunca se arrastra al proyecto siguiente.`;
-        else planB = `Sin PC el domingo: el ${fCorta(lunSig)} a las 04:15 empieza con el verify (10′) de S${p.s} y cierra lo rojo; lo que no cierre queda escrito como no shipped. Nunca se arrastra al proyecto siguiente.`; // v6.09b lote 1-quater (QS · e): con fecha (antes «el lunes 04:15»: dom 27-dic y 3-ene)
+        // v7.01h (sáb 5-dic-2026, chat VIBE → chat de plan, punto a): con criterios manuales, --ok-manual si ya los viste (dom 3-ene: S3 → 2,3)
+        else planB = `Sin PC el domingo: el ${fCorta(lunSig)} a las 04:15 empieza con el verify (10′) de S${p.s}${manual.length ? `, con --ok-manual ${manual.join(',')} si ya ${manual.length > 1 ? 'los' : 'lo'} viste,` : ''} y cierra lo rojo; lo que no cierre queda escrito como no shipped. Nunca se arrastra al proyecto siguiente.`; // v6.09b lote 1-quater (QS · e): con fecha (antes «el lunes 04:15»: dom 27-dic y 3-ene)
       }
     } else {
       // v7.00 (sáb 28-nov, chat vibe): AVANCE del domingo (v7.00: dom 27-dic, S4 cierra el lun 28-dic y hace SHIP el dom 3-ene). journal_hoy.js ya le crea su sección
