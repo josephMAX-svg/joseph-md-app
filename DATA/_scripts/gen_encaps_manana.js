@@ -168,6 +168,11 @@
  *   ese mismo día real), lo que no cupo en ellas y va a un domingo o a una pizarra («que no cupieron en las 18:00 del vie 4-dic (ese día, a las 13:30)») y, en la
  *   guía de esas 18:00, el destino de la pizarra sin «18:00» (moverGuia lo correría con el desfase). Sus cifras y sus 30 flashcards siguen en el dom 13 (la CI 2/8
  *   llena sus 45′) y su norma, el lun 14.
+ * v7.01 (sáb 5-dic-2026, aviso del chat ENCAPS: «se envía al terminarlo» destapaba las respuestas antes del banqueo ciego): REGLA DEL ENVÍO de los post-tests. Todo post-test
+ *   que va delante de un test ciego con su corrección a hora fija el mismo día real dice «Ningún post-test se envía antes de HH:MM, aunque esté terminado (…). De HH:MM a
+ *   HH:MM′ se envían los terminados y se mira SOLO la nota; la revisión se abre en la corrección de las HH:MM′.» (HH:MM′ = inicio real de esa corrección; HH:MM, 5′ antes;
+ *   la 1.ª frase, una vez por guía). Se calcula al final (bloque «REGLA DEL ENVÍO», PT_ENVIO → postTestEnvio): mañana → su CORRECCIÓN (CORR_PROT, a su hora real);
+ *   bloque a hora fija → la 1.ª corrección del día tras su último post-test (la de la mañana o el paso «Corrección» del carril de encapsGuia.ts). Sin ella, POST_TEST_ENVIO.
  */
 'use strict';
 const fs = require('fs');
@@ -840,6 +845,15 @@ const CONFIANZA = 'Confianza en cada una: segura · dudosa · adivinada. % CIEGO
 // v6.10z-d (lun 23-nov, chat ENCAPS): regla de los post-tests de Theomed (mañanas y clases en vivo), al PRINCIPIO del «cómo» de su paso (build_ops le da el corte
 //   del Calendar hasta el final de esta frase)
 const POST_TEST_ENVIO = 'Un post-test sin terminar NO se envía (al enviarlo, el campus enseña la revisión con respuestas de preguntas que pasan al banqueo); se envía al terminarlo y se mira SOLO la nota; la revisión se abre en la corrección.';
+// v7.01 (sáb 5-dic-2026, aviso del chat ENCAPS: «se envía al terminarlo» destapaba las respuestas ANTES del test ciego): el post-test que va DELANTE de un test ciego
+//   del mismo día con su corrección a hora fija (el BANQUEO de la mañana → CORRECCIÓN; el mini-sim del carril domingo → su paso «Corrección») no se envía hasta 5′ antes de
+//   esa corrección. Las horas se CALCULAN (las reales de la corrección de ese día: mañana normal 10:40/10:45, la del domingo de plan o la del tramo que la lleva): los
+//   pasos llevan PT_ENVIO y el bloque «regla del envío de los post-tests» (antes de la validación) lo cambia por postTestEnvio(…) o, sin test ciego con corrección a
+//   hora fija detrás, por POST_TEST_ENVIO (como hasta ahora). La 1.ª frase, una sola vez por guía (en el 2.º post-test de la misma guía se repetiría).
+const PT_ENVIO = '{{PT_ENVIO}}';
+const postTestEnvio = (envio, ini, primera) => `${primera ? `Ningún post-test se envía antes de ${envio}, aunque esté terminado (al enviarlo, el campus enseña la revisión con respuestas). ` : ''}De ${envio} a ${ini} se envían los terminados y se mira SOLO la nota; la revisión se abre en la corrección de las ${ini}.`;
+/** v7.01: hora de PLAN (protocolo 07:15-12:00) del inicio de la CORRECCIÓN de cada mañana (la regla del envío de los post-tests la pasa a su hora real) */
+const CORR_PROT = {};
 const TIPOS_ERROR = 'tipo de error (concepto · cifra · lectura · confusión entre vecinos) + regla de 1 línea en el registro';
 const CRITICOS = 'I-3 · V-2 · IV-1+IV-2 · I-4 · II-3 · III-5 · II-5 · II-4';
 /** «sábado 14:00» (F1 y transición, con la clase en vivo) o «sáb 9-ene 07:15» (F2): la revisión semanal que recoge el registro de `iso`. */
@@ -1104,7 +1118,8 @@ for (const dia of J.mananas) {
       // v6.09b lote 1-ter (pendiente a1-18 de G): el nº de preguntas de cada post-test no se conoce (el campus no lo muestra sin abrir el intento) → el paso se
       //   ACOTA a lo que cabe en 15′ (12 preguntas a 72 s) y lo que quede tiene franja (el banqueo de las 09:45, que lo cuenta); Joseph anota N para medirlo
       // v6.10z-d (lun 23-nov, chat ENCAPS): la regla del envío (POST_TEST_ENVIO) delante: «lo que quede» sigue en el banqueo SIN haberlo enviado
-      ? [P(15, `Post-test${pts.length > 1 ? 's' : ''} de ${pts.join(', ')} · 15′ = hasta 12 preguntas a 72 s/Q`, `${POST_TEST_ENVIO} ${pts.length > 1 ? 'Los post-tests en orden; lo' : 'Si trae más, lo'} que quede abre el banqueo de las 09:45 (cuenta como banqueo del tema) · anota cuántas preguntas trae ${pts.length > 1 ? 'cada post-test' : 'el post-test'}. Primer intento CIEGO, sin apuntes: es la medición. La nota va al registro. Ruta: el post-test está en la misma sección de la sesión.`, L99)]
+      // v7.01 (sáb 5-dic, chat ENCAPS): PT_ENVIO → ninguno se envía hasta 5′ antes de la CORRECCIÓN de esta mañana (su hora real, CORR_PROT)
+      ? [P(15, `Post-test${pts.length > 1 ? 's' : ''} de ${pts.join(', ')} · 15′ = hasta 12 preguntas a 72 s/Q`, `${PT_ENVIO} ${pts.length > 1 ? 'Los post-tests en orden; lo' : 'Si trae más, lo'} que quede abre el banqueo de las 09:45 (cuenta como banqueo del tema) · anota cuántas preguntas trae ${pts.length > 1 ? 'cada post-test' : 'el post-test'}. Primer intento CIEGO, sin apuntes: es la medición. La nota va al registro. Ruta: el post-test está en la misma sección de la sesión.`, L99)]
       : [P(15, '10 cifras o definiciones de lo de hoy, de memoria', 'Tapa, di, comprueba. Las que fallen → tarjeta a las 11:40.')],
     [R99], pts.length ? 'nota del primer intento en el registro' : '10 cifras dichas; las falladas, anotadas', { planB: pts.length ? `Si el post-test no abre: 10Q del post-test de DR LOPEZ del área (${RUTA.drLopezPT}), también a ciegas.` : undefined }));
     // 09:30 pausa
@@ -1153,6 +1168,8 @@ for (const dia of J.mananas) {
   let t = '07:15';
   for (const g of gs) { const p = G.partesFranja(g.franja); if (!p || p.ini !== t) aborta(`${dia.fecha}: hueco o solape antes de ${g.franja} (esperaba ${t})`); t = p.fin; }
   if (t !== '12:00') aborta(`${dia.fecha}: la mañana termina a las ${t}, no a las 12:00`);
+  // v7.01 (sáb 5-dic, chat ENCAPS): el inicio de la CORRECCIÓN, en hora de PLAN (antes de partir la mañana en tramos o llevarla a la hora del domingo de plan)
+  { const gC = gs.filter((g) => / · CORRECCIÓN/.test(g.titulo)); if (gC.length !== 1) aborta(`${dia.fecha}: la mañana lleva ${gC.length} franjas de CORRECCIÓN (una)`); CORR_PROT[dia.fecha] = G.partesFranja(gC[0].franja).ini; }
   // v7.00d (mar 1-dic-2026, orden de Joseph «los temas que faltan, en este sábado y domingo»): CORTES de una mañana REPARTIDA en tramos (mananas[].cortes = horas de
   //   PLAN en las que empieza un tramo de corrida_s1.reparto: la 4/21, plan del jue 3-dic, entre el sáb 5 y el dom 6-dic) → la franja que cae en un corte (solo la
   //   TEORÍA o el BANQUEO) se parte en dos guías («1.ª parte» / «2.ª parte», pasos partidos por minutos), EN HORA DE PLAN: el reparto lleva cada tramo a su día real
@@ -2025,7 +2042,7 @@ function antesDom0(d) {
       const [u] = unidades({ ...it, fecha: d.fecha });
       L.push({ de: it.origen, min: u.min + PT_SAB_MIN, corto: nom, recurso: R99, desc: `la ${nom} (grabación, ${u.min}′ de tramos útiles + su post-test, ${PT_SAB_MIN}′), que no cupo en la mañana del ${corta(it.origen)}`,
         pasos: [P(u.min, `${u.que(u.min)} · NO opcional`, `${u.como} ${it.motivo}`, u.enlace),
-          P(PT_SAB_MIN, `Post-test de ${nom} · ${PT_SAB_MIN}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q · NO opcional`, `${POST_TEST_ENVIO} Justo después de la clase: primer intento CIEGO, sin apuntes; la nota va al registro. Si trae más de ${PT_SAB_Q} preguntas, se acota a ${PT_SAB_Q}. Si la clase no tiene post-test, estos ${PT_SAB_MIN}′ son 10 cifras o definiciones de la clase, de memoria (tapa, di, comprueba). Ruta: el post-test está en la sección de la clase (${RUTA.vivo(areaDe(nom))}).`, L99)] }); // v7.00 (corrector): + el respaldo sin post-test
+          P(PT_SAB_MIN, `Post-test de ${nom} · ${PT_SAB_MIN}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q · NO opcional`, `${PT_ENVIO} Justo después de la clase: primer intento CIEGO, sin apuntes; la nota va al registro. Si trae más de ${PT_SAB_Q} preguntas, se acota a ${PT_SAB_Q}. Si la clase no tiene post-test, estos ${PT_SAB_MIN}′ son 10 cifras o definiciones de la clase, de memoria (tapa, di, comprueba). Ruta: el post-test está en la sección de la clase (${RUTA.vivo(areaDe(nom))}).`, L99)] }); // v7.00 (corrector): + el respaldo sin post-test
       continue;
     }
     for (const u of unidades({ ...it, fecha: d.fecha })) L.push({ de: it.origen, min: u.min, corto: nom, recurso: R99, desc: `${it.modo === 'theoesencial' ? `el ${nom} (${it.paginas} p` : `la ${nom} (vídeo`}, ${u.min}′), que no cupo en la mañana del ${corta(it.origen)}`,
@@ -2055,7 +2072,7 @@ function antesDom0(d) {
         //   conectarse) trae aquí la clase entera con sus minutos y la hora de ejemplo a la que empieza entonces el bloque ({{INI_PB}}: la pone el bucle del domingo)
         `Sin conexión el ${corta(t.de)}: la clase entera (${vivoMin(150)}′, no ${TRAMO_MIN}′), desde las {{INI_PB}}. Si no: lo que no viste en vivo (a las 17:00 empieza el baile), desde el minuto que anotaste; la grabación ya está publicada. La clase entera = ${vivoMin(150)}′ de tramos útiles a ${vel(VIVO_VEL)}: el bloque empieza ${vivoMin(150) - TRAMO_MIN}′ antes. Notas SOLO en forma de pregunta; ★ lo que sea cifra, plazo o definición textual. Ruta: ${RUTA.vivo(areaDe(t.clase))}.`, L99),
       P(PT_SAB_MIN, `Post-test de ${t.clase} (en vivo, ${corta(t.de)}) · ${PT_SAB_MIN}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q · NO opcional`,
-        `${POST_TEST_ENVIO} Justo después del tramo (la clase ya está completa): primer intento CIEGO, sin apuntes; la nota va al registro. Anota cuántas preguntas trae: si son más de ${PT_SAB_Q}, se acota a ${PT_SAB_Q} (es la medición de la clase, no un banqueo). Si la clase no tiene post-test, estos ${PT_SAB_MIN}′ son 10 cifras o definiciones de la clase, de memoria (tapa, di, comprueba). Ruta: el post-test está en la sección de la clase (${RUTA.vivo(areaDe(t.clase))}).`, L99)], // v7.00 (corrector): + el respaldo sin post-test
+        `${PT_ENVIO} Justo después del tramo (la clase ya está completa): primer intento CIEGO, sin apuntes; la nota va al registro. Anota cuántas preguntas trae: si son más de ${PT_SAB_Q}, se acota a ${PT_SAB_Q} (es la medición de la clase, no un banqueo). Si la clase no tiene post-test, estos ${PT_SAB_MIN}′ son 10 cifras o definiciones de la clase, de memoria (tapa, di, comprueba). Ruta: el post-test está en la sección de la clase (${RUTA.vivo(areaDe(t.clase))}).`, L99)], // v7.00 (corrector): + el respaldo sin post-test
       planBSab: t });
   }
   for (const a of SUN_AUTO[d.fecha] || []) { ANTES_USADOS.add(a); L.push({ ...a, recurso: a.recurso || R99 }); }
@@ -2359,7 +2376,7 @@ for (const x of J._meta.diferidos || []) {
   const sigM = sigManana(x.fecha);
   GR[x.fecha] = guia(fr(ini, fin), `ENCAPS · ${clase} EN DIFERIDO (fija) · grabación a 2× en sus tramos útiles${pt ? ' + post-test' : ''}`, [
     ...us.map((u) => P(u.min, `CLASE EN DIFERIDO (va hoy a las ${ini}): ${typeof u.que === 'function' ? u.que(u.min) : u.que}`, `${u.postTest ? (pt ? 'Post-test justo después (siguiente paso). ' : `Post-test al terminar (ciego; si no cabe → banqueo del ${sigM ? corta(sigM) : 'próximo día ENCAPS'} 09:45). `) : ''}${u.como}`, L99)),
-    ...(pt ? [P(pt, `Post-test de ${clase} · ${pt}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q`, `${POST_TEST_ENVIO} Justo después de la clase: primer intento CIEGO, sin apuntes; la nota va al registro. Si trae más de ${PT_SAB_Q} preguntas, se acota a ${PT_SAB_Q} (es la medición de la clase, no un banqueo). Ruta: el post-test está en la sección de la clase (${RUTA.vivo(areaDe(clase))}).`, L99)] : []),
+    ...(pt ? [P(pt, `Post-test de ${clase} · ${pt}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q`, `${PT_ENVIO} Justo después de la clase: primer intento CIEGO, sin apuntes; la nota va al registro. Si trae más de ${PT_SAB_Q} preguntas, se acota a ${PT_SAB_Q} (es la medición de la clase, no un banqueo). Ruta: el post-test está en la sección de la clase (${RUTA.vivo(areaDe(clase))}).`, L99)] : []),
   ], [R99], `${clase} vista en sus tramos útiles, con las notas en forma de pregunta${pt ? ', y su post-test hecho en ciego, con la nota en el registro' : ''}`, { aviso: `Fijo, no opcional. ${x.motivo}` });
   REC[x.fecha] = { fecha: x.fecha, ini, fin, nombre: `ENCAPS · ${clase} en diferido (fija): grabación a 2× en sus tramos útiles${pt ? ' + post-test' : ''}`, tema: `Grabación ${clase} a 2× en sus tramos útiles${pt ? ' + post-test' : ''}`, clases: [clase], motivo: x.motivo };
 }
@@ -2387,7 +2404,7 @@ for (const x of J._meta.diferidos || []) {
         const ruta = c.area ? RUTA.vivo(AREA[c.area]) : 'Campus › curso 99 · enlace de la clase en el cronograma de la portada (la grabación y el PPT, 1-3 días después)';
         pasos.push(P(min, `${c.titulo} (en vivo el ${corta(c.de)}, en grabación) · clase de ${durTxt(dur)} → ${min}′ de tramos útiles a ${vel(VIVO_VEL)} (${pct100(VIVO_FRAC)} de la clase)`,
           `${cap(MODO.vivo_diferido)}. Primero el PPT; el vídeo solo donde el PPT no explica. Notas SOLO en forma de pregunta; ★ lo que sea cifra, plazo o definición textual. Ruta: ${ruta}.`, L99));
-        pasos.push(P(pt, `Post-test de ${c.clase} · ${pt}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q`, `${POST_TEST_ENVIO} Justo después de la clase: primer intento CIEGO, sin apuntes; la nota va al registro. Si trae más de ${PT_SAB_Q} preguntas, se acota a ${PT_SAB_Q}. Si la clase no tiene post-test, estos ${pt}′ son 10 cifras o definiciones de la clase, de memoria (tapa, di, comprueba). Ruta: ${ruta}.`, L99));
+        pasos.push(P(pt, `Post-test de ${c.clase} · ${pt}′ = hasta ${PT_SAB_Q} preguntas a 72 s/Q`, `${PT_ENVIO} Justo después de la clase: primer intento CIEGO, sin apuntes; la nota va al registro. Si trae más de ${PT_SAB_Q} preguntas, se acota a ${PT_SAB_Q}. Si la clase no tiene post-test, estos ${pt}′ son 10 cifras o definiciones de la clase, de memoria (tapa, di, comprueba). Ruta: ${ruta}.`, L99));
       }
       const tot = pasos.reduce((a, q) => a + q.min, 0);
       if (tot !== G.minutosFranja(fr(ini, fin))) aborta(`_meta.diferidos_dom_f2 ${x.fecha}: las clases y sus post-tests (${tot}′) no llenan la franja ${ini}-${fin}`);
@@ -3012,6 +3029,69 @@ for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [
   }
 }
 
+// ── v7.01 (sáb 5-dic-2026, aviso del chat ENCAPS): REGLA DEL ENVÍO de los post-tests de Theomed (PT_ENVIO → horas reales) ─────────────────────────────
+//   Con todas las guías hechas, cada paso de post-test (PT_ENVIO) toma la CORRECCIÓN a hora fija que va detrás de su test ciego, el mismo día real: en la mañana, la
+//   suya (CORR_PROT, a su hora real: un domingo de plan con hora propia la lleva a sus tramos; un tramo de corrida_s1.reparto, con su desfase); en un bloque a hora fija
+//   (ENCAPS del domingo a hora fija y sus tramos, recuperación o clases en diferido), la primera que empieza cuando ya terminó su último post-test: la CORRECCIÓN de la
+//   mañana de ese día real o el paso «Corrección…» del carril del fin de semana (encapsGuia.ts: el mini-sim). HH:MM′ = su inicio real; HH:MM = 5′ antes (en la mañana,
+//   el minuto de protocolo 5′ antes, a su hora real). La 1.ª frase, solo en el primer post-test de cada guía. Sin esa corrección (el ENCAPS opcional del domingo, sin
+//   hora fija; el banco del carril domingo, que se corrige pregunta a pregunta; un domingo sin test ciego detrás) → POST_TEST_ENVIO, como hasta ahora.
+const PT_RES = { nueva: 0, antes: 0 };
+{
+  const EGIp = cargarModuloTS(path.join('src', 'lib', 'encapsGuia.ts'));
+  const rpE = Object.entries((F6.corrida_s1 && F6.corrida_s1.reparto) || {});
+  /** hora de PLAN `h` de la mañana `f` → { dia, h, desf } reales: el tramo de corrida_s1.reparto que la lleva (su desfase) · el domingo de plan con hora propia · si no,
+   *  su día real y la misma hora */
+  const realMan = (f, h) => {
+    for (const [dia, r] of rpE) for (const p of (r && r.partes) || []) {
+      const b = p && p.de === f && p.bloques ? p.bloques['encaps-am'] : undefined;
+      if (typeof b === 'number') return { dia, h: hhmm(aMin(h) + b), desf: b };
+      for (const t of Array.isArray(b) ? b : []) if (aMin(h) >= aMin(t.desde) && aMin(h) < aMin(t.hasta)) return { dia, h: hhmm(aMin(h) + t.desfase), desf: t.desfase };
+    }
+    return { dia: realDe(f), h: DOM_PLAN_H.has(f) ? protocoloAReal(f, h, 'ini') : h, desf: 0 };
+  };
+  const CORRS = [];
+  for (const [f, hc] of Object.entries(CORR_PROT)) {
+    const a = realMan(f, hc), e = realMan(f, hhmm(aMin(hc) - 5));
+    CORRS.push({ f, dia: a.dia, ini: a.h, envio: e.h, diaEnvio: e.dia });
+  }
+  for (const f of EGIp.ENCAPS_SABADO_FECHAS || []) {
+    const g = EGIp.guiaEncapsSabadoDe(f), q = g && G.partesFranja(g.franja);
+    if (!q) continue;
+    let t0 = aMin(q.ini);
+    for (const p of g.pasos) { if (/^Corrección\b/.test(p.que)) { CORRS.push({ f: null, dia: f, ini: hhmm(t0), envio: hhmm(t0 - 5), diaEnvio: f }); break; } t0 += p.min; }
+  }
+  const fijoDom = (f) => !!DOM[f] && ['previos', 'calentamiento'].includes(DOM[f].modo);
+  const fuentes = [['mañana', GM], ['domingo', GD], ['domingo', GDT], ['fijo', GR], ['fijo', GR_SAB], ['otro', GT], ['otro', GSP], ['otro', GSV], ['otro', GA]];
+  const vistas = new Set(), conPT = new Set();
+  for (const [tipo, mapa] of fuentes) for (const [f, v] of Object.entries(mapa)) for (const g of [].concat(v || [])) {
+    if (!g || vistas.has(g)) continue;
+    vistas.add(g);
+    const ps = g.pasos.filter((p) => p.como.includes(PT_ENVIO));
+    if (!ps.length) continue;
+    for (const p of ps) { if (conPT.has(p)) aborta(`${f} «${g.titulo.slice(0, 50)}»: el paso «${p.que.slice(0, 50)}» va también en otra guía (regla del envío de los post-tests)`); conPT.add(p); }
+    const q = G.partesFranja(g.franja);
+    let c = null;
+    if (tipo === 'mañana') {
+      c = CORRS.find((x) => x.f === f);
+      if (!c) aborta(`${f} «${g.titulo.slice(0, 50)}»: post-test en una mañana sin CORRECCIÓN`);
+      const pt = DOM_PLAN_H.has(f) ? { dia: realDe(f), desf: 0 } : realMan(f, q.ini);
+      if (c.dia !== pt.dia || c.diaEnvio !== c.dia) aborta(`${f}: el post-test (día real ${pt.dia}) y la CORRECCIÓN de su mañana (${c.dia}; el envío, ${c.diaEnvio}) van en días reales distintos (corrida_s1.reparto): la regla del envío de los post-tests no sabe decirlo`);
+      // moverGuia corre las horas que caen dentro de la franja de PLAN de la guía: las del envío ya son reales
+      if (pt.desf && [c.envio, c.ini].some((h) => aMin(h) >= aMin(q.ini) && aMin(h) <= aMin(q.fin))) aborta(`${f}: la hora del envío de los post-tests (${c.envio}-${c.ini}) cae dentro de la franja de plan del post-test (${g.franja}) y moverGuia la correría`);
+    } else if (tipo === 'fijo' || (tipo === 'domingo' && fijoDom(f))) {
+      let t0 = aMin(q.ini), finPT = null;
+      for (const p of g.pasos) { t0 += p.min; if (p.como.includes(PT_ENVIO)) finPT = t0; }
+      c = CORRS.filter((x) => x.dia === f && x.diaEnvio === f && aMin(x.ini) >= finPT).sort((x, y) => aMin(x.ini) - aMin(y.ini))[0] || null;
+    }
+    let primera = true;
+    for (const p of ps) {
+      if (c) { p.como = p.como.replace(PT_ENVIO, postTestEnvio(c.envio, c.ini, primera)); primera = false; PT_RES.nueva++; } else { p.como = p.como.replace(PT_ENVIO, POST_TEST_ENVIO); PT_RES.antes++; }
+    }
+  }
+  if (JSON.stringify([GM, GD, GDT, GR, GR_SAB, GT, GSP, GSV, GA]).includes(PT_ENVIO)) aborta(`queda un ${PT_ENVIO} sin resolver (regla del envío de los post-tests)`);
+}
+
 // ── validación de todas las guías ─────────────────────────────────────────────────────────────────────────────
 const TODAS = [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [f, g])), ...Object.entries(GT), ...Object.entries(GA), ...Object.entries(GSP), ...Object.entries(GSV), ...Object.entries(GD), ...Object.entries(GDT).flatMap(([f, gs]) => gs.slice(1).map((g) => [f, g])), ...Object.entries(GR), ...Object.entries(GR_SAB).flatMap(([f, gs]) => gs.map((g) => [f, g]))]; // v6.10z-d: + los bloques fijos del sábado · v7.01 (rev.): + los tramos 2.º… de un domingo (GDT)
 const ERR = [];
@@ -3217,7 +3297,7 @@ if (INFORME) {
     for (const p of g.pasos) console.log(`  ${String(p.min).padStart(3)}′ ${p.que}\n        ${p.como}`);
   }
 }
-const resumen = `${NM} mañanas (${Object.values(GM).reduce((a, g) => a + g.length, 0)} franjas) · ${Object.keys(GT_OUT).length} tardes 18:00 + ${Object.keys(GC).length} cifras 05:00 de mar · jue (${Object.values(MD).filter((x) => x.tarde.length).length} con pendiente de la mañana) · ${Object.keys(GA).length} Anki 05:30 · ${Object.keys(GSV).length} sábados en vivo · ${Object.keys(GD).length} domingos · ${Object.keys(GR).length + Object.values(GR_SAB).reduce((a, gs) => a + gs.length, 0)} bloque(s) fijo(s) de recuperación (domingo · L-V en diferido · sábado: lo que no cupo)`; // v6.10z: ya no solo de domingo
+const resumen = `${NM} mañanas (${Object.values(GM).reduce((a, g) => a + g.length, 0)} franjas) · ${Object.keys(GT_OUT).length} tardes 18:00 + ${Object.keys(GC).length} cifras 05:00 de mar · jue (${Object.values(MD).filter((x) => x.tarde.length).length} con pendiente de la mañana) · ${Object.keys(GA).length} Anki 05:30 · ${Object.keys(GSV).length} sábados en vivo · ${Object.keys(GD).length} domingos · ${Object.keys(GR).length + Object.values(GR_SAB).reduce((a, gs) => a + gs.length, 0)} bloque(s) fijo(s) de recuperación (domingo · L-V en diferido · sábado: lo que no cupo) · post-tests: ${PT_RES.nueva} con la hora del envío, ${PT_RES.antes} sin test ciego con corrección a hora fija detrás`; // v6.10z: ya no solo de domingo · v7.01: + la regla del envío
 if (AVISOS.length) console.warn(`⚠ ${AVISOS.length} aviso(s):\n  ` + AVISOS.join('\n  '));
 // ronda c42 (ítem 39b): código 1 si falta la pizarra de un runner de F2 en el SQL; antes de la comparación de --check (que sale con process.exit si el .ts está
 //   desfasado), para que el mensaje se vea siempre
