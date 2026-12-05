@@ -806,7 +806,7 @@ function bloqueEncapsSabado(iso: string): BloqueV6[] {
   const dom = dow(iso) === 0; // v7.00: + el CARRIL DOMINGO (09:30-10:30 en F2, tras las clases en diferido), claves o_*
   return [bloque('encaps-sab', ini, aHHMM(aMin(ini) + dur), `ENCAPS · CARRIL ${dom ? 'DOMINGO' : 'SÁBADO'} · REPOSICIÓN F1 (${s.tipo === 'mini_sim' ? 'mini-sim 25Q' : s.codigo})`, 'encaps', 'encaps',
     // v6.10i (sin bitácora en los textos que lee Joseph): sin «(v6.0X)» ni «fila mant. N de la F1 v6.0X (fecha)»: es una sesión de F1 que no cupo
-    `REPOSICIÓN F1 · ${que} — sesión de F1 que no cupo en la F1 ni en el carril B lun-jue · ítems en ENCAPS → Plan (D${s.host.dia}, claves ${dom ? 'o_*' : 's_*'})`)];
+    `REPOSICIÓN F1 · ${que} — ${iso < FECHAS_V6.encaps.intensiva_desde ? 'sesión de las 16:15 de F1 que no cupo entre semana (v7.01: carril SÁBADO de F1)' : 'sesión de F1 que no cupo en la F1 ni en el carril B lun-jue'} · ítems en ENCAPS → Plan (D${s.host.dia}, claves ${dom ? 'o_*' : 's_*'})`)];
 }
 /** v6.02c (E5): extras del sábado (Business tras la revisión · Anki 19:00 en F1) y del domingo (Feynman · Anki opcional en F1).
  *  v6.07: el PC del sábado pasa al DOMINGO (bloquePCDomingo, flexible); el sábado conserva su SYNAPSE A/B/C (bloqueSynSabado). */
@@ -832,7 +832,9 @@ function extrasDomingo(iso: string): BloqueV6[] {
   const dom = encapsDomingoDe(iso);
   // v6.07d: nombre, hora y minutos salen de encapsManana (domingos de 2 h con banqueos o con el simulacro solo; por defecto, 4 h)
   // v6.10w: + a hora fija · v6.10x (remate): sus minutos son los de ESTUDIO (encapsManana.min: el calentamiento del dom 10-ene, 345′ sin el almuerzo de 12:00-12:30)
-  if (dom) bs.push(dom.fija ? { ...bloque('encaps-dom', dom.fija[0], dom.fija[1], dom.nombre, 'encaps', 'encaps', dom.tema), min: dom.min } : bloque('encaps-dom', null, null, dom.nombre, 'encaps', 'encaps', dom.tema, dom.min, dom.hora));
+  // v7.01 (rev. chat de plan): a hora fija en TRAMOS (dom 3-ene 04:15-05:45 + 07:15-…) = un bloque por tramo (encaps-dom · encaps-dom2 · encaps-dom3), cada uno con su guía
+  if (dom?.tramos && dom.tramos.length > 1) dom.tramos.forEach((t, i) => bs.push({ ...bloque(i === 0 ? 'encaps-dom' : `encaps-dom${i + 1}`, t.ini, t.fin, t.nombre, 'encaps', 'encaps', t.tema), min: t.min }));
+  else if (dom) bs.push(dom.fija ? { ...bloque('encaps-dom', dom.fija[0], dom.fija[1], dom.nombre, 'encaps', 'encaps', dom.tema), min: dom.min } : bloque('encaps-dom', null, null, dom.nombre, 'encaps', 'encaps', dom.tema, dom.min, dom.hora));
   const pc = bloquePCDomingo(iso); if (pc) bs.push(pc);
   const g = guiaFeynmanDe(iso);
   if (g) bs.push(bloque('feynman', null, null, 'IA · FEYNMAN del proyecto (opcional, 10′)', 'vibecoding', 'vibecoding', undefined, g.totalMin, `flexible · ${fmtH(g.totalMin)}`));
@@ -1065,7 +1067,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
     if (notaPlanD) notasD.unshift(notaPlanD);
     // v6.07: un PC de 0′ (deload total del taper) no tiene guía ni bloque → se nombra aquí (nada se calla)
     if (!bsD.some((b) => b.id === 'pc')) for (const x of vibePCDomingo(iso)) if (x.taper) notasD.push(`Vibecoding S${x.taper.s} · ${x.taper.nombre} (deload total): PC de 0′ hoy — ${x.taper.shipTxt}`);
-    const titD0 = amD ? `Domingo de plan · MAÑANA ENCAPS ${amD.n}/${amD.de} (${trTxt})${bsD.some((b) => b.id === 'pc') ? ' + SHIP del vibecoding' : ''}` : bsD.some((b) => b.id === 'encaps-dom' && !!b.ini) ? `Domingo · ENCAPS ${bsD.find((b) => b.id === 'encaps-dom')!.hora} a hora fija (NO opcional)${bsD.some((b) => b.id === 'pc') ? ' + SHIP del vibecoding (flexible)' : ''}` : bsD.some((b) => b.id === 'encaps-dom') ? `Domingo · flexible (ENCAPS ${pptD ? '' : 'opcional '}${durD} de estudio${pptD ? ((encapsDomingoDe(iso)?.ppt?.length ?? 0) > 1 ? ', sus primeros pasos NO opcionales' : ', su primer paso NO opcional') : ''} + SHIP del vibecoding)` : bsD.some((b) => b.id === 'pc') ? 'Domingo · flexible (SHIP del vibecoding)' : 'DOMINGO · libre'; // v6.09b lote 1-bis: varios primeros pasos no opcionales (encapsManana.EncapsDomingo.ppt)
+    const titD0 = amD ? `Domingo de plan · MAÑANA ENCAPS ${amD.n}/${amD.de} (${trTxt})${bsD.some((b) => b.id === 'pc') ? ' + SHIP del vibecoding' : ''}` : bsD.some((b) => b.id === 'encaps-dom' && !!b.ini) ? `Domingo · ENCAPS ${encapsDomingoDe(iso)?.tramos ? `en ${encapsDomingoDe(iso)!.tramos!.length} tramos (${encapsDomingoDe(iso)!.hora})` /* v7.01 (rev.): dom 3-ene */ : bsD.find((b) => b.id === 'encaps-dom')!.hora} a hora fija (NO opcional)${bsD.some((b) => b.id === 'pc') ? ' + SHIP del vibecoding (flexible)' : ''}` : bsD.some((b) => b.id === 'encaps-dom') ? `Domingo · flexible (ENCAPS ${pptD ? '' : 'opcional '}${durD} de estudio${pptD ? ((encapsDomingoDe(iso)?.ppt?.length ?? 0) > 1 ? ', sus primeros pasos NO opcionales' : ', su primer paso NO opcional') : ''} + SHIP del vibecoding)` : bsD.some((b) => b.id === 'pc') ? 'Domingo · flexible (SHIP del vibecoding)' : 'DOMINGO · libre'; // v6.09b lote 1-bis: varios primeros pasos no opcionales (encapsManana.EncapsDomingo.ppt)
     const titD1 = recD ? `Domingo · ENCAPS ${recD.ini} ${/clases en diferido/.test(recD.nombre) ? 'clases en diferido' : 'recuperación'} (fija) + ${titD0.replace(/^Domingo · /, '')}` : titD0;
     // v6.10: domingo que recupera el día perdido a hora fija (corrida_s1.extra) → título y nota (los bloques flexibles, después de los fijos)
     const xD = extraCorridaDe(iso), nxD = notaExtraDe(iso);
@@ -1110,7 +1112,9 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       }
       // v7.00 (corrector, 28-nov-2026): la pausa del Step empieza el lun 30-nov (step1.pausa_desde, mantenimiento con Anki USMLE ≤10′ y sesiones de 18:00 /
       //   sábado), no el jue 31-dic (transicion.desde, la regla de la v6.08) · el sábado de la transición se titula con lo que tiene (revisión, SYNAPSE…)
-      const bsTr = w === 6 ? [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso)] : [];
+      // v7.01 (rev. adversarial, 5-dic-2026): + el carril SÁBADO de F1 (sáb 2-ene 04:45-05:45, banco V-2, host jue 31-dic): estaba en el SQL y en encapsGuia
+      //   pero el sábado de la transición no lo pintaba
+      const bsTr = w === 6 ? [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso), ...bloqueEncapsSabado(iso)] : [];
       const lstTr = bsTr.filter((b) => b.ini).sort((a, b) => aMin(a.ini!) - aMin(b.ini!)).map((b) => `${b.nombre.split(/ · | \(/)[0]} ${b.ini}`);
       const proxMant = USMLE_MANT_SESIONES.find((x) => x.fecha > iso);
       return out('TRANSICION', lstTr.length ? `TRANSICIÓN · sábado sin plan de día hábil: ${lstTr.join(' · ')}${w === 6 ? ' · gimnasio 08:30-14:00 y baile 17:00-20:00 fijos' : ''}` : 'TRANSICIÓN · sin sesión (Anki opcional)', bsTr,
@@ -1164,7 +1168,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
           // v7.00 (D3): sin el Anki USMLE del sábado a las 21:30 (el del Step es de L-V y desde las 20:30, 0 pantallas): extrasSabado(iso, false)
           [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso), ...(auL ? [bloque('aurum-l', auL.ini, auL.fin, `AURUM · L de la semana (${auL.min}′: lo que no cupo ${auL.cupo})`, 'aurum', 'aurum')] : []),
             ...(fxU ? [bloque('anki-fsrs', fxU.ini, fxU.fin, fxU.nombre, 'usmle', 'usmle-anki', fxU.detalle)] : []),
-            ...recsS.map((r) => bloque('encaps-rec', r.ini, r.fin, r.nombre, 'encaps', 'encaps', r.tema)), ...bloquesExtraDe(iso)],
+            ...recsS.map((r) => bloque('encaps-rec', r.ini, r.fin, r.nombre, 'encaps', 'encaps', r.tema)), ...bloquesExtraDe(iso), ...bloqueEncapsSabado(iso) /* v7.01: + carril SÁBADO de F1 (04:45-05:45) */],
           nxS ? { notas: [nxS] } : {});
       }
       // v7.00: la mañana de lunes a viernes es ENCAPS; las 18:00, USMLE mantenimiento (mar · jue) o ENCAPS (lun · mié · vie)

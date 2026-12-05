@@ -123,7 +123,7 @@ const bbMin = (id: number, fecha: string): number => { const v = BB_DERM[id]; co
 // ── v6.09 · lote 1 (17-nov-2026, auditoría tiempo ↔ material a2-8 · a2-16) — SOLO F1 + jue 31-dic (≤ LOTE1_HASTA); 2027 sigue igual (otro lote) ──
 /** Último día al que se aplican las reglas del lote 1 (F1 y la transición). */
 // v7.00 (28-nov-2026): = el día de la sesión d17 de Derma (el lote 1 son las sesiones medidas d1-d17; tras el remap del lun 30-nov, vie 15-ene) · v6.09-v6.12: '2027-01-03'
-const LOTE1_HASTA = '2027-01-15';
+const LOTE1_HASTA = '2027-01-25'; // v7.01: = fecha del d17 de Derma (v7.00: vie 15-ene)
 /** a2-16: el paso B&B «1,5× (si no, 1,25×)» lleva los minutos de la velocidad de RESERVA (1,25×) para que cuadre también si el free recall no deja subir.
  *  Solo F1 (≤ LOTE1_HASTA): en 2027 el paso conserva los minutos de 1,5× (y con ellos la cadena de casos DermNet del plan) y el TEXTO da los minutos a 1,25×
  *  y de dónde salen (bbMin125). */
@@ -153,7 +153,7 @@ const tutorTxt = (n: number, min: number): string => `Tutor = 1′ para componer
  *  de la regla (12′ → 4Q · 7′ → 2Q): F1 consume menos (Inflammatory 18 = 4 + 4 + 4 + 2 + 2 + 2 con el d1 curado · Skin and soft tissue infections 12 = 3 + 4
  *  + 1 + 2 + 2 con el d2 curado y la 2.ª pasada del d15) y 2027 recibe más stock (UW_F1_TOTAL del generador). Fechas del remap de Derma de la v7.00 (antes
  *  4, 8, 14, 16, 22, 24, 30 y 31-dic). Sin entrada en F1: 9′ (→ 3Q). */
-const UW_MIN_F1: Record<string, number> = { '2026-12-16': 12, '2026-12-18': 12, '2026-12-24': 7, '2026-12-28': 7, '2027-01-05': 7, '2027-01-07': 12, '2027-01-13': 7, '2027-01-15': 7 };
+const UW_MIN_F1: Record<string, number> = { '2026-12-24': 12, '2026-12-28': 12, '2027-01-05': 7, '2027-01-07': 7, '2027-01-13': 7, '2027-01-15': 12, '2027-01-21': 7, '2027-01-25': 7 };
 /** Minutos del paso uWorld por regla: SERUMS (30′) 9′ · F1 (≤ LOTE1_HASTA) los de UW_MIN_F1 (9′ si no está) · 2027 12′. */
 const uwMinRegla = (fecha: string, corto: boolean): number => (corto ? 9 : fecha <= LOTE1_HASTA ? UW_MIN_F1[fecha] ?? 9 : 12);
 /** a2-8: 2.ª pasada de un B&B ya visto en una sesión anterior = 2× sin pausas + recall de 60 s. */

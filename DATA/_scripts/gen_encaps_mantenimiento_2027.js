@@ -210,7 +210,7 @@ const ACUMULADO = path.join(ROOT, 'DATA', 'ENCAPS', 'TRACKING_ERRORES', 'SEMANAS
 // ── argumentos ──
 const argv = process.argv.slice(2);
 // v6.01: la fecha posicional es la que NO es valor de una opción (antes «--hasta 2026-12-30» sin D1 delante se leía como D1)
-const OPCIONES_CON_VALOR = new Set(['--bk', '--override', '--hasta', '--de-hasta', '--out', '--pendientes-de']);
+const OPCIONES_CON_VALOR = new Set(['--bk', '--override', '--hasta', '--de-hasta', '--out', '--pendientes-de', '--minisim-en', '--carril-sabado-f1']);
 const fechasArg = argv.filter((a, i) => /^20\d\d-\d\d-\d\d$/.test(a) && !OPCIONES_CON_VALOR.has(argv[i - 1]));
 const D1 = fechasArg[0] || F6.f1.inicio; // v6.01: lun 12-oct (= _fechas_v6.json f1.inicio) · v6.00/v5.20: mié 7-oct (v5.19: mar 6-oct · v5.18: lun 5-oct · v5.17: jue 1-oct)
 const opt = (k, def) => { const i = argv.indexOf(k); return i >= 0 && argv[i + 1] ? argv[i + 1] : def; };
@@ -220,6 +220,11 @@ const has = (k) => argv.includes(k);
 //   el dia 33 (lun 4-ene), como en la v6.08. Hasta la v6.08 el defecto era f1.fin.
 const HASTA_DEF = (() => { let h = F6.f1.fin; for (const { fecha } of fechas(F6.transicion.desde, F6.transicion.hasta)) if (!SKIP_V6.has(fecha)) h = fecha; return h; })();
 const HASTA = opt('--hasta', HASTA_DEF); // v6.00 (6-oct): f1.fin = mié 30-dic-2026 (dia 60; las filas 61-92 de v5.20 viven en el carril B de la intensiva) · v5.20 (6-oct, DEFINITIVA): mar 16-feb (+1 hábil; 92 días intactos; = D92 del Step 1) · v5.19 (5-oct): lun 15-feb (+1 hábil; 92 días intactos) · v5.18 (3-oct): vie 12-feb (+2 hábiles; 92 días intactos) · v5.17 (30-sep): mié 10-feb · el fin se ALARGA 3 hábiles más (v5.16: 5-feb · v5.15: 2-feb · v5.14: 29-ene) para conservar los 92 días del mantenimiento — "no perder sesiones" (Joseph); sigue antes del examen Step 1 (v5.20: lun 22-feb-2027; v5.19: vie 19-feb; v5.18: jue 18-feb; v5.17: mar 16-feb; v5.16: jue 11-feb)
+// v7.01 (5-dic-2026): --minisim-en <f1,f2…> = hábiles NO viernes que llevan un MINI-SIM (como un viernes): con D1 = lun 7-dic la F1 solo tiene dos viernes
+//   (vie 11 y vie 18; el 25 es SKIP) y el mini-sim 3/3 —el CHECKPOINT DEL AÑO— va al último día de F1 (mié 30-dic). Sin la opción, solo los viernes.
+const MINISIM_EN = new Set((opt('--minisim-en', '') || '').split(',').filter(Boolean));
+for (const f of MINISIM_EN) if (!/^20\d\d-\d\d-\d\d$/.test(f) || new Date(f + 'T12:00:00Z').getUTCDay() % 6 === 0) throw new Error('--minisim-en: ' + f + ' no es un L-V ISO');
+const esMiniSim = (fecha, dow) => dow === 5 || MINISIM_EN.has(fecha);
 const hoyLima = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
 const BK = opt('--bk', `study_schedule_bk_${hoyLima().replace(/-/g, '')}`);
 const BK_REEMPLAZAR = has('--bk-reemplazar');
@@ -230,7 +235,7 @@ const BK_REEMPLAZAR = has('--bk-reemplazar');
 const SLOTS_V520 = 75; // banqueo1h del rango v5.20 = 49 F1 v6.00 + 26 carril B (47 F1 v6.01 + 2 pendientes F1 + 26 carril B · 43 F1 v6.02 + 6 pendientes F1 + 26 carril B)
 const DE_HASTA_DEF = (() => {
   let n = 0;
-  for (const { fecha, dow } of fechas(D1, '2028-12-31')) { if (dow === 5 || SKIP_V6.has(fecha)) continue; if (++n === SLOTS_V520) return fecha; }
+  for (const { fecha, dow } of fechas(D1, '2028-12-31')) { if (dow === 5 || MINISIM_EN.has(fecha) || SKIP_V6.has(fecha)) continue; if (++n === SLOTS_V520) return fecha; }
   throw new Error(`DE_HASTA_DEF: no hay ${SLOTS_V520} slots lun-jue desde ${D1}`);
 })();
 const DE_HASTA = opt('--de-hasta', DE_HASTA_DEF);
@@ -309,7 +314,7 @@ const semanasConOverride = new Set();
 const plan = [...fechas(D1, HASTA)].filter((p) => !SKIP_V6.has(p.fecha)); // v6.00: + SKIP_V6
 // v6.01: el ÚLTIMO mini-sim de la F1 (vie 18-dic) es el CHECKPOINT DEL AÑO (V6_ESPEC §I: el de fin de enero se adelanta a él)
 // v6.09: con el HASTA por defecto (que ya no es f1.fin: llega al jue 31-dic) el checkpoint sigue siendo el último viernes de F1 (vie 18-dic; el 25 es SKIP)
-const VIERNES_CHECKPOINT = HASTA === HASTA_DEF || HASTA === F6.f1.fin ? (plan.filter((p) => p.dow === 5 && p.fecha <= F6.f1.fin).at(-1) || {}).fecha : null;
+const VIERNES_CHECKPOINT = HASTA === HASTA_DEF || HASTA === F6.f1.fin ? (plan.filter((p) => esMiniSim(p.fecha, p.dow) && p.fecha <= F6.f1.fin).at(-1) || {}).fecha : null; // v7.01: + --minisim-en
 const filasObj = []; // v6.01: copia estructurada de cada fila (para el multiset de pendientes F1)
 // pasada previa: cuántas veces cae cada código (con overrides)
 // v6.00: cubre D1 → max(HASTA, --de-hasta) (rango v5.20) y solo aplica overrides de semanas que empiezan ≤ HASTA
@@ -318,7 +323,7 @@ let slotsDe = 0;
   let s = 0;
   const finDe = HASTA > DE_HASTA ? HASTA : DE_HASTA;
   for (const { fecha, dow } of [...fechas(D1, finDe)].filter((p) => !SKIP_V6.has(p.fecha))) {
-    if (dow === 5) continue;
+    if (esMiniSim(fecha, dow)) continue;
     const ov = lunesDe(fecha) <= HASTA ? (OVERRIDE.semanas || {})[lunesDe(fecha)] : null;
     let code = CICLO[s % CICLO.length][0]; s++;
     if (ov && Array.isArray(ov.principal) && ov.principal[dow - 1]) code = ov.principal[dow - 1];
@@ -332,7 +337,7 @@ for (const { fecha, dow } of plan) {
   dia++; if (!f0) f0 = fecha; f1 = fecha;
   const lunes = lunesDe(fecha);
   const ov = (OVERRIDE.semanas || {})[lunes];
-  if (dow === 5) {
+  if (esMiniSim(fecha, dow)) { // v7.01: o un día de --minisim-en
     // ── viernes: mini-sim 25Q · 2 códigos de cola larga · receta fija ──
     const cl = [COLA_LARGA[secVie % COLA_LARGA.length], COLA_LARGA[(secVie + 1) % COLA_LARGA.length]];
     secVie += 2;
@@ -343,8 +348,8 @@ for (const { fecha, dow } of plan) {
       extra.checkpoint = 'CHECKPOINT DEL AÑO: último mini-sim de la F1 (V6_ESPEC §I: el checkpoint de fin de enero se adelanta aquí)';
       subtema += ' · CHECKPOINT DEL AÑO';
     }
-    rows.push(`('ENCAPS',${dia},'${fecha}','Vie','mini_sim',NULL,'${esc(subtema)}','CRITICA','MANTENIMIENTO','[]'::jsonb,'[]'::jsonb,'[]'::jsonb,${J(secs)},${J(extra)})`);
-    filasObj.push({ dia, fecha, weekday: 'Vie', tipo: 'mini_sim', codigo: null, subtema, prioridad: 'CRITICA', temas_secundarios: secs, extra });
+    rows.push(`('ENCAPS',${dia},'${fecha}','${WD[dow]}','mini_sim',NULL,'${esc(subtema)}','CRITICA','MANTENIMIENTO','[]'::jsonb,'[]'::jsonb,'[]'::jsonb,${J(secs)},${J(extra)})`);
+    filasObj.push({ dia, fecha, weekday: WD[dow], tipo: 'mini_sim', codigo: null, subtema, prioridad: 'CRITICA', temas_secundarios: secs, extra });
     continue;
   }
   // ── lun-jue: banco del día ──
@@ -449,9 +454,33 @@ if (PENDIENTES_DE) {
       subtema, prioridad: r.prioridad, temas_secundarios: r.temas_secundarios, extra, ...(rotulo ? { rotulo_retirado: rotulo } : {}),
       destino: p ? p.destino : DESTINO_PEND, ...(p ? { reposicion: p.reposicion } : {}) };
   };
-  const filasP = resta(vB, nB, claveInst).map(filaPendiente);
+  let filasP = resta(vB, nB, claveInst).map(filaPendiente);
   // v6.01 (regla de Joseph: nada se descarta): los mini-sims que no caben ya NO se absorben → pendientes F1 tipo 'mini_sim'
-  const simsP = resta(vS, nS, claveSim).map(filaPendiente);
+  let simsP = resta(vS, nS, claveSim).map(filaPendiente);
+  // v7.01 (5-dic-2026): CARRIL SÁBADO DE F1 (--carril-sabado-f1 <sáb@HH:MM-HH:MM,…>): los pendientes NUEVOS de este corrimiento (FIFO: banqueo1h por dia_mant →
+  //   mini-sims) se reponen ya en F1, un sábado cada uno (v7.01: sáb 12, 19, 26-dic y 2-ene, 04:45-05:45, antes de la rutina de la mañana), en
+  //   extra.carril_sabado de la fila HOST = la última fila del mantenimiento antes de ese sábado (vie 11 · vie 18 · jue 24 · jue 31: el 25-dic y el 1-ene
+  //   son SKIP), con la misma forma que el carril SÁBADO de la intensiva (claves D{dia}:s_*, sim_n 1000 + dia si es un mini-sim). Lo que no cabe sigue a
+  //   _pendientes_f1.json (la intensiva lo repone). Sin la opción, todo a _pendientes_f1.json, como antes.
+  const SAB_F1 = (opt('--carril-sabado-f1', '') || '').split(',').filter(Boolean).map((x) => { const [f, h] = x.split('@'); const [ini, fin] = (h || '').split('-'); return { fecha: f, ini, fin }; });
+  const colocadosF1 = [];
+  for (const s of SAB_F1) {
+    if (!/^20\d\d-\d\d-\d\d$/.test(s.fecha) || new Date(s.fecha + 'T12:00:00Z').getUTCDay() !== 6 || s.fecha < D1 || s.fecha > F6.transicion.hasta) throw new Error(`--carril-sabado-f1: ${s.fecha} no es un sábado de F1 / transición`);
+    if (!/^\d\d:\d\d$/.test(s.ini || '') || !/^\d\d:\d\d$/.test(s.fin || '') || s.fin <= s.ini) throw new Error(`--carril-sabado-f1 ${s.fecha}: franja «${s.ini}-${s.fin}» inválida`);
+    const p = filasP.length ? filasP.shift() : simsP.shift();
+    if (!p) break;
+    const host = filasObj.filter((r) => r.fecha < s.fecha).at(-1);
+    if (!host || host.extra.carril_sabado) throw new Error(`--carril-sabado-f1 ${s.fecha}: sin fila host libre antes del sábado`);
+    const destino = `REPUESTO ${s.fecha} ${s.ini}-${s.fin} · CARRIL SÁBADO de F1 (antes de la rutina de la mañana; fila host ${host.fecha}, dia ${host.dia})`;
+    host.extra.carril_sabado = { tipo: 'reposicion', fecha: s.fecha, franja: `${s.ini}-${s.fin}`, ini: s.ini, fin: s.fin, host: { dia: host.dia, fecha: host.fecha },
+      regla: 'v7.01: pendiente F1 de este corrimiento repuesto en un sábado de la propia F1 (la intensiva no tiene más huecos)', ...(p.tipo === 'mini_sim' ? { sim_n: 1000 + host.dia } : {}),
+      pendiente_f1: { ...p, destino, reposicion: { dia: host.dia, fecha: s.fecha, carril: `SÁB F1 ${s.ini}-${s.fin}`, host: host.fecha } } };
+    const i = rows.findIndex((x) => x.startsWith(`('ENCAPS',${host.dia},'${host.fecha}',`));
+    if (i < 0) throw new Error(`--carril-sabado-f1: no encuentro la fila SQL del dia ${host.dia}`);
+    rows[i] = rows[i].replace(/'((?:[^']|'')*)'::jsonb\)$/, `${J(host.extra)})`);
+    colocadosF1.push({ sabado: s.fecha, franja: `${s.ini}-${s.fin}`, host: host.fecha, dia: host.dia, tipo: p.tipo, codigo: p.codigo, dia_mant: p.dia_mant });
+  }
+  if (colocadosF1.length) console.log(`carril SÁBADO de F1: ${colocadosF1.map((x) => `${x.sabado} ${x.franja} ${x.tipo === 'mini_sim' ? 'mini-sim' : x.codigo} (host ${x.host})`).join(' · ')}`);
   for (const s of simsP) if (!Array.isArray(s.extra.cola_larga) || !s.extra.cola_larga.length || !s.extra.receta || !s.extra.seg_por_q) throw new Error(`--pendientes-de: el mini-sim de la fila ${s.dia_mant} no trae su receta íntegra en extra (receta / seg_por_q / cola_larga)`);
   pendientes = { viejas: viejas.length, vB: vB.length, vS: vS.length, filas: filasP, sims: simsP, corr, versionPrev };
   // persistir (merge: las filas de OTROS corrimientos se conservan; las de este se reescriben). Orden: banqueo1h por dia_mant → mini-sims
@@ -461,7 +490,7 @@ if (PENDIENTES_DE) {
   corrs.push({ version: corr, fecha: CORR ? CORR.fecha : hoyLima(), d1_previo: CORR ? CORR.d1_previo : null, d1: D1, f1_hasta: HASTA,
     fuente: `${fuenteLabel(PENDIENTES_DE)} (filas MANTENIMIENTO anteriores a la intensiva, ${F6.encaps.intensiva_desde})`, filas_previas: viejas.length, banqueo_previas: vB.length, minisims_previos: vS.length,
     filas_nuevas: filasObj.length, banqueo_nuevas: nB.length, minisims_nuevos: nS.length, pendientes: filasP.length + simsP.length,
-    pendientes_banqueo: filasP.length, pendientes_minisim: simsP.length, minisims_absorbidos: 0 });
+    pendientes_banqueo: filasP.length, pendientes_minisim: simsP.length, minisims_absorbidos: 0, ...(colocadosF1.length ? { carril_sabado_f1: colocadosF1 } : {}) });
   pj = {
     _meta: { descripcion: 'PENDIENTES F1 del ENCAPS MANTENIMIENTO: filas (banqueo1h y mini_sim) que un corrimiento RÍGIDO dejó fuera de la F1 (la F1 no se alarga: el lun 4-ene empieza la intensiva). Copia literal de la fila vieja (el mini-sim con su receta íntegra en extra). NADA se descarta, se comprime ni se absorbe (regla de Joseph, 10-oct-2026). gen_encaps_intensivo_2027.js (--pendientes-f1, default este fichero) las REPONE EXPLÍCITAS en los primeros días de REPOSICIÓN del carril B 16:15 (extra.carril_b = {tipo:\'reposicion\', regla, pendiente_f1: <esta fila, idéntica>}) y, cuando esos días lun-jue se acaban (v6.06), en el CARRIL SÁBADO 09:30-10:30 de la intensiva (extra.carril_sabado de la fila del viernes host; reposicion.carril \'SÁB 09:30-10:30\', reposicion.dia = el del viernes host), antes de la regla genérica, por corrimiento (el más antiguo primero; conserva sus fechas de reposición); dentro de cada corrimiento, banqueo1h antes que mini-sim y por dia_mant; al colocarlas escribe aquí `destino` y `reposicion` {dia, fecha, carril}. Lo escribe gen_encaps_mantenimiento_2027.js --pendientes-de <SQL de la F1 anterior>.',
       actualizado: hoyLima(), corrimientos: corrs },

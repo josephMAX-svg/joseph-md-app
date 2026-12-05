@@ -85,6 +85,10 @@ const avisoFase = (f: MirFase | undefined): string => (f ? `FASE ${f.n} de la 1.
 const PROMIR = 'https://promir.medicapanamericana.com';
 const EXAMENESMIR = 'https://www.examenesmir.com/examenes-mir';
 const FRANJA_BASE = '15:15';
+/** v7.01 (rev. chat de plan, sáb 5-dic · orden de Joseph «siempre cada día debe haber uno de mantenimiento»): minutos mínimos del Anki FSRS de cada día del plan
+ *  (D1-D78), también el D1, los días de TEST DE CIERRE y el D77-D78 (mini-MIR y su corrección: 2.ª revisión) (gen_guia_lectura.js › ANKI_MANT_MIN;
+ *  gen_mir_guia.js --check lo exige). */
+export const ANKI_MANT_MIN = 5;
 const hhmm = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 /** 'AAAA-MM-DD' → «lun 8-mar» (v6.10h · c12: el D77 nombra el día de su corrección; «mañana» de un viernes era el sábado). */
 export const fechaCorta = (iso: string): string => {
@@ -234,7 +238,8 @@ export function metodoRavi(g: GuiaBloque, dia: DiaMIR): GuiaBloque {
   for (const x of orig) {
     let p: GuiaPaso = x.p;
     if (x.t === 'pretest' && esIni) out.push({ p: pasoRelAntes(a, rel), a: null, b: null });
-    if (x.t === 'anki') p = { ...p, ...ANKI_DOS_MAZOS() };
+    // v7.01 (rev. chat de plan): + la nota del día de la guía medida («Hoy: …», D1: la 1.ª pasada de las APEX recién creadas)
+    if (x.t === 'anki') { const hoy = / Hoy: [^]*$/.exec(p.como)?.[0] ?? ''; const A = ANKI_DOS_MAZOS(); p = { ...p, ...A, como: `${A.como}${hoy}` }; }
     // v6.10 · tanda C: el D1 ya no tiene ARRANQUE de Anki (el mazo de Ravi ya está en Anki y la hora empieza con preguntas); ningún paso importa nada
     // v6.10 · base cero (18-nov-2026): el comentario de cada pregunta sube de NIVEL por fases (Ravi, NLM 18-nov: quien parte de cero empieza por el nivel 1)
     //   — antes, en los 76 días: «Exprime cada fallo: lee también por qué es falsa cada opción incorrecta … y los detalles de nivel 3-4/5 para los APEX»
@@ -286,9 +291,11 @@ function guiaPorRegla(dia: DiaMIR, ini: string): GuiaBloque {
     pasos.push({
       min: 15,
       que: `TEST DE CIERRE · 10Q reales MIR cronometradas de ${cierre.asignatura} (bloque D${cierre.dIni}-D${cierre.dFin} cerrado)`,
-      como: `Fuente: pool oficial de la app sin usar (${poolAsig(cierre.num)} preguntas de ${cierre.asignatura} en el pool, menos las ya usadas) → si faltan, cuadernillos oficiales examenesmir · Cronómetro ${mirMinutos(10)} min (${MIR_SEG_POR_Q} s/Q), en blanco si no descartas 2 · neto = A − F/3 → ≥70 % consolidada · 55-69 % intermedia · <55 % entra en las anclas D-7 · 2′ para registrar (kind cierre). Hoy no hay eval anclada ni Anki en esta franja (los sustituye el cierre).`,
+      como: `Fuente: pool oficial de la app sin usar (${poolAsig(cierre.num)} preguntas de ${cierre.asignatura} en el pool, menos las ya usadas) → si faltan, cuadernillos oficiales examenesmir · Cronómetro ${mirMinutos(10)} min (${MIR_SEG_POR_Q} s/Q), en blanco si no descartas 2 · neto = A − F/3 → ≥70 % consolidada · 55-69 % intermedia · <55 % entra en las anclas D-7 · 2′ para registrar (kind cierre). Hoy no hay eval anclada (la sustituye el cierre); el Anki va justo después (${ANKI_MANT_MIN}′, mantenimiento).`,
       enlace: { t: 'Cuadernillos MIR (respaldo)', url: EXAMENESMIR },
     });
+    // v7.01 (rev. chat de plan, orden de Joseph «siempre cada día debe haber uno de mantenimiento»): el Anki también el día del cierre; sus 5′ salen del quiz
+    pasos.push({ min: ANKI_MANT_MIN, que: `Anki ${deck}`, como: 'FSRS · solo Good/Again · deuda a cero; si no hay repasos, revisa las tarjetas de tu última sesión MIR.' });
   } else {
     const a = mirAnclas(dia.d);
     const slots = [a.d1 && `2Q D-1 (D${a.d1.d} ${a.d1.tema})`, a.d3 && `1Q D-3 (D${a.d3.d} ${a.d3.tema})`, a.d7 && `1Q D-7 (D${a.d7.d} ${a.d7.tema})`].filter(Boolean);
@@ -305,6 +312,9 @@ function guiaPorRegla(dia: DiaMIR, ini: string): GuiaBloque {
     );
   }
   const f1 = mirFaseDe(dia.d)?.n === 1; // v6.10 · base cero: fase 1 = pre-test de línea base + LECTURA DE BASE
+  // v7.01 (rev.): con cierre, 4Q comentadas (máx. 5) en 7′ (el Anki se lleva 5′) y todo lo de después del cierre, 5′ más tarde
+  const qH = cierre ? 4 : 6, qM = cierre ? 5 : 8, qMin = cierre ? 12 - ANKI_MANT_MIN : 12;
+  const finLec = hhmm(aMinutos(ini) + (cierre ? 15 + ANKI_MANT_MIN : 15) + 8 + 15), finQuiz = hhmm(aMinutos(ini) + 50);
   pasos.push(
     {
       min: 8,
@@ -315,13 +325,13 @@ function guiaPorRegla(dia: DiaMIR, ini: string): GuiaBloque {
     {
       min: 15,
       que: `${f1 ? 'LECTURA DE BASE' : 'LECTURA DIRIGIDA'} 15′ · Orientación MIR (1′) + secciones con más preguntas MIR citadas, en orden (14′) — ${dia.tema} · SIN MEDIR: secciones y minutos se eligen en el momento`,
-      como: 'En el orden del capítulo, las secciones con más chips «MIR ≥2015», cada una entera (Whole Page Rule) y sin saltar ninguna por acertar el pre-test (1.ª vuelta: no se recorta el temario); las de las preguntas FALLADAS, con más atención · ritmo de referencia 180 palabras/min (una sección de ~500 palabras ≈ 3′) · a las 15:53 paras: lo que no entra queda para la 2.ª vuelta (fase principal MIR, tras el handoff del ' + _HANDOFF_MIR + ') · vídeos largos (Masterclass/Videoclase/Imperdible) NO entran; solo clips ≤12 min.',
+      como: `En el orden del capítulo, las secciones con más chips «MIR ≥2015», cada una entera (Whole Page Rule) y sin saltar ninguna por acertar el pre-test (1.ª vuelta: no se recorta el temario); las de las preguntas FALLADAS, con más atención · ritmo de referencia 180 palabras/min (una sección de ~500 palabras ≈ 3′) · a las ${finLec} paras: lo que no entra queda para la 2.ª vuelta (fase principal MIR, tras el handoff del ${_HANDOFF_MIR}) · vídeos largos (Masterclass/Videoclase/Imperdible) NO entran; solo clips ≤12 min.`,
       enlace: { t: `ProMIR · ${dia.tema}`, url },
     },
     {
-      min: 12,
-      que: `6Q comentadas (máx. 8) · ${quizPool > 0 ? `${quizPool} del pool oficial que no entraron en el pre-test + ` : ''}preguntas MIR citadas en las secciones que acabas de leer`,
-      como: `Rule-In → Rule-Out · tapa las opciones y contesta antes de verlas · ${MIR_SEG_POR_Q} s/Q + 30 s de comentario (≈${MIR_SEG_POR_Q + 30} s/Q: 6Q ≈ 10,7′; la 7.ª y la 8.ª solo si vas rápido) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · a las 16:05 paras donde estés: las que no entren siguen en la cola del capítulo para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: ${pool}Q.`,
+      min: qMin,
+      que: `${qH}Q comentadas (máx. ${qM}) · ${quizPool > 0 ? `${quizPool} del pool oficial que no entraron en el pre-test + ` : ''}preguntas MIR citadas en las secciones que acabas de leer`,
+      como: `Rule-In → Rule-Out · tapa las opciones y contesta antes de verlas · ${MIR_SEG_POR_Q} s/Q + 30 s de comentario (≈${MIR_SEG_POR_Q + 30} s/Q: ${qH}Q ≈ ${String(Math.round((qH * (MIR_SEG_POR_Q + 30)) / 6) / 10).replace('.', ',')}′; ${qM - qH > 1 ? `la ${qH + 1}.ª y la ${qM}.ª` : `la ${qM}.ª`} solo si vas rápido) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · a las ${finQuiz} paras donde estés: las que no entren siguen en la cola del capítulo para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: ${pool}Q.`,
     },
     { min: 10, que: `≤4 APEX en ${deck}`, como: `Desde el Shopping List: pregunta SAQ + por qué + 🇪🇸 delta si aplica + tag sys:: del sistema USMLE (${dia.usmleSystem}) · 1 de cada 4 con imagen · creados directamente en Anki.` },
   );
@@ -336,7 +346,7 @@ function guiaPorRegla(dia: DiaMIR, ini: string): GuiaBloque {
     totalMin: 60,
     pasos: conHoras(pasos, ini),
     recursos,
-    hecho: `${cierre ? 'Test de cierre 10Q registrado' : 'Eval anclada registrada'} + pre-test 5Q registrado + lectura en orden, sin saltar secciones + ≥6Q del quiz registradas + ≤4 APEX creados.`,
+    hecho: `${cierre ? 'Test de cierre 10Q registrado' : 'Eval anclada registrada'} + Anki a cero + pre-test 5Q registrado + lectura en orden, sin saltar secciones + ≥${qH}Q del quiz registradas + ≤4 APEX creados.`,
     // v6.10r (chat MIR, hallazgo 9): las MISMAS preguntas de hoy, como la guía medida (gen_guia_lectura.planBMir); antes «pre-test y quiz con el pool oficial
     //   de la app» (el pool de la asignatura son los pre-tests, quizzes y cierres de otros días) y la nota madre (vacía hasta que se escribe)
     planB: planBPorRegla(dia, !!cierre),
@@ -369,10 +379,13 @@ function guiaMiniMIR(dia: DiaMIR, ini: string): GuiaBloque {
         enlace: { t: 'Cuadernillos MIR (respaldo)', url: EXAMENESMIR },
       },
       { min: FORMAL, que: 'REVISIÓN FORMAL de la plantilla, de la 1 a la 40', como: '¿Cada respuesta que pasaste a la app es la que elegiste? ¿Leíste bien los enunciados en negativo (FALSA · EXCEPTO · INCORRECTA)? Ravi cuenta que el día del MIR falló 4 preguntas por forma (marcó la verdadera cuando pedían la falsa) y que en simulacro la mayoría de fallos son de forma: aquí NUNCA cambias una respuesta por dudar del contenido, solo corriges la forma (si cambias algo, anótalo en «cambiadas»).' },
-      { min: 9, que: 'Plantilla + neto (A − F/3) al log (kind miniMIR)', como: `La corrección es ${correccion}: hoy solo la plantilla, el neto y la táctica −1/3 (blancos acertables · fallos entre dos · cambiadas). Mínimo on-track del hito: 50 % neto. Este neto se compara solo con tus propios cierres y mini-MIR (mismo instrumento): Ravi no compara netas entre academias ni entre simulacros distintos.` },
+      // v7.01 (2.ª revisión · orden de Joseph «siempre cada día debe haber uno de mantenimiento»): la plantilla baja de 9′ a 4′ (la táctica −1/3 son 3 conteos
+      //   que ya anotaste durante la pasada; su análisis es el del D78) y el Anki FSRS mínimo va al final, después del test (nunca antes de un cronometrado)
+      { min: 9 - ANKI_MANT_MIN, que: 'Plantilla + neto (A − F/3) al log (kind miniMIR)', como: `La corrección es ${correccion}: hoy solo la plantilla, el neto y la táctica −1/3 (blancos acertables · fallos entre dos · cambiadas: los conteos que anotaste en la pasada; su análisis, en la corrección). Mínimo on-track del hito: 50 % neto. Este neto se compara solo con tus propios cierres y mini-MIR (mismo instrumento): Ravi no compara netas entre academias ni entre simulacros distintos.` },
+      { min: ANKI_MANT_MIN, ...ANKI_DOS_MAZOS(), como: `${ANKI_DOS_MAZOS().como} Hoy, después del mini-MIR (antes de un test cronometrado, nunca): es el mantenimiento del día.` },
     ], ini),
     recursos: [{ t: 'Cuadernillos oficiales MIR (examenesmir)', url: EXAMENESMIR }, ...vid('simulacro')],
-    hecho: `40Q respondidas en ≤${PASADA + FORMAL}′ con la revisión formal hecha + neto y táctica −1/3 registrados en la app (kind miniMIR).`,
+    hecho: `40Q respondidas en ≤${PASADA + FORMAL}′ con la revisión formal hecha + neto y táctica −1/3 registrados en la app (kind miniMIR) + Anki a cero.`,
     planB: 'Sin tiempo para 51′: 25Q (29′ de pasada + 3′ de revisión formal) y se registra el neto de 25.',
     aviso: avisoFase(mirFaseDe(dia.d)) || undefined, // v6.10 · base cero: el mini-MIR es la PUERTA de la fase 3
   };
@@ -385,10 +398,13 @@ function guiaCorreccion(dia: DiaMIR, ini: string): GuiaBloque {
       { min: 25, que: 'FALLADAS del mini-MIR · corrección Whole-Page exprimiendo cada pregunta', como: 'Por cada fallo: abre su capítulo ProMIR, lee el apartado entero, escribe la regla que lo habría resuelto Y por qué es falsa cada opción incorrecta (el distractor de hoy es la pregunta de mañana) · brecha knowledge / transfer / proceso · 🇪🇸 delta si aplica · los fallos de forma (enunciado mal leído, respuesta mal pasada) dan una regla de examen, no una tarjeta.', enlace: { t: 'ProMIR', url: PROMIR } },
       { min: 10, que: 'EN BLANCO y ACERTADAS CON DUDA', como: 'Cada blanco: ¿había 2 opciones descartables? Si sí, era arriesgable → cuéntalo en «blancos acertables» (la táctica −1/3 lo convierte en consejo por asignatura). Cada acierto dudoso: ¿lógica o suerte? Un acierto por suerte se corrige como un fallo (Ravi exprime también las preguntas que acierta).' },
       { min: 10, que: '≤8 APEX (díctaselas al chat MIR) + flechas relacionales', como: `Tarjetas SOLO de fallos tontos y de detalles discriminativos de nivel 3-4/5, formato pregunta → respuesta breve, al subdeck ${M.mazoPersonal}::<asignatura> (dictadas al chat MIR; Ctrl+Shift+A solo si el chat MIR ya verificó la ruta MIR del parser, README §5) · las conexiones entre asignaturas que descubras van como flecha «concepto → concepto» a la nota madre de las dos asignaturas (sección «${M.seccionNota}»), no a Anki.` },
-      { min: 15, que: 'Tabla de neto por asignatura (= baseline honesto) + los 3 errores de Ravi', como: 'Asignaturas <55 % → anclas D-7 del banqueo (mantenimiento desde el día siguiente). Contrasta la tabla con los 3 errores que Ravi reconoce de su propia preparación: 1.ª vuelta floja (¿qué asignatura cerró con pocas preguntas?), estudio pasivo (¿qué días leíste sin testear?), repasar solo lo cómodo (¿tu peor asignatura es la que menos Anki y test tuvo?) → 1 línea de ajuste por error en el log.' },
+      // v7.01 (2.ª revisión · orden de Joseph «siempre cada día debe haber uno de mantenimiento»): + el Anki FSRS mínimo (1.ª pasada de los APEX de hoy);
+      //   sus minutos salen de la tabla de neto (15′ → 10′)
+      { min: ANKI_MANT_MIN, ...ANKI_DOS_MAZOS(), como: `${ANKI_DOS_MAZOS().como} Hoy: la 1.ª pasada de los ≤8 APEX que acabas de crear.` },
+      { min: 15 - ANKI_MANT_MIN, que: 'Tabla de neto por asignatura (= baseline honesto) + los 3 errores de Ravi', como: 'Asignaturas <55 % → anclas D-7 del banqueo (mantenimiento desde el día siguiente). Contrasta la tabla con los 3 errores que Ravi reconoce de su propia preparación: 1.ª vuelta floja (¿qué asignatura cerró con pocas preguntas?), estudio pasivo (¿qué días leíste sin testear?), repasar solo lo cómodo (¿tu peor asignatura es la que menos Anki y test tuvo?) → 1 línea de ajuste por error en el log.' },
     ], ini),
     recursos: [{ t: 'ProMIR', url: PROMIR }, ...vid('percentil100')],
-    hecho: 'Fallos, blancos y aciertos dudosos corregidos con su regla + ≤8 APEX + tabla de neto guardada con las 3 líneas de ajuste.',
+    hecho: 'Fallos, blancos y aciertos dudosos corregidos con su regla + ≤8 APEX + Anki a cero + tabla de neto guardada con las 3 líneas de ajuste.',
     aviso: avisoFase(mirFaseDe(dia.d)) || undefined, // v6.10 · base cero
   };
 }

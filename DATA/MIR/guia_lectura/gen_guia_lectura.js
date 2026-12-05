@@ -172,6 +172,19 @@ const QUIZ_N = 8, QUIZ_MAX = 10; // LISTA del quiz: 8-10Q (selección y reparto 
 // v6.09 · lote 1 (17-nov-2026, auditoría tiempo ↔ material a2-7): lo que se HACE en los 12′ = 6Q comentadas (máx. 8): 77 s + 30 s de comentario = 107 s/Q →
 //   6Q ≈ 10,7′ (8Q = 14,3′ no cabían); la lista sigue siendo de 8-10 y las que no entran quedan en la cola del capítulo (esta lista, en orden)
 const QUIZ_HACER = 6, QUIZ_HACER_MAX = 8, SEG_COMENTARIO = 30;
+// v7.01 (rev. chat de plan, sáb 5-dic-2026 · orden de Joseph: «siempre cada día debe haber uno de mantenimiento»): el D1 y los días de TEST DE CIERRE (que no
+//   tenían Anki: «los sustituye el cierre») llevan también su MANTENIMIENTO MÍNIMO = Anki FSRS de ANKI_MANT_MIN (5′) dentro de los 60′, sacado de donde menos duele:
+//   · cierre: el Anki va justo después del cierre (15:30-15:35, como el de los días con eval) y sus 5′ salen del QUIZ (12′ → 7′ = 4Q comentadas, máx. 5:
+//     4 × 107 s = 7,1′): ese día ya lleva 15Q de test (10 del cierre + 5 del pre-test). La LISTA del quiz no cambia (se elige igual, con QUIZ_HACER): las que no
+//     entran siguen en su cola y la eval del día siguiente la toma desde la 5.ª (quizDe). Pre-test y lectura, con sus mismos minutos, 5′ más tarde.
+//   · D1: el Anki va entre los APEX y el repaso en blanco (la 1.ª pasada de las ≤4 APEX recién creadas: «Anki solo repasa lo ya estudiado») y sus 5′ salen de la
+//     LECTURA DE BASE (26′ → 21′): la base (§2-§8.4, 19′ a 150 palabras/min) entra entera; el §9, que ya era «solo si sobra tiempo», va a la 2.ª vuelta si no entra.
+const ANKI_MANT_MIN = 5;
+const QUIZ_CIERRE = { hacer: QUIZ_HACER - 2, max: QUIZ_HACER - 1, min: 12 - ANKI_MANT_MIN };
+/** v7.01 (rev.): cuántas del quiz se HACEN el día d (6, máx. 8, en 12′; en un día de TEST DE CIERRE, 4, máx. 5, en 7′). */
+const quizDe = (d) => (MD.mirCierreDe(d) ? QUIZ_CIERRE : { hacer: QUIZ_HACER, max: QUIZ_HACER_MAX, min: 12 });
+const hhmmG = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const ANKI_MANT_COMO = 'FSRS · solo Good/Again · deuda a cero; si no hay repasos, revisa las tarjetas de tu última sesión MIR.';
 // v6.09b · lote 1-ter (17-nov-2026, revisión R del lote 1-bis: 53 pasos MIR de F1 fuera de 0,85-1,15 —pre-test 5Q en 8′ = 0,80 y eval anclada 4Q en 7′ = 0,73—):
 //   SOLO F1 desde el D2 (mié 18-nov → jue 31-dic; el D1 —mar 17-nov, en curso— y 2027 no cambian), dentro de las mismas franjas y sin material nuevo:
 //   · 15:15-15:30: la eval anclada de 4Q dura su cronómetro (6′; 4 × 77 s = 5,1′) y el minuto pasa al Anki (6′; deuda a cero + mazo de Ravi, paso elástico);
@@ -534,7 +547,7 @@ for (const x of DIAS) {
 }
 
 // ── v6.10 · tanda C: D1 con el reloj decidido con Joseph (chat MIR, 17-nov) ──────────────────────────────────────────────────────────────
-const D1_RELOJ = ['15:15', '15:23', '15:26', '15:52', '16:05', '16:12', '16:15'];
+const D1_RELOJ = ['15:15', '15:23', '15:26', '15:47', '16:00', '16:07', '16:12', '16:15']; // v7.01 (rev.): + Anki 16:07-16:12 (mantenimiento mínimo); la lectura de base, 15:26-15:47 (antes hasta las 15:52)
 const D1_LECTURA_BASE = ['2.', '3.', '3.1.', '3.2.', '3.3.', '3.4.', '4.', '6.1.', '6.2.', '8.4.']; // §2 → §3 (cabecera + 3.1-3.4) → §4 → §6.1 → §6.2 → §8.4
 const D1_LECTURA_SOBRA = ['9.', '9.1.']; // «el §9 solo si sobra tiempo»: sobra (la base mide ≈19′) → entra en orden lo que cabe; 9.2-9.3, 2.ª vuelta
 const D1_QUIZ = { obj: 7, min: 6, max: 8, tope: 10 }; // «quiz de 6-8 comentadas (máx. 10)»: el paso se mide con el objetivo (7)
@@ -573,7 +586,7 @@ function pasosD1(d) {
       como: `Lee el recuadro «Orientación MIR» (≈${ORIENT_MIN}′) y recorre en orden los ${nSec} títulos del capítulo (≈${D1_SEG_TITULO} s cada uno ≈ ${dec1((nSec * D1_SEG_TITULO) / 60)}′): solo títulos, sin leer el texto.`, enlace: { t: 'Capítulo ProMIR', url: capUrl(x.capId) } },
     // la lista entera dentro de los 150 caracteres del «qué» del Calendar (con la hora delante); los minutos medidos, en el «cómo»
     { min: mins[2], hora: H(2), que: `LECTURA DE BASE ${mins[2]}′ en orden, cada apartado entero · §2 → §3 (cabecera + 3.1-3.4) → §4 → §6.1 → §6.2 → §8.4; el §9 solo si sobra tiempo`,
-      como: `${cobD1} · Desde cero, en el orden del capítulo y cada apartado entero (Whole Page Rule): ${lst(base)} = ${dec1(mBase)}′ a ${PPM_REGLA} palabras/min (la regla fija en español; tablas a ${RITMO.tablaPpm}, ${String(RITMO.figuraMin).replace('.', ',')}′ por figura) → sobran ${dec1(mins[2] - mBase)}′ y entra el §9 en orden: ${lst(sobra)} = ${dec1(mSobra)}′ (total ${dec1(mLect)}′ medidos a ${PPM_REGLA} palabras/min); 9.2-9.3 quedan para la 2.ª vuelta. Por cada duda o fallo del pre-test, la regla en el Shopping List.`, enlace: { t: `ProMIR · ${x.tema}`, url: capUrl(x.capId) } },
+      como: `${cobD1} · Desde cero, en el orden del capítulo y cada apartado entero (Whole Page Rule): ${lst(base)} = ${dec1(mBase)}′ a ${PPM_REGLA} palabras/min (la regla fija en español; tablas a ${RITMO.tablaPpm}, ${String(RITMO.figuraMin).replace('.', ',')}′ por figura) → sobran ${dec1(mins[2] - mBase)}′ ${mins[2] - mBase + 0.05 >= mSobra ? `y entra el §9 en orden: ${lst(sobra)} = ${dec1(mSobra)}′ (total ${dec1(mLect)}′ medidos a ${PPM_REGLA} palabras/min)` : `(el §9 en orden —${lst(sobra)} = ${dec1(mSobra)}′— solo si vas rápido y entra ENTERO; si no, a la 2.ª vuelta)`}; 9.2-9.3 quedan para la 2.ª vuelta. Por cada duda o fallo del pre-test, la regla en el Shopping List.`, enlace: { t: `ProMIR · ${x.tema}`, url: capUrl(x.capId) } },
     { min: mins[3], hora: H(3), que: `${D1_QUIZ.min}-${D1_QUIZ.max}Q comentadas (máx. ${D1_QUIZ.tope}) — objetivo ${D1_QUIZ.obj} — de la lista de ${quiz.length} · preguntas MIR citadas en las secciones que acabas de leer`,
       // v6.10j (auditoría c14): la regla misma antes que su presentación (el Calendar cortaba en «La regla del blanco empieza aquí: …» y la escondía)
       // v6.10l (auditoría c15, vetadas #22): la regla entera ABRE el «cómo» («Desde aquí, en blanco si no descartas 2; con 2, marca»: también cuándo SÍ se
@@ -586,7 +599,9 @@ function pasosD1(d) {
       //   cola de mañana, a la vista porque el Calendar alarga el corte hasta el final de la cláusula de su fecha
       como: `Desde aquí, en blanco si no descartas 2; con 2, marca · tapa las opciones · Rule-In → Rule-Out · ${D1_QUIZ.obj}Q ≈ ${qS(D1_QUIZ.obj)}′ (${SEG_POR_Q} s/Q + ${SEG_COMENTARIO} s de comentario = ${SEG_POR_Q + SEG_COMENTARIO} s/Q) · ${aMan ? aMan.charAt(0).toLowerCase() + aMan.slice(1) : ''}${D1_QUIZ.min}Q ≈ ${qS(D1_QUIZ.min)}′ y ${D1_QUIZ.max}Q ≈ ${qS(D1_QUIZ.max)}′; la ${D1_QUIZ.max + 1}.ª y la ${D1_QUIZ.tope}.ª solo si vas rápido · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · orden: el de la lista; a las ${D1_RELOJ[4]} paras donde estés: las de la lista que no entren siguen en la cola del capítulo (y abren la eval de la próxima sesión). Pool oficial de la app para este capítulo: ${pool.length}Q (todas en el pre-test) → el quiz sale de las ${med.totCitas} preguntas MIR citadas en el capítulo. Lista, en orden: ${quiz.map((q) => q.promir).join(' · ')} (${DONDE_IDS}).` },
     { min: mins[4], hora: H(4), que: `≤4 APEX en ${deck}`, como: 'Solo de los fallos de hoy (pre-test y quiz), ≈2′ por tarjeta: pregunta SAQ + por qué + 🇪🇸 delta si aplica + tag sys:: del sistema USMLE · creados directamente en Anki.' },
-    { min: mins[5], hora: H(5), que: `REPASO EN BLANCO + reactivar las ${rv.n} tarjetas de Ravi del ${rv.tema} («${mazo}»)`,
+    // v7.01 (rev. chat de plan): + el mantenimiento mínimo (Anki FSRS, 5′): la 1.ª pasada de las ≤4 APEX que acabas de crear (Anki solo repasa lo ya estudiado)
+    { min: mins[5], hora: H(5), que: `Anki ${deck}`, como: `${ANKI_MANT_COMO} Hoy: la 1.ª pasada de las ≤4 APEX que acabas de crear.` },
+    { min: mins[6], hora: H(6), que: `REPASO EN BLANCO + reactivar las ${rv.n} tarjetas de Ravi del ${rv.tema} («${mazo}»)`,
       // v6.10j (auditoría c14, vetadas #6): los temas del repaso, fuera del paréntesis y antes del carácter 109 (el Calendar cortaba en «intención de tratar vs …»)
       como: `2′ en blanco, sin mirar: fases · aleatorización · intención de tratar vs por protocolo · no inferioridad (todo lo que recuerdes del capítulo). 1′ en Anki: Navegador → mazo «${mazo}» → busca el ${rv.tema} → sus ${rv.n} tarjetas → Reactivar (Ctrl+J); entran en el repaso desde la próxima sesión (Anki solo repasa lo ya estudiado).` },
   ];
@@ -601,13 +616,13 @@ function pasosD1(d) {
   return {
     bloque: {
       franja: `${D1_RELOJ[0]}–${D1_RELOJ[D1_RELOJ.length - 1]}`, plan: 'MIR', titulo: `MIR D${d}/78 · ${x.asignatura} — ${x.tema}`, totalMin, pasos, recursos,
-      hecho: `Pre-test 5Q registrado (línea base) + lectura de base en orden (+ el §9 con lo que sobre) + ${D1_QUIZ.min}-${D1_QUIZ.max}Q del quiz registradas + ≤4 APEX de los fallos + repaso en blanco + las ${rv.n} tarjetas de Ravi del ${rv.tema} reactivadas.`,
+      hecho: `Pre-test 5Q registrado (línea base) + lectura de base en orden (+ el §9 con lo que sobre) + ${D1_QUIZ.min}-${D1_QUIZ.max}Q del quiz registradas + ≤4 APEX de los fallos + Anki (1.ª pasada) + repaso en blanco + las ${rv.n} tarjetas de Ravi del ${rv.tema} reactivadas.`,
       // v6.10r (chat MIR, hallazgo 9): las MISMAS preguntas de hoy (antes «pool oficial de la app … 5Q del capítulo + 25 de Epidemiología» y la nota madre)
       planB: planBMir(preguntas, pasos, 'pre-test 5Q + §2 y §3 de la lectura de base (15′).'),
     },
     preguntas,
     lectura: {
-      minUsados: r05([...base, ...sobra].reduce((a, u) => a + u.min, 0)), ritmo: RITMO, min150: Math.round(mLect * 10) / 10, minPaso: mins[2], d1: { base: Math.round(mBase * 10) / 10, sobra: Math.round(mSobra * 10) / 10 },
+      minUsados: r05([...base, ...sobra].reduce((a, u) => a + u.min, 0)), ritmo: RITMO, min150: Math.round((mins[2] - mBase + 0.05 >= mSobra ? mLect : mBase) * 10) / 10, minPaso: mins[2], /* v7.01 (rev.): sin sitio para el §9 entero, min150 = la base */ d1: { base: Math.round(mBase * 10) / 10, sobra: Math.round(mSobra * 10) / 10 },
       cobertura: { ...cob, minOpcional: cobSobra, pctMax }, // v6.10 · base cero (fix 18-nov) · v6.10e: a 150 palabras/min, con lo opcional aparte
       secciones: [...base, ...sobra].map((u) => ({ titulo: u.titulo, min: u.min, minLeer: u.min, parcial: false, palabras: u.palabras, palabrasTabla: u.palabrasTabla, figs: u.figs, citasMIR: u.citasMIR, citasDesde2015: u.citasDesde2015, citasDesde2020: u.citasDesde2020, clips: u.clips })),
       reserva: us.filter((u) => u.titulo.startsWith('9.2. ') || u.titulo.startsWith('9.3. ')).map((u) => ({ titulo: u.titulo, min: u.min, citasMIR: u.citasMIR })),
@@ -654,7 +669,9 @@ function pasosDia(d) {
       : `${ids.length} del pool oficial de la app sin usar`;
     const quedaban = nCitCierre ? '' : ` Quedaban ${sinUsar.length} de ${cierre.asignatura} sin usar tras los pre-tests.`;
     // v6.10l (auditoría c15, diffs #39): «cronometradas» vuelve al «qué» (el «cómo» ya no tiene sitio en sus 110: reloj, blanco y fuente)
-    pasos.push({ min: 15, hora: '15:15–15:30', que: `TEST DE CIERRE · 10Q reales MIR cronometradas de ${cierre.asignatura} (bloque D${cierre.dIni}-D${cierre.dFin} cerrado)`, como: `${String(MD.mirMinutos(10)).replace('.', ',')}′ (${SEG_POR_Q} s/Q) · en blanco si no descartas 2 · Fuente: ${fuenteCierre} · neto = A − F/3 → ≥70 % consolidada · 55-69 % intermedia · <55 % la asignatura entra en las anclas D-7 · 2′ para registrar (kind cierre). Hoy no hay eval anclada ni Anki en esta franja (los sustituye el cierre).${quedaban}` });
+    pasos.push({ min: 15, hora: '15:15–15:30', que: `TEST DE CIERRE · 10Q reales MIR cronometradas de ${cierre.asignatura} (bloque D${cierre.dIni}-D${cierre.dFin} cerrado)`, como: `${String(MD.mirMinutos(10)).replace('.', ',')}′ (${SEG_POR_Q} s/Q) · en blanco si no descartas 2 · Fuente: ${fuenteCierre} · neto = A − F/3 → ≥70 % consolidada · 55-69 % intermedia · <55 % la asignatura entra en las anclas D-7 · 2′ para registrar (kind cierre). Hoy no hay eval anclada (la sustituye el cierre); el Anki va justo después (${ANKI_MANT_MIN}′, mantenimiento).${quedaban}` });
+    // v7.01 (rev. chat de plan): el mantenimiento mínimo también el día del cierre (antes «ni Anki en esta franja»): sus 5′ salen del quiz (quizDe)
+    pasos.push({ min: ANKI_MANT_MIN, hora: `15:30–${hhmmG(15 * 60 + 30 + ANKI_MANT_MIN)}`, que: `Anki ${deck}`, como: ANKI_MANT_COMO });
   } else if (!anc.d1) { // D1: sin anclas (el primer día del plan)
     pasos.push({ min: 5, hora: '15:15–15:20', que: `ARRANQUE (D1 no tiene anclas) · Anki: crear el mazo ${deck}`, como: 'Preset FSRS de APEX::MIR (Desired retention 85 %; DATA/MIR/README.md §5). Sin tarjetas nuevas todavía: las crean los APEX de las 16:05.' });
     // 5Q ciegas extra (citadas ≥2015 de las secciones de más peso, distintas del pre-test; reservadas en el primer pase)
@@ -680,13 +697,14 @@ function pasosDia(d) {
     const cola = colaEvalDe(d); // v6.09b · lote 1-quater: F1 con 2-3Q ancladas → 4Q comentadas con la cola del quiz del D-1
     const nomD = (dd) => `D${dd} ${CAP[dd].x.tema.split(' (')[0]}`;
     if (cola) {
-      const qc = CAP[cola.dC].quiz.slice(QUIZ_HACER); // la 7.ª-10.ª de la lista del quiz del D-1 (las que su paso no pide: 6Q, máx. 8)
+      const QC = quizDe(cola.dC); // v7.01 (rev.): el día del cierre el quiz hace 4 (máx. 5) → su cola empieza en la 5.ª
+      const qc = CAP[cola.dC].quiz.slice(QC.hacer); // la 7.ª-10.ª de la lista del quiz del D-1 (las que su paso no pide: 6Q, máx. 8)
       // aunque ayer llegara a la 8.ª (máx.), quedan ≥ n en la cola
-      if (qc.length - (QUIZ_HACER_MAX - QUIZ_HACER) < cola.n) throw new Error(`D${d}: la cola del quiz del D${cola.dC} no llega a ${cola.n}Q aunque ayer pararas en la ${QUIZ_HACER_MAX}.ª`);
-      const pos = `la ${QUIZ_HACER + 1}.ª-${QUIZ_HACER + qc.length}.ª de su lista`;
+      if (qc.length - (QC.max - QC.hacer) < cola.n) throw new Error(`D${d}: la cola del quiz del D${cola.dC} no llega a ${cola.n}Q aunque ayer pararas en la ${QC.max}.ª`);
+      const pos = `la ${QC.hacer + 1}.ª-${QC.hacer + qc.length}.ª de su lista`;
       preguntas.eval.push({ slot: 'cola D-1', dia: cola.dC, tema: CAP[cola.dC].x.tema, posiciones: pos, n: cola.n, preguntas: qc.map((q) => ({ promir: q.promir, url: q.url, seccion: q.seccion })) });
       const tot = nQ + cola.n;
-      const lasN = `${cola.n === 1 ? 'la primera' : `las ${cola.n} primeras`} de su lista que no hiciste ayer (${cola.n === 1 ? `la ${QUIZ_HACER + 1}.ª` : `la ${QUIZ_HACER + 1}.ª y la ${QUIZ_HACER + 2}.ª`} si paraste en la ${QUIZ_HACER}.ª)`;
+      const lasN = `${cola.n === 1 ? 'la primera' : `las ${cola.n} primeras`} de su lista que no hiciste ayer (${cola.n === 1 ? `la ${QC.hacer + 1}.ª` : `la ${QC.hacer + 1}.ª y la ${QC.hacer + 2}.ª`} si paraste en la ${QC.hacer}.ª)`;
       const faltan = !anc.d3 ? 'no existen D-3/D-7 todavía' : 'no existe D-7 todavía';
       pasos.push({
         min: evalMin, hora: `15:15–${hEval}`,
@@ -712,7 +730,7 @@ function pasosDia(d) {
     pasos.push({ min: 3, hora: '15:27–15:30', que: 'Log de la eval en la app · aciertos/4', como: 'brecha knowledge / transfer / proceso · fallo D-7 → cola D+14 · slot ✗ → tema caliente en la próxima sesión.' });
   }
   // pre-test (v6.09b · lote 1-ter: en F1, 7′ = 5 × 77 s ≈ 6,4′; el minuto pasa a la lectura)
-  const preMin = LP ? 7 : 8; const hPre = `15:${30 + preMin}`;
+  const preMin = LP ? 7 : 8; const t0Pre = 15 * 60 + 30 + (cierre ? ANKI_MANT_MIN : 0); const hPre = hhmmG(t0Pre + preMin); // v7.01 (rev.): con el cierre, tras su Anki
   // v6.10 · base cero (18-nov-2026): fase 1 (F1, D2-D32) = pre-test como LÍNEA BASE (igual que el D1 decidido con Joseph: contesta las 5 aunque adivines; la
   //   regla del blanco va en la eval y el quiz) · fase 2 (2027) = con la regla del blanco; ningún fallo «recorta» la lectura (todas las secciones se leen)
   const fz = faseDe(d);
@@ -727,11 +745,12 @@ function pasosDia(d) {
     //   el corte dejaba «…; la regla …»)
     ? `Base cero: contesta las 5 aunque adivines (si no sabes, marca A); la regla del blanco va en la eval y el quiz · sin leer nada · registra en la app (kind pretest) · la sección de cada pregunta la miras DESPUÉS de contestar las 5 (antes no: con la lista de lectura delataría la clave).`
     : `${LP ? 'Sin leer nada · 77 s/Q (5Q ≈ 6,4′)' : 'Sin leer nada · 77 s/Q'} · fase 2: en blanco si no descartas 2 (la táctica −1/3 ya se entrena desde la primera pregunta) · registra en la app (kind pretest) · cada fallo marca la sección que lees con más atención (no se salta ninguna): la sección de cada pregunta la miras DESPUÉS de contestar las 5 (antes no: con la lista de lectura delataría la clave).`;
-  pasos.push({ min: preMin, hora: `15:30–${hPre}`, que: preQue, como: preComo }); // v6.10 · tanda C (regla D) · base cero (fases)
+  pasos.push({ min: preMin, hora: `${hhmmG(t0Pre)}–${hPre}`, que: preQue, como: preComo }); // v6.10 · tanda C (regla D) · base cero (fases)
   preguntas.pretest = pre;
   // lectura
   // v6.09b · lote 1-ter: en F1 la lectura es de 16′ con las MISMAS secciones (a 150 palabras/min suman m150′ con el recuadro)
   const m150 = Math.round(min150(sel) * 10) / 10; const lecMin = LP ? LECTURA_MIN + (8 - preMin) : LECTURA_MIN;
+  const hLecFin = hhmmG(t0Pre + preMin + lecMin); const QZ = quizDe(d); // v7.01 (rev.): 15:53 (15:58 el día del cierre) · lo que se hace del quiz
   // la lista de apartados de hoy abre el «qué» y cabe entera en el corte del Calendar; los minutos medidos y «en orden, cada apartado entero» van al «cómo»
   // v6.10j (auditoría c14, diffs #2): en la LECTURA DE BASE de F1 los minutos de cada apartado van a 150 palabras/min (suman el «Hoy lees X′» del «cómo»)
   const base = baseF1(x);
@@ -776,15 +795,15 @@ function pasosDia(d) {
   //   antes del carácter 109 del «cómo» (el Calendar lo corta a 110: se había perdido); la lista de secciones del resto va detrás (cortada dejaba «(1. 2. …»)
   const destinoBase = base ? `Hoy lees ${dec1(cobB.minLeidos)}′ de ${dec1(cobB.minCapitulo)}′ (${cobB.pct} %) · resto → ${VUELTA2C} · ${REGLA_BASE} (Whole Page Rule) · lo que no lees hoy: ${restoTxt(cobB)} · todo a ${PPM_REGLA} palabras/min` : '';
   const lecComo = base
-    ? `${destinoBase} · Base cero: estas ${sel.length} secciones${nCtxSel ? ` (${nCitSel} que pregunta el MIR + ${nCtxSel} de contexto, sin preguntas citadas)` : ' que pregunta el MIR'}, en el orden del capítulo, cada una entera (Whole Page Rule): ninguna a medias y ninguna de la lista se salta aunque aciertes su pregunta del pre-test (partiendo de cero un acierto puede ser suerte) · la lista son las secciones más citadas por el MIR que caben ENTERAS en 14′ (a ${RITMO.prosaPpm} palabras/min; la que no cabe se salta y entra la siguiente entera: criterio de la academia para la 1.ª vuelta, lo que ya cayó); Ravi pide más amplitud desde el principio: tensión declarada en DATA/MIR/METODO_BASE_CERO.md §10, decide Joseph · por cada fallo del pre-test, la regla que lo habría resuelto al Shopping List · si acabas antes de las 15:53, ${sobraTxt}. ${minTxt}. Vídeos largos (Masterclass/Videoclase) NO entran en la franja.`
+    ? `${destinoBase} · Base cero: estas ${sel.length} secciones${nCtxSel ? ` (${nCitSel} que pregunta el MIR + ${nCtxSel} de contexto, sin preguntas citadas)` : ' que pregunta el MIR'}, en el orden del capítulo, cada una entera (Whole Page Rule): ninguna a medias y ninguna de la lista se salta aunque aciertes su pregunta del pre-test (partiendo de cero un acierto puede ser suerte) · la lista son las secciones más citadas por el MIR que caben ENTERAS en 14′ (a ${RITMO.prosaPpm} palabras/min; la que no cabe se salta y entra la siguiente entera: criterio de la academia para la 1.ª vuelta, lo que ya cayó); Ravi pide más amplitud desde el principio: tensión declarada en DATA/MIR/METODO_BASE_CERO.md §10, decide Joseph · por cada fallo del pre-test, la regla que lo habría resuelto al Shopping List · si acabas antes de las ${hLecFin}, ${sobraTxt}. ${minTxt}. Vídeos largos (Masterclass/Videoclase) NO entran en la franja.`
     : fz.n === 1
-      ? `Base cero: en el orden del capítulo, cada apartado entero (Whole Page Rule) y sin saltar ninguno aunque aciertes su pregunta del pre-test (partiendo de cero un acierto puede ser suerte; Ravi: en 1.ª vuelta no se recorta el temario por las preguntas) · por cada fallo del pre-test, la regla que lo habría resuelto al Shopping List · si acabas antes de las 15:53, ${sobraTxt}. ${minTxt}. Vídeos largos (Masterclass/Videoclase) NO entran en la franja.`
+      ? `Base cero: en el orden del capítulo, cada apartado entero (Whole Page Rule) y sin saltar ninguno aunque aciertes su pregunta del pre-test (partiendo de cero un acierto puede ser suerte; Ravi: en 1.ª vuelta no se recorta el temario por las preguntas) · por cada fallo del pre-test, la regla que lo habría resuelto al Shopping List · si acabas antes de las ${hLecFin}, ${sobraTxt}. ${minTxt}. Vídeos largos (Masterclass/Videoclase) NO entran en la franja.`
       // v6.10i (remate, revisión adversarial del 18-nov): con un apartado PARCIAL, su criterio ABRE el «cómo» (el «qué» solo dice «PARCIAL 14′ de 17.5′» y el
       //   Calendar corta el «cómo» a 110: detrás del preámbulo se perdía qué párrafos leer)
       // v6.10j (auditoría c14, diffs #2): y detrás, en los 110 caracteres, la regla de los demás apartados («los demás, enteros y en orden»: se había perdido)
-      : `${sel.some((u) => u.parcial) ? `PARCIAL = solo sus párrafos con chip MIR ≥2015 (el resto, a la 2.ª vuelta) · ${REGLA_PARCIAL} (Whole Page Rule),` : 'En el orden del capítulo, cada apartado de la lista entero (Whole Page Rule) y'} sin saltar ninguno por acertar el pre-test (1.ª vuelta: el pre-test no recorta la lista); los de las preguntas FALLADAS, con más atención y su regla al Shopping List · si acabas antes de las 15:53, ${sobraTxt}. ${minTxt}. Vídeos largos (Masterclass/Videoclase) NO entran en la franja.`;
+      : `${sel.some((u) => u.parcial) ? `PARCIAL = solo sus párrafos con chip MIR ≥2015 (el resto, a la 2.ª vuelta) · ${REGLA_PARCIAL} (Whole Page Rule),` : 'En el orden del capítulo, cada apartado de la lista entero (Whole Page Rule) y'} sin saltar ninguno por acertar el pre-test (1.ª vuelta: el pre-test no recorta la lista); los de las preguntas FALLADAS, con más atención y su regla al Shopping List · si acabas antes de las ${hLecFin}, ${sobraTxt}. ${minTxt}. Vídeos largos (Masterclass/Videoclase) NO entran en la franja.`;
   // el «qué» = la lista de hoy (queLectura: cabe entera en el corte del Calendar); minutos medidos, «en orden, cada apartado entero» y cuántas pregunta el MIR, en el «cómo»
-  pasos.push({ min: lecMin, hora: `${hPre}–15:53`, que: qL.que, como: lecComo, enlace: { t: `ProMIR · ${x.tema}`, url: capUrl(x.capId) } });
+  pasos.push({ min: lecMin, hora: `${hPre}–${hLecFin}`, que: qL.que, como: lecComo, enlace: { t: `ProMIR · ${x.tema}`, url: capUrl(x.capId) } });
   // quiz
   preguntas.quiz = quiz;
   const nRepaso = quiz.filter((q) => q.deDia).length; // v6.03: complemento con capítulos ya leídos
@@ -797,11 +816,11 @@ function pasosDia(d) {
   const nNL = quiz.length - nL, nPQ = quiz.filter((q) => q.fuente === 'pool app').length;
   const diasRep = [...new Set(quiz.filter((q) => q.deDia).map((q) => 'D' + q.deDia))].join(' · ');
   const queQuiz = base
-    ? `${QUIZ_HACER}Q comentadas (máx. ${QUIZ_HACER_MAX}) de la lista de ${quiz.length} · ${nNL ? (nL === 1 ? 'la primera' : `las ${nL} primeras`) : 'todas'}, de lo que acabas de leer (${[nPL && `${nPL} del pool oficial`, nCL && `${nCL} citadas en esas secciones`, nRepaso && `${nRepaso} de repaso de ${diasRep}`].filter(Boolean).join(' + ')})${nNL ? (nNL === 1 ? ' · la última, de una sección que hoy no lees' : ` · las ${nNL} últimas, de secciones que hoy no lees`) : ''}`
+    ? `${QZ.hacer}Q comentadas (máx. ${QZ.max}) de la lista de ${quiz.length} · ${nNL ? (nL === 1 ? 'la primera' : `las ${nL} primeras`) : 'todas'}, de lo que acabas de leer (${[nPL && `${nPL} del pool oficial`, nCL && `${nCL} citadas en esas secciones`, nRepaso && `${nRepaso} de repaso de ${diasRep}`].filter(Boolean).join(' + ')})${nNL ? (nNL === 1 ? ' · la última, de una sección que hoy no lees' : ` · las ${nNL} últimas, de secciones que hoy no lees`) : ''}`
     // v6.10l (auditoría c15, vetadas #31): en corto, para que el nivel del comentario (lo añade metodoRavi al final) se vea en los 136 del Calendar y los
     //   días de 5 pasos de 2027 no pasen del máximo del evento (antes «… del pool oficial que no entraron en el pre-test + preguntas MIR citadas en las
     //   secciones que acabas de leer»: el corte caía en «… en las secciones …»)
-    : `${QUIZ_HACER}Q comentadas (máx. ${QUIZ_HACER_MAX}) de la lista de ${quiz.length} · ${pool.length > 5 ? `${Math.min(pool.length - 5, QUIZ_MAX)} del pool oficial + ` : ''}MIR citadas en lo leído${nRepaso ? ` + ${nRepaso} de repaso (${diasRep})` : ''}`;
+    : `${QZ.hacer}Q comentadas (máx. ${QZ.max}) de la lista de ${quiz.length} · ${pool.length > 5 ? `${Math.min(pool.length - 5, QUIZ_MAX)} del pool oficial + ` : ''}MIR citadas en lo leído${nRepaso ? ` + ${nRepaso} de repaso (${diasRep})` : ''}`;
   const ordenTxt = base
     ? 'orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final)'
     : 'orden: el de la lista (pool de la app primero, luego las citadas, más recientes primero)';
@@ -814,7 +833,7 @@ function pasosDia(d) {
   //   el corte deje «tapa las opciones» entero
   const tapaO = `${aMan ? 't' : 'T'}apa las opciones`, ruleIO = 'Rule-In → Rule-Out';
   const tapa = `${tapaO} · ${ruleIO}`;
-  const ritmoQ = `${QUIZ_HACER}Q ≈ ${String(Math.round((QUIZ_HACER * (SEG_POR_Q + SEG_COMENTARIO)) / 6) / 10).replace(".", ",")}′ (${SEG_POR_Q} s/Q + ${SEG_COMENTARIO} s de comentario = ${SEG_POR_Q + SEG_COMENTARIO} s/Q)`;
+  const ritmoQ = `${QZ.hacer}Q ≈ ${String(Math.round((QZ.hacer * (SEG_POR_Q + SEG_COMENTARIO)) / 6) / 10).replace(".", ",")}′ (${SEG_POR_Q} s/Q + ${SEG_COMENTARIO} s de comentario = ${SEG_POR_Q + SEG_COMENTARIO} s/Q)`;
   // v6.10m (ronda c16, área MIR): si la cola de mañana + «tapa las opciones …» no dejan que el ritmo empiece dentro de los 110 del Calendar («Las 2 primeras
   //   que no entren abren …», el D2), el ritmo va justo detrás de la cola (antes el corte lo escondía); con «La primera que no entre …» cabe todo como antes
   // remate v6.10m (rev. c16 · visibilidad #2): con el ritmo delante, «tapa las opciones» va antes que él si así el ritmo sigue empezando dentro de los 110 (el D2
@@ -825,7 +844,7 @@ function pasosDia(d) {
   //   «cómo» hasta el final de la cláusula de su fecha (cortarDest, ≤ 450), que es la ÚNICA del «cómo» (lo exige --check). Antes «Rule-In → Rule-Out» iba
   //   detrás del ritmo y el corte se lo llevaba
   const colaDetras = aMan && (aMan + tapa + ' · ').length > CORTE_COMO;
-  pasos.push({ min: 12, hora: '15:53–16:05', que: queQuiz, como: `${colaDetras ? `T${tapa.slice(1)} · ${ritmoQ} · ${aMan.charAt(0).toLowerCase()}${aMan.slice(1)}` : `${aMan}${tapa} · ${ritmoQ} · `}registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la ${QUIZ_HACER + 1}.ª y la ${QUIZ_HACER_MAX}.ª, solo si vas rápido · ${ordenTxt}; a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. ${poolTxt} Lista, en orden: ${quiz.map((q) => q.promir).join(' · ')} (${DONDE_IDS}).` });
+  pasos.push({ min: QZ.min, hora: `${hLecFin}–16:05`, que: queQuiz, como: `${colaDetras ? `T${tapa.slice(1)} · ${ritmoQ} · ${aMan.charAt(0).toLowerCase()}${aMan.slice(1)}` : `${aMan}${tapa} · ${ritmoQ} · `}registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · ${QZ.max - QZ.hacer > 1 ? `la ${QZ.hacer + 1}.ª y la ${QZ.max}.ª` : `la ${QZ.max}.ª`}, solo si vas rápido · ${ordenTxt}; a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. ${poolTxt} Lista, en orden: ${quiz.map((q) => q.promir).join(' · ')} (${DONDE_IDS}).` });
   pasos.push({ min: 10, hora: '16:05–16:15', que: `≤4 APEX en ${deck}`, como: 'Desde el Shopping List: pregunta SAQ + por qué + 🇪🇸 delta si aplica + tag sys:: del sistema USMLE · 1 de cada 4 con imagen · creados directamente en Anki.' });
   const totalMin = pasos.reduce((s, p) => s + p.min, 0);
   const vidLargos = us.flatMap((u) => u.largos.map((v) => `${v.leyenda ? v.leyenda.replace(/^(Vídeo [\d-]+)/, '$1 · ') : 'vídeo'} (${v.dur})`));
@@ -841,7 +860,7 @@ function pasosDia(d) {
   return {
     bloque: {
       franja: '15:15–16:15', plan: 'MIR', titulo: `MIR D${d}/78 · ${x.asignatura} — ${x.tema}`, totalMin, pasos, recursos,
-      hecho: `${cierre ? 'Cierre 10Q registrado + ' : !anc.d1 ? 'Mazo creado + 5Q ciegas extra + ' : 'Eval registrada + Anki a cero + '}pre-test 5Q registrado${fz.n === 1 ? ' (línea base)' : ''} + lectura de ${fz.n === 1 ? 'base' : 'la lista'} en orden, sin saltar secciones + ≥${QUIZ_HACER}Q del quiz registradas + ≤4 APEX creados.`,
+      hecho: `${cierre ? 'Cierre 10Q registrado + Anki a cero + ' : !anc.d1 ? 'Mazo creado + 5Q ciegas extra + ' : 'Eval registrada + Anki a cero + '}pre-test 5Q registrado${fz.n === 1 ? ' (línea base)' : ''} + lectura de ${fz.n === 1 ? 'base' : 'la lista'} en orden, sin saltar secciones + ≥${QZ.hacer}Q del quiz registradas + ≤4 APEX creados.`,
       // v6.10r (chat MIR, hallazgo 9): las MISMAS preguntas de hoy (antes «pool oficial de la app … NQ del capítulo + M de <asignatura>» y la nota madre)
       planB: planBMir(preguntas, pasos),
     },
@@ -986,8 +1005,9 @@ for (const x of salida) {
       if (c) {
         const tot = n + +c[1]; const slot = (x.preguntas.eval || []).find((s) => s.slot === 'cola D-1'); const qD = salida.find((y) => y.d === +c[2]);
         if (tot !== +c[3] || tot !== EVAL_Q_F1 || !ok((tot * SEG_EVAL_COMENTADA) / 60, ev.min)) errs.push(`D${x.d}: eval ${n}Q + ${c[1]}Q de cola = ${c[3]}Q comentadas en ${ev.min}′ (fuera de 0,85-1,15 o ≠ ${EVAL_Q_F1}Q)`);
-        if (!slot || slot.dia !== +c[2] || slot.preguntas.length - (QUIZ_HACER_MAX - QUIZ_HACER) < +c[1]) errs.push(`D${x.d}: la cola del quiz del D${c[2]} no está en preguntas.eval o no llega a ${c[1]}Q aunque ayer pararas en la ${QUIZ_HACER_MAX}.ª`);
-        else if (!qD || JSON.stringify(qD.preguntas.quiz.slice(QUIZ_HACER).map((q) => q.promir)) !== JSON.stringify(slot.preguntas.map((q) => q.promir))) errs.push(`D${x.d}: la cola no es la ${QUIZ_HACER + 1}.ª-10.ª del quiz del D${c[2]}`);
+        const QC = quizDe(+c[2]); // v7.01 (rev.): la cola de un día de cierre empieza en la 5.ª
+        if (!slot || slot.dia !== +c[2] || slot.preguntas.length - (QC.max - QC.hacer) < +c[1]) errs.push(`D${x.d}: la cola del quiz del D${c[2]} no está en preguntas.eval o no llega a ${c[1]}Q aunque ayer pararas en la ${QC.max}.ª`);
+        else if (!qD || JSON.stringify(qD.preguntas.quiz.slice(QC.hacer).map((q) => q.promir)) !== JSON.stringify(slot.preguntas.map((q) => q.promir))) errs.push(`D${x.d}: la cola no es la ${QC.hacer + 1}.ª-10.ª del quiz del D${c[2]}`);
         // v6.10m (ronda c16, área MIR): en el D1 la regla del blanco y el ritmo van delante; la cola sigue a la vista porque el Calendar alarga el corte del
         //   «cómo» hasta el final de la cláusula de su fecha (cortarDest): basta con que empiece antes del carácter 160
         // v6.10o (ronda c17, área MIR · #8): con «tapa las opciones · Rule-In → Rule-Out» delante del ritmo, la cola del D1 empieza antes del carácter 200 (el
@@ -1066,7 +1086,7 @@ for (const x of salida) {
     // v6.10l (auditoría c15, vetadas #31): en el quiz, el ritmo va con su resultado delante, en un solo tramo y dentro de los 110 del Calendar (sin la cola
     //   de mañana delante); el D1 abre con la regla del blanco ENTERA (cuándo en blanco y cuándo marcar)
     if (/Q comentadas \(máx\./.test(p.que)) {
-      const rq = `${QUIZ_HACER}Q ≈ 10,7′ (${SEG_POR_Q} s/Q + ${SEG_COMENTARIO} s de comentario = ${SEG_POR_Q + SEG_COMENTARIO} s/Q)`;
+      const QX = quizDe(x.d); const rq = `${QX.hacer}Q ≈ ${dec1(Math.round((QX.hacer * (SEG_POR_Q + SEG_COMENTARIO)) / 6) / 10)}′ (${SEG_POR_Q} s/Q + ${SEG_COMENTARIO} s de comentario = ${SEG_POR_Q + SEG_COMENTARIO} s/Q)`; // v7.01 (rev.): 4Q ≈ 7,1′ el día del cierre
       // v6.10m (ronda c16, área MIR): el D1 sigue con su ritmo («7Q ≈ 12,5′ (77 s/Q + 30 s de comentario = 107 s/Q)») delante de la cola de mañana
       const rq1 = `${D1_QUIZ.obj}Q ≈ ${dec1((D1_QUIZ.obj * (SEG_POR_Q + SEG_COMENTARIO)) / 60)}′ (${SEG_POR_Q} s/Q + ${SEG_COMENTARIO} s de comentario = ${SEG_POR_Q + SEG_COMENTARIO} s/Q)`;
       // v6.10o (ronda c17, área MIR · #8): el D1 abre con la regla del blanco, «tapa las opciones · Rule-In → Rule-Out» y el ritmo, que EMPIEZA dentro de los 110

@@ -291,6 +291,9 @@ function validarTodo(tsDatos) {
     const g = MG.mirGuiaDe(d.fecha);
     const anki = g.pasos.find((p) => /^Anki /.test(sinH(p.que)));
     if (anki && !(anki.que.includes(metodo.mazoPersonal) && anki.que.includes(metodo.mazoBase))) errores.push(`D${d.d}: el paso Anki no lleva el mazo personal y el de Ravi`);
+    // v7.01 (rev. chat de plan, sáb 5-dic · orden de Joseph: «siempre cada día debe haber uno de mantenimiento»): todo día del plan con capítulo (D1-D76) lleva su
+    //   Anki FSRS de ≥ ANKI_MANT_MIN′ dentro de los 60′ (antes el D1 y los días de TEST DE CIERRE no lo tenían)
+    if (!anki || anki.min < MG.ANKI_MANT_MIN) errores.push(`D${d.d}: sin mantenimiento mínimo (Anki FSRS ≥ ${MG.ANKI_MANT_MIN}′)`);
     // v6.10 · base cero: el criterio de tarjeta es el de la FASE del día (fase 1-2: solo fallos; los detalles de nivel 3-4/5 son de la fase 3)
     const fz = metodo.fases.find((f) => d.d >= f.dDesde && d.d <= f.dHasta);
     if (!g.pasos.some((p) => /APEX en /.test(p.que) && p.como.includes(`Criterio de la fase ${fz.n}`) && /nivel 3-4\/5/.test(p.como))) errores.push(`D${d.d}: el paso APEX no lleva el criterio de tarjeta de la fase ${fz.n} (Ravi)`);
@@ -373,6 +376,14 @@ function validarTodo(tsDatos) {
   const g77 = MG.mirGuiaDe(MDD.mirDiaN(77).fecha); const g78 = MG.mirGuiaDe(MDD.mirDiaN(78).fecha);
   if (!tiene(g77, /REVISIÓN FORMAL/) || !g77.pasos.some((p) => /reloj/i.test(p.como))) errores.push('D77: falta la técnica de simulacro (reloj + revisión formal)');
   if (!tiene(g78, /EN BLANCO/) || !tiene(g78, /FALLADAS/)) errores.push('D78: falta el orden de corrección de Ravi');
+  // v7.01 (2.ª revisión · orden de Joseph «siempre cada día debe haber uno de mantenimiento»): también el D77 (mini-MIR, el Anki DESPUÉS del test) y el D78
+  for (const [n, g] of [[77, g77], [78, g78]]) {
+    const iA = g.pasos.findIndex((p) => /^Anki /.test(sinH(p.que))); const a = g.pasos[iA];
+    if (!a || a.min < MG.ANKI_MANT_MIN || !(a.que.includes(metodo.mazoPersonal) && a.que.includes(metodo.mazoBase))) errores.push(`D${n}: sin mantenimiento mínimo (Anki FSRS ≥ ${MG.ANKI_MANT_MIN}′ con el mazo personal y el de Ravi)`);
+    if (g.pasos.reduce((s, p) => s + p.min, 0) !== g.totalMin) errores.push(`D${n}: los pasos no suman ${g.totalMin}′`);
+  }
+  { const iA77 = g77.pasos.findIndex((p) => /^Anki /.test(sinH(p.que)));
+    if (iA77 >= 0 && iA77 < g77.pasos.findIndex((p) => /^mini-MIR/.test(sinH(p.que)))) errores.push('D77: el Anki va antes del mini-MIR (un test cronometrado no se precede de repasos)'); }
   void prev;
   return { errores, n, nRel, nFase, nCob };
 }

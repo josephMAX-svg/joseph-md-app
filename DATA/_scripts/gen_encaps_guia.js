@@ -223,6 +223,22 @@ for (const l of (fs.existsSync(SQL_INT) ? fs.readFileSync(SQL_INT, 'utf8') : '')
     SAB_CTX[cs.fecha] = { p, hostTipo: r.tipo, host: r };
   }
 }
+// v7.01 (5-dic-2026): + el CARRIL SÁBADO DE F1 (extra.carril_sabado de una fila del MANTENIMIENTO: los pendientes de la v7.01 repuestos en F1, sáb 12, 19, 26-dic
+//   y 2-ene 04:45-05:45; gen_encaps_mantenimiento_2027.js --carril-sabado-f1). Host = la última fila del mantenimiento antes del sábado (vie 11 · vie 18 · jue 24 ·
+//   jue 31: el 25-dic y el 1-ene son SKIP); misma guía y claves s_* que el de la intensiva
+for (const r of FILAS) {
+  const cs = r.extra && r.extra.carril_sabado; if (!cs) continue;
+  const p = cs.pendiente_f1 || {}; const ex = p.extra || {};
+  const hostEsp = FILAS.filter((x) => x.fecha < cs.fecha).map((x) => x.fecha).sort().at(-1);
+  if (new Date(cs.fecha + 'T12:00:00Z').getUTCDay() !== 6 || hostEsp !== r.fecha || !cs.host || cs.host.dia !== r.dia || cs.host.fecha !== r.fecha) aborta(`carril SÁBADO de F1: ${cs.fecha} no es el sábado siguiente a su fila host ${r.fecha} (dia ${r.dia})`);
+  if ((F6.protegidos || []).some((x) => x.fecha === cs.fecha) || (F6.skip || []).includes(cs.fecha) || cs.fecha < F6.f1.inicio || cs.fecha > F6.transicion.hasta) aborta(`carril SÁBADO de F1: ${cs.fecha} fuera de F1 / transición, protegido o SKIP`);
+  if (p.tipo === 'banqueo1h' ? !p.codigo : p.tipo === 'mini_sim' ? (!Array.isArray(ex.cola_larga) || cs.sim_n !== 1000 + r.dia) : true) aborta(`carril SÁBADO de F1 ${cs.fecha}: pendiente sin código / receta / sim_n`);
+  if (SABADOS[cs.fecha]) aborta(`carril SÁBADO de F1 ${cs.fecha}: fecha repetida`);
+  SABADOS[cs.fecha] = { fecha: cs.fecha, carril: 'sab', host: { dia: r.dia, fecha: r.fecha }, ini: cs.ini, fin: cs.fin, tipo: p.tipo, codigo: p.codigo || null, subEje: ex.sub_eje || null,
+    subtema: p.subtema, secundarios: (p.temas_secundarios || []).filter((x) => x.rol === 'cola_larga').map((x) => x.codigo), colaLarga: ex.cola_larga || [],
+    simN: cs.sim_n ?? null, corrimiento: p.corrimiento, diaMant: p.dia_mant, fechaOriginal: p.fecha_original, origen: String(p.origen || '').replace('mantenimiento_', 'F1 ') };
+  SAB_CTX[cs.fecha] = { p, hostTipo: r.tipo, host: r };
+}
 
 // ── fichas MINSA por código (encapsFuentes.ts) ────────────────────────────────────────────────────────────────
 const FUENTES = cargarModuloTS(path.join('src', 'lib', 'encapsFuentes.ts'));
@@ -955,7 +971,7 @@ let MANANA_DESFASADA = null; // ronda c40 (remate): encapsManana.ts generado con
 //    60′ con 5-7 pasos). Misma receta que en F1 (construirGuia) con la franja, el rótulo, la eval y el cierre del sábado + nota de reposición +
 //    runner del SÁBADO si existe (eval_/banco_/minisim_<sábado>: gen_encaps_minisim.js --semana <lunes>). Clave = el sábado.
 const GUIA_SAB = {}; const SES_SAB = {};
-const HOST_TXT = { pretest: 'PRE-TEST 2026-II 100Q', sim100: 'SIM 100Q', dress_rehearsal: 'DRESS REHEARSAL' };
+const HOST_TXT = { pretest: 'PRE-TEST 2026-II 100Q', sim100: 'SIM 100Q', dress_rehearsal: 'DRESS REHEARSAL', mini_sim: 'mini-sim 25Q', banqueo1h: 'banco de las 16:15' }; // v7.01: + hosts del carril SÁBADO de F1
 // v6.10i: gemelo de encapsPlan.fuenteRetestSim (dónde se re-testean los fallos de un SIM 100Q / pre-test): examen oficial → en su runner; plataforma → en ella
 const fuenteRetestSim = (sim) => {
   const ex = (sim && sim.extra) || {}; const sm = ex.sim && typeof ex.sim === 'object' ? ex.sim : null;
@@ -967,7 +983,7 @@ for (const [fecha, s] of Object.entries(SABADOS)) {
   const { p, hostTipo } = SAB_CTX[fecha];
   const lunesSem = (() => { const d = new Date(fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 5); return d.toISOString().slice(0, 10); })();
   const hostTxt = HOST_TXT[hostTipo] || hostTipo;
-  const esDom = s.carril === 'dom', NOMC = esDom ? 'DOMINGO' : 'SÁBADO', CLV = esDom ? 'o_*' : 's_*', AYER = esDom ? `el viernes (${corta(s.host.fecha)})` : 'ayer'; // v7.00: + carril DOMINGO
+  const esDom = s.carril === 'dom', NOMC = esDom ? 'DOMINGO' : 'SÁBADO', CLV = esDom ? 'o_*' : 's_*', ayerH = (() => { const d = new Date(fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) === s.host.fecha; })(), AYER = esDom ? `el viernes (${corta(s.host.fecha)})` : ayerH ? 'ayer' : `el ${corta(s.host.fecha)}`; // v7.00: + carril DOMINGO · v7.01: host que no es la víspera (carril SÁBADO de F1: jue 24 → sáb 26)
   const sab = { diaTxt: esDom ? 'domingo' : 'sábado',
     franja: `${s.ini}–${s.fin}`, simN: s.simN, host: s.host, hostTxt, lunesSem,
     // v6.10h (revisión del 18-nov · sin bitácora en los textos que lee Joseph): sin «mant. N de la F1 v6.0X» ni «(v6.0X)»: es una sesión de F1 que no cupo
@@ -978,7 +994,7 @@ for (const [fecha, s] of Object.entries(SABADOS)) {
     //   del viernes: examen oficial → en su runner; simulacro de plataforma (QX · Theomed · DR LOPEZ) → en esa plataforma (encapsPlan.fuenteRetestSim).
     //   Antes «5Q REALES de tus fallos previos del registro (examen oficial con clave …)» aunque el SIM fuera de QX o Theomed. Sin runner propio: el re-test
     //   es de las preguntas del simulacro (gen_encaps_minisim.js --semana ya no arma eval_<sábado>).
-    evalSin: `RE-TEST de 5 preguntas que fallaste ${esDom ? 'el viernes' : 'ayer'} en el ${hostTxt} (${corta(s.host.fecha)}): las mismas, sin la clave${fuenteRetestSim(SAB_CTX[fecha].host)}`,
+    evalSin: `RE-TEST de 5 preguntas que fallaste ${esDom ? 'el viernes' : ayerH ? 'ayer' : 'el ' + ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(s.host.fecha + 'T12:00:00Z').getUTCDay()]} en el ${hostTxt} (${corta(s.host.fecha)}): las mismas, sin la clave${fuenteRetestSim(SAB_CTX[fecha].host)}`,
     evalPB: ` Eval: re-test de 5 de las preguntas que fallaste ${AYER} en el ${hostTxt}${fuenteRetestSim(SAB_CTX[fecha].host)}; si fallaste menos de 5, recall en blanco de la regla de cada fallo, contrastado con la norma.`,
     filaCierre: `El ${esDom ? 'domingo' : 'sábado'} ENCAPS → Plan → HOY abre esa fila y el cierre sale con la fecha del ${esDom ? 'domingo' : 'sábado'}`, // v6.10m: antes tipoCierre («Carril B 16:15» + la fila del viernes host, que ahora va en REGISTRO_RUNNER, delante del --pull)
     // v6.10l (auditoría c15 · vetadas-cortes #24): nota más corta (la cabecera del Calendar ya dice que es reposición de F1 y qué fila abre): con la cadena de

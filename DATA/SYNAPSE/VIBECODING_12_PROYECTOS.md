@@ -1,6 +1,6 @@
-# 🧠 VIBECODING — 12 proyectos semanales (S1-S12 · lun 30-nov 2026 → mar 23-feb 2027) + taper S13-S20 (mié 24-feb → lun 19-abr 2027)
+# 🧠 VIBECODING — 12 proyectos semanales (S1-S12 · lun 07-dic 2026 → mar 02-mar 2027) + taper S13-S20 (mié 03-mar → lun 26-abr 2027)
 
-> GENERADO por `DATA/_scripts/gen_vibecoding_plan.js 2026-11-30` desde `DATA/SYNAPSE/vibecoding_proyectos.json` (editar el JSON, no este .md). Franja **04:15–05:00 L-V (45')** · **DOMINGO = SHIP** del proyecto (PC SYNAPSE, 2 h, flexible, sin hora fija; v6.07 —hasta v6.06 el sábado 15:00-17:00, hoy clase EN VIVO de Theomed—) + Feynman del proyecto (10', opcional). Progreso real en la app: pestaña ⚡ run de SYNAPSE (PlanKey `vibecoding`, ✓ por día) y bloque 04:15 de MISIÓN DE HOY. **v5.10-b (12-sep-2026)**: catálogo RE-SECUENCIADO por riesgo para el Step 1 con lo ya construido por agentes (parser APEX v2.5.1 + test, usmleScores.ts, anki_telemetria.js v1, gen_revision_semanal.js v1, plan_checks.sql, verify_vibecoding.js, journal_hoy.js): cada proyecto COMPLETA o pone en producción algo real. 95 días L-V propios del plan (desde v6.00 el d del vibecoding YA NO es el D del Step 1; ⏸ v5.10-b: los mismos 95 del Step 1, d == D#).
+> GENERADO por `DATA/_scripts/gen_vibecoding_plan.js 2026-12-07` desde `DATA/SYNAPSE/vibecoding_proyectos.json` (editar el JSON, no este .md). Franja **04:15–05:00 L-V (45')** · **DOMINGO = SHIP** del proyecto (PC SYNAPSE, 2 h, flexible, sin hora fija; v6.07 —hasta v6.06 el sábado 15:00-17:00, hoy clase EN VIVO de Theomed—) + Feynman del proyecto (10', opcional). Progreso real en la app: pestaña ⚡ run de SYNAPSE (PlanKey `vibecoding`, ✓ por día) y bloque 04:15 de MISIÓN DE HOY. **v5.10-b (12-sep-2026)**: catálogo RE-SECUENCIADO por riesgo para el Step 1 con lo ya construido por agentes (parser APEX v2.5.1 + test, usmleScores.ts, anki_telemetria.js v1, gen_revision_semanal.js v1, plan_checks.sql, verify_vibecoding.js, journal_hoy.js): cada proyecto COMPLETA o pone en producción algo real. 95 días L-V propios del plan (desde v6.00 el d del vibecoding YA NO es el D del Step 1; ⏸ v5.10-b: los mismos 95 del Step 1, d == D#).
 
 ## Reglas (Palmerton aplicado a construir)
 
@@ -10,9 +10,9 @@
 - **Verificación mecánica**: Cada criterio de `aceptacion[i]` tiene su comprobación mecánica en `verificacion[i]`: tipo git (commit [S<n>] en repo_git) · test (comando + texto esperado) · url (200) · supabase (tabla legible vía REST con la anon key, filas mínimas) · fichero (existe / contiene / entradas mínimas) · manual (no verificable por script: cuenta en el total y solo se acepta con --ok-manual i). Domingo PC (SHIP, v6.07; hasta v6.06 el sábado) = correr verify ANTES de marcar el proyecto como shipped.
 - **Definition of done** = los 4 criterios de aceptación del proyecto verificados por `verify_vibecoding.js` (commit hash / test verde / URL o tabla viva / fichero de salida). Sin eso, el PC del domingo se usa para cerrar; nada se arrastra a la semana siguiente.
 - **Rotación** (repite subiendo nivel): `yocpmd` = Automatización YoCPMD (sensores, sync, generadores, skills, hooks) · `preguntas` = Pipeline de preguntas ENCAPS/USMLE/MIR · `bots` = Bots CRM Pulso / LIVIANO · `contenido` = Contenido IA para las marcas
-- **Deload**: v7.00 (28-nov-2026 · D1 = lun 30-nov): el Step 1 está en PAUSA desde el D1 (las mañanas L-V de F1 son ENCAPS), así que en F1 ya no hay semanas deload del Step 1 (homeBriefing.DELOAD_SEMANAS vacío). El flag `deload` sigue en S7 (mié 13 → mar 19-ene, intensiva ENCAPS) por el orden v5.10-b: 2 días de 45′ + 3 de 15′, sin mover contenido ni minutos. Historial de versiones anteriores: git.
-- **Base cero (v6.10, fases PRIMM)**: v6.10 · BASE CERO (mié 18-nov-2026 · orden de Joseph: «todos estamos partiendo de cero»; DATA/SYNAPSE/METODO_BASE_CERO.md): el vibecoding progresa por 3 fases de PRIMM (Sentance, Waite y Kallia 2019: Predict → Run → Investigate → Modify → Make; versión aplicada a Claude Code en el cuaderno NotebookLM «IA · desde cero»). Mismas fechas, horas y proyectos; cambia el andamiaje de los pasos. Gate de cada fase = el SHIP de su último proyecto con verify_vibecoding.js 4/4 (evidencia real: test, commit, fichero, dato), nunca preguntas. Regla de Willison: no se hace commit de código que no sabes explicar. **Fase 1 · Guiado: predice → corre → investiga** (S1-S3, 2026-11-30 → SHIP 2026-12-20): Claude Code y los scripts YA escritos hacen el trabajo; tú PREDICES antes de correr (lo escribes), CORRES el comando exacto y lees la salida, e INVESTIGAS con Claude Code la línea que lo explica. No se escribe código de cero (S1 redeploy guiado · S2 telemetría Anki ya construida · S3 espejo plan_checks ya aplicado). Gate: SHIP S3 con verify 3 → 4/4 y, en el journal, la predicción de cada paso escrita antes de correrlo. · **Fase 2 · Modificar: cambios pequeños sobre código que ya entiendes** (S4-S6, 2026-12-21 → SHIP 2027-01-17): Cambios acotados a ficheros existentes (gen_revision_semanal.js, CockpitStatusBar, TodayMission, migración RLS) con Claude Code en modo plan: explorar → planificar → codificar → commit; cada diff explicado en 2 líneas en el journal antes del commit. Gate: SHIP S6 con verify 6 → 4/4 y «% del código que entiendo» ≥ 70 % en el journal de las 3 semanas. · **Fase 3 · Crear: proyectos nuevos desde una SPEC** (S7-S12, 2027-01-13 → SHIP 2027-02-28): Proyectos nuevos (skill, pool MIR, overlays, bot, pipeline, capstone): Claude te entrevista → SPEC.md → construir con un test que Claude pueda correr (best practices de Claude Code). Gate: SHIP S12 (capstone) con verify 12 → 4/4 y la demo de 5′ explicada sin mirar el código.
-- **Taper S13-S20**: v7.00 (28-nov-2026 · D1 = lun 30-nov, +8 hábiles sobre la v6.10c; nada se recorta): S13 mié 24-feb → mar 2-mar · S14 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S15 mié 10 → mié 17-mar (4: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S16 jue 18 → lun 22-mar (3) · S17 mar 23 → mié 31-mar (5: salta jue 25 / vie 26, Semana Santa) · S18 jue 1 → mié 7-abr · S19 jue 8 → mié 14-abr · S20 jue 15 → lun 19-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 23-abr); S20 cierra el lun 19-abr, pero su domingo (dom 25-abr) cae después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
+- **Deload**: v7.00 (5-dic-2026 · D1 = lun 7-dic): el Step 1 está en PAUSA desde el D1 (las mañanas L-V de F1 son ENCAPS), así que en F1 ya no hay semanas deload del Step 1 (homeBriefing.DELOAD_SEMANAS vacío). El flag `deload` sigue en S7 (mié 20 → mar 26-ene, intensiva ENCAPS) por el orden v5.10-b: 2 días de 45′ + 3 de 15′, sin mover contenido ni minutos. Historial de versiones anteriores: git.
+- **Base cero (v6.10, fases PRIMM)**: v6.10 · BASE CERO (mié 18-nov-2026 · orden de Joseph: «todos estamos partiendo de cero»; DATA/SYNAPSE/METODO_BASE_CERO.md): el vibecoding progresa por 3 fases de PRIMM (Sentance, Waite y Kallia 2019: Predict → Run → Investigate → Modify → Make; versión aplicada a Claude Code en el cuaderno NotebookLM «IA · desde cero»). Mismas fechas, horas y proyectos; cambia el andamiaje de los pasos. Gate de cada fase = el SHIP de su último proyecto con verify_vibecoding.js 4/4 (evidencia real: test, commit, fichero, dato), nunca preguntas. Regla de Willison: no se hace commit de código que no sabes explicar. **Fase 1 · Guiado: predice → corre → investiga** (S1-S3, 2026-12-07 → SHIP 2027-01-03): Claude Code y los scripts YA escritos hacen el trabajo; tú PREDICES antes de correr (lo escribes), CORRES el comando exacto y lees la salida, e INVESTIGAS con Claude Code la línea que lo explica. No se escribe código de cero (S1 redeploy guiado · S2 telemetría Anki ya construida · S3 espejo plan_checks ya aplicado). Gate: SHIP S3 con verify 3 → 4/4 y, en el journal, la predicción de cada paso escrita antes de correrlo. · **Fase 2 · Modificar: cambios pequeños sobre código que ya entiendes** (S4-S6, 2026-12-29 → SHIP 2027-01-24): Cambios acotados a ficheros existentes (gen_revision_semanal.js, CockpitStatusBar, TodayMission, migración RLS) con Claude Code en modo plan: explorar → planificar → codificar → commit; cada diff explicado en 2 líneas en el journal antes del commit. Gate: SHIP S6 con verify 6 → 4/4 y «% del código que entiendo» ≥ 70 % en el journal de las 3 semanas. · **Fase 3 · Crear: proyectos nuevos desde una SPEC** (S7-S12, 2027-01-20 → SHIP 2027-03-07): Proyectos nuevos (skill, pool MIR, overlays, bot, pipeline, capstone): Claude te entrevista → SPEC.md → construir con un test que Claude pueda correr (best practices de Claude Code). Gate: SHIP S12 (capstone) con verify 12 → 4/4 y la demo de 5′ explicada sin mirar el código.
+- **Taper S13-S20**: v7.01 (5-dic-2026 · D1 = lun 7-dic, +5 hábiles sobre la v7.00; nada se recorta): S13 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S14 mié 10 → jue 18-mar (5: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S15 vie 19 → mié 24-mar (4: salta jue 25 / vie 26, Semana Santa) · S16 lun 29 → mié 31-mar (3) · S17 jue 1 → mié 7-abr · S18 jue 8 → mié 14-abr · S19 jue 15 → mié 21-abr · S20 jue 22 → lun 26-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 30-abr); S20 cierra el lun 26-abr, pero su domingo (dom 2-may) cae después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
 - **Cero inventos**: Todas las URLs de 'docs' respondieron 200 el 5-sep-2026 (check_links.js) y su contenido se extrajo con WebFetch a curricula/_extracted.json; las que se reutilizan aquí son exactamente esas (cero inventos, ninguna URL nueva el 12-sep). Lo que exija credenciales o decisión de Joseph está marcado "A VERIFICAR".
 - Cada día cierra con la entrada del journal (`node DATA/_scripts/journal_hoy.js` → `D:/synapse-journal/journal/<semana ISO>.md`: objetivo · qué construí · commit/URL · qué aprendí · % del código que entiendo · bloqueo). El domingo de SHIP se corre `verify` ANTES de marcar el proyecto como shipped.
 
@@ -20,30 +20,30 @@
 
 | S | Proyecto | Rotación | L-V | SHIP (dom PC) | Deload |
 |---|---|---|---|---|---|
-| S1 | APEX end-to-end: redeploy n8n + 1 APEX USMLE íntegro en Anki y vault + ruteo por subtema | yocpmd | lun 30-nov → vie 04-dic | dom 06-dic | — |
-| S2 | Anki: sync + KPI '1ª review del día' — telemetría v2 en producción | yocpmd | lun 07-dic → vie 11-dic | dom 13-dic | — |
-| S3 | Espejo Supabase del progreso (plan_checks) + exportar/importar | yocpmd | lun 14-dic → vie 18-dic | dom 20-dic | — |
-| S4 | verify_vibecoding + revisión semanal cerrada (10 métricas con dato real) | yocpmd | lun 21-dic → lun 28-dic | dom 03-ene | — |
-| S5 | Puente VITALS → revisión (sueño y agua cruzados con % eval) | yocpmd | mar 29-dic → mar 05-ene | dom 10-ene | — |
-| S6 | RLS en datos_tesis y kappa_piloto + auditoría de tablas sin RLS | yocpmd | mié 06-ene → mar 12-ene | dom 17-ene | — |
-| S7 | Motor de selección y registro de preguntas REALES ENCAPS (examen oficial · Theomed · QX, con id y clave) — semana DELOAD | preguntas | mié 13-ene → mar 19-ene | dom 24-ene | **sí (50%)** |
-| S8 | Pool MIR: clasificación verificada de los cuadernillos 2022-2026 + UI de 10Q | preguntas | mié 20-ene → mar 26-ene | dom 31-ene | — |
-| S9 | Migrador de overlays de hitos del Calendar (USMLE + Research) tras cada corrimiento | yocpmd | mié 27-ene → mar 02-feb | dom 07-feb | — |
-| S10 | Bot WhatsApp → OCR → ficha LIVIANO (n8n Webhook + visión) | bots | mié 03-feb → mar 09-feb | dom 14-feb | — |
-| S11 | Pipeline de contenido de marcas (brief → 3 guiones + títulos + thumbnail) con la API de Claude | contenido | mié 10-feb → mar 16-feb | dom 21-feb | — |
-| S12 | Capstone: README del sistema YoCPMD + demo 5' + retro de 12 semanas | yocpmd | mié 17-feb → mar 23-feb | dom 28-feb | — |
-| S13 | Mantenimiento 1: sensores verdes tras el último proyecto (S12) | taper · mantenimiento | mié 24-feb → mar 02-mar (15'/día) | dom 07-mar (opcional 30') | **sí (mantenimiento)** |
-| S14 | Mantenimiento 2: revisión semanal automática y export | taper · mantenimiento | mié 03-mar → mar 09-mar (15'/día) | sin PC (su domingo es PROTEGIDO; v7.00) | **sí (mantenimiento)** |
-| S15 | Mantenimiento 3: sensores verdes (4 hábiles) | taper · mantenimiento | mié 10-mar → mié 17-mar (15'/día) | dom 21-mar (opcional 30') | **sí (mantenimiento)** |
-| S16 | Mantenimiento 4: sensores verdes + retro S13-S16 (3 hábiles) | taper · mantenimiento | jue 18-mar → lun 22-mar (15'/día) | dom 28-mar (opcional 30') | **sí (mantenimiento)** |
-| S17 | Deload total 1: journal 5' + audio | taper · deload | mar 23-mar → mié 31-mar (5'/día) | opcional / no | **sí (deload)** |
-| S18 | Deload total 2: journal 5' + audio | taper · deload | jue 01-abr → mié 07-abr (5'/día) | opcional / no | **sí (deload)** |
-| S19 | Deload total 3: journal 5' + audio | taper · deload | jue 08-abr → mié 14-abr (5'/día) | opcional / no | **sí (deload)** |
-| S20 | Cierre del plan: journal 5' (los 3 últimos hábiles) · fin del vibecoding | taper · deload | jue 15-abr → lun 19-abr (5'/día) | opcional / no | **sí (deload)** |
+| S1 | APEX end-to-end: redeploy n8n + 1 APEX USMLE íntegro en Anki y vault + ruteo por subtema | yocpmd | lun 07-dic → vie 11-dic | dom 13-dic | — |
+| S2 | Anki: sync + KPI '1ª review del día' — telemetría v2 en producción | yocpmd | lun 14-dic → vie 18-dic | dom 20-dic | — |
+| S3 | Espejo Supabase del progreso (plan_checks) + exportar/importar | yocpmd | lun 21-dic → lun 28-dic | dom 03-ene | — |
+| S4 | verify_vibecoding + revisión semanal cerrada (10 métricas con dato real) | yocpmd | mar 29-dic → mar 05-ene | dom 10-ene | — |
+| S5 | Puente VITALS → revisión (sueño y agua cruzados con % eval) | yocpmd | mié 06-ene → mar 12-ene | dom 17-ene | — |
+| S6 | RLS en datos_tesis y kappa_piloto + auditoría de tablas sin RLS | yocpmd | mié 13-ene → mar 19-ene | dom 24-ene | — |
+| S7 | Motor de selección y registro de preguntas REALES ENCAPS (examen oficial · Theomed · QX, con id y clave) — semana DELOAD | preguntas | mié 20-ene → mar 26-ene | dom 31-ene | **sí (50%)** |
+| S8 | Pool MIR: clasificación verificada de los cuadernillos 2022-2026 + UI de 10Q | preguntas | mié 27-ene → mar 02-feb | dom 07-feb | — |
+| S9 | Migrador de overlays de hitos del Calendar (USMLE + Research) tras cada corrimiento | yocpmd | mié 03-feb → mar 09-feb | dom 14-feb | — |
+| S10 | Bot WhatsApp → OCR → ficha LIVIANO (n8n Webhook + visión) | bots | mié 10-feb → mar 16-feb | dom 21-feb | — |
+| S11 | Pipeline de contenido de marcas (brief → 3 guiones + títulos + thumbnail) con la API de Claude | contenido | mié 17-feb → mar 23-feb | dom 28-feb | — |
+| S12 | Capstone: README del sistema YoCPMD + demo 5' + retro de 12 semanas | yocpmd | mié 24-feb → mar 02-mar | dom 07-mar | — |
+| S13 | Mantenimiento 1: sensores verdes tras el último proyecto (S12) | taper · mantenimiento | mié 03-mar → mar 09-mar (15'/día) | sin PC (su domingo es PROTEGIDO; v7.00) | **sí (mantenimiento)** |
+| S14 | Mantenimiento 2: revisión semanal automática y export | taper · mantenimiento | mié 10-mar → jue 18-mar (15'/día) | dom 21-mar (opcional 30') | **sí (mantenimiento)** |
+| S15 | Mantenimiento 3: sensores verdes (4 hábiles) | taper · mantenimiento | vie 19-mar → mié 24-mar (15'/día) | dom 28-mar (opcional 30') | **sí (mantenimiento)** |
+| S16 | Mantenimiento 4: sensores verdes + retro S13-S16 (3 hábiles) | taper · mantenimiento | lun 29-mar → mié 31-mar (15'/día) | dom 04-abr (opcional 30') | **sí (mantenimiento)** |
+| S17 | Deload total 1: journal 5' + audio | taper · deload | jue 01-abr → mié 07-abr (5'/día) | opcional / no | **sí (deload)** |
+| S18 | Deload total 2: journal 5' + audio | taper · deload | jue 08-abr → mié 14-abr (5'/día) | opcional / no | **sí (deload)** |
+| S19 | Deload total 3: journal 5' + audio | taper · deload | jue 15-abr → mié 21-abr (5'/día) | opcional / no | **sí (deload)** |
+| S20 | Cierre del plan: journal 5' (los 3 últimos hábiles) · fin del vibecoding | taper · deload | jue 22-abr → lun 26-abr (5'/día) | opcional / no | **sí (deload)** |
 
 ## S1 · APEX end-to-end: redeploy n8n + 1 APEX USMLE íntegro en Anki y vault + ruteo por subtema
 
-- **Semana**: lun 30-nov → vie 04-dic · **SHIP**: domingo dom 06-dic (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S1] …` en `D:/joseph-md-app`
+- **Semana**: lun 07-dic → vie 11-dic · **SHIP**: domingo dom 13-dic (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S1] …` en `D:/joseph-md-app`
 - **A quién sirve**: USMLE — el plan se apoya en ≤10 tarjetas de MECANISMO/día vía APEX. El parser versión 2.5.1 (P0-2/P0-3) YA está corregido y scripts/test_parser_multilinea.js YA está verde (13/13 el 12-sep), pero n8n sigue ejecutando el parser viejo: hasta el redeploy ninguna tarjeta multilínea llega íntegra, y nadie ha comprobado en vivo que el ruteo por subtema (subdeck APEX::USMLE::<sistema> + nota madre de 01_USMLE) funciona con un APEX real. D:/agente_estudio NO es repo git (verificado 12-sep): la evidencia y el commit [S1] van a joseph-md-app.
 - **Objetivo**: Que un APEX multilínea de USMLE enviado desde el atajo llegue ÍNTEGRO a Anki (subdeck correcto) y a Obsidian (nota con caso_clinico + fisio_expandida), con evidencia guardada.
 - **Entregable verificable**: Redeploy en n8n de node_parsear_tarjeta_v2_3.js (nodo «Parsear Tarjeta») y node_crear_nota_v2_3.js (nodo «Crear Nota Obsidian») + Publish (n8n 2.x) + DATA/USMLE/_apex_e2e_prueba.json (noteId, subdeck, ruta de la nota, hash de los 2 ficheros) + commit [S1] en joseph-md-app.
@@ -55,16 +55,16 @@
   - [ ] Comprobado en vivo que los 2 nodos Code publicados en n8n corren los ficheros actuales (iguales ignorando finales de línea) y que la tarjeta muestra el REVERSO completo en Anki — captura pegada en el journal _(verify: manual — abrir Anki y n8n; comparar el código PUBLICADO de los 2 nodos con sus ficheros; pegar captura en el journal de la semana)_
 - **Docs (verificadas 5-sep-2026)**: [Claude Code — Best practices (verificar con un test que Claude pueda correr)](https://code.claude.com/docs/en/best-practices) · [Claude Code — Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide) · [n8n — Save and publish workflows (2.x: guardar ≠ publicar)](https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows)
 - **Pasos diarios (45' cada uno)**:
-  - **Lun 30-11 · 5' objetivo → spec del día**: Definir: correr node D:\agente_estudio\scripts\test_parser_multilinea.js (predecir antes qué protege) y ubicar en el n8n VIVO los 2 nodos Code que se reemplazan (Parsear Tarjeta ← node_parsear_tarjeta_v2_3.js · Crear Nota Obsidian ← node_crear_nota_v2_3.js; n8n_parser_v2_3.js NO va a n8n: usa require('fs')) + backup del workflow y del código vivo + hash de referencia. Nada de reescribir el parser.
-  - **Mar 01-12 · construir con Claude Code**: Redeploy: pegar node_parsear_tarjeta_v2_3.js en «Parsear Tarjeta» y node_crear_nota_v2_3.js en «Crear Nota Obsidian» (copiar el fichero, no editar en la UI) y Publish → Publish (en n8n 2.x guardar no basta); disparar 1 APEX de prueba de USMLE ([TEST S1], Ctrl+Shift+A), comprobarlo en Executions (anki-ok + success; el verde solo no basta) y suspender la tarjeta de prueba.
-  - **Mié 02-12 · construir con Claude Code**: Ruteo por subtema: comprobar que la tarjeta cayó en APEX::USMLE::<sistema> y la nota en 01_USMLE/<fuente>/<sistema>/APEX_creados; si no, corregir el MAPPING embebido de node_parsear_tarjeta_v2_3.js (no _mapping_slim.json, que no lo lee nadie), test «0 failed», repegar + Publish y repetir el envío.
-  - **Jue 03-12 · verificar en vivo (test/URL/dato)**: Verificar en vivo: Anki (REVERSO + CCSN completos) y vault (caso clínico y fisiopatología expandida); lo publicado en n8n = los 2 ficheros; escribir DATA/USMLE/_apex_e2e_prueba.json con noteId, subdeck, ruta relativa de la nota, SHA256 de los 2 ficheros e is_test: true.
-  - **Vie 04-12 · doc + commit + preparar SHIP**: Commit [S1] en joseph-md-app (evidencia + doc del redeploy con fecha y hash; opcional: git init LOCAL en D:/agente_estudio con .gitignore — decisión de Joseph) + node DATA/_scripts/verify_vibecoding.js 1 + entrada del journal (node DATA/_scripts/journal_hoy.js). Lo que quede (T1/T2/T3 Palmerton = P1-6) NO entra: es otra semana.
+  - **Lun 07-12 · 5' objetivo → spec del día**: Definir: correr node D:\agente_estudio\scripts\test_parser_multilinea.js (predecir antes qué protege) y ubicar en el n8n VIVO los 2 nodos Code que se reemplazan (Parsear Tarjeta ← node_parsear_tarjeta_v2_3.js · Crear Nota Obsidian ← node_crear_nota_v2_3.js; n8n_parser_v2_3.js NO va a n8n: usa require('fs')) + backup del workflow y del código vivo + hash de referencia. Nada de reescribir el parser.
+  - **Mar 08-12 · construir con Claude Code**: Redeploy: pegar node_parsear_tarjeta_v2_3.js en «Parsear Tarjeta» y node_crear_nota_v2_3.js en «Crear Nota Obsidian» (copiar el fichero, no editar en la UI) y Publish → Publish (en n8n 2.x guardar no basta); disparar 1 APEX de prueba de USMLE ([TEST S1], Ctrl+Shift+A), comprobarlo en Executions (anki-ok + success; el verde solo no basta) y suspender la tarjeta de prueba.
+  - **Mié 09-12 · construir con Claude Code**: Ruteo por subtema: comprobar que la tarjeta cayó en APEX::USMLE::<sistema> y la nota en 01_USMLE/<fuente>/<sistema>/APEX_creados; si no, corregir el MAPPING embebido de node_parsear_tarjeta_v2_3.js (no _mapping_slim.json, que no lo lee nadie), test «0 failed», repegar + Publish y repetir el envío.
+  - **Jue 10-12 · verificar en vivo (test/URL/dato)**: Verificar en vivo: Anki (REVERSO + CCSN completos) y vault (caso clínico y fisiopatología expandida); lo publicado en n8n = los 2 ficheros; escribir DATA/USMLE/_apex_e2e_prueba.json con noteId, subdeck, ruta relativa de la nota, SHA256 de los 2 ficheros e is_test: true.
+  - **Vie 11-12 · doc + commit + preparar SHIP**: Commit [S1] en joseph-md-app (evidencia + doc del redeploy con fecha y hash; opcional: git init LOCAL en D:/agente_estudio con .gitignore — decisión de Joseph) + node DATA/_scripts/verify_vibecoding.js 1 + entrada del journal (node DATA/_scripts/journal_hoy.js). Lo que quede (T1/T2/T3 Palmerton = P1-6) NO entra: es otra semana.
 - **SHIP**: SHIP S1: verify 1 → 4/4 (test verde · commit [S1] · fichero de evidencia · redeploy confirmado). Si falla algo, el PC del domingo se usa para cerrarlo; no se arrastra a S2.
 
 ## S2 · Anki: sync + KPI '1ª review del día' — telemetría v2 en producción
 
-- **Semana**: lun 07-dic → vie 11-dic · **SHIP**: domingo dom 13-dic (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S2] …` en `D:/joseph-md-app`
+- **Semana**: lun 14-dic → vie 18-dic · **SHIP**: domingo dom 20-dic (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S2] …` en `D:/joseph-md-app`
 - **A quién sirve**: USMLE — anki_telemetria.js v1 YA existe (due/backlog/retención/minFinde, tolerante a Anki cerrado) y desde el 12-sep hace `sync` antes de leer (la app abre AnkiWeb) y calcula primeraReview (freno 04:55: 1ª review > 05:10 = ámbar; sin review L-V = rojo). Falta ponerlo en PRODUCCIÓN: 5 días seguidos sin intervención, validado contra Stats de Anki y con el KPI de hora visible en el Home.
 - **Objetivo**: Un JSON diario automático (due, backlog, revisadas, % Again, retención FSRS, hora de la 1ª review) + KPI en CockpitStatusBar con el semáforo de la 1ª review.
 - **Entregable verificable**: DATA/USMLE/_anki_telemetria.json con ≥5 entradas consecutivas (estado ok, campo primeraReview) + tarea programada activa + CockpitStatusBar mostrando 1ª review con color + commit [S2].
@@ -76,16 +76,16 @@
   - [ ] Commit [S2] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [AnkiConnect — repositorio oficial (API JSON en localhost:8765)](https://git.sr.ht/~foosoft/anki-connect) · [AnkiConnect — add-on en AnkiWeb (2055492159)](https://ankiweb.net/shared/info/2055492159) · [Claude Code — Run prompts on a schedule](https://code.claude.com/docs/en/scheduled-tasks)
 - **Pasos diarios (45' cada uno)**:
-  - **Lun 07-12 · 5' objetivo → spec del día**: Correr node DATA/_scripts/anki_telemetria.js con Anki abierto (hace sync antes de leer) y comparar due/backlog/revisadas/primeraReview con la pantalla Stats de Anki; anotar discrepancias (patrón APEX::USMLE* vs AnKing). Objetivo del día: números que cuadran ±5%.
-  - **Mar 08-12 · construir con Claude Code**: Retención y config: validar retencion30 (review-level, getReviewsOfCards) y que getDeckConfig del padre APEX::USMLE devuelve el preset «APEX USMLE» con 20 nuevas/día y desired retention 90 % (0.9 en la respuesta de AnkiConnect), y que ningún submazo queda en Default (si no, corregir en Anki, no en el script).
-  - **Mié 09-12 · construir con Claude Code**: Automatizar: schtasks /create /tn "JMD Anki telemetria" /tr "node D:\joseph-md-app\DATA\_scripts\anki_telemetria.js --registrar-cerrado" /sc daily /st 21:05 (o hook SessionEnd de Claude Code); comprobar que escribe sin ventana abierta y que deja huella si Anki está cerrado.
-  - **Jue 10-12 · verificar en vivo (test/URL/dato)**: KPI en Home: CockpitStatusBar lee primeraReview / primeraReviewEstado de jmd-anki-telemetria y colorea el instrumento ANKI (verde/ámbar/rojo); verificar en vivo con el one-liner que imprime el script.
-  - **Vie 11-12 · doc + commit + preparar SHIP**: Commit [S2] + node DATA/_scripts/verify_vibecoding.js 2 + journal. Regla 'Anki finde = due × 20 s' ya está en DATA/SYNC_ANKI_OBSIDIAN_APP.md: enlazarla desde el KPI.
+  - **Lun 14-12 · 5' objetivo → spec del día**: Correr node DATA/_scripts/anki_telemetria.js con Anki abierto (hace sync antes de leer) y comparar due/backlog/revisadas/primeraReview con la pantalla Stats de Anki; anotar discrepancias (patrón APEX::USMLE* vs AnKing). Objetivo del día: números que cuadran ±5%.
+  - **Mar 15-12 · construir con Claude Code**: Retención y config: validar retencion30 (review-level, getReviewsOfCards) y que getDeckConfig del padre APEX::USMLE devuelve el preset «APEX USMLE» con 20 nuevas/día y desired retention 90 % (0.9 en la respuesta de AnkiConnect), y que ningún submazo queda en Default (si no, corregir en Anki, no en el script).
+  - **Mié 16-12 · construir con Claude Code**: Automatizar: schtasks /create /tn "JMD Anki telemetria" /tr "node D:\joseph-md-app\DATA\_scripts\anki_telemetria.js --registrar-cerrado" /sc daily /st 21:05 (o hook SessionEnd de Claude Code); comprobar que escribe sin ventana abierta y que deja huella si Anki está cerrado.
+  - **Jue 17-12 · verificar en vivo (test/URL/dato)**: KPI en Home: CockpitStatusBar lee primeraReview / primeraReviewEstado de jmd-anki-telemetria y colorea el instrumento ANKI (verde/ámbar/rojo); verificar en vivo con el one-liner que imprime el script.
+  - **Vie 18-12 · doc + commit + preparar SHIP**: Commit [S2] + node DATA/_scripts/verify_vibecoding.js 2 + journal. Regla 'Anki finde = due × 20 s' ya está en DATA/SYNC_ANKI_OBSIDIAN_APP.md: enlazarla desde el KPI.
 - **SHIP**: SHIP S2: 5 días de JSON automáticos + KPI de 1ª review en el Home + tarea programada activa (verify 2 → 4/4).
 
 ## S3 · Espejo Supabase del progreso (plan_checks) + exportar/importar
 
-- **Semana**: lun 14-dic → vie 18-dic · **SHIP**: domingo dom 20-dic (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S3] …` en `D:/joseph-md-app`
+- **Semana**: lun 21-dic → lun 28-dic · **SHIP**: domingo dom 03-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S3] …` en `D:/joseph-md-app`
 - **A quién sirve**: TODOS los frentes — los ✓ de los 10 PlanKeys vivían SOLO en localStorage jmd-study-progress-v1. El 12-sep ya existen la migración DATA/_scripts/_migrations/plan_checks.sql (RLS + policy calcada de study_sim_scores) y src/lib/studyProgressSync.ts (diff push/pull a plan_checks, migración única, export/import por portapapeles). La migración YA está APLICADA (12-sep-2026, cabecera de plan_checks.sql) y el panel Exportar/Importar ya existe (exportProgresoJSON en CockpitStatusBar.tsx): falta VERIFICARLO en vivo, en solo lectura (filas y policy), el sync en 2 navegadores, el export/import y que gen_revision_semanal.js lea plan_checks.
 - **Objetivo**: Que cada ✓ se refleje de verdad en la tabla plan_checks (plan_key, dia, checked_at, device) con localStorage como caché offline, probado entre dispositivos, y que el progreso pueda exportarse/importarse en 1 clic desde la app.
 - **Entregable verificable**: Migración (aplicada el 12-sep) comprobada viva en solo lectura + studyProgressSync.ts verificado en vivo (2 navegadores) + Exportar/Importar (ya existe) probado entre 2 navegadores + gen_revision_semanal.js leyendo plan_checks + commit [S3].
@@ -97,58 +97,58 @@
   - [ ] Commit [S3] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Supabase — JavaScript select (Getting your data · Querying with count)](https://supabase.com/docs/reference/javascript/select) · [Supabase — Row Level Security (Secure a table with RLS · Write a policy for each operation)](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Claude Code — How Claude remembers your project (CLAUDE.md)](https://code.claude.com/docs/en/memory)
 - **Pasos diarios (45' cada uno)**:
-  - **Lun 14-12 · 5' objetivo → spec del día**: Leer plan_checks.sql y studyProgressSync.ts (push del diff en saveDone, pull en el primer loadDone, migración única, export/import) y COMPROBAR en solo lectura que la migración del 12-sep sigue viva (filas por plan + policy en pg_policies); nada de apply_migration.
-  - **Mar 15-12 · construir con Claude Code**: Probar el sync en vivo: marcar/desmarcar 3 días en la app → select * from plan_checks (execute_sql) refleja altas y bajas; revisar el log de errores del cliente (nunca debe lanzar).
-  - **Mié 16-12 · construir con Claude Code**: Segundo navegador (o móvil): el pull fusiona remoto + local; la migración única sube el JSON existente una sola vez (jmd-study-progress-migrated-v1). Corregir lo que no cuadre en studyProgressSync.ts.
-  - **Jue 17-12 · verificar en vivo (test/URL/dato)**: Exportar/Importar ya existe (exportProgresoJSON): probarlo en 2 navegadores + node DATA/_scripts/gen_revision_semanal.js --dry-run (métricas 6, 7 y 9; ¿leen plan_checks?).
-  - **Vie 18-12 · doc + commit + preparar SHIP**: Commit [S3] + node DATA/_scripts/verify_vibecoding.js 3 + journal.
+  - **Lun 21-12 · 5' objetivo → spec del día**: Leer plan_checks.sql y studyProgressSync.ts (push del diff en saveDone, pull en el primer loadDone, migración única, export/import) y COMPROBAR en solo lectura que la migración del 12-sep sigue viva (filas por plan + policy en pg_policies); nada de apply_migration.
+  - **Mar 22-12 · construir con Claude Code**: Probar el sync en vivo: marcar/desmarcar 3 días en la app → select * from plan_checks (execute_sql) refleja altas y bajas; revisar el log de errores del cliente (nunca debe lanzar).
+  - **Mié 23-12 · construir con Claude Code**: Segundo navegador (o móvil): el pull fusiona remoto + local; la migración única sube el JSON existente una sola vez (jmd-study-progress-migrated-v1). Corregir lo que no cuadre en studyProgressSync.ts.
+  - **Jue 24-12 · verificar en vivo (test/URL/dato)**: Exportar/Importar ya existe (exportProgresoJSON): probarlo en 2 navegadores + node DATA/_scripts/gen_revision_semanal.js --dry-run (métricas 6, 7 y 9; ¿leen plan_checks?).
+  - **Lun 28-12 · doc + commit + preparar SHIP**: Commit [S3] + node DATA/_scripts/verify_vibecoding.js 3 + journal.
 - **SHIP**: SHIP S3: plan_checks con filas reales desde la app + export/import probado en 2 navegadores (verify 3 → 4/4).
 
 ## S4 · verify_vibecoding + revisión semanal cerrada (10 métricas con dato real)
 
-- **Semana**: lun 21-dic → lun 28-dic · **SHIP**: domingo dom 03-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S4] …` en `D:/joseph-md-app`
+- **Semana**: mar 29-dic → mar 05-ene · **SHIP**: domingo dom 10-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S4] …` en `D:/joseph-md-app`
 - **A quién sirve**: TODOS — verify_vibecoding.js (12-sep) ya mide 'shipped' mecánicamente y gen_revision_semanal.js v1 ya pre-rellena, pero la revisión sigue diciendo 'sin dato' en varias métricas y la 7 (vibecoding) se decide por el ✓ manual: hay que cerrar el circuito (scores USMLE de usmleScores.ts, telemetría v2, plan_checks, _vibecoding_ship.json) para que en la revisión del sábado (14:00 en F1) Joseph solo DECIDA.
-- **Objetivo**: Que la revisión semanal del sábado 2-ene (S05, víspera del SHIP S4 del dom 3-ene) salga con ≥8/10 métricas reales y que la métrica 7 lea el último verify del proyecto de la semana, no el auto-reporte.
-- **Entregable verificable**: DATA/USMLE/REVISIONES/S05_2027-01-02.md (revisión del sáb 2-ene, víspera del SHIP S4 del dom 3-ene) con ≥8/10 métricas reales + _vibecoding_ship.json con S1-S4 + gen_revision_semanal.js leyendo verify/scores/plan_checks + commit [S4].
+- **Objetivo**: Que la revisión semanal del sábado 9-ene (S05, víspera del SHIP S4 del dom 10-ene) salga con ≥8/10 métricas reales y que la métrica 7 lea el último verify del proyecto de la semana, no el auto-reporte.
+- **Entregable verificable**: DATA/USMLE/REVISIONES/S05_2027-01-09.md (revisión del sáb 9-ene, víspera del SHIP S4 del dom 10-ene) con ≥8/10 métricas reales + _vibecoding_ship.json con S1-S4 + gen_revision_semanal.js leyendo verify/scores/plan_checks + commit [S4].
 - **Dónde**: DATA/_scripts/verify_vibecoding.js (ya existe) · DATA/_scripts/gen_revision_semanal.js (v1 ya existe) · DATA/REVISION_SEMANAL.md · DATA/USMLE/REVISIONES/ · src/lib/usmleScores.ts (solo lectura)
 - **Criterio de aceptación (definition of done)** — `node DATA/_scripts/verify_vibecoding.js 4`:
-  - [ ] node DATA/_scripts/gen_revision_semanal.js genera DATA/USMLE/REVISIONES/S05_2027-01-02.md (sáb 2-ene, víspera del SHIP S4) con ≤2 métricas 'sin dato' _(verify: fichero)_
+  - [ ] node DATA/_scripts/gen_revision_semanal.js genera DATA/USMLE/REVISIONES/S05_2027-01-09.md (sáb 9-ene, víspera del SHIP S4) con ≤2 métricas 'sin dato' _(verify: fichero)_
   - [ ] DATA/SYNAPSE/_vibecoding_ship.json tiene ≥4 entradas (S1-S4) con criterios_ok/total, escritas por verify_vibecoding.js en cada SHIP (domingo) _(verify: fichero)_
   - [ ] La métrica 7 de S05 muestra los criterios del verify (texto 'criterios' presente), no '5/5 días = shipped' _(verify: fichero)_
   - [ ] Commit [S4] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Claude Code — Extend Claude with skills (Create your first skill)](https://code.claude.com/docs/en/skills) · [Claude Code — Run Claude Code programmatically (claude -p · --output-format json)](https://code.claude.com/docs/en/headless) · [Supabase — Data REST API](https://supabase.com/docs/guides/api)
 - **Pasos diarios (45' cada uno)**:
-  - **Lun 21-12 · 5' objetivo → spec del día**: Correr node DATA/_scripts/gen_revision_semanal.js y listar cada métrica 'sin dato'; correr node DATA/_scripts/verify_vibecoding.js 1, 2 y 3 y leer _vibecoding_ship.json. Objetivo del día: lista de las 3 conexiones más baratas.
-  - **Mar 22-12 · construir con Claude Code**: gen_revision_semanal.js: métrica 7 = último verify del proyecto de la semana (criterios_ok/total + shipped) en lugar de '5/5 días = shipped'; métrica 1 desde usmle_daily_scores / jmd-usmle-scores (usmleScores.ts).
-  - **Mié 23-12 · construir con Claude Code**: Métricas 6 y 9 desde plan_checks (S3) con fallback al export de localStorage; métrica 3 desde la telemetría v2 (primeraReview incluido).
-  - **Jue 24-12 · verificar en vivo (test/URL/dato)**: Generar la revisión en seco (--dry-run dice el fichero: S05_2027-01-02.md, la revisión del sáb 2-ene, víspera del SHIP S4), leerla completa y corregir la plantilla (DATA/REVISION_SEMANAL.md) donde no ayude a decidir; contar métricas reales (≥8/10).
-  - **Lun 28-12 · doc + commit + preparar SHIP**: Automatizar el pre-relleno (viernes 21:00, schtasks o /schedule) + commit [S4] + node DATA/_scripts/verify_vibecoding.js 4 + journal.
-- **SHIP**: SHIP S4: domingo 3-ene · revisión S05 (S05_2027-01-02.md, la del sábado anterior al SHIP) con ≥8/10 métricas reales y métrica 7 verificada por script (verify 4 → 4/4).
+  - **Mar 29-12 · 5' objetivo → spec del día**: Correr node DATA/_scripts/gen_revision_semanal.js y listar cada métrica 'sin dato'; correr node DATA/_scripts/verify_vibecoding.js 1, 2 y 3 y leer _vibecoding_ship.json. Objetivo del día: lista de las 3 conexiones más baratas.
+  - **Mié 30-12 · construir con Claude Code**: gen_revision_semanal.js: métrica 7 = último verify del proyecto de la semana (criterios_ok/total + shipped) en lugar de '5/5 días = shipped'; métrica 1 desde usmle_daily_scores / jmd-usmle-scores (usmleScores.ts).
+  - **Jue 31-12 · construir con Claude Code**: Métricas 6 y 9 desde plan_checks (S3) con fallback al export de localStorage; métrica 3 desde la telemetría v2 (primeraReview incluido).
+  - **Lun 04-01 · verificar en vivo (test/URL/dato)**: Generar la revisión en seco (--dry-run dice el fichero: S05_2027-01-09.md, la revisión del sáb 9-ene, víspera del SHIP S4), leerla completa y corregir la plantilla (DATA/REVISION_SEMANAL.md) donde no ayude a decidir; contar métricas reales (≥8/10).
+  - **Mar 05-01 · doc + commit + preparar SHIP**: Automatizar el pre-relleno (viernes 21:00, schtasks o /schedule) + commit [S4] + node DATA/_scripts/verify_vibecoding.js 4 + journal.
+- **SHIP**: SHIP S4: domingo 10-ene · revisión S05 (S05_2027-01-09.md, la del sábado anterior al SHIP) con ≥8/10 métricas reales y métrica 7 verificada por script (verify 4 → 4/4).
 
 ## S5 · Puente VITALS → revisión (sueño y agua cruzados con % eval)
 
-- **Semana**: mar 29-dic → mar 05-ene · **SHIP**: domingo dom 10-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S5] …` en `D:/joseph-md-app`
+- **Semana**: mié 06-ene → mar 12-ene · **SHIP**: domingo dom 17-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S5] …` en `D:/joseph-md-app`
 - **A quién sirve**: USMLE + salud — VITALS ya registra mv_wellness_logs (tipo agua|sueno, misma Supabase) y usmleScores.ts ya guarda eval %; la doctrina 'si fallas <70% 3 días → bajar carga + dormir' y el disparador ÁMBAR 'sueño <6 h' del PROTOCOLO_MODO_MINIMO no tienen datos con los que dispararse.
 - **Objetivo**: Tabla 'sueño × % eval' (7 noches) y contador de noches <7 h / <6 h en la revisión semanal + 'Sueño anoche: X h' en el Home + sugerencia automática de modo ÁMBAR si sueño <6 h (Joseph decide).
 - **Entregable verificable**: gen_revision_semanal.js con la tabla sueño×eval real + CockpitStatusBar con sueño de anoche + TodayMission sugiriendo ÁMBAR + commit [S5].
 - **Dónde**: VITALS/web (quick-log.tsx ya existe) · DATA/_scripts/gen_revision_semanal.js · src/components/home/CockpitStatusBar.tsx · src/components/home/TodayMission.tsx · src/lib/usmleScores.ts (solo lectura)
 - **Criterio de aceptación (definition of done)** — `node DATA/_scripts/verify_vibecoding.js 5`:
-  - [ ] La revisión S06 muestra la tabla sueño×eval con 7 noches reales (texto 'sueño' y horas por fecha): S06_2027-01-09.md, sáb 9-ene, víspera del SHIP S5 del dom 10-ene _(verify: fichero)_
+  - [ ] La revisión S06 muestra la tabla sueño×eval con 7 noches reales (texto 'sueño' y horas por fecha): S06_2027-01-16.md, sáb 16-ene, víspera del SHIP S5 del dom 17-ene _(verify: fichero)_
   - [ ] El Home muestra 'Sueño anoche: X h' (lectura de mv_wellness_logs con la policy del usuario médico o del JSON de la revisión) _(verify: manual — abrir el Home tras un quick-log de sueño y ver el instrumento)_
   - [ ] Con sueño <6 h el selector de modo de TodayMission propone ÁMBAR (chip 'sugerido: ÁMBAR'), sin forzarlo _(verify: manual — registrar 5 h en VITALS y ver el chip 'sugerido: ÁMBAR' en MISIÓN DE HOY)_
   - [ ] Commit [S5] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Supabase — Row Level Security (auth.uid() · Helper functions)](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Supabase — Build a User Management App with Expo React Native (Get API details · Account page)](https://supabase.com/docs/guides/getting-started/tutorials/with-expo-react-native)
 - **Pasos diarios (45' cada uno)**:
-  - **Mar 29-12 · 5' objetivo → spec del día**: Consultar mv_wellness_logs (tipo sueno/agua) con la anon key: si RLS bloquea, definir la policy de lectura para el usuario médico o usar el JSON de la revisión como puente. Objetivo del día: 7 noches leídas por script.
-  - **Mié 30-12 · construir con Claude Code**: gen_revision_semanal.js: tabla sueño×eval por fecha (join con usmle_daily_scores de usmleScores.ts) + contador de noches <7 h y <6 h.
-  - **Jue 31-12 · construir con Claude Code**: CockpitStatusBar: 'Sueño anoche: X h' (último log o JSON) con try/catch y '—' si no hay dato.
-  - **Lun 04-01 · verificar en vivo (test/URL/dato)**: TodayMission: si el sueño de anoche <6 h → chip 'sugerido: ÁMBAR' junto al selector de modo (PROTOCOLO_MODO_MINIMO); Joseph decide.
-  - **Mar 05-01 · doc + commit + preparar SHIP**: Fuente de datos documentada en PROTOCOLO_MODO_MINIMO.md (sección Fuentes) + commit [S5] + verify 5 + journal.
-- **SHIP**: SHIP S5: domingo 10-ene · revisión S06 (S06_2027-01-09.md, la del sábado anterior al SHIP) con 7 noches reales + sueño en el Home + sugerencia ÁMBAR funcionando (verify 5 → 4/4).
+  - **Mié 06-01 · 5' objetivo → spec del día**: Consultar mv_wellness_logs (tipo sueno/agua) con la anon key: si RLS bloquea, definir la policy de lectura para el usuario médico o usar el JSON de la revisión como puente. Objetivo del día: 7 noches leídas por script.
+  - **Jue 07-01 · construir con Claude Code**: gen_revision_semanal.js: tabla sueño×eval por fecha (join con usmle_daily_scores de usmleScores.ts) + contador de noches <7 h y <6 h.
+  - **Vie 08-01 · construir con Claude Code**: CockpitStatusBar: 'Sueño anoche: X h' (último log o JSON) con try/catch y '—' si no hay dato.
+  - **Lun 11-01 · verificar en vivo (test/URL/dato)**: TodayMission: si el sueño de anoche <6 h → chip 'sugerido: ÁMBAR' junto al selector de modo (PROTOCOLO_MODO_MINIMO); Joseph decide.
+  - **Mar 12-01 · doc + commit + preparar SHIP**: Fuente de datos documentada en PROTOCOLO_MODO_MINIMO.md (sección Fuentes) + commit [S5] + verify 5 + journal.
+- **SHIP**: SHIP S5: domingo 17-ene · revisión S06 (S06_2027-01-16.md, la del sábado anterior al SHIP) con 7 noches reales + sueño en el Home + sugerencia ÁMBAR funcionando (verify 5 → 4/4).
 
 ## S6 · RLS en datos_tesis y kappa_piloto + auditoría de tablas sin RLS
 
-- **Semana**: mié 06-ene → mar 12-ene · **SHIP**: domingo dom 17-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S6] …` en `D:/joseph-md-app`
+- **Semana**: mié 13-ene → mar 19-ene · **SHIP**: domingo dom 24-ene (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S6] …` en `D:/joseph-md-app`
 - **A quién sirve**: Research + seguridad — datos de menores (14-18 años) en tablas con RLS OFF y la anon key en un repo con remoto GitHub PÚBLICO (verificado 5-sep: datos_tesis 55 filas RLS false, kappa_piloto RLS false). Es 1 sentencia SQL + prueba del pipeline: si Joseph lo aprueba antes de S6, se aplica en D1-D2 y esta semana queda para el test anon + la auditoría de TODAS las tablas sin RLS.
 - **Objetivo**: Que la anon key NO pueda leer datos_tesis ni kappa_piloto (el pipeline usa service_role desde .env local) y que no quede ninguna tabla con datos sensibles sin RLS.
 - **Entregable verificable**: Migración aplicada con Joseph + DATA/_scripts/test_rls_anon.js verde + DATA/_scripts/_migrations/_auditoria_rls.md (inventario de tablas sin RLS, decisión por tabla) + commit [S6] en joseph-md-app (D:/agente_estudio no es repo git).
@@ -160,16 +160,16 @@
   - [ ] Commit [S6] en joseph-md-app (SECURITY_AUDIT.md de agente_estudio actualizado con fecha y hash de la migración) _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Supabase — Row Level Security (Enable RLS and set the grants · Policy tests · Bypassing RLS)](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Supabase — Data REST API](https://supabase.com/docs/guides/api)
 - **Pasos diarios (45' cada uno)**:
-  - **Mié 06-01 · 5' objetivo → spec del día**: Inventario: quién lee/escribe datos_tesis y kappa_piloto (grep en agente_estudio + SECURITY_AUDIT_PHASE_A_C.sql) y listado de TODAS las tablas con relrowsecurity=false (execute_sql sobre pg_class); decidir política por tabla. Objetivo del día: _auditoria_rls.md borrador.
-  - **Jue 07-01 · construir con Claude Code**: Escribir la migración: alter table … enable row level security + policies (solo service_role + rol médico); probar en rama de Supabase (create_branch) o en seco. Si Joseph ya la aprobó en D1-D2, saltar a la prueba.
-  - **Vie 08-01 · construir con Claude Code**: Mover el acceso del pipeline a SUPABASE_SERVICE_ROLE_KEY en .env (gitignored); comprobar que el pipeline sigue insertando.
-  - **Lun 11-01 · verificar en vivo (test/URL/dato)**: DATA/_scripts/test_rls_anon.js: con la anon key de src/lib/supabase.ts, SELECT sobre datos_tesis y kappa_piloto → espera 0 filas/401 e imprime "OK"; correr get_advisors (security) y pegar la salida en _auditoria_rls.md.
-  - **Mar 12-01 · doc + commit + preparar SHIP**: Aplicar con Joseph (apply_migration, backup previo) + SECURITY_AUDIT.md + commit [S6] + node DATA/_scripts/verify_vibecoding.js 6 + journal.
+  - **Mié 13-01 · 5' objetivo → spec del día**: Inventario: quién lee/escribe datos_tesis y kappa_piloto (grep en agente_estudio + SECURITY_AUDIT_PHASE_A_C.sql) y listado de TODAS las tablas con relrowsecurity=false (execute_sql sobre pg_class); decidir política por tabla. Objetivo del día: _auditoria_rls.md borrador.
+  - **Jue 14-01 · construir con Claude Code**: Escribir la migración: alter table … enable row level security + policies (solo service_role + rol médico); probar en rama de Supabase (create_branch) o en seco. Si Joseph ya la aprobó en D1-D2, saltar a la prueba.
+  - **Vie 15-01 · construir con Claude Code**: Mover el acceso del pipeline a SUPABASE_SERVICE_ROLE_KEY en .env (gitignored); comprobar que el pipeline sigue insertando.
+  - **Lun 18-01 · verificar en vivo (test/URL/dato)**: DATA/_scripts/test_rls_anon.js: con la anon key de src/lib/supabase.ts, SELECT sobre datos_tesis y kappa_piloto → espera 0 filas/401 e imprime "OK"; correr get_advisors (security) y pegar la salida en _auditoria_rls.md.
+  - **Mar 19-01 · doc + commit + preparar SHIP**: Aplicar con Joseph (apply_migration, backup previo) + SECURITY_AUDIT.md + commit [S6] + node DATA/_scripts/verify_vibecoding.js 6 + journal.
 - **SHIP**: SHIP S6: RLS activo en producción + test anon verde + auditoría con 0 pendientes sensibles (verify 6 → 4/4).
 
 ## S7 · Motor de selección y registro de preguntas REALES ENCAPS (examen oficial · Theomed · QX, con id y clave) — semana DELOAD · DELOAD
 
-- **Semana**: mié 13-ene → mar 19-ene · **SHIP**: domingo dom 24-ene (PC SYNAPSE, 2 h, flexible) · rotación `preguntas` · commits `[S7] …` en `D:/joseph-md-app`
+- **Semana**: mié 20-ene → mar 26-ene · **SHIP**: domingo dom 31-ene (PC SYNAPSE, 2 h, flexible) · rotación `preguntas` · commits `[S7] …` en `D:/joseph-md-app`
 - **A quién sirve**: ENCAPS — la hora de banqueo 16:15 y las evals sirven SOLO preguntas REALES con fuente (regla de Joseph del 18-nov: «las preguntas tienen que ser preguntas reales»): exámenes oficiales con clave (BANCO_PROPIO/_examenes_reales_2024-2A_2026-1.json, etiquetados por código v3 en _etiquetas_examenes_reales_v3.json; nunca el examen reservado como pre-test) y los banqueos de Theomed y de QX con su id y su clave. Falta un sitio único que diga qué pregunta real toca por subtema, cuál ya salió y con qué resultado: el motor SELECCIONA del stock real (no genera, no reescribe y no usa espejos ni ítems «nuevos») y REGISTRA la ronda. Sin stock real del subtema → lo dice y sirve del subtema más cercano con stock (o recall en blanco contrastado con la fuente). Semana DELOAD del vibecoding (flag `deload`): 2 días de 45' + 3 de ≤15'.
 - **Objetivo**: Una skill /pregunta-encaps que lea el mapa del examen + el perfil de errores, SELECCIONE 5 preguntas REALES ciegas del subtema del día (examen oficial con clave · banqueo de Theomed · banqueo de QX; cada una con su fuente, su id y su clave; sin repetir las ya usadas; nunca generadas, espejo ni reescritas) y REGISTRE la ronda en _registro_resoluciones.json.
 - **Entregable verificable**: .claude/skills/pregunta-encaps/SKILL.md + DATA/ENCAPS/TRACKING_ERRORES/_stock_usado.json (control de repetición: id, fuente y clave de cada pregunta servida) + 1 ronda real de 5Q registrada con confianza/error/ruta + commit [S7].
@@ -181,16 +181,16 @@
   - [ ] Commit [S7] en joseph-md-app · deload respetado (2 días de 45' + 3 de ≤15') _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Anthropic Academy — Introduction to agent skills](https://academy.claude.com/courses/introduction-to-agent-skills) · [Claude Code — Extend Claude with skills (Inject dynamic context · Run skills in a subagent)](https://code.claude.com/docs/en/skills)
 - **Pasos diarios (45' cada uno; deload: jue/lun/mar 15')**:
-  - **Mié 13-01 · 5' objetivo → spec del día**: (45') Escribir SKILL.md: lee PRONOSTICO v3 + rotación del día + PERFIL_CONOCIMIENTO → SELECCIONA 5 preguntas REALES del subtema del día (examen oficial con clave: BANCO_PROPIO/_examenes_reales_2024-2A_2026-1.json etiquetado en _etiquetas_examenes_reales_v3.json; banqueos de Theomed y de QX con su id y su clave; nunca generadas, espejo ni reescritas; nunca el examen reservado como pre-test) en formato pregunta→solución interactiva, sin clave hasta que Joseph responda; sin stock real del subtema → lo dice y sirve del más cercano con stock.
-  - **Jue 14-01 · construir con Claude Code (15')**: (15' deload) Revisar el formato de salida con 1 pregunta REAL (su fuente y su id: examen oficial, Theomed o QX); nada más.
-  - **Vie 15-01 · construir con Claude Code**: (45') Registro: la skill apenda la ronda a _registro_resoluciones.json (esquema README), vuelca RONDAS/<codigo>_<fecha>.json y anota en _stock_usado.json el id, la fuente y la clave de cada pregunta servida.
-  - **Lun 18-01 · verificar en vivo (test/URL/dato) (15')**: (15' deload) Descanso activo: leer 1 ronda anterior y anotar 1 mejora.
-  - **Mar 19-01 · doc + commit + preparar SHIP (15')**: (15') 1 ronda real de 5Q en la hora ENCAPS (16:15) registrada + commit [S7] + node DATA/_scripts/verify_vibecoding.js 7 + journal.
+  - **Mié 20-01 · 5' objetivo → spec del día**: (45') Escribir SKILL.md: lee PRONOSTICO v3 + rotación del día + PERFIL_CONOCIMIENTO → SELECCIONA 5 preguntas REALES del subtema del día (examen oficial con clave: BANCO_PROPIO/_examenes_reales_2024-2A_2026-1.json etiquetado en _etiquetas_examenes_reales_v3.json; banqueos de Theomed y de QX con su id y su clave; nunca generadas, espejo ni reescritas; nunca el examen reservado como pre-test) en formato pregunta→solución interactiva, sin clave hasta que Joseph responda; sin stock real del subtema → lo dice y sirve del más cercano con stock.
+  - **Jue 21-01 · construir con Claude Code (15')**: (15' deload) Revisar el formato de salida con 1 pregunta REAL (su fuente y su id: examen oficial, Theomed o QX); nada más.
+  - **Vie 22-01 · construir con Claude Code**: (45') Registro: la skill apenda la ronda a _registro_resoluciones.json (esquema README), vuelca RONDAS/<codigo>_<fecha>.json y anota en _stock_usado.json el id, la fuente y la clave de cada pregunta servida.
+  - **Lun 25-01 · verificar en vivo (test/URL/dato) (15')**: (15' deload) Descanso activo: leer 1 ronda anterior y anotar 1 mejora.
+  - **Mar 26-01 · doc + commit + preparar SHIP (15')**: (15') 1 ronda real de 5Q en la hora ENCAPS (16:15) registrada + commit [S7] + node DATA/_scripts/verify_vibecoding.js 7 + journal.
 - **SHIP**: SHIP S7 (deload): la skill selecciona del stock real y registra + 1 ronda registrada. Sin ampliar alcance (verify 7 → 4/4).
 
 ## S8 · Pool MIR: clasificación verificada de los cuadernillos 2022-2026 + UI de 10Q
 
-- **Semana**: mié 20-ene → mar 26-ene · **SHIP**: domingo dom 31-ene (PC SYNAPSE, 2 h, flexible) · rotación `preguntas` · commits `[S8] …` en `D:/joseph-md-app`
+- **Semana**: mié 27-ene → mar 02-feb · **SHIP**: domingo dom 07-feb (PC SYNAPSE, 2 h, flexible) · rotación `preguntas` · commits `[S8] …` en `D:/joseph-md-app`
 - **A quién sirve**: MIR — DATA/_scripts/gen_mir_pool.js (12-sep) ya descarga los cuadernos oficiales 2022-2026 + las hojas de respuestas DEFINITIVAS del Ministerio (DATA/MIR/pool/raw/*.pdf + plantillas) y los parsea a DATA/MIR/pool/AAAA.json con clave oficial; NO clasifica por asignatura/tema (paso 2 pendiente) y la eval D-1 de las 15:15 sigue sirviéndose a mano. Sin clasificación verificada se repite el error de las claves inventadas de ENCAPS.
 - **Objetivo**: Paso 2 del pipeline: clasificar el pool (asignatura + tema del temario de mirDailyPlan.ts) con verificación por muestreo contra el PDF, y una UI que sirva 10Q ciegas del tema del día en el hub MIR.
 - **Entregable verificable**: DATA/MIR/pool/_clasificacion.json (id → asignatura/tema, ≥200 preguntas) + DATA/MIR/pool/_verificacion.md (muestra de 30 comprobada a mano, ≥95%) + 10Q del tema del día en MirTodayPlan + commit [S8].
@@ -202,37 +202,37 @@
   - [ ] Commit [S8] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Automate the Boring Stuff (3ª ed.) — cap. 17: PDF and Word Documents](https://automatetheboringstuff.com/3e/chapter17.html) · [Claude Code — Run Claude Code programmatically (claude -p con --json-schema)](https://code.claude.com/docs/en/headless) · [Claude Code — Extend Claude with skills (Pass arguments to skills)](https://code.claude.com/docs/en/skills)
 - **Pasos diarios (45' cada uno)**:
-  - **Mié 20-01 · 5' objetivo → spec del día**: Correr node DATA/_scripts/gen_mir_pool.js --parse (si aún no) y leer _parse_errores.json + _stats.json; comprobar en 10 preguntas que la clave del JSON coincide con la plantilla definitiva del PDF. Objetivo del día: pool parseado y fiable.
-  - **Jue 21-01 · construir con Claude Code**: mir_pool_clasificar.js: clasificar por asignatura/tema (claude -p --json-schema con el temario de mirDailyPlan.ts como lista cerrada) → _clasificacion.json; empezar por 2026 y extender a 2022-2025.
-  - **Vie 22-01 · construir con Claude Code**: Verificación: muestra aleatoria de 30 preguntas comprobada A MANO contra el PDF (enunciado, clave, asignatura) → _verificacion.md con % y las correcciones aplicadas.
-  - **Lun 25-01 · verificar en vivo (test/URL/dato)**: UI: MirTodayPlan sirve 10Q ciegas del tema del día desde el pool (sin clave hasta responder) y registra la ronda en jmd-mir-eval-log; verificar en vivo.
-  - **Mar 26-01 · doc + commit + preparar SHIP**: Commit [S8] + node DATA/_scripts/verify_vibecoding.js 8 + journal.
+  - **Mié 27-01 · 5' objetivo → spec del día**: Correr node DATA/_scripts/gen_mir_pool.js --parse (si aún no) y leer _parse_errores.json + _stats.json; comprobar en 10 preguntas que la clave del JSON coincide con la plantilla definitiva del PDF. Objetivo del día: pool parseado y fiable.
+  - **Jue 28-01 · construir con Claude Code**: mir_pool_clasificar.js: clasificar por asignatura/tema (claude -p --json-schema con el temario de mirDailyPlan.ts como lista cerrada) → _clasificacion.json; empezar por 2026 y extender a 2022-2025.
+  - **Vie 29-01 · construir con Claude Code**: Verificación: muestra aleatoria de 30 preguntas comprobada A MANO contra el PDF (enunciado, clave, asignatura) → _verificacion.md con % y las correcciones aplicadas.
+  - **Lun 01-02 · verificar en vivo (test/URL/dato)**: UI: MirTodayPlan sirve 10Q ciegas del tema del día desde el pool (sin clave hasta responder) y registra la ronda en jmd-mir-eval-log; verificar en vivo.
+  - **Mar 02-02 · doc + commit + preparar SHIP**: Commit [S8] + node DATA/_scripts/verify_vibecoding.js 8 + journal.
 - **SHIP**: SHIP S8: pool ≥200 preguntas con clave oficial + muestra verificada ≥95% + 10Q del día en el hub (verify 8 → 4/4).
 
 ## S9 · Migrador de overlays de hitos del Calendar (USMLE + Research) tras cada corrimiento
 
-- **Semana**: mié 27-ene → mar 02-feb · **SHIP**: domingo dom 07-feb (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S9] …` en `D:/joseph-md-app`
+- **Semana**: mié 03-feb → mar 09-feb · **SHIP**: domingo dom 14-feb (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S9] …` en `D:/joseph-md-app`
 - **A quién sirve**: USMLE + Research — los 12 hitos del Step 1 (UWSA1-2 · NBME 25-33 · Free 120) son overlays del Calendar que cada corrimiento desalinea del .ts y hoy se recrean a mano (recurrenceData del MCP está roto para UPDATE → delete + create). Para Research YA existe el patrón (12-sep): DATA/_scripts/gen_research_calendar.js + DATA/RESEARCH/_calendar_overlays.json (ids + hash, acción crear/recrear/nada). Falta el equivalente USMLE y un diff único.
 - **Objetivo**: gen_hitos_overlays.js con el mismo contrato que gen_research_calendar.js: lee usmleStep1Daily.ts, calcula las fechas de los 12 hitos, emite el JSON de acciones (crear/recrear/nada por hash) con la descripción del protocolo test-day, y un diff en seco contra el Calendar vivo.
 - **Entregable verificable**: DATA/_scripts/gen_hitos_overlays.js <START> → DATA/USMLE/_hitos_overlays.json + diff en seco (list_events) sin falsos positivos + commit [S9].
 - **Dónde**: src/lib/usmleStep1Daily.ts (solo lectura) · DATA/_scripts/gen_research_calendar.js + DATA/RESEARCH/_calendar_overlays.json (patrón ya hecho, 12-sep) · DATA/USMLE/CALENDARIO_5_MESES.md · DATA/_scripts/gen_hitos_overlays.js (nuevo) · MCP Google Calendar
 - **Criterio de aceptación (definition of done)** — `node DATA/_scripts/verify_vibecoding.js 9`:
-  - [ ] node DATA/_scripts/gen_hitos_overlays.js 2026-11-30 imprime '12 hitos' y escribe DATA/USMLE/_hitos_overlays.json con fecha = la del .ts para cada uno _(verify: test)_
+  - [ ] node DATA/_scripts/gen_hitos_overlays.js 2026-12-07 imprime '12 hitos' y escribe DATA/USMLE/_hitos_overlays.json con fecha = la del .ts para cada uno _(verify: test)_
   - [ ] La descripción de cada overlay incluye el protocolo test-day (breaks, Ziploc Break 1/2/3, almuerzo dentro del sim, sin carbohidratos simples) tomado de PALMERTON_POR_MATERIA §F (texto 'Ziploc' presente) _(verify: fichero)_
   - [ ] Un diff en seco contra el Calendar (search_events 'NBME'|'UWSA') lista solo los overlays que cambian; nada se ejecuta sin confirmación explícita de Joseph _(verify: manual — correr el diff con el MCP del Calendar y comprobar que solo lista cambios reales)_
   - [ ] Commit [S9] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Claude Code — Connect Claude Code to tools via MCP (Installing MCP servers · Practical examples)](https://code.claude.com/docs/en/mcp) · [Claude Code — Connect to MCP servers (quickstart)](https://code.claude.com/docs/en/mcp-quickstart)
 - **Pasos diarios (45' cada uno)**:
-  - **Mié 27-01 · 5' objetivo → spec del día**: Leer gen_research_calendar.js (--print/--check/--set, hash por (fecha, título, descripción)) y listar los hitos y su D# desde usmleStep1Daily.ts (DIAS con 🎯); tabla esperada para START=2026-11-30 comparada con CALENDARIO_5_MESES.md. Objetivo del día: tabla de hitos + contrato del script.
-  - **Jue 28-01 · construir con Claude Code**: gen_hitos_overlays.js: mismo esquema que el de Research (DATA/USMLE/_hitos_overlays.json con ids + hash + accion); lee el .ts, calcula fechas, sin llamadas al Calendar.
-  - **Vie 29-01 · construir con Claude Code**: Descripción del overlay = protocolo test-day generado desde PALMERTON_POR_MATERIA §F (texto fijo + hora de cada break).
-  - **Lun 01-02 · verificar en vivo (test/URL/dato)**: Diff en seco: con el MCP (list_events/search_events 'NBME'|'UWSA') comparar fechas y listar solo cambios; corregir falsos positivos.
-  - **Mar 02-02 · doc + commit + preparar SHIP**: Doc + commit [S9] + node DATA/_scripts/verify_vibecoding.js 9 + journal. Ejecutar delete/create solo tras confirmación de Joseph (y solo si hubo corrimiento).
+  - **Mié 03-02 · 5' objetivo → spec del día**: Leer gen_research_calendar.js (--print/--check/--set, hash por (fecha, título, descripción)) y listar los hitos y su D# desde usmleStep1Daily.ts (DIAS con 🎯); tabla esperada para START=2026-12-07 comparada con CALENDARIO_5_MESES.md. Objetivo del día: tabla de hitos + contrato del script.
+  - **Jue 04-02 · construir con Claude Code**: gen_hitos_overlays.js: mismo esquema que el de Research (DATA/USMLE/_hitos_overlays.json con ids + hash + accion); lee el .ts, calcula fechas, sin llamadas al Calendar.
+  - **Vie 05-02 · construir con Claude Code**: Descripción del overlay = protocolo test-day generado desde PALMERTON_POR_MATERIA §F (texto fijo + hora de cada break).
+  - **Lun 08-02 · verificar en vivo (test/URL/dato)**: Diff en seco: con el MCP (list_events/search_events 'NBME'|'UWSA') comparar fechas y listar solo cambios; corregir falsos positivos.
+  - **Mar 09-02 · doc + commit + preparar SHIP**: Doc + commit [S9] + node DATA/_scripts/verify_vibecoding.js 9 + journal. Ejecutar delete/create solo tras confirmación de Joseph (y solo si hubo corrimiento).
 - **SHIP**: SHIP S9: JSON de overlays + diff en seco limpio; ejecución real solo con OK de Joseph (verify 9 → 4/4).
 
 ## S10 · Bot WhatsApp → OCR → ficha LIVIANO (n8n Webhook + visión)
 
-- **Semana**: mié 03-feb → mar 09-feb · **SHIP**: domingo dom 14-feb (PC SYNAPSE, 2 h, flexible) · rotación `bots` · commits `[S10] …` en `D:/joseph-md-app`
+- **Semana**: mié 10-feb → mar 16-feb · **SHIP**: domingo dom 21-feb (PC SYNAPSE, 2 h, flexible) · rotación `bots` · commits `[S10] …` en `D:/joseph-md-app`
 - **A quién sirve**: LIVIANO / Pulso — el paciente manda foto (análisis, balanza, receta) por WhatsApp y hoy se transcribe a mano al CRM.
 - **Objetivo**: Webhook de n8n que recibe la imagen de WhatsApp, la pasa por OCR/visión (Claude o Gemini), valida un JSON de ficha y lo guarda en Supabase con respuesta automática al paciente.
 - **Entregable verificable**: Workflow n8n exportado (DATA/BUSINESS/n8n_liviano_ocr.json) + tabla liviano_fichas en Supabase (RLS) con ≥3 fichas reales + 3 pruebas en < 60 s con ≥5 campos correctos + commit [S10].
@@ -244,16 +244,16 @@
   - [ ] Commit [S10] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [n8n — Build your first workflow (trigger · If · test)](https://docs.n8n.io/build-your-first-workflow/) · [n8n — Webhook node (Webhook URLs · HTTP Method · Respond)](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/) · [n8n — AI Agent node](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/) · [Supabase — Edge Functions quickstart (alternativa serverless)](https://supabase.com/docs/guides/functions/quickstart)
 - **Pasos diarios (45' cada uno)**:
-  - **Mié 03-02 · 5' objetivo → spec del día**: Diseño: WhatsApp Cloud API → Webhook n8n → descarga de media → visión (prompt de extracción a JSON) → validación → Supabase → respuesta. Credenciales de WhatsApp: A VERIFICAR con Joseph (cuenta Meta Business). Objetivo del día: diagrama + esquema de la ficha.
-  - **Jue 04-02 · construir con Claude Code**: n8n: Webhook node (POST, path propio) + verificación de firma + descarga de la imagen; probar con curl y una imagen local.
-  - **Vie 05-02 · construir con Claude Code**: OCR/visión: prompt de extracción con esquema JSON fijo (campos de la ficha) + 2 ejemplos; validar con un nodo Code (campos obligatorios, unidades).
-  - **Lun 08-02 · verificar en vivo (test/URL/dato)**: Guardar en Supabase (tabla liviano_fichas, RLS; migración aplicada con Joseph) + respuesta automática; 3 pruebas con imágenes reales y medir latencia.
-  - **Mar 09-02 · doc + commit + preparar SHIP**: Exportar el workflow a DATA/BUSINESS/n8n_liviano_ocr.json + doc + commit [S10] + node DATA/_scripts/verify_vibecoding.js 10 + journal.
+  - **Mié 10-02 · 5' objetivo → spec del día**: Diseño: WhatsApp Cloud API → Webhook n8n → descarga de media → visión (prompt de extracción a JSON) → validación → Supabase → respuesta. Credenciales de WhatsApp: A VERIFICAR con Joseph (cuenta Meta Business). Objetivo del día: diagrama + esquema de la ficha.
+  - **Jue 11-02 · construir con Claude Code**: n8n: Webhook node (POST, path propio) + verificación de firma + descarga de la imagen; probar con curl y una imagen local.
+  - **Vie 12-02 · construir con Claude Code**: OCR/visión: prompt de extracción con esquema JSON fijo (campos de la ficha) + 2 ejemplos; validar con un nodo Code (campos obligatorios, unidades).
+  - **Lun 15-02 · verificar en vivo (test/URL/dato)**: Guardar en Supabase (tabla liviano_fichas, RLS; migración aplicada con Joseph) + respuesta automática; 3 pruebas con imágenes reales y medir latencia.
+  - **Mar 16-02 · doc + commit + preparar SHIP**: Exportar el workflow a DATA/BUSINESS/n8n_liviano_ocr.json + doc + commit [S10] + node DATA/_scripts/verify_vibecoding.js 10 + journal.
 - **SHIP**: SHIP S10: 3/3 pruebas reales en < 60 s con ≥5 campos correctos (verify 10 → 4/4).
 
 ## S11 · Pipeline de contenido de marcas (brief → 3 guiones + títulos + thumbnail) con la API de Claude
 
-- **Semana**: mié 10-feb → mar 16-feb · **SHIP**: domingo dom 21-feb (PC SYNAPSE, 2 h, flexible) · rotación `contenido` · commits `[S11] …` en `D:/joseph-md-app`
+- **Semana**: mié 17-feb → mar 23-feb · **SHIP**: domingo dom 28-feb (PC SYNAPSE, 2 h, flexible) · rotación `contenido` · commits `[S11] …` en `D:/joseph-md-app`
 - **A quién sirve**: Marcas (LIVIANO primero; CURVA/DENSA arrancan tras el Step 1, lun 20-dic-2027 (provisional)) — hoy el contenido se improvisa; la academia LIVIANO (curriculum.json + gen_liviano_plan.js) produce conocimiento que no se convierte en piezas.
 - **Objetivo**: Un script que, dado marca + tema, produzca 3 guiones de 45 s (hook-cuerpo-CTA), 5 títulos, marcadores de corte y un prompt de thumbnail; 1 pieza publicada.
 - **Entregable verificable**: DATA/_scripts/gen_contenido.js <marca> <tema> → DATA/BUSINESS/CONTENIDO/<marca>/<fecha>/ + 1 pieza publicada con alcance a 48 h anotado + commit [S11].
@@ -265,16 +265,16 @@
   - [ ] Commit [S11] en joseph-md-app _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Anthropic Academy — Building with the Claude API (Prompt engineering techniques · Structured data · Prompt evaluation)](https://academy.claude.com/courses/building-with-the-claude-api) · [Claude Code — Run Claude Code programmatically (claude -p con --json-schema)](https://code.claude.com/docs/en/headless)
 - **Pasos diarios (45' cada uno)**:
-  - **Mié 10-02 · 5' objetivo → spec del día**: Brief por marca (LIVIANO): 3 pilares + tono + 3 temas de la academia; escribir gen_contenido.js que arma el prompt y llama a la API (o claude -p --json-schema) con salida JSON y modo --dry-run. Objetivo del día: dry-run imprimiendo la estructura.
-  - **Jue 11-02 · construir con Claude Code**: Guiones: 3 guiones de 45 s (hook-cuerpo-CTA) + 5 títulos; guardar en DATA/BUSINESS/CONTENIDO/liviano/<fecha>/guiones.md.
-  - **Vie 12-02 · construir con Claude Code**: Thumbnail: prompt de imagen + 1 imagen generada con la herramienta disponible; marcadores de corte para clips.
-  - **Lun 15-02 · verificar en vivo (test/URL/dato)**: Revisión humana (claims clínicos con fuente de la academia) + publicar 1 pieza.
-  - **Mar 16-02 · doc + commit + preparar SHIP**: Anotar alcance a 48 h + commit [S11] + node DATA/_scripts/verify_vibecoding.js 11 + journal.
+  - **Mié 17-02 · 5' objetivo → spec del día**: Brief por marca (LIVIANO): 3 pilares + tono + 3 temas de la academia; escribir gen_contenido.js que arma el prompt y llama a la API (o claude -p --json-schema) con salida JSON y modo --dry-run. Objetivo del día: dry-run imprimiendo la estructura.
+  - **Jue 18-02 · construir con Claude Code**: Guiones: 3 guiones de 45 s (hook-cuerpo-CTA) + 5 títulos; guardar en DATA/BUSINESS/CONTENIDO/liviano/<fecha>/guiones.md.
+  - **Vie 19-02 · construir con Claude Code**: Thumbnail: prompt de imagen + 1 imagen generada con la herramienta disponible; marcadores de corte para clips.
+  - **Lun 22-02 · verificar en vivo (test/URL/dato)**: Revisión humana (claims clínicos con fuente de la academia) + publicar 1 pieza.
+  - **Mar 23-02 · doc + commit + preparar SHIP**: Anotar alcance a 48 h + commit [S11] + node DATA/_scripts/verify_vibecoding.js 11 + journal.
 - **SHIP**: SHIP S11: 1 pieza publicada con guion generado + carpeta de la pieza completa (verify 11 → 4/4).
 
 ## S12 · Capstone: README del sistema YoCPMD + demo 5' + retro de 12 semanas
 
-- **Semana**: mié 17-feb → mar 23-feb · **SHIP**: domingo dom 28-feb (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S12] …` en `D:/joseph-md-app`
+- **Semana**: mié 24-feb → mar 02-mar · **SHIP**: domingo dom 07-mar (PC SYNAPSE, 2 h, flexible) · rotación `yocpmd` · commits `[S12] …` en `D:/joseph-md-app`
 - **A quién sirve**: Joseph futuro y cualquier agente nuevo — hoy el conocimiento del sistema vive en la memoria de Claude y en 60+ scripts sin mapa; y la retro de S1-S11 debe salir de _vibecoding_ship.json (verify), no de la memoria.
 - **Objetivo**: Un README que permita a un agente/persona nueva operar el sistema (scripts, hooks, skills, pipeline de corrimiento, revisión semanal, verify) + demo grabada + retro honesta de los 12 entregables + decisión CCA-F.
 - **Entregable verificable**: DATA/README_SISTEMA.md + demo de 5' + retro (tabla en VIBECODING_12_PROYECTOS.md rellenada desde _vibecoding_ship.json) + decisión CCA-F escrita + commit [S12] + tag vibecoding-s12.
@@ -286,111 +286,111 @@
   - [ ] Commit [S12] en joseph-md-app (+ tag vibecoding-s12) _(verify: git)_
 - **Docs (verificadas 5-sep-2026)**: [Anthropic Academy — Claude Code in Action (Verify and Share · Plugins)](https://academy.claude.com/courses/claude-code-in-action) · [Claude Code — Create plugins (empaquetar skills/hooks propios)](https://code.claude.com/docs/en/plugins) · [Anthropic Academy — catálogo (22 cursos, prep CCA-F)](https://academy.claude.com)
 - **Pasos diarios (45' cada uno)**:
-  - **Mié 17-02 · 5' objetivo → spec del día**: README_SISTEMA.md: inventario de DATA/_scripts (generadores, remap, telemetría, revisión, verify), hooks y skills; orden del pipeline de corrimiento. Objetivo del día: índice completo, sin prosa.
-  - **Jue 18-02 · construir con Claude Code**: Demo 5': grabar (OBS/Loom) Home → Estudio → revisión semanal; subir y enlazar desde el README.
-  - **Vie 19-02 · construir con Claude Code**: Retro: correr node DATA/_scripts/verify_vibecoding.js para S1-S11 y rellenar la tabla de VIBECODING_12_PROYECTOS.md con estado + 1 lección cada uno; qué se automatiza en el taper.
-  - **Lun 22-02 · verificar en vivo (test/URL/dato)**: Decisión CCA-F: revisar los 5 dominios (Agentic Architecture 27% · Claude Code 20% · Tool Design & MCP 18% · Prompt Engineering 20% · Context Management 15%, según CALIDAD/Synapse.md) contra lo hecho; fijar fecha post-Step 1 (después del lun 20-dic-2027, provisional) o no.
-  - **Mar 23-02 · doc + commit + preparar SHIP**: Commit final [S12] + tag vibecoding-s12 + node DATA/_scripts/verify_vibecoding.js 12 + journal (cierre).
+  - **Mié 24-02 · 5' objetivo → spec del día**: README_SISTEMA.md: inventario de DATA/_scripts (generadores, remap, telemetría, revisión, verify), hooks y skills; orden del pipeline de corrimiento. Objetivo del día: índice completo, sin prosa.
+  - **Jue 25-02 · construir con Claude Code**: Demo 5': grabar (OBS/Loom) Home → Estudio → revisión semanal; subir y enlazar desde el README.
+  - **Vie 26-02 · construir con Claude Code**: Retro: correr node DATA/_scripts/verify_vibecoding.js para S1-S11 y rellenar la tabla de VIBECODING_12_PROYECTOS.md con estado + 1 lección cada uno; qué se automatiza en el taper.
+  - **Lun 01-03 · verificar en vivo (test/URL/dato)**: Decisión CCA-F: revisar los 5 dominios (Agentic Architecture 27% · Claude Code 20% · Tool Design & MCP 18% · Prompt Engineering 20% · Context Management 15%, según CALIDAD/Synapse.md) contra lo hecho; fijar fecha post-Step 1 (después del lun 20-dic-2027, provisional) o no.
+  - **Mar 02-03 · doc + commit + preparar SHIP**: Commit final [S12] + tag vibecoding-s12 + node DATA/_scripts/verify_vibecoding.js 12 + journal (cierre).
 - **SHIP**: SHIP S12: README + demo + retro desde verify + decisión CCA-F publicados (verify 12 → 4/4).
 
 ## Semanas 13-20 · TAPER por el ENCAPS (mantenimiento → deload total → cierre) · v6.00
 
-> v7.00 (28-nov-2026 · D1 = lun 30-nov, +8 hábiles sobre la v6.10c; nada se recorta): S13 mié 24-feb → mar 2-mar · S14 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S15 mié 10 → mié 17-mar (4: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S16 jue 18 → lun 22-mar (3) · S17 mar 23 → mié 31-mar (5: salta jue 25 / vie 26, Semana Santa) · S18 jue 1 → mié 7-abr · S19 jue 8 → mié 14-abr · S20 jue 15 → lun 19-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 23-abr); S20 cierra el lun 19-abr, pero su domingo (dom 25-abr) cae después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
+> v7.01 (5-dic-2026 · D1 = lun 7-dic, +5 hábiles sobre la v7.00; nada se recorta): S13 mié 3 → mar 9-mar (su domingo, 14-mar, es el ENCAPS —PROTEGIDO— → sin PC) · S14 mié 10 → jue 18-mar (5: salta vie 12 —D-1 hábil— y lun 15-mar —libre post-ENCAPS—) · S15 vie 19 → mié 24-mar (4: salta jue 25 / vie 26, Semana Santa) · S16 lun 29 → mié 31-mar (3) · S17 jue 1 → mié 7-abr · S18 jue 8 → mié 14-abr · S19 jue 15 → mié 21-abr · S20 jue 22 → lun 26-abr (3; último día del vibecoding). S13-S16 = mantenimiento ≤15′/día con PC opcional de 30′ el domingo siguiente · S17-S20 = deload total (journal 5′ + audio), PC opcional y sin bloque mientras dure el SYNAPSE (hasta el vie 30-abr); S20 cierra el lun 26-abr, pero su domingo (dom 2-may) cae después → sin PC. Desde el mar 16-mar el taper ya va en F3 (reinicio del Step 1): plantillasV6 pinta el 04:15 mientras dure.
 
 ### S13 · Mantenimiento 1: sensores verdes tras el último proyecto (S12) · MANTENIMIENTO (15'/día)
 
-- **Semana**: mié 24-feb → mar 02-mar (5 días hábiles) · contexto (intensiva ENCAPS): S13 · mié 24-feb → mar 2-mar (intensiva ENCAPS: vie 26-feb = cierre del contenido + SIM de las 11:00 · lun 1-mar, SIM de las 11:00 de la quincena final; 5 hábiles)
+- **Semana**: mié 03-mar → mar 09-mar (5 días hábiles) · contexto (intensiva ENCAPS): S13 · mié 3 → mar 9-mar (quincena final de la intensiva ENCAPS: SIM de las 11:00 mié 3 y vie 5-mar · lun 8 y mar 9-mar, cola; 5 hábiles; su domingo, 14-mar, es el examen ENCAPS, PROTEGIDO → sin PC)
 - **Objetivo**: Que telemetría Anki, verify, revisión semanal y plan_checks sigan verdes sin construir nada nuevo; el resto del bloque 04:15 = journal + lectura de docs.
 - **Sensores**: `node DATA/_scripts/verify_vibecoding.js --sensores` · `node DATA/_scripts/anki_telemetria.js` · `node DATA/_scripts/gen_revision_semanal.js`
 - **Días**:
-  - **Mié 24-02 · sensores verdes (≤15')**: Sensores (≤15'): node DATA/_scripts/verify_vibecoding.js --sensores → todo verde o anotar el rojo; nada más de teclado. Resto: journal 5' + lectura de docs.
-  - **Jue 25-02 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') al sensor que dio rojo en el paso 1 (o ninguna si todo verde); commit [S13].
-  - **Vie 26-02 · journal + lectura de docs**: Journal 5' + lectura de docs (15'): 1 página de Claude Code docs pendiente del F1/F2 de las 12:30; sin construir.
-  - **Lun 01-03 · retro semanal**: Retro semanal (≤15'): qué se rompió, qué sensor mintió, 1 línea por frente en el journal.
-  - **Mar 02-03 · doc + commit + preparar SHIP**: Commit [S13] de lo que haya + journal + node DATA/_scripts/verify_vibecoding.js --sensores (deja constancia en _vibecoding_ship.json).
-- **Sábado/domingo**: Domingo 7-mar PC (opcional, 30'): verify --sensores + retro de la semana; no se abre ningún proyecto nuevo.
+  - **Mié 03-03 · sensores verdes (≤15')**: Sensores (≤15'): node DATA/_scripts/verify_vibecoding.js --sensores → todo verde o anotar el rojo; nada más de teclado. Resto: journal 5' + lectura de docs.
+  - **Jue 04-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') al sensor que dio rojo en el paso 1 (o ninguna si todo verde); commit [S13].
+  - **Vie 05-03 · journal + lectura de docs**: Journal 5' + lectura de docs (15'): 1 página de Claude Code docs pendiente del F1/F2 de las 12:30; sin construir.
+  - **Lun 08-03 · retro semanal**: Retro semanal (≤15'): qué se rompió, qué sensor mintió, 1 línea por frente en el journal.
+  - **Mar 09-03 · doc + commit + preparar SHIP**: Commit [S13] de lo que haya + journal + node DATA/_scripts/verify_vibecoding.js --sensores (deja constancia en _vibecoding_ship.json).
+- **Sábado/domingo**: Sin PC: S13 cierra el mar 9-mar y su domingo, 14-mar, es el examen ENCAPS (PROTEGIDO) → PC = no; su retro va en el PC opcional de S14 (dom 21-mar).
 
 ### S14 · Mantenimiento 2: revisión semanal automática y export · MANTENIMIENTO (15'/día)
 
-- **Semana**: mié 03-mar → mar 09-mar (5 días hábiles) · contexto (intensiva ENCAPS): S14 · mié 3 → mar 9-mar (quincena final de la intensiva ENCAPS: SIM de las 11:00 mié 3 y vie 5-mar · lun 8 y mar 9-mar, cola; 5 hábiles; su domingo, 14-mar, es el examen ENCAPS, PROTEGIDO → sin PC)
-- **Objetivo**: Que la revisión del sábado se pre-genere sola (viernes 21:00) y que el export de progreso no dependa del navegador.
+- **Semana**: mié 10-mar → jue 18-mar (5 días hábiles) · contexto (intensiva ENCAPS): S14 · mié 10 → jue 18-mar (mié 10-mar cola de la intensiva ENCAPS · jue 11-mar dress rehearsal · vie 12 → lun 15-mar PROTEGIDOS, sin vibecoding · mar 16-mar = reinicio del Step 1, F3; 5 hábiles)
+- **Objetivo**: Sensores verdes con 5 días hábiles (mié 10-mar —cola de la intensiva ENCAPS—, jue 11-mar —dress rehearsal 11:00-13:00—, mar 16-mar —reinicio del Step 1, F3—, mié 17 y jue 18-mar —tramo 2 del Step 1—); vie 12 → lun 15-mar son PROTEGIDOS (ENCAPS el dom 14-mar), sin vibecoding. Que la revisión del sábado se pre-genere sola (viernes 21:00) y que el export de progreso no dependa del navegador.
 - **Sensores**: `node DATA/_scripts/verify_vibecoding.js --sensores` · `node DATA/_scripts/gen_revision_semanal.js`
 - **Días**:
-  - **Mié 03-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores; comprobar que la tarea programada del viernes 21:00 dejó la revisión del sáb 27-feb (DATA/USMLE/REVISIONES/S13_2027-02-27.md —S1 = semana del lun 30-nov; sábado de la pausa ENCAPS, etiqueta «PAUSA · ENCAPS»—).
-  - **Jue 04-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15'): la métrica que peor se lea en la revisión; commit [S14].
-  - **Vie 05-03 · journal + lectura de docs**: Journal 5' + lectura de docs (15'); sin construir.
-  - **Lun 08-03 · retro semanal**: Retro semanal (≤15') en el journal.
-  - **Mar 09-03 · doc + commit + preparar SHIP**: Commit [S14] + journal + verify --sensores.
-- **Sábado/domingo**: Sin PC: S14 cierra el mar 9-mar y su domingo, 14-mar, es el examen ENCAPS (PROTEGIDO) → PC = no; su retro va en el PC opcional de S15 (dom 21-mar).
+  - **Mié 10-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores; comprobar que la tarea programada del viernes 21:00 dejó la revisión del sáb 6-mar (DATA/USMLE/REVISIONES/S13_2027-03-06.md —S1 = semana del lun 7-dic; sábado de la pausa ENCAPS, etiqueta «PAUSA · ENCAPS»—).
+  - **Jue 11-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15'): la métrica que peor se lea en la revisión; commit [S14].
+  - **Mar 16-03 · journal + lectura de docs**: Journal 5' + lectura de docs (15'); sin construir.
+  - **Mié 17-03 · retro semanal**: Retro semanal (≤15') en el journal.
+  - **Jue 18-03 · doc + commit + preparar SHIP**: Commit [S14] + journal + verify --sensores.
+- **Sábado/domingo**: domingo 21-mar PC (opcional, 30'): verify --sensores + retro de S13-S14 (S13 no tuvo PC: su domingo era el ENCAPS); si descansas, marca ✓ igual.
 
 ### S15 · Mantenimiento 3: sensores verdes (4 hábiles) · MANTENIMIENTO (15'/día)
 
-- **Semana**: mié 10-mar → mié 17-mar (4 días hábiles) · contexto (intensiva ENCAPS): S15 · mié 10 → mié 17-mar (mié 10-mar cola de la intensiva ENCAPS · jue 11 D-2 dress rehearsal · vie 12 → lun 15-mar PROTEGIDOS, sin vibecoding · mar 16-mar = reinicio del Step 1, F3; 4 hábiles)
-- **Objetivo**: Sensores verdes con 4 días hábiles (mié 10-mar —repaso final de la cola ENCAPS—, jue 11-mar —D-2, dress rehearsal 11:00-13:00—, mar 16-mar —reinicio del Step 1, F3— y mié 17-mar —tramo 2 del Step 1—); vie 12 → lun 15-mar son PROTEGIDOS (ENCAPS el dom 14-mar), sin vibecoding.
+- **Semana**: vie 19-mar → mié 24-mar (4 días hábiles) · contexto (intensiva ENCAPS): S15 · vie 19 → mié 24-mar (F3, tramo 2 del Step 1 · mar 23-mar NBME 25, hito del Step 1 · jue 25 / vie 26-mar Semana Santa (SKIP); 4 hábiles)
+- **Objetivo**: Sensores verdes con 4 días hábiles (vie 19, lun 22, mar 23 y mié 24-mar, en F3; el mar 23-mar es el NBME 25 del Step 1): mantenimiento ≤15′, nada nuevo.
 - **Sensores**: `node DATA/_scripts/verify_vibecoding.js --sensores`
 - **Días**:
-  - **Mié 10-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores; journal 5'.
-  - **Jue 11-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') o ninguna; commit [S15].
-  - **Mar 16-03 · journal + lectura de docs**: Journal 5' + lectura de docs (15').
-  - **Mié 17-03 · retro semanal**: Retro semanal (≤15') + commit [S15] + verify --sensores (el bloque S15 = mié 10, jue 11, mar 16 y mié 17-mar —cola de la intensiva ENCAPS con el dress rehearsal del jue 11-mar, los PROTEGIDOS vie 12 → lun 15-mar con el ENCAPS del dom 14-mar y el reinicio del Step 1 el mar 16-mar—; el journal solo anota sueño y modo).
-- **Sábado/domingo**: Domingo 21-mar PC (opcional, 30'): verify --sensores + retro de S14-S15 (S14 no tuvo PC: su domingo era el ENCAPS); si descansas, marca ✓ igual.
+  - **Vie 19-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores; journal 5'.
+  - **Lun 22-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') o ninguna; commit [S15].
+  - **Mar 23-03 · journal + lectura de docs**: Journal 5' + lectura de docs (15').
+  - **Mié 24-03 · retro semanal**: Retro semanal (≤15') + commit [S15] + verify --sensores (el bloque S15 = vie 19, lun 22, mar 23 y mié 24-mar —F3, tramo 2 del Step 1, con el NBME 25 del mar 23-mar—; el journal solo anota sueño y modo).
+- **Sábado/domingo**: domingo 28-mar PC (opcional, 30'): verify --sensores + retro de la semana; si descansas, marca ✓ igual.
 
 ### S16 · Mantenimiento 4: sensores verdes + retro S13-S16 (3 hábiles) · MANTENIMIENTO (15'/día)
 
-- **Semana**: jue 18-mar → lun 22-mar (3 días hábiles) · contexto (intensiva ENCAPS): S16 · jue 18 → lun 22-mar (F3, tramo 2 del Step 1; 3 hábiles)
-- **Objetivo**: Llegar al deload total de S17 (desde el mar 23-mar, día del NBME 25 del Step 1) con todos los sensores verdes y el journal al día; 3 días hábiles (jue 18, vie 19 y lun 22-mar, en F3, tramo 2 del Step 1).
+- **Semana**: lun 29-mar → mié 31-mar (3 días hábiles) · contexto (intensiva ENCAPS): S16 · lun 29 → mié 31-mar (F3, tramo 2 del Step 1; 3 hábiles)
+- **Objetivo**: Llegar al deload total de S17 (desde el jue 1-abr) con todos los sensores verdes y el journal al día; 3 días hábiles (lun 29, mar 30 y mié 31-mar, en F3, tramo 2 del Step 1).
 - **Sensores**: `node DATA/_scripts/verify_vibecoding.js --sensores` · `node DATA/_scripts/anki_telemetria.js`
 - **Días**:
-  - **Jue 18-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores + telemetría Anki (backlog = 0 antes del deload total de S17); journal 5'.
-  - **Vie 19-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') o ninguna; commit [S16].
-  - **Lun 22-03 · retro semanal**: Retro de S13-S16 (≤15') en el journal (lun 22-mar, último paso de este bloque, en F3, víspera del NBME 25 del mar 23-mar): qué se mantiene en deload total, qué se apaga hasta el fin del vibecoding (lun 19-abr, en F3). Commit [S16] + verify --sensores.
-- **Sábado/domingo**: Domingo 28-mar PC (opcional, 30'): verify --sensores + retro de S13-S16; el deload total arranca el mar 23-mar (S17).
+  - **Lun 29-03 · sensores verdes (≤15')**: Sensores (≤15'): verify --sensores + telemetría Anki (backlog = 0 antes del deload total de S17); journal 5'.
+  - **Mar 30-03 · 1 mejora pequeña (≤15')**: 1 mejora pequeña (≤15') o ninguna; commit [S16].
+  - **Mié 31-03 · retro semanal**: Retro de S13-S16 (≤15') en el journal (mié 31-mar, último paso de este bloque, en F3): qué se mantiene en deload total, qué se apaga hasta el fin del vibecoding (lun 26-abr, en F3). Commit [S16] + verify --sensores.
+- **Sábado/domingo**: domingo 4-abr PC (opcional, 30'): verify --sensores + retro de S13-S16; el deload total arranca el jue 1-abr (S17).
 
 ### S17 · Deload total 1: journal 5' + audio · DELOAD (5'/día)
 
-- **Semana**: mar 23-mar → mié 31-mar (5 días hábiles) · contexto (intensiva ENCAPS): S17 · mar 23 → mié 31-mar (F3 · mar 23-mar NBME 25, hito del Step 1 · jue 25 / vie 26-mar Semana Santa (SKIP); 5 hábiles)
+- **Semana**: jue 01-abr → mié 07-abr (5 días hábiles) · contexto (intensiva ENCAPS): S17 · jue 1 → mié 7-abr (F3, tramo 2 del Step 1; 5 hábiles)
 - **Objetivo**: El 04:15 se reduce a 5' de journal + el audio B del SYNAPSE; el resto de la franja es dormir o Anki si hay backlog. Ningún teclado.
 - **Días**:
-  - **Mar 23-03 · journal 5' + audio (deload total)**: Journal 5' (objetivo del día del Step 1 · sueño · modo) + audio B (mar 23-mar: NBME 25 del Step 1, 07:00-12:30, línea base, F3). Nada más.
-  - **Mié 24-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 24-mar: tramo 2 del Step 1, F3; jue 25 / vie 26-mar, Semana Santa, sin vibecoding).
-  - **Lun 29-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 29-mar: tramo 2 del Step 1, F3, tras la Semana Santa).
-  - **Mar 30-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 30-mar: tramo 2 del Step 1, F3).
-  - **Mié 31-03 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 31-mar: tramo 2 del Step 1, F3; el journal solo registra sueño y modo, sin juicios).
-- **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 4-abr).
-
-### S18 · Deload total 2: journal 5' + audio · DELOAD (5'/día)
-
-- **Semana**: jue 01-abr → mié 07-abr (5 días hábiles) · contexto (intensiva ENCAPS): S18 · jue 1 → mié 7-abr (F3, tramo 2 del Step 1; 5 hábiles)
-- **Objetivo**: Igual que S17: tramo 2 del Step 1 (F3), sin hito esta semana (el NBME 26 es el jue 15-abr, en S20); el journal solo registra sueño y modo, sin juicios.
-- **Días**:
-  - **Jue 01-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 1-abr: tramo 2 del Step 1, F3).
+  - **Jue 01-04 · journal 5' + audio (deload total)**: Journal 5' (objetivo del día del Step 1 · sueño · modo) + audio B (jue 1-abr: tramo 2 del Step 1, F3). Nada más.
   - **Vie 02-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (vie 2-abr: tramo 2 del Step 1, F3).
   - **Lun 05-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 5-abr: tramo 2 del Step 1, F3).
   - **Mar 06-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 6-abr: tramo 2 del Step 1, F3).
-  - **Mié 07-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 7-abr: tramo 2 del Step 1, F3; el journal solo registra sueño y modo).
+  - **Mié 07-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 7-abr: tramo 2 del Step 1, F3; el journal solo registra sueño y modo, sin juicios).
 - **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 11-abr).
 
-### S19 · Deload total 3: journal 5' + audio · DELOAD (5'/día)
+### S18 · Deload total 2: journal 5' + audio · DELOAD (5'/día)
 
-- **Semana**: jue 08-abr → mié 14-abr (5 días hábiles) · contexto (intensiva ENCAPS): S19 · jue 8 → mié 14-abr (F3, tramo 2 del Step 1; 5 hábiles)
-- **Objetivo**: Igual que S17-S18. El SYNAPSE sigue con su audio B hasta el vie 23-abr (última A-unit = cierre F2, en F3), cuatro hábiles después del último día del vibecoding (lun 19-abr).
+- **Semana**: jue 08-abr → mié 14-abr (5 días hábiles) · contexto (intensiva ENCAPS): S18 · jue 8 → mié 14-abr (F3, tramo 2 del Step 1; 5 hábiles)
+- **Objetivo**: Igual que S17: tramo 2 del Step 1 (F3), sin hito esta semana (el NBME 26 es el jue 15-abr, en S19); el journal solo registra sueño y modo, sin juicios.
 - **Días**:
   - **Jue 08-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 8-abr: tramo 2 del Step 1, F3).
   - **Vie 09-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (vie 9-abr: tramo 2 del Step 1, F3).
   - **Lun 12-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 12-abr: tramo 2 del Step 1, F3).
   - **Mar 13-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 13-abr: tramo 2 del Step 1, F3).
-  - **Mié 14-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 14-abr: tramo 2 del Step 1, F3, víspera del NBME 26 del jue 15-abr; el journal solo registra sueño y modo) · cierre del journal S13-S19: 3 líneas para la fase post-ENCAPS (qué vuelve a la franja 04:15 tras el lun 19-abr, fin del vibecoding).
-- **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 18-abr, último PC dentro del SYNAPSE, que cierra el vie 23-abr).
+  - **Mié 14-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 14-abr: tramo 2 del Step 1, F3; el journal solo registra sueño y modo).
+- **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 18-abr).
+
+### S19 · Deload total 3: journal 5' + audio · DELOAD (5'/día)
+
+- **Semana**: jue 15-abr → mié 21-abr (5 días hábiles) · contexto (intensiva ENCAPS): S19 · jue 15 → mié 21-abr (F3 · jue 15-abr NBME 26, hito del Step 1; 5 hábiles)
+- **Objetivo**: Igual que S17-S18 (el jue 15-abr, NBME 26 del Step 1). El SYNAPSE sigue con su audio B hasta el vie 30-abr (última A-unit = cierre F2, en F3), después del último día del vibecoding (lun 26-abr).
+- **Días**:
+  - **Jue 15-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (jue 15-abr: NBME 26 del Step 1, 07:00-12:30, F3) · sueño · modo. Nada más.
+  - **Vie 16-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (vie 16-abr: tramo 2 del Step 1, F3).
+  - **Lun 19-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (lun 19-abr: tramo 2 del Step 1, F3).
+  - **Mar 20-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mar 20-abr: tramo 2 del Step 1, F3).
+  - **Mié 21-04 · journal 5' + audio (deload total)**: Journal 5' + audio B (mié 21-abr: tramo 2 del Step 1, F3; el journal solo registra sueño y modo) · cierre del journal S13-S19: 3 líneas para la fase post-ENCAPS (qué vuelve a la franja 04:15 tras el lun 26-abr, fin del vibecoding).
+- **Sábado/domingo**: Opcional y sin bloque: solo si es día VERDE, hasta 30′ de verify --sensores; si no, nada (dom 25-abr, último PC dentro del SYNAPSE, que cierra el vie 30-abr).
 
 ### S20 · Cierre del plan: journal 5' (los 3 últimos hábiles) · fin del vibecoding · DELOAD (5'/día)
 
-- **Semana**: jue 15-abr → lun 19-abr (3 días hábiles) · contexto (intensiva ENCAPS): S20 · cierre del plan: jue 15 → lun 19-abr (F3 · jue 15-abr NBME 26, hito del Step 1; 3 hábiles; último día del vibecoding = lun 19-abr)
-- **Objetivo**: Solo 5' de journal a las 04:15 los tres últimos días del plan (jue 15, vie 16 y lun 19-abr, en F3 —jue 15-abr NBME 26—). Cero IA.
+- **Semana**: jue 22-abr → lun 26-abr (3 días hábiles) · contexto (intensiva ENCAPS): S20 · cierre del plan: jue 22 → lun 26-abr (F3, tramo 2 del Step 1; 3 hábiles; último día del vibecoding = lun 26-abr)
+- **Objetivo**: Solo 5' de journal a las 04:15 los tres últimos días del plan (jue 22, vie 23 y lun 26-abr, en F3). Cero IA.
 - **Días**:
-  - **Jue 15-04 · journal 5' + audio (deload total)**: Journal 5' (jue 15-abr: NBME 26 del Step 1, 07:00-12:30, F3) · sueño · modo · 1 frase de identidad. Nada más.
-  - **Vie 16-04 · journal 5' + audio (deload total)**: Journal 5'.
-  - **Lun 19-04 · journal 5' + audio (deload total)**: Journal 5' (lun 19-abr, último día del plan, en F3): cierre del journal del ciclo · nada de IA · qué vuelve a la franja 04:15 se decide en la revisión semanal del sáb 24-abr.
-- **Sábado/domingo**: Sin PC: S20 cierra el lun 19-abr y su domingo, 25-abr, cae después del cierre del SYNAPSE (vie 23-abr) → PC = no, nada que desplazar. Qué vuelve a la franja 04:15 después se decide en la revisión semanal del sáb 24-abr.
+  - **Jue 22-04 · journal 5' + audio (deload total)**: Journal 5' (jue 22-abr: tramo 2 del Step 1, F3) · sueño · modo · 1 frase de identidad. Nada más.
+  - **Vie 23-04 · journal 5' + audio (deload total)**: Journal 5'.
+  - **Lun 26-04 · journal 5' + audio (deload total)**: Journal 5' (lun 26-abr, último día del plan, en F3): cierre del journal del ciclo · nada de IA · qué vuelve a la franja 04:15 se decide en la revisión semanal del sáb 1-may.
+- **Sábado/domingo**: Sin PC: S20 cierra el lun 26-abr y su domingo, 2-may, cae después del cierre del SYNAPSE (vie 30-abr) → PC = no, nada que desplazar. Qué vuelve a la franja 04:15 después se decide en la revisión semanal del sáb 1-may.
 
 ## Retro (rellenar en S12 desde `DATA/SYNAPSE/_vibecoding_ship.json`)
 

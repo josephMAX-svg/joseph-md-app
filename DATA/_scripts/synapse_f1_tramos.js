@@ -59,7 +59,7 @@ const path = require('path');
 //   (_fechas_v6.json › step1.examen: lun 20-dic-2027 PROVISIONAL → el LUNES SIGUIENTE, lun 27-dic-2027, el mismo margen de una semana que antes —lun 13-dic con el
 //   examen del 6-dic—: corrector v7.00, el día siguiente al examen es el regreso a la posta y no lleva cola). Sin capas de corrida_s1.
 const F6T = JSON.parse(fs.readFileSync(path.join(__dirname, '_fechas_v6.json'), 'utf8'));
-const DESDE = '2026-11-30', HASTA = '2027-01-17', COLA_DESDE = (() => { const d = new Date(F6T.step1.examen + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); })(), COLA_MIN = 30;
+const DESDE = '2026-12-07', HASTA = '2027-01-24', /* v7.01 (5-dic-2026): las mismas 7 semanas, una semana después (v7.00: 30-nov → 17-ene) */ COLA_DESDE = (() => { const d = new Date(F6T.step1.examen + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); })(), COLA_MIN = 30;
 /** v6.09b lote 1-ter: hora del bloque de la cola post-Step 1 (F5, L-V). */
 const COLA_INI = '04:15';
 /** v6.09b lote 1-ter: huecos REALES de F1 (con hora) para lo que no cabe en los comodines del sábado (hallazgo 1 de R: el final del deep dive). */
@@ -67,20 +67,20 @@ const COLA_INI = '04:15';
 //   mañana ENCAPS 07:15-12:00) va a las 04:15, libre ese día (el sábado no hay vibecoding); mismo material y minutos
 const SAB_HABIL = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, '_fechas_v6.json'), 'utf8')).corrida_s1 || {}).sabado_habil || []);
 // v7.00: con el SYNAPSE del sábado de F1 a las 07:15 (rutinaGuia.synFranjaDe: desde las 20:30, 0 pantallas) el hueco va a las 07:45 (antes del gimnasio de las 08:30)
-const F1_EXTRA = [{ fecha: '2026-12-26', ini: '07:45', id: 'deepDivePE' }].map((x) => (SAB_HABIL.has(x.fecha) ? { ...x, ini: '04:15' } : x));
+const F1_EXTRA = [{ fecha: '2027-01-02', ini: '14:45', id: 'deepDivePE' }] /* v7.01: sáb 2-ene 14:45 (tras la revisión y el cierre Business; 07:45-08:32 pisaba el gimnasio · v7.00: sáb 26-dic 07:45) */.map((x) => (SAB_HABIL.has(x.fecha) ? { ...x, ini: '04:15' } : x));
 /** v6.09b lote 1-quater (QS · hallazgo a de R2): fechas de 2027 cuyo bloque este módulo SÍ reescribe (y solo esas): el vie 8-ene «termina los tramos
  *  pendientes» recibe dos restos de F1 y su paso B dice cuáles. gen_synapse_plan.js aborta si llega cualquier otra fecha fuera de F1. */
-const EXTRA_2027 = ['2027-01-22']; // v7.00: vie 22-ene (sem 8) · v6.09b-v6.12: vie 8-ene
+const EXTRA_2027 = ['2027-01-29']; // v7.01: vie 29-ene (sem 8) // v7.00: vie 22-ene (sem 8) · v6.09b-v6.12: vie 8-ene
 const VEL = 1.5, PPM = 100, OBJ = 500, MIN_W = 425, MAX_W = 575;
 const RAT = [0.85, 1.15];
 /** corte del volcado del Calendar (lib_txt.js: «qué» 150 · «cómo» 110) con margen: una fecha de destino nunca después de estos caracteres */
 const CORTE_QUE = 140, CORTE_COMO = 100;
 // curaduría del lote 1 que sigue mandando (rutinaGuia SYN_SERIES): el episodio de Greg Brockman (No Priors) del dom 22 al lun 30-nov
 // v7.00: el de Greg Brockman = lun 30-nov (0:00-10:00) · comodín del sáb 5-dic · lun 7 y lun 14-dic (rutinaGuia.SYN_SERIES; antes dom 22, lun 23, sáb 28 y lun 30-nov)
-const RESERVADO_B = new Set(['2026-11-30', '2026-12-05', '2026-12-07', '2026-12-14']);
+const RESERVADO_B = new Set(['2026-12-07', '2026-12-12', '2026-12-14', '2026-12-21']); // v7.01: +7 días (v7.00: 30-nov, 5, 7 y 14-dic)
 // v6.10: PIEZAS FIJAS DEL PRIMER MARTES DE F1 (antes HECHO_17, «ya hecho el mar 17-nov, en curso»): Dwarkesh × Dario 0:00-10:00 a 1,0× · «Prompt injection
 //   attacks against GPT-3» las primeras ≈500 palabras → el mar 24-nov (la 1.ª sesión del carril del martes desde que el mar 17 quedó sin sesión)
-const PRIMER_MARTES = { fecha: '2026-12-01', dario: 600, velDario: 1, pi1: 500 }; // v7.00: mar 1-dic (la 1.ª sesión del carril del martes) · v6.10-v6.12: mar 24-nov
+const PRIMER_MARTES = { fecha: '2026-12-08', /* v7.01: mar 8-dic */ dario: 600, velDario: 1, pi1: 500 }; // v7.00: mar 1-dic (la 1.ª sesión del carril del martes) · v6.10-v6.12: mar 24-nov
 // v6.10 · tanda C (17-nov-2026 · CORRECCIÓN DE HECHO del chat SYNAPSE, leída en las páginas): CORTES LIMPIOS — un tramo de lectura nunca termina DENTRO
 //   de una lista o de un blockquote. [sección (índice de medidas_f1.json), párrafo inicial, párrafo final] (párrafos 1-based, como loc()); `txt` = cómo
 //   lo nombra el localizador cuando el corte cae al final del grupo. py1 §1: el párrafo 8 («…for several reasons:») abre la lista de 3 puntos (p. 9-11):

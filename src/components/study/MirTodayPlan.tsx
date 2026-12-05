@@ -484,6 +484,13 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, onPick, hoyISO, bump, sy
   const pasoDe = (re: RegExp) => gDia.pasos.find((p) => re.test(p.que.replace(/^\d{2}:\d{2}–\d{2}:\d{2} · /, '')));
   const minPre = pasoDe(/^PRE-TEST/)?.min ?? 8;
   const minLec = pasoDe(/^LECTURA (DIRIGIDA|DE BASE)/)?.min ?? 15; // v6.10 · base cero: F1 = LECTURA DE BASE
+  // v7.01 (2.ª revisión): el quiz, el de la guía del día (los días de TEST DE CIERRE, 4Q · máx. 5 en 7′ por el Anki de mantenimiento; el D1, 6-8Q · máx. 10):
+  //   antes el registro solo ofrecía 6 · 7 · 8 y un quiz de 4Q quedaba como 4/6 (<60 % → tema caliente en falso)
+  const pQuiz = pasoDe(/Q comentadas \(máx\. \d+\)/);
+  const mQuiz = /(\d+)(?:-\d+)?Q comentadas \(máx\. (\d+)\)/.exec(pQuiz?.que ?? '');
+  const qObj = mQuiz ? Number(mQuiz[1]) : 6, qMax = mQuiz ? Number(mQuiz[2]) : 8, minQuiz = pQuiz?.min ?? 12;
+  const qOpc = Array.from({ length: qMax - qObj + 1 }, (_, i) => qObj + i);
+  const finQuiz = /^\d{2}:\d{2}–(\d{2}:\d{2})/.exec(pQuiz?.que ?? '')?.[1] ?? '16:05';
   const fase = mirFaseDe(dia.d); // v6.10 · base cero (18-nov-2026): fase de la 1.ª vuelta (nivel del comentario + puerta de avance)
   const lecBase = fase?.n === 1;
   const finPre = (dia.fecha <= '2027-01-03' ? /^\d{2}:\d{2}–(\d{2}:\d{2})/.exec(pasoDe(/^PRE-TEST/)?.que ?? '')?.[1] : undefined) ?? '15:38';
@@ -564,10 +571,10 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, onPick, hoyISO, bump, sy
             <EvalForm dia={{ d: dia.d, fecha: dia.fecha, num: dia.num }} kind="pretest" total={5} asignatura={dia.asignatura} tema={dia.tema} capId={dia.capId} temaD={dia.d} color={GREEN} titulo={`${finPre} · Pre-test 5Q ciegas`} qIds={pool.pretest} onSaved={bump} />
           </Plegable>
           <FadeUp delay={90}><ColaItem icon="📖" lbl={`${lecBase ? 'LECTURA DE BASE' : 'LECTURA DIRIGIDA'} · en el orden del capítulo, sin saltar secciones · ${minLec} min`} val={`Whole Page Rule sobre el capítulo ProMIR (las secciones de la guía, enteras)${dia.resumenVid ? ` · (vídeo RESUMEN DE ASIGNATURA ${dia.resumenVid}: no es del capítulo, no verlo entero)` : ''}`} sub="1.ª vuelta: no se recorta el temario por acertar el pre-test · vídeo solo si el clip del capítulo es ≤12 min verificado · dudas → CCSN" color={AMBER} url={capUrl(dia.capId)} /></FadeUp>
-          <FadeUp delay={120}><ColaItem icon="🧪" lbl="6Q COMENTADAS (máx. 8) · Rule-In → Rule-Out · 12 min" val={`MIR oficiales del capítulo (pool de la app + citadas en ProMIR, con su año-número) · cover-the-options · ${MIR_SEG_POR_Q} s/Q + 30 s de comentario${poolOK ? ` · pool oficial: ${qIdsQuiz.length} Q sin usar de este capítulo` : ' · sin pool oficial (MIR citadas en el capítulo)'}`} sub={`${fase ? `${fase.n === 1 ? 'Nivel 1' : fase.n === 2 ? 'Niveles 1-2' : 'Nivel 3'} (FASE ${fase.n} · ${fase.nombre.split(' · ')[0]}) · ` : ''}cada fallo → Shopping List (knowledge / transfer / proceso · 🇪🇸 delta) · REGÍSTRALO (20 s): <60 % = tema caliente → ancla de mañana`} color={BLUE} url={capUrl(dia.capId)} /></FadeUp>
-          <Plegable titulo="Registrar quiz 6-8Q (20 s · gate Palmerton: <60 % → caliente · 2º fallo → ajuste)" color={BLUE} abierto={!!mirEntradaDe(dia.fecha, 'pretest', entries, dia.d)}>
+          <FadeUp delay={120}><ColaItem icon="🧪" lbl={`${qObj}Q COMENTADAS (máx. ${qMax}) · Rule-In → Rule-Out · ${minQuiz} min`} val={`MIR oficiales del capítulo (pool de la app + citadas en ProMIR, con su año-número) · cover-the-options · ${MIR_SEG_POR_Q} s/Q + 30 s de comentario${poolOK ? ` · pool oficial: ${qIdsQuiz.length} Q sin usar de este capítulo` : ' · sin pool oficial (MIR citadas en el capítulo)'}`} sub={`${fase ? `${fase.n === 1 ? 'Nivel 1' : fase.n === 2 ? 'Niveles 1-2' : 'Nivel 3'} (FASE ${fase.n} · ${fase.nombre.split(' · ')[0]}) · ` : ''}cada fallo → Shopping List (knowledge / transfer / proceso · 🇪🇸 delta) · REGÍSTRALO (20 s): <60 % = tema caliente → ancla de mañana`} color={BLUE} url={capUrl(dia.capId)} /></FadeUp>
+          <Plegable titulo={`Registrar quiz ${qObj}-${qMax}Q (20 s · gate Palmerton: <60 % → caliente · 2º fallo → ajuste)`} color={BLUE} abierto={!!mirEntradaDe(dia.fecha, 'pretest', entries, dia.d)}>
             {poolOK && <MirPoolLista qIds={qIdsQuiz} color={BLUE} titulo="Pool oficial · quiz (sin las 5 del pre-test)" pedidas={8} fallback={FB_MIR_CAP} />}
-            <EvalForm dia={{ d: dia.d, fecha: dia.fecha, num: dia.num }} kind="quiz" total={6} totalOpciones={[6, 7, 8]} asignatura={dia.asignatura} tema={dia.tema} capId={dia.capId} temaD={dia.d} color={BLUE} titulo="16:05 · Quiz 6Q comentadas (máx. 8)" tactica qIds={qIdsQuiz} onSaved={bump} />
+            <EvalForm dia={{ d: dia.d, fecha: dia.fecha, num: dia.num }} kind="quiz" total={qObj} totalOpciones={qOpc} asignatura={dia.asignatura} tema={dia.tema} capId={dia.capId} temaD={dia.d} color={BLUE} titulo={`${finQuiz} · Quiz ${qObj}Q comentadas (máx. ${qMax})`} tactica qIds={qIdsQuiz} onSaved={bump} />
           </Plegable>
           {mirObsUrl(dia.capId) && (
             <FadeUp delay={135}><ColaItem icon="◆" lbl="OBSIDIAN · nota madre del tema, si ya tiene contenido (lectura / Shopping List)" val={`${dia.asignatura} → ${dia.tema}`} sub="Vault_Medicina MIR_Joseph · los APEX NO pasan por aquí hasta verificar n8n (P0-2/P0-3): van directos a Anki" color={OBS} url={mirObsUrl(dia.capId)!} /></FadeUp>

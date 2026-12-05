@@ -635,7 +635,7 @@ const DOC_FSRS = { t: 'Manual de Anki › Deck Options (FSRS)', url: 'https://do
 // v7.00 (CERO): los 2 vídeos de MÉTODO van al reinicio de marzo (DISEÑO D3): a la cabeza de la cola, con el d de la 1.ª fila de contenido del tramo 2 (T1)
 if (CERO) {
   if (!T2_DESPL.length) aborta('v7.00: sin filas de contenido en F3 para los vídeos de MÉTODO del reinicio');
-  METODO.Te5RnxeG_Gg.como = 'el vídeo de MÉTODO de Anki del reinicio (el preset «APEX USMLE» ya está desde el lun 30-nov): pausa y anota los 8 cambios';
+  METODO.Te5RnxeG_Gg.como = `el vídeo de MÉTODO de Anki del reinicio (el preset «APEX USMLE» ya está desde el ${fd(FV6.step1.pausa_desde)}): pausa y anota los 8 cambios`; // v7.01 (rev.): la fecha del preset = step1.pausa_desde (antes, texto fijo del lun 30-nov)
   METODO.BOtQJeFE_rc.como = 'el vídeo de MÉTODO del reinicio: cómo plantea Palmerton el Step 1 · pausa y anota 5 ideas';
   colaMetodo.push(item('palm', 'Te5RnxeG_Gg', T2_DESPL[0].d), item('palm', 'BOtQJeFE_rc', T2_DESPL[0].d));
 } else colaMetodo.push(item('palm', 'BOtQJeFE_rc', D2.d));
@@ -776,7 +776,7 @@ colaPalm.push(...PALM_RETENIDO);
 // Filtros REALES (DATA/USMLE/qbankly_mehlman_step1_sistemas.tsv, 18-oct) y vídeos REALES (qbankly_bb_step1_videos.tsv) por subtema, del catálogo de D2-D4
 //   (guia_catalogo_f1.js MAPA[2-4]); First Aid solo por sección (sin páginas). Ninguna pregunta inventada: todas salen de Mehlman con Status Unused.
 const MANT = V6.sesionesUsmleMant(FV6);
-/** 13 semanas = 5 de F1 (mar · jue) + 8 sábados de la intensiva · d = D# v5.20 (SUBTEMA APEX) · mh = Systems de Mehlman · bb = B&B del subtema (en orden) */
+/** 12 semanas (v7.01; v7.00: 13) = 4 de F1 (mar · jue) + 8 sábados de la intensiva · d = D# v5.20 (SUBTEMA APEX) · mh = Systems de Mehlman · bb = B&B del subtema (en orden) */
 const MANT_SEMANAS = [
   { tema: 'Lesión celular: reversible → irreversible', sis: 'Fundamentos', d: 2, mh: [48], bb: [81, 80], fa: 'Pathology › Cellular injury' },
   { tema: 'Muerte celular: necrosis y apoptosis', sis: 'Fundamentos', d: 2, mh: [48], bb: [84, 83], fa: 'Pathology › Cellular injury' },
@@ -789,8 +789,8 @@ const MANT_SEMANAS = [
   { tema: 'Linfocitos B y anticuerpos', sis: 'Immunology', d: 4, mh: [65], bb: [271], fa: 'Immunology › Cellular components' },
   { tema: 'Complemento y citocinas', sis: 'Immunology', d: 4, mh: [63], bb: [272], fa: 'Immunology › Immune responses' },
   { tema: 'Órganos linfoides: ganglio y bazo', sis: 'Immunology', d: 4, mh: [191], bb: [273], fa: 'Immunology › Lymphoid structures' },
-  { tema: 'Revalidación de Fundamentos (lesión, muerte celular, inflamación, neoplasia)', sis: 'Fundamentos', d: 2, mh: [48, 204, 46], bb: [], fa: 'Pathology', reval: true },
-  { tema: 'Revalidación de Inmunología + CHECK de D2-D4', sis: 'Immunology', d: 4, mh: [60, 66, 65], bb: [], fa: 'Immunology', reval: true, check: true },
+  // v7.01 (5-dic-2026): con el D1 en el lun 7-dic hay 12 semanas (4 de F1 + 8 sábados): las dos revalidaciones van juntas el último sábado (sáb 27-feb)
+  { tema: 'Revalidación de Fundamentos e Inmunología + CHECK de D2-D4', sis: 'Fundamentos', d: 2, mh: [48, 204, 46, 60, 66, 65], bb: [], fa: 'Pathology + Immunology', reval: true, check: true },
 ];
 const MANT_SUBTEMAS_TXT = 'lesión y muerte celular · inflamación · neoplasia · inmunidad innata y adaptativa';
 /** semana de cada sesión: las de F1 por su lunes (mar + jue = una semana) · cada sábado de la intensiva, una semana */
@@ -1072,7 +1072,7 @@ function repaso0715(r) {
     const pasos0 = [P(10, `Free recall del MANTENIMIENTO (dic → feb): ${MANT_SUBTEMAS_TXT}`, 'Sin mirar, en 1 hoja: la cadena causal de cada subtema en 90 s (patogenia → presentación); lo que no salga, a la shopping list de hoy. Después repasa la bitácora del mantenimiento (% por semana).'), ...vids];
     const resto0 = 60 - 10 - V;
     if (resto0 > 0) pasos0.push(P(resto0, 'Anki restante + shopping list del reinicio', 'Si quedaron vencidas a las 05:00, termínalas aquí; después ordena la shopping list del mantenimiento (palabras y dudas) para el pre-test de las 08:15.'));
-    return B(f, '07:15–08:15', `REINICIO · free recall del mantenimiento${V ? ' + vídeos de MÉTODO (Palmerton)' : ''}`, pasos0, [...recVideo(rep.s0715)], `free recall del mantenimiento hecho${V ? ' y los vídeos de método vistos y anotados' : ''}`, { aviso: `Reinicio del Step 1 partiendo de cero (sin REENTRADA): hoy no hay validación de 5Q porque el subtema anterior es el del mantenimiento (Mehlman, D2-D4). FSRS a ${AK.ret} desde el lun 30-nov: no se toca.` });
+    return B(f, '07:15–08:15', `REINICIO · free recall del mantenimiento${V ? ' + vídeos de MÉTODO (Palmerton)' : ''}`, pasos0, [...recVideo(rep.s0715)], `free recall del mantenimiento hecho${V ? ' y los vídeos de método vistos y anotados' : ''}`, { aviso: `Reinicio del Step 1 partiendo de cero (sin REENTRADA): hoy no hay validación de 5Q porque el subtema anterior es el del mantenimiento (Mehlman, D2-D4). FSRS a ${AK.ret} desde el ${fd(FV6.step1.pausa_desde)}: no se toca.` });
   }
   // v6.05: en el tramo 2, «ayer» solo si la última sesión de contenido fue el día natural anterior (p. ej. Semana Santa: T7 mié 24 → T8 lun 29-mar)
   // v6.07: también en F1 (Step solo mar · jue: la sesión anterior es de hace 2 o 5 días)

@@ -116,7 +116,9 @@
    }
   ],
   "plantilla": 2,
-  "soluciones_tras": "pre-test"
+  "soluciones_tras": "pre-test",
+  "sustituido_por": "eval_2026-12-07",
+  "sustituido_motivo": "v7.01 (5-dic): la sesión pasa al 2026-12-07, con los mismos ítems"
  },
  "items": [
   {

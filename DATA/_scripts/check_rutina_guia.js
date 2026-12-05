@@ -228,7 +228,8 @@ const esperado = [
     if (fijaS) { const i0 = +fijaS.ini.slice(0, 2) * 60 + +fijaS.ini.slice(3); return [[dom, RG.guiaShipDe, `${fijaS.ini}–${fijaS.fin}`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${fijaS.ini}–${hmx(i0 + 10)}` : `${hmx(i0 - 10)}–${fijaS.ini}`]]; }
     const tarde = 14 * 60 + 45 - ex, pisa = mE && (+mE[1] * 60 + +mE[2]) < tarde + 120 && (+mE[3] * 60 + +mE[4]) > tarde - 10;
     if (pisa) { const rec = EMs.encapsRecuperaDe(dom), r0 = rec ? +rec.fin.slice(0, 2) * 60 + +rec.fin.slice(3) + 10 : 7 * 60 + 25, i0 = Math.max(7 * 60 + 25, r0); return [[dom, RG.guiaShipDe, `${hmx(i0)}–${hmx(i0 + 120)}`], [dom, RG.guiaFeynmanDe, `${hmx(i0 - 10)}–${hmx(i0)}`]]; }
-    return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1R, RG.guiaSynapseDe, '07:15–07:45'] /* v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
+    // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
+    return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1R, RG.guiaSynapseDe, '07:15–07:45'] /* v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
   [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1, RG.guiaAurumDe, '14:15–15:15'], [D1, RG.guiaLivianoDe, '17:15–18:00'],
   [D1, RG.guiaVibeDe, '04:15–05:00'],
@@ -543,7 +544,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         if (b.id === 'encaps-pm') { const g = EM2.guiaEncapsTardeDe(iso); return g ? [g] : null; }
         if (b.id === 'theomed-prep') { const g = EM2.guiaTheomedPrepDe(iso); return g ? [g] : null; }
         if (b.id === 'theomed-vivo') { const g = EM2.guiaTheomedVivoDe(iso); return g ? [g] : null; }
-        if (b.id === 'encaps-dom') { const g = EM2.guiaEncapsDomingoDe(iso); return g ? [g] : null; }
+        if (/^encaps-dom\d*$/.test(b.id)) { const g = EM2.guiaEncapsDomingoDe(iso, b.ini); return g ? [g] : null; } // v7.01 (rev.): + los tramos del domingo a hora fija
         return b.ini === '16:15' && F62.faseV6(iso) === 'F1' ? (EG2.sesionEncapsDe(iso) ? [] : null) : [];
       }
       case 'research-derma': return b.detalle || [...RD2.DIAS, ...R272.DIAS_2027].some((x) => x.fecha === iso) || DC2.dermaDiaDeConCiclo2(iso) ? [] : null;
@@ -1651,8 +1652,11 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     //   mismo contenido; los 3 mini-sims = los 3 primeros de la v6.12 (salvo sim_n = dia y el rótulo del CHECKPOINT, que va en el último viernes de F1); lo que no
     //   cabe (7 bancos + 2 mini-sims) = las filas v7.00 de _pendientes_f1.json, con su dia_mant de la v6.12
     try {
-      const H = leer(cpx.execFileSync('git', ['show', '8afd470:DATA/_scripts/_encaps_mantenimiento_2027.sql'], { cwd: path.join(__dirname, '..', '..'), encoding: 'utf8', maxBuffer: 64 << 20 }));
-      const sinF = (l) => l.replace(/^\('ENCAPS',\d+,'[\d-]+','[^']+',/, '').replace(/"sim_n":\d+/, '"sim_n":N').replace(/ · CHECKPOINT DEL AÑO/, '').replace(/,"checkpoint":"[^"]*"/, '').replace(/"semana":"[\d-]+"/, '"semana":S'); // el lunes de la semana del mini-sim cambia con su viernes
+      // v7.01 (5-dic-2026): la F1 de referencia es la de la v7.00 (eede1ab: 20 bancos + 3 mini-sims desde el lun 30-nov); con la v7.00, la de la v6.12 (8afd470)
+      const REV_F1 = F6j.version === 'v7.01' ? 'eede1ab' : '8afd470';
+      const H = leer(cpx.execFileSync('git', ['show', `${REV_F1}:DATA/_scripts/_encaps_mantenimiento_2027.sql`], { cwd: path.join(__dirname, '..', '..'), encoding: 'utf8', maxBuffer: 64 << 20 }));
+      // v7.01: sin el carril SÁBADO de F1 de la fila host (extra.carril_sabado, la última clave de su extra: es la reposición de un pendiente, no su contenido)
+      const sinF = (l) => l.replace(/^\('ENCAPS',\d+,'[\d-]+','[^']+',/, '').replace(/,"carril_sabado":\{.*\}(\}'::jsonb\))$/, '$1').replace(/"sim_n":\d+/, '"sim_n":N').replace(/ · CHECKPOINT DEL AÑO/, '').replace(/,"checkpoint":"[^"]*"/, '').replace(/"semana":"[\d-]+"/, '"semana":S'); // el lunes de la semana del mini-sim cambia con su viernes
       const byF = (x, y) => (x.fecha < y.fecha ? -1 : 1);
       const bH = H.filter((x) => x.tipo !== 'mini_sim').sort(byF), bM = M.filter((x) => x.tipo !== 'mini_sim').sort(byF);
       const sH = H.filter((x) => x.tipo === 'mini_sim').sort(byF), sM = M.filter((x) => x.tipo === 'mini_sim').sort(byF);
@@ -1661,7 +1665,9 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const ck = M.filter((x) => /CHECKPOINT DEL AÑO/.test(x.l)).map((x) => x.fecha);
       if (ck.join() !== (sM.at(-1) || {}).fecha) nErr.push(`(v700-f) mantenimiento ENCAPS: el CHECKPOINT DEL AÑO va en ${ck.join(', ') || '—'} y debe ir en el último mini-sim de F1 (${(sM.at(-1) || {}).fecha})`);
       const PJ = JSON.parse(fsx.readFileSync(path.join(__dirname, '..', 'ENCAPS', '_pendientes_f1.json'), 'utf8')).filas.filter((x) => x.corrimiento === F6j.version);
-      const espera = [...bH.slice(bM.length), ...sH.slice(sM.length)].map((x) => x.dia).sort((a, b) => a - b).join();
+      // v7.01: menos los que ya se reponen en el carril SÁBADO de F1 (pendiente_f1.dia_mant de las filas host)
+      const enSabF1 = new Set(M.map((x) => (/"carril_sabado":\{.*?"dia_mant":(\d+)/.exec(x.l) || [])[1]).filter(Boolean).map(Number));
+      const espera = [...bH.slice(bM.length), ...sH.slice(sM.length)].map((x) => x.dia).filter((d) => !enSabF1.has(d)).sort((a, b) => a - b).join();
       if (PJ.map((x) => x.dia_mant).sort((a, b) => a - b).join() !== espera || PJ.some((x) => !x.reposicion)) nErr.push(`(v700-f) _pendientes_f1.json: las filas ${F6j.version} (dia_mant ${PJ.map((x) => x.dia_mant).join(', ')}) no son las que no caben (${espera}) o alguna no tiene reposición en la intensiva`);
     } catch (e) { if (!/Command failed/.test(String(e.message))) nErr.push(`(v700-f) ${e.message}`); }
     try {
@@ -1857,7 +1863,9 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const PL7 = cargar7(path.join(__dirname, '..', '..', 'src', 'lib', 'plantillasV6.ts'));
   const primeraTrabajo = B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO');
   const d1s = { vibecoding: V.VIBE_DIAS[0].fecha, SYNAPSE: S.SYN_DIAS[0].fecha, Business: primeraTrabajo && primeraTrabajo.fecha, Derma: DD7.DERMA_DIAS[0].fecha, AURUM: A.AURUM_DIAS[0].fecha, MIR: MD7.MIR_DIAS[0].fecha, LIVIANO: L.LIV_DIAS[0].fecha };
-  for (const [k, f] of Object.entries(d1s)) if (f !== D1F) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ f1.inicio ${D1F})`);
+  // v7.01: Derma alterna con Research (en suspenso) por paridad: con D1 = lun 7-dic (día-Research) su d1 es el hábil siguiente (mar 8-dic)
+  const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };
+  for (const [k, f] of Object.entries(d1s)) if (f !== D1F && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ f1.inicio ${D1F})`);
   const conA = S.SYN_DIAS.filter((x) => x.bloques.some((b) => b.tag === 'A'));
   const a1 = conA[0] && conA[0].bloques.find((b) => b.tag === 'A');
   if (!a1 || !/Introduction to AI Fluency/.test(a1.leccion)) fErr.push(`(v700-f2) SYNAPSE: la 1.ª A no es «Introduction to AI Fluency» (${a1 ? a1.leccion.slice(0, 60) : '—'})`);

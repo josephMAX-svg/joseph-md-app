@@ -71,7 +71,7 @@ export const TIPO_RD_FORZADO: Record<string, 'research' | 'derma'> = {};
  *  «Research en suspenso · hueco libre» (plantillasV6.bloqueRD; sin átomo ni tarea inventada) y gen_research_plan.js no escribe nada sin --forzar-suspendido.
  *  Derma sigue en sus días de paridad. Para retomarlo: poner esto a null y regenerar con el plan nuevo. */
 export const RESEARCH_SUSPENSO: { desde: string; motivo: string } | null = {
-  desde: '2026-11-30',
+  desde: '2026-12-07', // v7.01 (v7.00: lun 30-nov)
   motivo: 'el plan Research se rediseña con Joseph antes de retomarlo (parte de una premisa vieja); sus días de 13:30 quedan libres',
 };
 /** v7.00: ¿Research en suspenso ese día? (fecha ISO) */

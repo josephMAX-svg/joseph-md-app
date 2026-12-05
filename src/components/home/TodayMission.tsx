@@ -587,9 +587,11 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
         // v6.10z: lo que no cupo de una mañana (sáb 28-nov 07:15, Theoesencial) trae su propia línea (rec.sub); sin ella, la de la recuperación con PPT y grabación
         if (rec && g) return { tema: rec.tema, sub: rec.sub ?? 'fijo, no opcional · primero el PPT; la grabación a 2× solo en los tramos que el PPT no explica · notas en forma de pregunta', acciones: [campus('Campus ↗', ENCAPS_MANANA_META.campus.curso, true)], guias: [g] };
       }
-      if (b.id === 'encaps-dom') {
-        const dom = encapsDomingoDe(iso);
-        const g = guiaEncapsDomingoDe(iso);
+      if (/^encaps-dom\d*$/.test(b.id)) { // v7.01 (rev. chat de plan): + los tramos de un domingo a hora fija (encaps-dom2 · encaps-dom3: la guía de la hora del bloque)
+        const dom0 = encapsDomingoDe(iso);
+        const trB = dom0?.tramos?.find((t) => t.ini === b.ini) ?? null;
+        const dom = dom0 && trB ? { ...dom0, tema: trB.tema } : dom0;
+        const g = guiaEncapsDomingoDe(iso, dom0?.tramos ? b.ini : undefined);
         // v6.07d: tema, sub y botón del campus salen de encapsManana (curso 105 = simulacros · curso 116 = banqueos grabados)
         if (dom && g) return { tema: dom.tema, sub: dom.sub, acciones: dom.campus === 'simulacros' ? [campus('Simulacros ↗', ENCAPS_MANANA_META.campus.simulacros, true)] : dom.campus === 'adicionales' ? [campus('Banqueos ↗', ENCAPS_MANANA_META.campus.adicionales, true)] : [], guias: [g] };
       }
@@ -887,7 +889,7 @@ export default function TodayMission({ onGo }: { onGo?: (screen: string) => void
         // v6.02c (E5): los opcionales del domingo no tienen «mínimo» · v6.07: + el ENCAPS opcional del domingo; los bloques ENCAPS nuevos usan
         //   encapsManana.ENCAPS_MINIMO (la mañana ENCAPS es el bloque PRINCIPAL de lun · mié · vie: en ROJO conserva su mínimo, no «Omitido»)
         // v6.10z: + el encaps-rec de lo que no cupo de una mañana (sinMinimo: 27′ de lectura sin versión reducida; el mínimo ROJO de encaps-rec habla de PPT)
-        const minimo = !b.frente || /^(feynman|anki-dom|encaps-dom)$/.test(b.id) || (b.id === 'encaps-rec' && !!encapsRecuperaDe(iso, b.ini)?.sinMinimo) ? null
+        const minimo = !b.frente || /^(feynman|anki-dom|encaps-dom\d*)$/.test(b.id) || (b.id === 'encaps-rec' && !!encapsRecuperaDe(iso, b.ini)?.sinMinimo) ? null
           : ENCAPS_MINIMO[b.id] ? (modo === 'VERDE' ? null : ENCAPS_MINIMO[b.id]![modo === 'AMBAR' ? 'AMBAR' : 'ROJO'])
             : minimoPorFrente(b.frente as Frente, modo, iso);
         const omitido = !!minimo && /^Omitid/.test(minimo);

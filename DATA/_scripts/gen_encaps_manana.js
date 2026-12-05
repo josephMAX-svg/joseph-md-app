@@ -223,7 +223,10 @@ const SIN_18 = (() => {
 const SIN_18_MAN = (de) => { const m = J.mananas.find((y) => y.fecha === de); return `la mañana ${m && m.n ? `${m.n}/${NM} ` : ''}(${corta(de)})`; };
 const SIN_18_TXT = (de) => `de ${SIN_18_MAN(de)}, cuyas 18:00 no tuvieron hora en la semana corrida`;
 // v7.00e: «a las 18:00 del <fecha>» o, con sus 18:00 a otra hora (HORA_18), «en las 18:00 del <fecha> (ese día, a las HH:MM)»
-const H18_DEL = (de) => (HORA_18.has(de) ? `en las 18:00 del ${corta(de)} (ese día, a las ${HORA_18.get(de).hora})` : `a las 18:00 del ${corta(de)}`);
+// v7.01 (rev. chat de plan, 5-dic): las «18:00» de un DOMINGO DE PLAN con hora propia (_meta.domingos_plan.tarde: 12:30-13:15) se citan a su hora («a las 12:30 del dom 13-dic»)
+//   (H18P; se llama después de definir DOM_PLAN_H)
+const H18P = (de) => (DOM_PLAN_H.has(de) ? DOM_PLAN_H.get(de).tarde[0] : null);
+const H18_DEL = (de) => (HORA_18.has(de) ? `en las 18:00 del ${corta(de)} (ese día, a las ${HORA_18.get(de).hora})` : `a las ${H18P(de) || '18:00'} del ${corta(de)}`);
 // v7.00e (mar 1-dic-2026, chat de plan: «ENCAPS va antes que el vibecoding»): fechas de plan REPARTIDAS cuyas 18:00 (bloque encaps-pm) van en una parte del reparto
 //   (no pieza suelta) a OTRA hora (desfase ≠ 0: el vie 4-dic de plan, el dom 6 a las 13:30) → { real, hora, conManana } (conManana: su mañana va ese mismo día real,
 //   entera). Los textos que las citan dicen su hora real («en las 18:00 del vie 4-dic (ese día, a las 13:30)»: la app pinta la fecha con su día real) y la guía de
@@ -526,7 +529,14 @@ const RESTOS = [];
 /** v6.09b lote 1-ter (hallazgo 6, CI 3/8): si la clase del sábado se vio EN VIVO, sus minutos de la mañana del domingo de plan (dom 27-dic) son su tramo
  *  17:00-17:30 + los que faltan de OTRA clase con resto (teoria[].si_en_vivo.adelanta), que ese domingo con ENCAPS (el de su resto_en) ya no van. */
 const ADELANTOS = [];
-const domConEncaps = (f) => J.domingos.find((x) => x.fecha === f && !['sin_sesion', 'manana', 'reparto'].includes(x.modo || 'simulacro')) || null; // v7.00d: + reparto
+// v7.01 (5-dic-2026): DOMINGO DE PLAN CON BLOQUE FIJO (modo 'manana' + «inicio»: dom 13, 20 y 27-dic, 04:15) = además de su mañana ENCAPS, un bloque a hora fija con
+//   sus primeros pasos NO opcionales (lo que en la v7.00 iba a sus domingos: recuperación de la ET 2/3, PPT, teoría que no cupo, restos hasta el 60 %, flashcards…),
+//   como un domingo «previos»; cuenta como domingo con ENCAPS para los destinos (resto_en, destinos_18, antes)
+const domPlanFijo = (x) => !!x && x.modo === 'manana' && /^\d\d:\d\d$/.test(x.inicio || '');
+// v7.01 (rev. chat de plan): lo que se adelanta «antes de nada» a un domingo a hora fija EN TRAMOS (dom 3-ene) va al final de su último tramo (el 1.º, 04:15-05:45, va lleno)
+const conTramosDom = (f) => !!(J.domingos.find((x) => x.fecha === f) || {}).tramos;
+const posPB = (f, largo = false) => (conTramosDom(f) ? (largo ? 'al final del último tramo de su ENCAPS' : 'al final de su último tramo') : (largo ? 'antes del primer paso de su ENCAPS' : 'antes de su 1.er paso'));
+const domConEncaps = (f) => J.domingos.find((x) => x.fecha === f && (!['sin_sesion', 'manana', 'reparto'].includes(x.modo || 'simulacro') || domPlanFijo(x))) || null; // v7.00d: + reparto · v7.01: + domingo de plan con bloque fijo
 const destDomTxt = (f) => `el ${corta(f)}, primer paso de su ENCAPS del domingo`;
 /** v6.10w (remate · revisiones cobertura/textos): destino de un PLAN B («lo que no veas hoy → …») en el domingo con ENCAPS `f`, según cómo es ese domingo:
  *  · el dom 3-ene (modo «previos») va LLENO y a hora fija (05:00-12:00 los planes del sábado, 12:30-14:09 su ENCAPS, SHIP 120′ y nada después de las 17:00) →
@@ -540,7 +550,7 @@ const DOM_LIBRE_F2 = (() => { let d = addDias(F6.transicion.hasta, 1); while (do
 function domPBSig() { let x = addDias(DOM_LIBRE_F2, 7); for (let i = 0; i < 10 && (J.domingos.some((y) => y.fecha === x) || calDomSQL(x)); i++) x = addDias(x, 7); return x; }
 function destPBDom(f, primerPaso = false) {
   const d = J.domingos.find((x) => x.fecha === f) || {};
-  if (d.modo === 'previos') {
+  if (d.modo === 'previos' || domPlanFijo(d)) { // v7.01: + domingo de plan con bloque fijo
     const c = calDomSQL(DOM_LIBRE_F2), sig = domPBSig();
     if (!c) return `${corta(DOM_LIBRE_F2)} (el primer domingo libre: a la hora que puedas, antes de las 17:00; el ENCAPS del ${corta(f)} va lleno y a hora fija)`;
     if (J.domingos.some((x) => x.fecha === sig) || calDomSQL(sig)) aborta(`plan B → ${DOM_LIBRE_F2}: lo que no quepa iría al ${sig}, que no es un domingo de F2 con hueco (tiene ENCAPS de F1 o un calentamiento)`);
@@ -719,7 +729,7 @@ function unidades(it) {
       //   reales (los pone la mañana, ya partida en tramos: dom 27-dic 05:15-05:45 + 07:15-07:30 y 07:30-07:45)
       return [{ tipo: 'vivo', area: v[1], dur: durJ, min: TRAMO_MIN, exact: TRAMO_MIN, postTest: cls, siEnVivo: true, sev, itA,
         que: (min) => `${it.item} · tramo 17:00-17:30 de la clase (30′) en la grabación → ${min}′ a ${vel(VIVO_VEL)} (${pct100(VIVO_FRAC)}; vista en vivo, lo esperado)`,
-        como: `Sin verla en vivo (${corta(sev.sab)}): ${sev.adelanta} −${sev.min}′ → ${corta(itA.resto_en)} (antes de su 1.er paso: lo dice su aviso); aquí la clase entera, ${ref}′ = {{RB_CI}}, y la ${sev.adelanta} solo {{RB_SP}}{{RB_NORMA}}. Vista en vivo (lo esperado): lo que no viste (a las 17:00 empieza el baile), desde el minuto que anotaste; la grabación ya está publicada. Notas SOLO en forma de pregunta; ★ lo que sea cifra, plazo o definición textual. Ruta: ${RUTA.vivo(AREA[v[1]])}.`,
+        como: `Sin verla en vivo (${corta(sev.sab)}): ${sev.adelanta} −${sev.min}′ → ${corta(itA.resto_en)} (${posPB(itA.resto_en)}: lo dice su aviso); aquí la clase entera, ${ref}′ = {{RB_CI}}, y la ${sev.adelanta} solo {{RB_SP}}{{RB_NORMA}}. Vista en vivo (lo esperado): lo que no viste (a las 17:00 empieza el baile), desde el minuto que anotaste; la grabación ya está publicada. Notas SOLO en forma de pregunta; ★ lo que sea cifra, plazo o definición textual. Ruta: ${RUTA.vivo(AREA[v[1]])}.`,
         enlace: L99 }];
     }
     const adelPor = it.resto_en && mDia ? mDia.teoria.find((t) => t.si_en_vivo && it.item.startsWith(`${t.si_en_vivo.adelanta} `)) : null;
@@ -1255,7 +1265,7 @@ for (const dia of J.mananas) {
       const rCI = lay.get(uCI), rSP = lay.get(uSP), j = (r) => r.map((x) => x.txt).join(' + ');
       const sp = uSP.postTest, por = uSP.rbTxt.por, dst = corta(uSP.rbTxt.dest);
       RB_DOM[dia.fecha] = { ci: j(rCI), sp: j(rSP), por, adelanta: sp, resto: uSP.rbTxt.resto, dest: uSP.rbTxt.dest, libre: rep.libre };
-      const cab = `Rama B (sin la ${por} en vivo): ${sp} −${uSP.rbTxt.resto}′ → ${dst} (antes de su 1.er paso)`;
+      const cab = `Rama B (sin la ${por} en vivo): ${sp} −${uSP.rbTxt.resto}′ → ${dst} (${posPB(uSP.rbTxt.dest)})`;
       for (const g of gs) for (const p of g.pasos) {
         p.como = p.como.replace('{{RB_CI}}', j(rCI)).replace('{{RB_SP}}', `${j(rSP)} (${uSP.rbTxt.min}′)`)
           .replace('{{RB_NORMA}}', rep.libre >= 5 ? `; la norma del día (${rep.libre}′, lo que sobra con la clase vista en vivo) no va` : '');
@@ -1526,7 +1536,7 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
     if (domConEncaps(f)) {
       (SUN_AUTO[f] = SUN_AUTO[f] || []).push({ de: x.de, min: 10, corto: x.tipo === 'cifras' ? `cifras del ${corta(x.de)}` : `norma del ${corta(x.de)}`, cond: x.cond ? condCorta(x) : null,
         desc: `${x.nombre} (10′), ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no ${x.tipo === 'cifras' ? 'cupieron' : 'cupo'} ${H18_DEL(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00d (revisión): + SIN_18 · v7.00e: + HORA_18
-        paso: P(10, `${x.tipo === 'cifras' ? `${x.que} (las del ${corta(x.de)}: no cupieron ${HORA_18.has(x.de) ? `en sus 18:00, a las ${HORA_18.get(x.de).hora}` : 'a las 18:00'})` : cap(x.que)} · NO opcional`, `${condTxt(`ya ${x.tipo === 'cifras' ? 'las dijiste' : 'la hiciste'} ese día: este paso no va y el bloque ${acortaDom(f, 10)}`)}${como(f)}`, x.tipo === 'norma' ? L99 : undefined) });
+        paso: P(10, `${x.tipo === 'cifras' ? `${x.que} (las del ${corta(x.de)}: no cupieron ${HORA_18.has(x.de) ? `en sus 18:00, a las ${HORA_18.get(x.de).hora}` : `a las ${H18P(x.de) || '18:00'}`})` : cap(x.que)} · NO opcional`, `${condTxt(`ya ${x.tipo === 'cifras' ? 'las dijiste' : 'la hiciste'} ese día: este paso no va y el bloque ${acortaDom(f, 10)}`)}${como(f)}`, x.tipo === 'norma' ? L99 : undefined) });
       add(x.de, `${x.av} → ${corta(f)} (su ENCAPS, 10′)`);
     } else if (GT[f] && GT[f].pasos.some(esPiz) && !PIZ_USADA.has(f)) {
       const i = GT[f].pasos.findIndex(esPiz);
@@ -1553,7 +1563,7 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
       desc: `las ${x.faltan} flashcards nuevas (${minN}′)${conVenc ? ` y las vencidas (${VENC_DOM}′)` : ''} ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no cupieron ${H18_DEL(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00e: + HORA_18 · v7.00d (revisión): + SIN_18
       // v6.10p (auditoría c18 · dias-clave #1): sin vencidas, la alternativa sin el mazo de DR LOPEZ en el «qué», detrás del nombre del mazo (en el «cómo» iba al
       //   final y el Calendar la cortaba; «(no cupieron …)» para caber en los 150 con «· NO opcional»). Con vencidas, ya se ve en el «cómo» («Primero las vencidas … (sin el mazo de DR LOPEZ: …»)
-      paso: P(min, `Flashcards APEX::ENCAPS${conVenc ? '' : ' (sin mazo DR LOPEZ → ENCAPS::Cifras)'} · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron ${HORA_18.has(x.de) ? `en las 18:00 del ${corta(x.de)}, a las ${HORA_18.get(x.de).hora}` : `a las 18:00 del ${corta(x.de)}`}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
+      paso: P(min, `Flashcards APEX::ENCAPS${conVenc ? '' : ' (sin mazo DR LOPEZ → ENCAPS::Cifras)'} · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron ${HORA_18.has(x.de) ? `en las 18:00 del ${corta(x.de)}, a las ${HORA_18.get(x.de).hora}` : `a las ${H18P(x.de) || '18:00'} del ${corta(x.de)}`}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
         `${x.cond ? `${condDe(x)}; si fueron las normales, ya las hiciste ese día: este paso no va y el bloque ${acortaDom(f, min)}. ` : ''}Anki, ≈50 s por tarjeta nueva: son las siguientes de la cola del mazo, en el orden del temario.${conVenc ? ` Primero las vencidas de APEX::ENCAPS (sin mazo DR LOPEZ → ENCAPS::Cifras; ${VENC_DOM}′, ≈20 a 15 s); después, las nuevas del ${corta(x.de)}.` : ''} Si aún no importaste el mazo de DR LOPEZ (decisión tuya), haz las nuevas de ENCAPS::Cifras.`) }); // v6.10o (auditoría c17 · diffs #17): la condición de DR LOPEZ, también en las vencidas (la fecha de las nuevas alarga el corte del Calendar hasta ahí)
     if (x.paso) {
       // FX1: el destino al principio del «cómo» (en el «qué», tras «vencidas primero…», quedaba en la pos. 164 y el Calendar lo cortaba)
@@ -1923,7 +1933,7 @@ for (const s of J.sabados) {
     // v6.09b lote 1-quater FX1 (revisión V2/V3): el plan B con el horario real de la rama B (antes «el paso … pasa de 15′ a 45′», sin horas: pisaba la rutina)
     const rb = RB_DOM[domT];
     if (!rb || rb.dest !== itA.resto_en) aborta(`sábado ${s.fecha}: la mañana del ${domT} no tiene el horario de la rama B de la ${codS}`);
-    planBT = `Si no puedes conectarte: la clase entera en diferido → ${corta(domT)} ${rb.ci}, mañana ENCAPS ${mPlan.n}/${NM}: ${vivoMin(150)}′ en lugar del tramo de ${TRAMO_MIN}′ (la rutina de ${RUTINA_AM.join('-')} no se toca); la ${rb.adelanta}, solo ${rb.sp}, y sus ${rb.resto}′ → ${corta(rb.dest)}, antes del primer paso de su ENCAPS (lo dice su aviso)${rb.libre >= 5 ? `; la norma del día (${rb.libre}′) no va` : ''}.`;
+    planBT = `Si no puedes conectarte: la clase entera en diferido → ${corta(domT)} ${rb.ci}, mañana ENCAPS ${mPlan.n}/${NM}: ${vivoMin(150)}′ en lugar del tramo de ${TRAMO_MIN}′ (la rutina de ${RUTINA_AM.join('-')} no se toca); la ${rb.adelanta}, solo ${rb.sp}, y sus ${rb.resto}′ → ${corta(rb.dest)}, ${posPB(rb.dest, true)} (lo dice su aviso)${rb.libre >= 5 ? `; la norma del día (${rb.libre}′) no va` : ''}.`;
     cierreT = `Tramo 17:00-17:30 (grabación a 2×, ${TRAMO_MIN}′: ${pct100(VIVO_FRAC)} de sus 30′) → ${destT}; su post-test, en el de esa mañana (${hPT}, con los de las otras clases). Anota el minuto donde te vas y mira si tus 3 preguntas quedaron respondidas.`;
     avisoT = `La clase dura hasta las 17:30 y a las 17:00 empieza el baile: el tramo 17:00-17:30 → ${destT} (grabación a 2×, ${TRAMO_MIN}′ = ${pct100(VIVO_FRAC)} de sus 30′; para entonces ya está publicada) y su post-test, a las ${hPT} de esa mañana.`;
   } else aborta(`sábado ${s.fecha}: el tramo 17:00-17:30 de ${s.vivo} va al domingo +7 (${domT}) y ese domingo no tiene ENCAPS ni una mañana de plan con la ${codS} (teoria[].si_en_vivo.sab)`);
@@ -1945,7 +1955,7 @@ for (const s of J.sabados) {
 }
 
 // ── domingo · ENCAPS opcional 4 h (flexible, sin hora fija; la franja 08:00-12:00 es solo un ejemplo) ───────────────
-const DOM = {}, GD = {};
+const DOM = {}, GD = {}, GDT = {}; // v7.01 (rev. chat de plan): GDT = las guías de un domingo a hora fija en TRAMOS (domingos[].tramos), una por tramo
 // v6.07d (11-nov): modos del domingo además del simulacro de 4 h (por defecto). Los domingos 6, 13 y 20-dic llevan por la mañana los SHIP que
 //   la semana corrida dejó pendientes y tienen compromisos fijos por la tarde, así que su ENCAPS queda en 2 h. Por eso:
 //   · «banqueos»: banqueos grabados nuevos de Theomed (curso 116), en activo, sin simulacro.
@@ -1991,7 +2001,7 @@ function antesDom0(d) {
     const mPv = J.mananas.find((x) => x.fecha === pv.de);
     const enM = realDe(pv.de) > d.fecha && mPv ? `en la mañana ${mPv.n}/${NM}` : `en la mañana del ${corta(pv.de)}`; // posterior al domingo: sin fecha (no es un destino)
     for (const u of us) L.push({ de: pv.de, min: u.min, corto: nom, recurso: R116, desc: `el ${nom} (${u.min}′, en activo), que ${cupo} ${enM}`,
-      paso: P(u.min, `${u.que(u.min)} · NO opcional`, `${u.como} ${d.modo === 'previos' ? 'Es un primer paso NO opcional' : 'Aunque hoy descanses del simulacro, este banqueo sí'}: ${cupo} ${enM}.`, u.enlace) });
+      paso: P(u.min, `${u.que(u.min)} · NO opcional`, `${u.como} ${d.modo === 'previos' || domPlanFijo(d) ? 'Es un primer paso NO opcional' : 'Aunque hoy descanses del simulacro, este banqueo sí'}: ${cupo} ${enM}.`, u.enlace) });
   }
   const pp = d.ppt || null;
   if (pp) {
@@ -2499,27 +2509,112 @@ for (const x of PLANB_DOM) {
   g.aviso = `Si el dom ${Number(x.desde.slice(8))} fue con el plan B: antes de todo, ${x.min}′ de la ${x.clase} (de ejemplo, desde las ${iniPB}).${g.aviso ? ' ' + g.aviso : ''}`;
   ANTES_USADOS.add(x);
 }
-// v6.10w (dom 22-nov): DOMINGO A HORA FIJA solo con sus primeros pasos NO opcionales (modo 'previos'; dom 3-ene 12:30: lo que falta hasta el 60 % de GES 1/6, GES 2/6
-//   y ET 1/3 + el Banqueo 9/19), sin simulacro opcional: los planes secundarios del sáb 2-ene ocupan 05:00-12:00 y el SHIP S6 va después
-for (const d of J.domingos.filter((x) => x.modo === 'previos')) {
+// v7.01 (rev. chat de plan, sáb 5-dic): un domingo a hora fija puede ir en TRAMOS (domingos[].tramos = [[ini, fin], …], ventanas en orden; el 1.º empieza en
+//   «inicio»): dom 3-ene = 04:15-05:45 + 07:15-12:00 + 12:30-17:00 (antes, 341′ seguidos de 07:15 a 12:56, sin pausa y por encima del almuerzo). Ninguna ventana pisa
+//   la rutina de la mañana (05:45-07:15) ni el almuerzo libre (12:00-12:30) y todas acaban a las 17:00 como tarde (baile). Reparto de los primeros pasos (cada uno
+//   ENTERO, con su post-test): la 1.ª ventana se llena al máximo (subconjunto de mayor suma que cabe; a igualdad, el de los pasos más tempranos) y el resto va en
+//   orden a las ventanas siguientes (un paso que no cabe en lo que queda de una ventana abre la siguiente). Cada tramo usado = un bloque (encaps-dom · encaps-dom2 ·
+//   encaps-dom3) con su guía (GDT); su hora real = inicio de su ventana + sus minutos. Sin «tramos», un solo bloque desde «inicio» (como siempre).
+const ALM_DOM_T = ['12:00', '12:30'];
+function tramosDomingo(d, L) {
+  const tot = L.reduce((a, x) => a + x.min, 0);
+  if (!d.tramos) return [{ ini: d.inicio, fin: hhmm(aMin(d.inicio) + tot), cap: null, L }];
+  const W = d.tramos;
+  if (d.modo !== 'previos' || !Array.isArray(W) || W.length < 2 || W.some((w) => !Array.isArray(w) || w.length !== 2 || !w.every((h) => /^\d\d:\d\d$/.test(h)) || aMin(w[1]) <= aMin(w[0]))) aborta(`domingo ${d.fecha}: «tramos» = lista de 2 o más ventanas [ini, fin] (solo en un domingo modo previos)`);
+  if (W[0][0] !== d.inicio) aborta(`domingo ${d.fecha}: la 1.ª ventana de «tramos» (${W[0].join('-')}) no empieza en «inicio» (${d.inicio})`);
+  W.forEach((w, i) => {
+    if (i && aMin(w[0]) < aMin(W[i - 1][1])) aborta(`domingo ${d.fecha}: las ventanas de «tramos» se solapan o no van en orden (${W[i - 1].join('-')} · ${w.join('-')})`);
+    if (aMin(w[0]) < aMin('04:15') || aMin(w[1]) > aMin('17:00')) aborta(`domingo ${d.fecha}: la ventana ${w.join('-')} sale de 04:15-17:00 (el domingo, nada después del baile de las 17:00)`);
+    for (const [a, z, q] of [[RUTINA_AM[0], RUTINA_AM[1], 'la rutina de la mañana'], [ALM_DOM_T[0], ALM_DOM_T[1], 'el almuerzo']]) if (aMin(w[0]) < aMin(z) && aMin(a) < aMin(w[1])) aborta(`domingo ${d.fecha}: la ventana ${w.join('-')} pisa ${q} (${a}-${z})`);
+  });
+  const cap0 = aMin(W[0][1]) - aMin(W[0][0]);
+  // 1.ª ventana: el subconjunto de mayor suma que cabe (a igualdad, el de los índices más tempranos); n ≤ 14 pasos
+  if (L.length > 14) aborta(`domingo ${d.fecha}: más de 14 primeros pasos para repartir en tramos`);
+  const lexAntes = (x, y) => { for (let q = 0; q < Math.min(x.length, y.length); q++) if (x[q] !== y[q]) return x[q] < y[q]; return x.length > y.length; };
+  let best = null;
+  for (let mask = 0; mask < (1 << L.length); mask++) {
+    let sum = 0; const idx = [];
+    for (let i = 0; i < L.length; i++) if (mask & (1 << i)) { sum += L[i].min; idx.push(i); }
+    if (sum > cap0) continue;
+    if (!best || sum > best.sum || (sum === best.sum && lexAntes(idx, best.idx))) best = { sum, idx };
+  }
+  const en1 = new Set(best ? best.idx : []);
+  const out = W.map((w) => ({ ini: w[0], cap: aMin(w[1]) - aMin(w[0]), usado: 0, L: [] }));
+  for (let i = 0; i < L.length; i++) if (en1.has(i)) { out[0].L.push(L[i]); out[0].usado += L[i].min; }
+  let k = 1;
+  for (let i = 0; i < L.length; i++) {
+    if (en1.has(i)) continue;
+    while (k < out.length && out[k].usado + L[i].min > out[k].cap) k++;
+    if (k >= out.length) aborta(`domingo ${d.fecha}: «${L[i].corto}» (${L[i].min}′) no cabe en ninguna ventana de «tramos» (${W.map((w) => w.join('-')).join(' · ')}; Σ ${tot}′)`);
+    out[k].L.push(L[i]); out[k].usado += L[i].min;
+  }
+  return out.filter((t) => t.L.length).map((t) => ({ ini: t.ini, fin: hhmm(aMin(t.ini) + t.usado), cap: t.cap, L: t.L }));
+}
+// v6.10w (dom 22-nov): DOMINGO A HORA FIJA solo con sus primeros pasos NO opcionales (modo 'previos'; dom 3-ene: lo que falta hasta el 60 % de las clases en
+//   diferido, las clases que ninguna mañana pudo llevar y el Banqueo 9/19), sin simulacro opcional
+for (const d of J.domingos.filter((x) => x.modo === 'previos' || domPlanFijo(x))) { // v7.01: + domingo de plan con bloque fijo
   if (!/^\d\d:\d\d$/.test(d.inicio || '')) aborta(`domingo ${d.fecha}: modo previos sin «inicio» (HH:MM)`);
   const L = antesDom(d), antesMin = L.reduce((a, x) => a + x.min, 0);
   if (!L.length) aborta(`domingo ${d.fecha}: modo previos sin primeros pasos`);
-  const ini = d.inicio, fin = hhmm(aMin(ini) + antesMin);
-  if (aMin(fin) > aMin('17:00')) aborta(`domingo ${d.fecha}: el ENCAPS a hora fija acaba a las ${fin}, después de las 17:00 (baile)`);
-  if (aMin(ini) < aMin(RUTINA_AM[1]) && aMin(fin) > aMin(RUTINA_AM[0])) aborta(`domingo ${d.fecha}: ${ini}-${fin} pisa la rutina de la mañana`);
-  const cortos = L.map((x) => x.corto).join(' + ');
-  // lo que se adelanta si la clase del sábado se vio EN VIVO (caso por defecto) va al plan B, con sus minutos (el bloque se alarga)
-  const adTxt = (ADEL_PB[d.fecha] || []).map((x) => { x.ad.usado = true; return `Si NO viste la ${x.ad.por} en vivo (${corta(x.ad.sab)}) y el ${corta(realDe(x.ad.en))} hiciste la clase entera: antes de nada, los ${x.resto}′ que faltan hasta el ${pct100(VIVO_FRAC)} de la ${x.clase} (tras sus ${x.min}′ del ${corta(x.de)}: su grabación a ${vel(VIVO_VEL)}, desde donde la dejaste); el bloque se alarga ${x.resto}′, hasta las ${hhmm(aMin(fin) + x.resto)}.`; });
+  const TR = tramosDomingo(d, L), NT = TR.length;
+  const ini = TR[0].ini, fin = TR[NT - 1].fin;
+  for (const t of TR) {
+    if (aMin(t.fin) > aMin('17:00')) aborta(`domingo ${d.fecha}: el ENCAPS a hora fija acaba a las ${t.fin}, después de las 17:00 (baile) (${t.L.map((x) => `${x.corto} ${x.min}′`).join(" · ")})`);
+    if (aMin(t.ini) < aMin(RUTINA_AM[1]) && aMin(t.fin) > aMin(RUTINA_AM[0])) aborta(`domingo ${d.fecha}: ${t.ini}-${t.fin} pisa la rutina de la mañana (${t.L.map((x) => `${x.corto} ${x.min}′`).join(" · ")})`);
+  }
+  const cortosDe = (xs) => xs.map((x) => x.corto).join(' + ');
+  const cortos = cortosDe(L);
+  const trTxt = TR.map((t) => `${t.ini}-${t.fin}`).join(' · ');
+  // lo que se adelanta si la clase del sábado se vio EN VIVO (caso por defecto) va al plan B, con sus minutos (el bloque —con tramos, el último— se alarga)
+  const ultCap = TR[NT - 1].cap;
+  const adTxt = (ADEL_PB[d.fecha] || []).map((x) => {
+    x.ad.usado = true;
+    if (ultCap != null && aMin(fin) + x.resto > aMin(TR[NT - 1].ini) + ultCap) aborta(`domingo ${d.fecha}: con el plan B de la ${x.ad.por} (+${x.resto}′) el último tramo acabaría a las ${hhmm(aMin(fin) + x.resto)}, fuera de su ventana`);
+    return `Si NO viste la ${x.ad.por} en vivo (${corta(x.ad.sab)}) y el ${corta(realDe(x.ad.en))} hiciste la clase entera: ${NT > 1 ? 'al final del último tramo' : 'antes de nada'}, los ${x.resto}′ que faltan hasta el ${pct100(VIVO_FRAC)} de la ${x.clase} (tras sus ${x.min}′ del ${corta(x.de)}: su grabación a ${vel(VIVO_VEL)}, desde donde la dejaste); ${NT > 1 ? 'el último tramo' : 'el bloque'} se alarga ${x.resto}′, hasta las ${hhmm(aMin(fin) + x.resto)}.`;
+  });
   const pbAqui = PLANB_DOM.filter((x) => x.dom === d.fecha);
   for (const x of pbAqui) ANTES_USADOS.add(x);
-  GD[d.fecha] = guia(fr(ini, fin), `ENCAPS · DOMINGO a hora fija · ${cortos} (NO opcional${condMinTxt(L).replace(/^ \((.*)\)$/, '; $1')})`, L.flatMap((x) => x.pasos || [x.paso]), recursosDe(L),
-    `los ${antesMin}′ hechos${condMinTxt(L)} (${cortos})`, {
-      aviso: `${adTxt.length ? `Si no viste la ${ADEL_PB[d.fecha][0].ad.por} en vivo: antes de todo, ${ADEL_PB[d.fecha][0].resto}′ de la ${ADEL_PB[d.fecha][0].clase} (hasta las ${hhmm(aMin(fin) + ADEL_PB[d.fecha][0].resto)}). ` : ''}A hora fija y NO opcional (${antesMin}′): ${L.map((x) => x.desc).join(' · ')}. Hoy no hay simulacro opcional: la mañana es para los planes que no cupieron el sábado.`,
-      planB: [...adTxt, 'Si el día se complica: primero el Banqueo 9/19 (en activo) y después lo que falta de las clases, siempre antes de las 17:00 (baile).'].join(' '),
-    });
-  DOM[d.fecha] = { fecha: d.fecha, simulacro: null, ranking: false, modo: 'previos', nombre: `ENCAPS · domingo ${ini}-${fin} (a hora fija): ${cortos} (NO opcional)`, hora: `${ini}–${fin}`, min: antesMin,
-    sub: `a hora fija · ${antesMin}′ NO opcionales · hoy sin simulacro`, etiqueta: `ENCAPS · domingo a hora fija (${antesMin}′ NO opcionales)`, tema: cortos, campus: 'adicionales', fija: [ini, fin], ppt: L.map((x) => x.corto), pptAviso: antesAviso(L) };
+  // v7.01: el tramo 17:00-17:30 del sábado (SAB_TRAMO) también puede ir a un bloque a hora fija (domingo de plan con bloque fijo): su plan B (la clase entera en
+  //   lugar del tramo) alarga este bloque desde su misma hora de inicio
+  // v7.01 (rev. chat de plan): en un bloque a hora fija, el plan B del sábado (sin conexión: la clase entera en lugar del tramo de 17:00-17:30) no puede EMPEZAR
+  //   antes (04:15 es la primera hora del día y la rutina de 05:45-07:15 no se toca): el bloque se alarga si cabe en su ventana y, si no (el bloque de las 04:15 de un
+  //   domingo de plan), los minutos de más van al margen tras sus cifras de las 12:30-13:15, antes del compromiso. Antes decía «empieza 36′ antes: de ejemplo, a las 04:15».
+  const hPB = domPlanFijo(d) ? DOM_PLAN_H.get(d.fecha) : null;
+  for (const t of TR) {
+    const masPB = vivoMin(150) - TRAMO_MIN;
+    const limT = t.cap != null ? aMin(t.ini) + t.cap : aMin(t.ini) < aMin(RUTINA_AM[1]) ? aMin(RUTINA_AM[0]) : aMin('17:00');
+    const pbTxt = aMin(t.fin) + masPB <= limT ? `el bloque se alarga ${masPB}′, hasta las ${hhmm(aMin(t.fin) + masPB)}`
+      : hPB ? `los ${masPB}′ de más, al terminar las cifras de las ${hPB.tarde[0]}-${hPB.tarde[1]}${hPB.compromiso ? ` (antes del compromiso de las ${hPB.compromiso})` : ''}; la rutina de ${RUTINA_AM.join('-')} no se toca` : null;
+    for (const x of t.L.filter((y) => y.planBSab)) {
+      if (!pbTxt) aborta(`domingo ${d.fecha}: el plan B del ${x.planBSab.de} (+${masPB}′) no cabe en el tramo ${t.ini}-${t.fin}`);
+      for (const p of x.pasos || [x.paso]) p.como = p.como.replace(/desde las \{\{INI_PB\}\}\./, `desde el principio del bloque (${t.ini}).`).replace(/: el bloque empieza \d+′ antes\./, `: ${pbTxt}.`);
+      if (GSV[x.planBSab.de] && GSV[x.planBSab.de].planB) GSV[x.planBSab.de].planB = GSV[x.planBSab.de].planB.replace(/\(ese ENCAPS empieza \d+′ antes: de ejemplo, a las \{\{INI_PB\}\}\)/, `(su bloque de las ${t.ini} no puede empezar antes: ${pbTxt})`);
+    }
+    for (const p of t.L.flatMap((x) => x.pasos || [x.paso])) p.como = p.como.replace("{{INI_PB}}", t.ini);
+  }
+  // plan B: con un banqueo «previo» (dom 3-ene), primero él; en el bloque de las 04:15 de un domingo de plan, lo que no quepa va al margen antes del compromiso
+  const pvNom = d.previo ? d.previo.items.map((x) => x.item.replace(/\s*\(.*\)$/, '')).join(' y ') : null;
+  const hP = domPlanFijo(d) ? DOM_PLAN_H.get(d.fecha) : null;
+  const pbFin = pvNom ? `Si el día se complica: primero el ${pvNom} (en activo) y después lo que falta de las clases, siempre antes de las 17:00 (baile).`
+    : hP ? `Si a las ${RUTINA_AM[0]} no terminaste: lo que falte, al terminar las cifras de las ${hP.tarde[0]}-${hP.tarde[1]}${hP.compromiso ? ` (antes del compromiso de las ${hP.compromiso})` : ''}; la rutina de ${RUTINA_AM.join('-')} no se toca.`
+      : 'Si el día se complica: en el orden de la guía, siempre antes de las 17:00 (baile).';
+  const avisoBase = `${adTxt.length ? `Si no viste la ${ADEL_PB[d.fecha][0].ad.por} en vivo: ${NT > 1 ? 'al final del último tramo' : 'antes de todo'}, ${ADEL_PB[d.fecha][0].resto}′ de la ${ADEL_PB[d.fecha][0].clase} (hasta las ${hhmm(aMin(fin) + ADEL_PB[d.fecha][0].resto)}). ` : ''}A hora fija y NO opcional (${antesMin}′${NT > 1 ? ` en ${NT} tramos: ${trTxt}; entre medias, la rutina de la mañana (${RUTINA_AM.join('-')})${TR.some((t) => aMin(t.ini) >= aMin(ALM_DOM_T[1])) ? ` y el almuerzo libre (${ALM_DOM_T.join('-')})` : ''}` : ''}): ${L.map((x) => x.desc).join(' · ')}. Hoy no hay simulacro opcional.`;
+  const gs = TR.map((t, i) => {
+    const mi = t.L.reduce((a, x) => a + x.min, 0), ct = cortosDe(t.L);
+    return guia(fr(t.ini, t.fin), `ENCAPS · DOMINGO a hora fija${NT > 1 ? ` · tramo ${i + 1}/${NT}` : ''} · ${ct} (NO opcional${condMinTxt(t.L).replace(/^ \((.*)\)$/, '; $1')})`, t.L.flatMap((x) => x.pasos || [x.paso]), recursosDe(t.L),
+      `los ${mi}′ hechos${condMinTxt(t.L)} (${ct})`, {
+        aviso: i === 0 ? avisoBase : `Tramo ${i + 1}/${NT} del ENCAPS a hora fija de hoy (${trTxt}): ${t.L.map((x) => x.desc).join(' · ')}.`,
+        planB: [...adTxt, pbFin].join(' '),
+      });
+  });
+  GD[d.fecha] = gs[0];
+  if (NT > 1) GDT[d.fecha] = gs;
+  DOM[d.fecha] = { fecha: d.fecha, simulacro: null, ranking: false, modo: 'previos', nombre: `ENCAPS · domingo ${NT > 1 ? `a hora fija en ${NT} tramos (${trTxt})` : `${ini}-${fin} (a hora fija)`}: ${cortos} (NO opcional)`, hora: NT > 1 ? TR.map((t) => `${t.ini}–${t.fin}`).join(' + ') : `${ini}–${fin}`, min: antesMin,
+    sub: `a hora fija${NT > 1 ? ` en ${NT} tramos` : ''} · ${antesMin}′ NO opcionales · hoy sin simulacro`, etiqueta: `ENCAPS · domingo a hora fija (${antesMin}′ NO opcionales)`, tema: cortos, campus: 'adicionales', fija: [TR[0].ini, TR[0].fin], ppt: L.map((x) => x.corto), pptAviso: antesAviso(L),
+    ...(NT > 1 ? {
+      tramos: TR.map((t, i) => ({ ini: t.ini, fin: t.fin, min: t.L.reduce((a, x) => a + x.min, 0), nombre: `ENCAPS · domingo · tramo ${i + 1}/${NT} (${t.ini}-${t.fin}, a hora fija): ${cortosDe(t.L)} (NO opcional)`, tema: cortosDe(t.L) })),
+      notaFija: `Hoy, a hora fija y NO opcional: ENCAPS en ${NT} tramos (${TR.map((t) => `${t.ini}-${t.fin}: ${cortosDe(t.L)}`).join(' · ')}); entre medias, la rutina de la mañana (${RUTINA_AM.join('-')})${TR.some((t) => aMin(t.ini) >= aMin(ALM_DOM_T[1])) ? ` y el almuerzo libre (${ALM_DOM_T.join('-')})` : ''}; nada después de las 17:00 (baile); hoy no hay simulacro opcional.`,
+    } : {}) };
 }
 // v6.10x (dom 22-nov · orden de Joseph: «que se cumpla toda la programación, que no se omita nada, sin dos programaciones el mismo día»):
 //   (1) CALENTAMIENTO DE LA INTENSIVA EN UN DOMINGO (_meta.dias_extra[].calentamiento_domingo; v6.10x: el V-2 que la mañana 21/21 sustituye el mié 6-ene) →
@@ -2762,9 +2857,9 @@ for (const [nom, xs] of [['resto de clase en diferido', RESTOS], ['tramo 17:00-1
 //   tiene su adelanto; ningún texto se queda con la hora de ejemplo sin poner
 for (const a of ADELANTOS) if (!a.usado) aborta(`${a.en}: si_en_vivo adelanta ${a.min}′ de la ${a.clase} y ningún domingo con ENCAPS lleva ese resto (resto_en) para decir que ya no va`);
 for (const t of SAB_EN_MANANA) if (!ADELANTOS.some((a) => a.en === t.dom && a.por === t.clase && a.sab === t.de)) aborta(`sábado ${t.de}: el tramo de la ${t.clase} va a la mañana del ${t.dom} y esa mañana no lo lleva (si_en_vivo)`);
-if (/\{\{INI_PB\}\}/.test(JSON.stringify({ GD, GSV }))) aborta('queda «{{INI_PB}}» sin la hora del plan B del sábado en alguna guía del domingo');
+if (/\{\{INI_PB\}\}/.test(JSON.stringify({ GD, GSV, GDT }))) aborta('queda «{{INI_PB}}» sin la hora del plan B del sábado en alguna guía del domingo');
 // … y ningún texto de las guías ENCAPS de F1 manda nada «en un tiempo muerto» (sin fecha ni franja)
-for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [f, g])), ...Object.entries(GT), ...Object.entries(GD), ...Object.entries(GR), ...Object.entries(GSV).filter(([f]) => !esSabF2(f))]) {
+for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [f, g])), ...Object.entries(GT), ...Object.entries(GD), ...Object.entries(GDT).flatMap(([f, gs]) => gs.slice(1).map((g) => [f, g])), ...Object.entries(GR), ...Object.entries(GSV).filter(([f]) => !esSabF2(f))]) {
   if (/tiempo muerto|tiempos muertos/.test(JSON.stringify(g))) aborta(`${f} «${g.titulo.slice(0, 60)}»: manda algo «en un tiempo muerto» (sin fecha ni franja)`);
 }
 
@@ -2783,7 +2878,7 @@ for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [
         const a = isoDe(x[2], x[3], m.fecha), dom = isoDe(x[4], x[5], m.fecha);
         if (dow(dom) !== 0) aborta(`mañana ${m.fecha} › extra: «${x[0]}»: el dom ${x[4]}-${x[5]} no es domingo`);
         if (dom <= realDe(a)) aborta(`mañana ${m.fecha} › extra: «${x[0]}»: el domingo (${dom}) no va después del día REAL del primer destino (${a} se hace el ${realDe(a)})`);
-        const gDom = JSON.stringify([GD[dom] || null, GR[dom] || null]);
+        const gDom = JSON.stringify([GD[dom] || null, GR[dom] || null, GDT[dom] || null]); // v7.01 (rev.): + los tramos del domingo
         if (clase && !gDom.includes(clase)) aborta(`mañana ${m.fecha} › extra: «${x[0]}»: la guía del domingo ${dom} no nombra la ${clase}`);
       }
     }
@@ -2918,7 +3013,7 @@ for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [
 }
 
 // ── validación de todas las guías ─────────────────────────────────────────────────────────────────────────────
-const TODAS = [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [f, g])), ...Object.entries(GT), ...Object.entries(GA), ...Object.entries(GSP), ...Object.entries(GSV), ...Object.entries(GD), ...Object.entries(GR), ...Object.entries(GR_SAB).flatMap(([f, gs]) => gs.map((g) => [f, g]))]; // v6.10z-d: + los bloques fijos del sábado
+const TODAS = [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [f, g])), ...Object.entries(GT), ...Object.entries(GA), ...Object.entries(GSP), ...Object.entries(GSV), ...Object.entries(GD), ...Object.entries(GDT).flatMap(([f, gs]) => gs.slice(1).map((g) => [f, g])), ...Object.entries(GR), ...Object.entries(GR_SAB).flatMap(([f, gs]) => gs.map((g) => [f, g]))]; // v6.10z-d: + los bloques fijos del sábado · v7.01 (rev.): + los tramos 2.º… de un domingo (GDT)
 const ERR = [];
 for (const [f, g] of TODAS) {
   for (const e of G.validarGuia(g)) ERR.push(`${f} ${g.franja} «${g.titulo.slice(0, 50)}»: ${e}`);
@@ -2949,7 +3044,7 @@ const walk = (v) => { if (typeof v === 'string') { if (v.length >= 30) tabla.set
 const GT_OUT = Object.fromEntries(Object.entries(GT).filter(([f]) => !cifrasAm(f)));
 const GC = Object.fromEntries(Object.entries(GT).filter(([f]) => cifrasAm(f)));
 for (const [f, g] of Object.entries(GC)) if (g.franja !== `${CIFRAS_AM[0]}–${CIFRAS_AM[1]}` || g.pasos.length !== 1 || !/^Cifras y plazos de /.test(g.pasos[0].que)) aborta(`${f}: las cifras de las ${CIFRAS_AM.join('-')} no son un solo paso «Cifras y plazos de …» en su franja (${g.franja})`);
-const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GR, GRS: GR_SAB }; // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
+const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GRS: GR_SAB }; // v7.01 (rev.): + GDT (domingo a hora fija en tramos) // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
 walk(GUIAS);
 const T = [...tabla].filter(([, n]) => n >= 2).map(([s]) => s);
 const idx = new Map(T.map((s, i) => [s, i]));
@@ -3008,6 +3103,9 @@ export interface EncapsDomingo {
   fija?: [string, string];
   /** v6.10x: nota del día para un domingo a hora fija (calentamiento de la intensiva); sin ella, la de los primeros pasos (ppt) */
   notaFija?: string;
+  /** v7.01 (rev. chat de plan): domingo a hora fija en TRAMOS (dom 3-ene 04:15-05:45 + 07:15-…): un bloque por tramo (encaps-dom · encaps-dom2 · encaps-dom3), cada uno
+   *  con su guía (guiaEncapsDomingoDe con la hora del bloque); «fija» = el 1.º */
+  tramos?: { ini: string; fin: string; min: number; nombre: string; tema: string }[];
   nombre: string; hora: string; min: number; sub: string; etiqueta: string; tema: string; campus: 'simulacros' | 'adicionales' | null;
   /** v6.09 (17-nov): PPT en diferido que van como PRIMER PASO (no opcional) de este ENCAPS del domingo (dom 29-nov: SP 2/11) y la frase para la nota del día ·
    *  v6.09b lote 1-bis: todos los PRIMEROS PASOS NO OPCIONALES (PPT, banqueo que no cupo, teoría que no cupo, lo que falta hasta el 60 % de una clase en
@@ -3039,7 +3137,7 @@ const dec = (v: unknown): unknown => {
 };
 const GU = dec(RAW) as {
   GM: Record<string, GuiaBloque[]>; GT: Record<string, GuiaBloque>; GC: Record<string, GuiaBloque>; GA: Record<string, GuiaBloque>;
-  GSP: Record<string, GuiaBloque>; GSV: Record<string, GuiaBloque>; GD: Record<string, GuiaBloque>; GR: Record<string, GuiaBloque>; GRS: Record<string, GuiaBloque[]>;
+  GSP: Record<string, GuiaBloque>; GSV: Record<string, GuiaBloque>; GD: Record<string, GuiaBloque>; GDT: Record<string, GuiaBloque[]>; GR: Record<string, GuiaBloque>; GRS: Record<string, GuiaBloque[]>;
 };
 
 const k = (iso: string): string => iso.slice(0, 10);
@@ -3072,7 +3170,14 @@ export function guiaTheomedVivoDe(iso: string): GuiaBloque | null { return GU.GS
  *  fija (dom 10-ene) o con un simulacro opcional que no tuvo sitio en su domingo (regla de simulacro_pendiente). */
 export function encapsDomingoDe(iso: string): EncapsDomingo | null { return DOM[k(iso)] ?? null; }
 /** Guía del ENCAPS opcional del domingo (sin hora fija: la franja 08:00-12:00 es solo un ejemplo). */
-export function guiaEncapsDomingoDe(iso: string): GuiaBloque | null { return GU.GD[k(iso)] ?? null; }
+export function guiaEncapsDomingoDe(iso: string, ini?: string | null): GuiaBloque | null {
+  // v7.01 (rev. chat de plan): un domingo a hora fija en tramos (GDT) → con la hora del bloque (ini), la guía de ese tramo; sin ella, la del 1.º
+  const L = GU.GDT[k(iso)];
+  if (L && ini) return L.find((g) => g.franja.startsWith(ini)) ?? null;
+  return GU.GD[k(iso)] ?? null;
+}
+/** v7.01 (rev. chat de plan): las guías del ENCAPS del domingo, una por tramo (un solo bloque = una). */
+export function guiasEncapsDomingoDe(iso: string): GuiaBloque[] { const L = GU.GDT[k(iso)]; if (L) return L; const g = GU.GD[k(iso)]; return g ? [g] : []; }
 /** v6.09 (fix revisión 16-nov): bloque ENCAPS FIJO de recuperación del domingo (v6.09, 17-nov: dom 22-nov 15:00-16:30, domingo de llegada —antes dom 29 07:15-08:45—: grabación de la ET 2/3 + PPT en diferido) · null si no hay.
  *  v6.10w: + la clase en diferido de un L-V (lun 4-ene 10:45) · v6.10z: + lo que no cupo de una mañana, en un sábado de F1 (sáb 28-nov 07:15).
  *  v6.10z-d: un sábado puede llevar VARIOS (sáb 28-nov 05:30 · 07:15 · 08:10 · 14:30): con la hora del bloque (ini), el de esa hora; sin ella, el primero del día. */
