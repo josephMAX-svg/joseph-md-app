@@ -184,6 +184,10 @@
  *   filas de las evals del mié 9 y del jue 10 (eval_dia). (2) El Anki ENCAPS de las 05:13 de los mar · jue de F1 hasta «hasta»: ENCAPS::Cifras repasa primero las ★
  *   de hoy (anexo de las 05:00) y las de anoche (anexo de las 18:00) desde esos anexos de GoodNotes, nunca desde el Explorador de Anki; luego las vencidas (y su
  *   «hecho» lo dice). La línea «reactiva» de las 16:15 (_cifras_anexo_f1.json › reactivar) la pone gen_encaps_guia.js.
+ * v7.01f (sáb 5-dic-2026, chat de plan · decisión D-CHOCA): _meta.domingos_plan[].compromiso_fijo (dato neutro, validado: un compromiso fijo entre la mañana y sus
+ *   cifras; dom 13-dic 12:30-14:45 · dom 27-dic 12:00-14:45) → sus cifras, normas y flashcards van a la primera franja libre de 45′, al terminarlo (14:45-15:30),
+ *   con el mismo contenido y su motivo en motivo_tarde; los textos que citan ese bloque por su hora (H18P, destPm, el anexo, el plan B de las 04:15, la cabecera y
+ *   el «No cabe en 105′ → …» de la mañana) la leen de ahí. El IA del domingo y el Feynman van después (rutinaGuia.shipVentanaTrasPmDe: 15:30-16:45).
  */
 'use strict';
 const fs = require('fs');
@@ -376,7 +380,12 @@ const DOM_PLAN = new Map((J._meta.domingos_plan || []).map((x) => [x.fecha, x.mo
 //   04:15-05:45 + 07:15-10:30) para que el domingo de plan empiece a las 04:15 como entre semana y no pise la rutina de la mañana (05:45-07:15).
 const PROT_INI = '07:15', PROT_FIN = '12:00', PROT_MIN = aMin(PROT_FIN) - aMin(PROT_INI);
 const RUTINA_AM = ['05:45', '07:15']; // caminata · ducha · desayuno, todos los días: no se toca
-const DOM_PLAN_H = new Map((J._meta.domingos_plan || []).filter((x) => x.manana).map((x) => [x.fecha, { manana: x.manana, tarde: x.tarde, compromiso: x.compromiso || null }]));
+// v7.01f (sáb 5-dic-2026, chat de plan · decisión D-CHOCA): `compromiso_fijo` [ini, fin] = un compromiso fijo ENTRE la mañana y sus cifras, normas y flashcards
+//   (dom 13-dic 12:30-14:45 · dom 27-dic 12:00-14:45; dato neutro: ni quién ni de qué) → `tarde` va a la primera franja libre de 45′, justo al terminar el
+//   compromiso (14:45-15:30, mismo contenido), con su motivo en `motivo_tarde`; el IA del domingo y el Feynman van después (rutinaGuia.shipEjemploIni) y el
+//   Anki del domingo sigue a las 16:45. Sin él, `compromiso` = la hora del compromiso de DESPUÉS de las cifras (el margen se dice en el aviso), como antes.
+const ANKI_DOM_INI = '16:45'; // plantillasV6: el Anki USMLE del domingo de F1 (16:45-17:00, opcional)
+const DOM_PLAN_H = new Map((J._meta.domingos_plan || []).filter((x) => x.manana).map((x) => [x.fecha, { manana: x.manana, tarde: x.tarde, compromiso: x.compromiso || null, fijo: x.compromiso_fijo || null, motivoTarde: x.motivo_tarde || null }]));
 for (const [f, motivo] of DOM_PLAN) {
   if (!/^20\d\d-\d\d-\d\d$/.test(f) || dow(f) !== 0 || f < F6.f1.inicio || f > F6.f1.fin) aborta(`_meta.domingos_plan ${f}: debe ser un domingo de F1 (${F6.f1.inicio} → ${F6.f1.fin})`);
   if (SIN_SESION.has(f) || SKIP.has(f)) aborta(`_meta.domingos_plan ${f}: es un día sin sesión (corrida_s1.sin_sesion o SKIP)`);
@@ -396,6 +405,23 @@ for (const [f, motivo] of DOM_PLAN) {
     if (!ok(h.tarde) || aMin(h.tarde[1]) - aMin(h.tarde[0]) !== 45 || aMin(h.tarde[0]) < aMin(finM)) aborta(`_meta.domingos_plan ${f}: «tarde» debe ser [ini, fin] de 45′ después de la mañana`);
     if (h.compromiso && (!/^\d\d:\d\d$/.test(h.compromiso) || aMin(h.compromiso) < aMin(h.tarde[1]))) aborta(`_meta.domingos_plan ${f}: «compromiso» ${h.compromiso} antes del fin de las cifras (${h.tarde[1]})`);
     if (aMin(h.tarde[1]) > aMin('17:00')) aborta(`_meta.domingos_plan ${f}: las cifras terminan después de las 17:00 (domingo: estudio solo antes del baile)`);
+    // v7.01f: el compromiso fijo entre la mañana y sus cifras → las cifras, en la PRIMERA franja libre de 45′ (justo al terminar el compromiso, que empieza menos de
+    //   45′ después de la mañana), antes del Anki del domingo; su motivo, sin datos personales: «compromiso fijo HH:MM-HH:MM» y la franja nueva
+    if (h.fijo) {
+      const [c0, c1] = h.fijo;
+      if (!ok(h.fijo)) aborta(`_meta.domingos_plan ${f}: «compromiso_fijo» debe ser [ini, fin] (HH:MM, ini < fin)`);
+      if (h.compromiso) aborta(`_meta.domingos_plan ${f}: «compromiso_fijo» y «compromiso» a la vez (con el compromiso fijo antes de las cifras, no hay margen que medir después)`);
+      if (aMin(c0) < aMin(finM)) aborta(`_meta.domingos_plan ${f}: el compromiso fijo ${c0}-${c1} empieza antes de que termine la mañana (${finM})`);
+      if (aMin(c0) - aMin(finM) >= 45) aborta(`_meta.domingos_plan ${f}: entre la mañana (${finM}) y el compromiso fijo (${c0}) caben las cifras (45′): van ahí, no después del compromiso`);
+      if (h.tarde[0] !== c1) aborta(`_meta.domingos_plan ${f}: con el compromiso fijo ${c0}-${c1}, las cifras empiezan al terminarlo (${c1}), no a las ${h.tarde[0]}`);
+      if (aMin(h.tarde[1]) > aMin(ANKI_DOM_INI)) aborta(`_meta.domingos_plan ${f}: las cifras (${h.tarde.join('-')}) pisan el Anki del domingo (${ANKI_DOM_INI})`);
+      if (!h.motivoTarde || !h.motivoTarde.includes(`compromiso fijo ${c0}-${c1}`) || !h.motivoTarde.includes(`${h.tarde[0]}-${h.tarde[1]}`)) aborta(`_meta.domingos_plan ${f}: «motivo_tarde» debe decir «compromiso fijo ${c0}-${c1}» y la franja nueva (${h.tarde.join('-')})`);
+      // el aviso del JSON (extra) de esa mañana no puede citar una hora (o una franja) que cae dentro del compromiso (la hora vieja de las cifras: «12:30 SP S8» ·
+      //   «cifras, normas y flashcards 12:30-13:15»); una franja que termina justo cuando empieza («mañana 07:15-12:00») no lo pisa
+      const mx = J.mananas.find((y) => y.fecha === f), ex = String((mx && mx.extra) || '');
+      for (const [, a, z] of ex.matchAll(/\b(\d\d:\d\d)[-–](\d\d:\d\d)\b/g)) if (aMin(a) < aMin(c1) && aMin(z) > aMin(c0)) aborta(`_meta.domingos_plan ${f}: el «extra» de su mañana cita ${a}-${z}, que pisa el compromiso fijo ${c0}-${c1} (¿la hora vieja de las cifras?)`);
+      for (const t of ex.replace(/\b\d\d:\d\d[-–]\d\d:\d\d\b/g, '').match(/\b\d\d:\d\d\b/g) || []) if (aMin(t) >= aMin(c0) && aMin(t) < aMin(c1)) aborta(`_meta.domingos_plan ${f}: el «extra» de su mañana cita las ${t}, dentro del compromiso fijo ${c0}-${c1} (¿la hora vieja de las cifras?)`);
+    } else if (h.motivoTarde) aborta(`_meta.domingos_plan ${f}: «motivo_tarde» sin «compromiso_fijo»`);
   }
   ESPERADAS.push(f);
 }
@@ -418,6 +444,12 @@ function protocoloAReal(iso, h, lado = 'ini') {
 const horaProt = (iso, h) => protocoloAReal(iso, h, 'ini');
 ESPERADAS.sort();
 const esDomPlan = (iso) => DOM_PLAN.has(iso);
+/** v7.01f: cuándo van las cifras, normas y flashcards de un domingo de plan, dicho en los textos de su mañana: «al terminar la mañana» o, con un compromiso fijo
+ *  en medio (_meta.domingos_plan.compromiso_fijo: dom 13 y 27-dic), a su hora («a las 14:45»); `flecha` = la forma corta de «(SP S8 → …)» */
+/** v7.01f: qué va justo después de las cifras de un domingo de plan, para «lo que falte, al terminar las cifras de las … (antes de …)»: el compromiso de después
+ *  o, con el compromiso fijo antes de las cifras (dom 13 y 27-dic), el IA del domingo (flexible: ENCAPS va antes que el vibecoding) */
+const antesDeTrasCifras = (h) => (h.compromiso ? ` (antes del compromiso de las ${h.compromiso})` : h.fijo ? ' (antes del IA del domingo)' : '');
+const pmDomCuando = (iso, flecha = false) => { const h = DOM_PLAN_H.get(iso); return h && h.fijo ? (flecha ? h.tarde[0] : `a las ${h.tarde[0]}`) : 'al terminar la mañana'; };
 /** remate v6.10p (revisión «visibilidad» BAJA): el bloque de cifras, normas y flashcards de un día como DESTINO («→ la 18:00 del mié 30-dic»); el de un
  *  domingo de plan va a su hora propia (dom 27-dic: 10:30, al terminar la mañana; a las 18:00 está el baile) o, sin hora propia, flexible. Antes, siempre «la 18:00». */
 const destPm = (iso) => (!esDomPlan(iso) ? `la 18:00 del ${corta(iso)}` : DOM_PLAN_H.has(iso) ? `la ENCAPS de las ${DOM_PLAN_H.get(iso).tarde[0]} del ${corta(iso)}` : `la ENCAPS (flexible) del ${corta(iso)}`);
@@ -1107,7 +1139,7 @@ for (const dia of J.mananas) {
     // v7.00d (revisión): con las 18:00 de este día de plan sin hora en la semana corrida (SIN_18: el vie 4-dic), lo que iba a ellas sale «recortado», no «→ 18:00»
     // v7.00e: con sus 18:00 a otra hora del mismo día real que la mañana (HORA_18: el vie 4-dic de plan, dom 6 a las 13:30), «→ 13:30»
     const h18 = HORA_18.get(dia.fecha), h18Hoy = h18 && h18.conManana ? h18.hora : null;
-    const colaT = fueraT.length ? ` (${fueraT.join(' + ')}${SIN_18.has(dia.fecha) ? `: ${fueraT.length > 1 ? 'recortadas' : 'recortada'}` : ` → ${esDomPlan(dia.fecha) ? 'al terminar la mañana' : h18Hoy || '18:00'}`})` : '';
+    const colaT = fueraT.length ? ` (${fueraT.join(' + ')}${SIN_18.has(dia.fecha) ? `: ${fueraT.length > 1 ? 'recortadas' : 'recortada'}` : ` → ${esDomPlan(dia.fecha) ? pmDomCuando(dia.fecha, true) : h18Hoy || '18:00'}`})` : '';
     const resumenT = dia.teoria.filter((t, k) => t.modo !== 'theoesencial' && !fueraK.has(k)).map((t) => (t.modo === 'preguntas' ? `${t.n}Q cronometradas` : nombreT(t, dia.teoria.indexOf(t)))).join(' + ') + (dia.teoria.some((t) => t.modo === 'theoesencial') ? ' + Theoesencial' : '')
       + colaT;
     // v6.10l (auditoría c15 · diffs #36): la cabecera del día (RESUMEN = tema.manana.resumen) nombra la teoría como este título: sin lo que va entero a las 18:00
@@ -1115,14 +1147,14 @@ for (const dia of J.mananas) {
     RES_T[dia.fecha] = { fueraK, nombres: dia.teoria.map((t, k) => nombreT(t, k)), cola: colaT };
     // v6.09: en un domingo de plan lo pendiente va a sus cifras, normas y flashcards FLEXIBLES (a las 18:00 está el baile)
     // v6.09 (fix revisión 16-nov, joseph 3): ese bloque ya no es flexible: va a hora fija al terminar la mañana (sin la hora escrita: la mañana se desplaza)
-    const a18Txt = esDomPlan(dia.fecha) ? 'a las cifras, normas y flashcards de hoy (al terminar la mañana)' : h18Hoy ? `a las ${h18Hoy} de hoy (sus 18:00)` : 'a las 18:00 de hoy'; // v7.00e: + HORA_18
+    const a18Txt = esDomPlan(dia.fecha) ? `a las cifras, normas y flashcards de hoy (${pmDomCuando(dia.fecha)})` /* v7.01f */ : h18Hoy ? `a las ${h18Hoy} de hoy (sus 18:00)` : 'a las 18:00 de hoy'; // v7.00e: + HORA_18
     const avisoT = [noCabe.length ? `No cabe en 105′ → ${a18Txt}: ${noCabe.map((u) => `${u.postTest || u.que}`).join(' + ')}.` : '',
       a18.length ? `A las 18:00 de hoy, además: ${a18.map((u) => `${u.postTest || u.que}`).join(' + ')} en diferido (no cabe en ninguna mañana).` : ''].filter(Boolean).join(' ') || undefined;
     gs.push(guia(fr('07:30', '09:15'), `${tag} · TEORÍA · ${resumenT}`, pasosT, [R99, ...(dia.teoria.some((t) => /^Banqueo|^Revisión normativa/.test(t.item)) ? [R116] : [])],
       // v6.09b lote 1-quater FX1 (revisión V2 · planes B a franja llena): lo que no se vea hoy ya no va «a las 18:00» (sus 45′ ya están llenos): va al ENCAPS del
       //   domingo siguiente que lo tiene, antes del simulacro opcional (2027, sin cambios)
       // v6.10i (remate de la revisión del 18-nov): la mañana de la HOJA DE REGLAS (mar 5-ene, 21/21) no tiene sesión del campus → su plan B no remite al campus
-      hechoTeoria(dia), { aviso: avisoT, planB: /^Hoja de reglas/.test((dia.teoria[0] || {}).item || '') ? `Si no tienes el registro a mano: la hoja de reglas de tus notas de Obsidian (las ★ y las de los 8 críticos); las 10Q, de QX · App Banqueo (mezcla de áreas) o del post-test de DR LOPEZ del área (${RUTA.drLopezPT}), preguntas reales con su clave. Lo que no veas hoy va a las 18:00.` : `Si el campus no carga: la misma sesión en ${RUTA.theoDrive}, o el Theoesencial del tema. Lo que no veas hoy ${dia.fecha >= F6.encaps.intensiva_desde ? `va ${esDomPlan(dia.fecha) ? 'a las cifras, normas y flashcards de hoy (al terminar la mañana)' : 'a las 18:00'}` : `→ ${destPBDom(J.domingos.map((x) => x.fecha).find((x) => x > realDe(dia.fecha) && domConEncaps(x)))}`}.` }));
+      hechoTeoria(dia), { aviso: avisoT, planB: /^Hoja de reglas/.test((dia.teoria[0] || {}).item || '') ? `Si no tienes el registro a mano: la hoja de reglas de tus notas de Obsidian (las ★ y las de los 8 críticos); las 10Q, de QX · App Banqueo (mezcla de áreas) o del post-test de DR LOPEZ del área (${RUTA.drLopezPT}), preguntas reales con su clave. Lo que no veas hoy va a las 18:00.` : `Si el campus no carga: la misma sesión en ${RUTA.theoDrive}, o el Theoesencial del tema. Lo que no veas hoy ${dia.fecha >= F6.encaps.intensiva_desde ? `va ${esDomPlan(dia.fecha) ? `a las cifras, normas y flashcards de hoy (${pmDomCuando(dia.fecha)})` : 'a las 18:00'}` : `→ ${destPBDom(J.domingos.map((x) => x.fecha).find((x) => x > realDe(dia.fecha) && domConEncaps(x)))}`}.` }));
     // 09:15 post-test
     const pts = rep.manana.filter((u) => u.postTest).map((u) => u.postTest);
     gs.push(guia(fr('09:15', '09:30'), pts.length ? `${tag} · POST-TEST de Theomed · ${pts.join(' · ')}` : `${tag} · RECALL de cifras y definiciones de hoy`, pts.length
@@ -1435,10 +1467,13 @@ for (const dia of J.mananas) {
   // v6.09 (fix revisión 16-nov, joseph 3): con hora propia (_meta.domingos_plan.tarde; dom 27-dic: 10:45-11:30) estos 45′ van a HORA FIJA al terminar la
   //   mañana: el domingo solo se estudia antes de las 17:00 (baile) y a mediodía hay un compromiso personal. Antes: flexibles, de ejemplo 20:00-20:45.
   const hDom = DOM_PLAN_H.get(dia.fecha);
-  const avisoDom = !domP ? '' : hDom
+  // v7.01f: con un compromiso fijo entre la mañana y estos 45′ (dom 13 y 27-dic), a su hora, al terminar el compromiso (la primera franja libre de 45′)
+  const avisoDom = !domP ? '' : hDom && hDom.fijo
+    ? `Domingo de plan: estos 45′ van a hora fija, a las ${hDom.tarde[0]}-${hDom.tarde[1]}, al terminar el compromiso fijo de ${hDom.fijo[0]}-${hDom.fijo[1]} (la primera franja libre de 45′), no después del baile de las 17:00.`
+    : hDom
     ? `Domingo de plan: estos 45′ van a hora fija, al terminar la mañana (${hDom.tarde[0]}-${hDom.tarde[1]}), no después del baile de las 17:00.${hDom.compromiso ? ` Quedan ${aMin(hDom.compromiso) - aMin(hDom.tarde[1])}′ de margen antes del compromiso personal de las ${hDom.compromiso}.` : ''}`
     : 'Hoy es domingo: a las 17:00 está el baile, así que estos 45′ son flexibles (de ejemplo 20:00-20:45, al volver; o en un hueco antes de las 17:00).';
-  GT[dia.fecha] = guia(domP ? (hDom ? fr(hDom.tarde[0], hDom.tarde[1]) : fr('20:00', '20:45')) : fr('18:00', '18:45'), `ENCAPS · CIFRAS, NORMAS Y FLASHCARDS${domP ? (hDom ? ' (domingo de plan: al terminar la mañana)' : ' (flexible: hoy es domingo)') : ''}${pendM.length ? ' (+ lo pendiente de la mañana)' : ''}${pendF.length ? ` (+ ${pendF.map((u) => u.postTest).join(' + ')} en diferido)` : ''}${tx ? ` (+ ${tx.q}Q de la mañana del ${corta(tx.de)})` : ''}`, [...pasosP, ...pasosR], [R99],
+  GT[dia.fecha] = guia(domP ? (hDom ? fr(hDom.tarde[0], hDom.tarde[1]) : fr('20:00', '20:45')) : fr('18:00', '18:45'), `ENCAPS · CIFRAS, NORMAS Y FLASHCARDS${domP ? (hDom ? (hDom.fijo ? ' (domingo de plan: tras el compromiso fijo)' : ' (domingo de plan: al terminar la mañana)') : ' (flexible: hoy es domingo)') : ''}${pendM.length ? ' (+ lo pendiente de la mañana)' : ''}${pendF.length ? ` (+ ${pendF.map((u) => u.postTest).join(' + ')} en diferido)` : ''}${tx ? ` (+ ${tx.q}Q de la mañana del ${corta(tx.de)})` : ''}`, [...pasosP, ...pasosR], [R99],
     pendM.length ? `lo pendiente de la mañana terminado${pFlash ? ' y las flashcards del día hechas' : ''}` : pendF.length ? `${pendF.map((u) => u.postTest).join(' + ')} vista en sus tramos útiles${pFlash ? ' y las flashcards del día hechas' : ''}` : 'flashcards del día hechas y las cifras de hoy dichas en voz alta',
     { aviso: [avisoDom, pendM.length ? `Hoy la teoría no cupo entera en ${GM[dia.fecha].filter((g) => / · TEORÍA · /.test(g.titulo)).map((g) => g.franja.replace('–', '-')).join(' y ') || `${horaProt(dia.fecha, '07:30')}-${horaProt(dia.fecha, '09:15')}`}: lo que falta va primero (${P_}′).` : pendF.length ? `Hoy a las 18:00 va ${pendF.map((u) => u.postTest).join(' + ')} en diferido (${P_}′): es la clase que no cabe en ninguna mañana.` : '',
       tx ? `Hoy, primero, ${tx.q}Q de la mañana ${J.mananas.find((x) => x.fecha === tx.de).n}/${NM} (${corta(tx.de)}): allí van ${J.mananas.find((x) => x.fecha === tx.de).banqueo.n}Q cronometradas y estas ya no caben (corrección a ${String(CORR_Q).replace('.', ',')}′ por pregunta).` : ''].filter(Boolean).join(' ') || undefined,
@@ -2697,7 +2732,7 @@ for (const d of J.domingos.filter((x) => x.modo === 'previos' || domPlanFijo(x))
     const masPB = vivoMin(150) - TRAMO_MIN;
     const limT = t.cap != null ? aMin(t.ini) + t.cap : aMin(t.ini) < aMin(RUTINA_AM[1]) ? aMin(RUTINA_AM[0]) : aMin('17:00');
     const pbTxt = aMin(t.fin) + masPB <= limT ? `el bloque se alarga ${masPB}′, hasta las ${hhmm(aMin(t.fin) + masPB)}`
-      : hPB ? `los ${masPB}′ de más, al terminar las cifras de las ${hPB.tarde[0]}-${hPB.tarde[1]}${hPB.compromiso ? ` (antes del compromiso de las ${hPB.compromiso})` : ''}; la rutina de ${RUTINA_AM.join('-')} no se toca` : null;
+      : hPB ? `los ${masPB}′ de más, al terminar las cifras de las ${hPB.tarde[0]}-${hPB.tarde[1]}${antesDeTrasCifras(hPB)}; la rutina de ${RUTINA_AM.join('-')} no se toca` : null;
     for (const x of t.L.filter((y) => y.planBSab)) {
       if (!pbTxt) aborta(`domingo ${d.fecha}: el plan B del ${x.planBSab.de} (+${masPB}′) no cabe en el tramo ${t.ini}-${t.fin}`);
       for (const p of x.pasos || [x.paso]) p.como = p.como.replace(/desde las \{\{INI_PB\}\}\./, `desde el principio del bloque (${t.ini}).`).replace(/: el bloque empieza \d+′ antes\./, `: ${pbTxt}.`);
@@ -2709,7 +2744,7 @@ for (const d of J.domingos.filter((x) => x.modo === 'previos' || domPlanFijo(x))
   const pvNom = d.previo ? d.previo.items.map((x) => x.item.replace(/\s*\(.*\)$/, '')).join(' y ') : null;
   const hP = domPlanFijo(d) ? DOM_PLAN_H.get(d.fecha) : null;
   const pbFin = pvNom ? `Si el día se complica: primero el ${pvNom} (en activo) y después lo que falta de las clases, siempre antes de las 17:00 (baile).`
-    : hP ? `Si a las ${RUTINA_AM[0]} no terminaste: lo que falte, al terminar las cifras de las ${hP.tarde[0]}-${hP.tarde[1]}${hP.compromiso ? ` (antes del compromiso de las ${hP.compromiso})` : ''}; la rutina de ${RUTINA_AM.join('-')} no se toca.`
+    : hP ? `Si a las ${RUTINA_AM[0]} no terminaste: lo que falte, al terminar las cifras de las ${hP.tarde[0]}-${hP.tarde[1]}${antesDeTrasCifras(hP)}; la rutina de ${RUTINA_AM.join('-')} no se toca.`
       : 'Si el día se complica: en el orden de la guía, siempre antes de las 17:00 (baile).';
   const avisoBase = `${adTxt.length ? `Si no viste la ${ADEL_PB[d.fecha][0].ad.por} en vivo: ${NT > 1 ? 'al final del último tramo' : 'antes de todo'}, ${ADEL_PB[d.fecha][0].resto}′ de la ${ADEL_PB[d.fecha][0].clase} (hasta las ${hhmm(aMin(fin) + ADEL_PB[d.fecha][0].resto)}). ` : ''}A hora fija y NO opcional (${antesMin}′${NT > 1 ? ` en ${NT} tramos: ${trTxt}; entre medias, la rutina de la mañana (${RUTINA_AM.join('-')})${TR.some((t) => aMin(t.ini) >= aMin(ALM_DOM_T[1])) ? ` y el almuerzo libre (${ALM_DOM_T.join('-')})` : ''}` : ''}): ${L.map((x) => x.desc).join(' · ')}. Hoy no hay simulacro opcional.`;
   const gs = TR.map((t, i) => {
@@ -3265,7 +3300,7 @@ for (const dia of J.mananas) {
   const t = dia.teoria.length ? dia.teoria.map((x, k) => [x, k]).filter(([, k]) => !(r && r.fueraK.has(k))).map(([x, k]) => (x.modo === 'preguntas' ? `${x.n}Q cronometradas` : r ? r.nombres[k] : x.item.replace(/\s*\(.*\)$/, ''))).join(' + ') + (r ? r.cola : '') : dia.banqueo.area.replace(/\s*\+ corrección$/, '');
   RESUMEN[dia.fecha] = esColchon(dia) ? `COLCHÓN ${dia.colchon}/${NC} · ${dia.simulacro.label} (Theomed, curso 105) · simulacro 100Q + corrección` : `${t} · ${dia.fase === 'cierre' ? 'simulacro 100Q' : `banqueo ${dia.banqueo.n}Q ${dia.banqueo.area}`}`;
 }
-const M = Object.fromEntries(J.mananas.map((d) => [d.fecha, { fecha: d.fecha, n: d.n ?? 0, de: NM, fase: d.fase, ...(esColchon(d) ? { colchon: d.colchon, colchones: NC, simulacro: d.simulacro } : {}), teoria: d.teoria, banqueo: d.banqueo, norma: d.norma, extra: d.extra, resumen: RESUMEN[d.fecha], pendiente18: (MD[d.fecha] && MD[d.fecha].tarde.map((u) => u.postTest || u.que)) || [], ...(EXTRA.has(d.fecha) ? { diaExtra: EXTRA.get(d.fecha) } : {}), ...(DOM_PLAN.has(d.fecha) ? { domingoPlan: DOM_PLAN.get(d.fecha) } : {}), ...(DOM_PLAN_H.has(d.fecha) ? { domingoPlanHoras: { manana: DOM_PLAN_H.get(d.fecha).manana, que: QUE_TRAMOS[d.fecha], tarde: DOM_PLAN_H.get(d.fecha).tarde, compromiso: DOM_PLAN_H.get(d.fecha).compromiso } } : {}) }]));
+const M = Object.fromEntries(J.mananas.map((d) => [d.fecha, { fecha: d.fecha, n: d.n ?? 0, de: NM, fase: d.fase, ...(esColchon(d) ? { colchon: d.colchon, colchones: NC, simulacro: d.simulacro } : {}), teoria: d.teoria, banqueo: d.banqueo, norma: d.norma, extra: d.extra, resumen: RESUMEN[d.fecha], pendiente18: (MD[d.fecha] && MD[d.fecha].tarde.map((u) => u.postTest || u.que)) || [], ...(EXTRA.has(d.fecha) ? { diaExtra: EXTRA.get(d.fecha) } : {}), ...(DOM_PLAN.has(d.fecha) ? { domingoPlan: DOM_PLAN.get(d.fecha) } : {}), ...(DOM_PLAN_H.has(d.fecha) ? { domingoPlanHoras: { manana: DOM_PLAN_H.get(d.fecha).manana, que: QUE_TRAMOS[d.fecha], tarde: DOM_PLAN_H.get(d.fecha).tarde, compromiso: DOM_PLAN_H.get(d.fecha).compromiso, ...(DOM_PLAN_H.get(d.fecha).fijo ? { fijo: DOM_PLAN_H.get(d.fecha).fijo } : {}) } } : {}) }]));
 const META = {
   version: J._meta.version, decidido: J._meta.decidido, fechas: F6.version, fuente: J._meta.fuente, mananas: NM,
   // ronda c40 (remate): los runners ciegos con los que se generó (filtro de cifras, «HOY NO» y líneas de la pizarra): gen_encaps_guia.js avisa si cambian
@@ -3320,8 +3355,9 @@ export interface EncapsMananaDia {
   domingoPlan?: string;
   /** v6.09 (fix revisión 16-nov): horas FIJAS del domingo de plan: TRAMOS de la mañana (las 7 franjas repartidas; fix 2: dom 27-dic 04:15-05:45 +
    *  07:15-10:30, sin tocar la rutina de 05:45-07:15) y qué lleva cada tramo · sus cifras, normas y flashcards al terminar (10:30-11:15) · hora del
-   *  compromiso personal de ese día (para el margen) */
-  domingoPlanHoras?: { manana: [string, string][]; que: string[]; tarde: [string, string]; compromiso: string | null };
+   *  compromiso personal de ese día (para el margen) · v7.01f: «fijo» = compromiso fijo ENTRE la mañana y las cifras (dom 13 y 27-dic 12:30/12:00-14:45): las
+   *  cifras van al terminarlo (14:45-15:30) y el IA del domingo, después (rutinaGuia.shipEjemploIni) */
+  domingoPlanHoras?: { manana: [string, string][]; que: string[]; tarde: [string, string]; compromiso: string | null; fijo?: [string, string] };
 }
 /** v6.09 (fix revisión 16-nov): bloque ENCAPS FIJO de recuperación de un domingo tras el viaje: grabación de la clase perdida + PPT en diferido.
  *  v6.09 (17-nov): DOMINGO DE LLEGADA (dom 22-nov, sigue sin sesión en corrida_s1): «llegada» = hora a la que se vuelve (14:00); la recuperación va después (15:00-16:30). */

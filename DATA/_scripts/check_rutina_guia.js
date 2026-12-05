@@ -228,6 +228,10 @@ const esperado = [
     if (fijaS) { const i0 = +fijaS.ini.slice(0, 2) * 60 + +fijaS.ini.slice(3); return [[dom, RG.guiaShipDe, `${fijaS.ini}–${fijaS.fin}`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${fijaS.ini}–${hmx(i0 + 10)}` : `${hmx(i0 - 10)}–${fijaS.ini}`]]; }
     const tarde = 14 * 60 + 45 - ex, pisa = mE && (+mE[1] * 60 + +mE[2]) < tarde + 120 && (+mE[3] * 60 + +mE[4]) > tarde - 10;
     if (pisa) { const rec = EMs.encapsRecuperaDe(dom), r0 = rec ? +rec.fin.slice(0, 2) * 60 + +rec.fin.slice(3) + 10 : 7 * 60 + 25, i0 = Math.max(7 * 60 + 25, r0); return [[dom, RG.guiaShipDe, `${hmx(i0)}–${hmx(i0 + 120)}`], [dom, RG.guiaFeynmanDe, `${hmx(i0 - 10)}–${hmx(i0)}`]]; }
+    // v7.01f (sáb 5-dic-2026, chat de plan): si ese domingo es de plan con sus cifras a hora fija al terminar un compromiso fijo (encapsManana.domingoPlanHoras.fijo:
+    //   dom 13-dic, 14:45-15:30), el ejemplo del SHIP va de su fin al Anki del domingo (15:30-16:45) y el Feynman, en sus 10′ iniciales
+    const hPm = ((EMs.encapsMananaDe(dom) || {}).domingoPlanHoras) || null;
+    if (hPm && hPm.fijo) { const i0 = +hPm.tarde[1].slice(0, 2) * 60 + +hPm.tarde[1].slice(3); return [[dom, RG.guiaShipDe, `${hPm.tarde[1]}–16:45`], [dom, RG.guiaFeynmanDe, `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1R, RG.guiaSynapseDe, '07:15–07:45'] /* v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
@@ -1019,6 +1023,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         const s = frm(sh.franja), p = PL.plantillaDelDia(iso), an = p.bloques.find((b) => b.id === 'anki-dom');
         const en = EM2.guiaEncapsDomingoDe(iso), fe = RG2.guiaFeynmanDe(iso);
         if (an && cruza(s, [hm(an.ini), hm(an.fin)])) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el Anki del domingo ${an.ini}-${an.fin}`);
+        // v7.01f (sáb 5-dic-2026): ni las cifras, normas y flashcards a hora fija de un domingo de plan (encaps-pm; dom 13 y 27-dic 14:45-15:30, tras un compromiso fijo)
+        const pmD = p.bloques.find((b) => b.id === 'encaps-pm' && b.ini && b.fin);
+        if (pmD && cruza(s, [hm(pmD.ini), hm(pmD.fin)])) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa las cifras ENCAPS del domingo de plan ${pmD.ini}-${pmD.fin}`);
+        if (pmD && fe && cruza(frm(fe.franja), [hm(pmD.ini), hm(pmD.fin)])) errores.push(`${iso} (16): el ejemplo del Feynman ${fe.franja} pisa las cifras ENCAPS del domingo de plan ${pmD.ini}-${pmD.fin}`);
         // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (corrida_s1.reparto[iso].ship_hora: dom 6-dic 14:45-16:45) va exactamente a esa hora; el ejemplo
         //   del ENCAPS del domingo de ese día (banqueos opcionales 14:45-16:45) no va (corrida_s1.reemplazos lo dice en la app) → ahí no se exige que no se crucen
         const fijaS = F62.shipHoraDe ? F62.shipHoraDe(iso) : null;

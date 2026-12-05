@@ -23,7 +23,7 @@ import {
 import GuiaBloqueCard from '../GuiaBloqueCard';
 import { reemplazosCorrida } from '../../lib/corridaTexto'; // v6.10g: la guía de un día de plan pintada en su día real («mañana», «ayer», corrida_s1.reemplazos), como el Home y el hub MIR
 // v6.02c (E5): guías «qué · cuánto · cómo» del 04:15 (vibecoding), del SYNAPSE de L-V, del sábado PC (SHIP + A/B/C) y del Feynman del domingo
-import { guiaVibeDe, guiaSynapseDe, guiaShipDe, guiaFeynmanDe } from '../../lib/rutinaGuia';
+import { guiaVibeDe, guiaSynapseDe, guiaShipDe, guiaFeynmanDe, shipVentanaTrasPmDe } from '../../lib/rutinaGuia'; // v7.01f: + shipVentanaTrasPmDe (PC del dom 13 y 27-dic)
 
 const OBS = '#A78BFA'; // mismo morado ◆ que el resto de planes
 
@@ -140,7 +140,10 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
   const pcSab = vibePCDomingo(fecha); // v6.07: el PC es el domingo (nombre de la variable, histórico)
   // v7.00a (lun 30-nov-2026): el domingo (de plan) cuyo SHIP va A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[día real].ship_hora: dom 6-dic 14:45-16:45) →
   //   «14:45-16:45, a hora fija» en vez de «flexible» / «a la hora que puedas»; null = el domingo flexible de siempre
-  const shipModo = (dom: string): string | null => { const h = shipHoraDe(fechaRealDe(dom, 'vibecoding')); return h ? `${h.ini}-${h.fin}, a hora fija` : null; };
+  // v7.01f (sáb 5-dic-2026, chat de plan): el domingo de plan con sus cifras ENCAPS al terminar un compromiso fijo (rutinaGuia.shipVentanaTrasPmDe: dom 13 y
+  //   27-dic) → el PC va de 15:30 a 16:45 (75′), tras las cifras y antes del Anki del domingo, como su guía (antes la card decía «2 h, a la hora que puedas»)
+  const shipModo = (dom: string): string | null => { const h = shipHoraDe(fechaRealDe(dom, 'vibecoding')); if (h) return `${h.ini}-${h.fin}, a hora fija`; const v = shipVentanaTrasPmDe(dom); return v ? `${v.ini}-${v.fin}, tras las cifras ENCAPS` : null; };
+  const pcDur = (dom: string): string => { const v = shipHoraDe(fechaRealDe(dom, 'vibecoding')) ? null : shipVentanaTrasPmDe(dom); return v ? `${v.min}′` : '2 h'; };
   const pcMain = pcSab.length ? pcSab[pcSab.length - 1] : undefined;
   const pcExtra = pcSab.slice(0, -1).map((x) => x.taper ? (
     <Text key={'pc' + x.s} style={st.vibeStep}>› + PC propio de S{x.s} · {x.taper.nombre} ({x.taper.tipo === 'mantenimiento' ? "30' opcional" : "0'"}): {x.taper.shipTxt}</Text>
@@ -233,11 +236,11 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
       {vd ? (
         <Text style={st.vibeStep}>› {wdDe(fechaRealDe(vd.fecha, 'vibecoding'))} · {VIBE_TIPO_LABEL[vd.tipo]}{vd.min !== 45 ? ` (${vd.min}')` : ''}: {vd.paso}</Text>
       ) : wd === VIBE_META.diaShip && pcMain?.tipo === 'avance' ? (
-        <Text style={st.vibeStep}>› DOMINGO PC (2 h, {shipModo(fecha) ?? 'a la hora que puedas'}) = AVANCE. El proyecto aún no termina: último día {fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}. Avanza los pasos que faltan; hoy no hay verify. Feynman (10′) opcional.</Text>
+        <Text style={st.vibeStep}>› DOMINGO PC ({pcDur(fecha)}, {shipModo(fecha) ?? 'a la hora que puedas'}) = AVANCE. El proyecto aún no termina: último día {fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}. Avanza los pasos que faltan; hoy no hay verify. Feynman (10′) opcional.</Text>
       ) : wd === VIBE_META.diaShip && !pcMain ? (
         <Text style={st.vibeStep}>› DOMINGO: sin PC del vibecoding (S{p.s} arranca el {fmtFecha(fechaRealDe(p.ini, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}). Feynman (10′) opcional.</Text>
       ) : wd === VIBE_META.diaShip ? (
-        <Text style={st.vibeStep}>› DOMINGO PC (2 h, {shipModo(fecha) ?? 'a la hora que puedas'}) = {((xs) => (xs.length === 1 ? `primero el paso ${xs[0]!.k}/5 de S${p.s} (${VIBE_TIPO_LABEL[xs[0]!.tipo]}: commit [S${p.s}] + verify ${p.s}; márcalo con su botón), después el `
+        <Text style={st.vibeStep}>› DOMINGO PC ({pcDur(fecha)}, {shipModo(fecha) ?? 'a la hora que puedas'}) = {((xs) => (xs.length === 1 ? `primero el paso ${xs[0]!.k}/5 de S${p.s} (${VIBE_TIPO_LABEL[xs[0]!.tipo]}: commit [S${p.s}] + verify ${p.s}; márcalo con su botón), después el `
           : xs.length ? `primero los pasos ${xs.map((x, i) => `${x.k}/5 (${VIBE_TIPO_LABEL[x.tipo]}${i === xs.length - 1 ? `: commit [S${p.s}] + verify ${p.s}` : ''})`).join(' y ')} de S${p.s}, en ese orden (márcalos con su botón); después el ` : ''))(vdShips.filter((x) => x.semana === p.s))}SHIP: {p.shipTxt} Antes de marcar: node DATA/_scripts/verify_vibecoding.js {p.s}. Después, Feynman (10′, opcional): explica en voz alta qué construiste.</Text>
       ) : wd === 6 ? (
         <Text style={st.vibeStep}>› SÁBADO: sin vibecoding (15:00-17:00 es la clase EN VIVO de Theomed). {mMan?.tipo === 'avance'
@@ -343,7 +346,8 @@ function HoyView({ dia, done, onToggle, vibeDone, onToggleVibe }: { dia: DiaSyna
       })()}
 
       <Text style={st.secLbl}>◈ jobs del run · en espacios muertos (no tocan tus bloques médicos)</Text>
-      {dia.bloques.map((b, i) => <FadeUp key={i} delay={40 + i * 30}><BloqueRow b={b} /></FadeUp>)}
+      {/* v7.01f: el PC del domingo de plan con sus cifras ENCAPS tras un compromiso fijo (dom 13 y 27-dic) dura lo que su ventana (15:30-16:45, 75′), como su guía */}
+      {dia.bloques.map((b, i) => { const vPC = b.tag === 'PC' && b.min > 0 ? shipVentanaTrasPmDe(fV) : null; return <FadeUp key={i} delay={40 + i * 30}><BloqueRow b={vPC && vPC.min < b.min ? { ...b, min: vPC.min } : b} /></FadeUp>; })}
     </View>
   );
 }

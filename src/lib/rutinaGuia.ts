@@ -1354,14 +1354,33 @@ export const FEYNMAN_AL_EMPEZAR_DESDE = '2026-12-06';
  *  v6.10 (c12, 18-nov): sin el dom 3-ene — el Calendar tiene ese día un compromiso personal hasta las 14:45 y puso el Feynman 14:45-14:55, al empezar el
  *  SHIP (como los domingos de 2027): la app dice lo mismo (antes 14:35-14:45 «justo antes del SHIP», contra el Calendar). */
 const FEYNMAN_ANTES_SHIP_F1 = new Set(['2026-12-27']);
+/** v7.01f: … y con la ventana del IA tras las cifras del domingo de plan (shipVentanaTrasPmDe: dom 13 y 27-dic, 15:30-16:45), en sus 10′ iniciales (15:30-15:40):
+ *  justo antes del SHIP caería dentro de las cifras ENCAPS (14:45-15:30). El dom 27-dic, que estaba en FEYNMAN_ANTES_SHIP_F1, pasa por aquí (su compromiso fijo
+ *  llega ahora hasta las 14:45). */
 export function feynmanAlEmpezarShip(iso: string): boolean {
-  return iso >= FEYNMAN_AL_EMPEZAR_DESDE && shipEjemploIni(iso) === SHIP_EJ.tarde && !FEYNMAN_ANTES_SHIP_F1.has(iso);
+  return iso >= FEYNMAN_AL_EMPEZAR_DESDE && ((shipEjemploIni(iso) === SHIP_EJ.tarde && !FEYNMAN_ANTES_SHIP_F1.has(iso)) || !!shipVentanaTrasPmDe(iso));
+}
+/** v7.01f (sáb 5-dic-2026, chat de plan · decisión D-CHOCA): un domingo de plan cuyas cifras, normas y flashcards van a hora fija AL TERMINAR un compromiso fijo
+ *  (encapsManana.domingoPlanHoras.fijo: dom 13 y 27-dic, cifras 14:45-15:30) y pisan el ejemplo de tarde del SHIP (14:35-16:45) → el IA del domingo (SHIP ·
+ *  avance) y el Feynman van DESPUÉS, flexibles, de su fin (15:30) al Anki del domingo (16:45): `min` = los minutos de esa ventana (75′ en vez de 120′; guiaShipDe
+ *  los quita del CERRAR / AVANZAR). null = el domingo de siempre (o con el SHIP a hora fija: shipFijaDe). */
+export function shipVentanaTrasPmDe(iso: string): { ini: string; fin: string; min: number; fijo: [string, string]; pm: [string, string] } | null {
+  if (dow(iso) !== 0 || shipFijaDe(iso)) return null;
+  const h = encapsMananaDe(iso)?.domingoPlanHoras;
+  if (!h?.fijo) return null;
+  const fin = aHHMM(aMin(SHIP_EJ.tarde) + SHIP_EJ.min); // 16:45: el Anki del domingo (plantillasV6, F1)
+  if (!(aMin(h.tarde[0]) < aMin(fin) && aMin(h.tarde[1]) > aMin(SHIP_EJ.tarde) - SHIP_EJ.feynmanMin)) return null;
+  const min = aMin(fin) - aMin(h.tarde[1]);
+  return min > 0 ? { ini: h.tarde[1], fin, min, fijo: h.fijo, pm: h.tarde } : null;
 }
 export function shipEjemploIni(iso: string): string {
   // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (corrida_s1.reparto[dom].ship_hora: dom 6-dic 14:45-16:45) empieza a esa hora: no es un
   //   ejemplo (guiaShipDe, el Feynman de ese día y el bloque PC de plantillasV6 la usan)
   const fija = shipFijaDe(iso);
   if (fija) return fija.ini;
+  // v7.01f: tras las cifras ENCAPS del domingo de plan a hora fija (dom 13 y 27-dic: 15:30), no a las 14:45 (las pisaría)
+  const trasPm = shipVentanaTrasPmDe(iso);
+  if (trasPm) return trasPm.ini;
   // v6.09 (16-nov-2026): si ese domingo el SYNAPSE trae A/B/C (dom 29-nov, domingo de recuperación), el ejemplo de tarde empieza esos minutos antes
   //   (14:15 con 30′) para que el bloque —SHIP 2 h + A/B/C— siga terminando a las 16:45, antes del Anki del domingo
   const extra = (synDiaDe(iso)?.bloques ?? []).filter((b) => b.tag === 'A' || b.tag === 'B' || b.tag === 'C').reduce((x, b) => x + b.min, 0);
@@ -1445,6 +1464,8 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
   let hecho = 'A/B/C del SYNAPSE hechos';
   let aviso: string | undefined;
   let avisoF1 = ''; // v6.09 (rev. joseph 10)
+  const ventIA = shipVentanaTrasPmDe(iso); // v7.01f
+  let avisoVent = ''; // v7.01f
   // v6.09b lote 1-quater (QS · e): en F1 el lunes del plan B va con fecha (dom 3-ene → «el lun 4-ene a las 04:15»); fuera de F1, el texto de siempre
   let planB = textosQSDe(iso) && addDias(iso, 1) > FECHAS_V6.transicion.hasta
     ? 'Sin PC el domingo: el proyecto queda escrito como no shipped en el journal, con lo que falte (el lun 4-ene ya es el vibecoding del proyecto siguiente y no se toca). Nunca se arrastra al proyecto siguiente.'
@@ -1459,7 +1480,11 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
     const p = main.proyecto;
     // v6.09: el domingo es flexible → el A/B/C del SYNAPSE (dom 29-nov, domingo de recuperación) va APARTE, sin restarle minutos al SHIP (hasta la v6.06 el
     //   PC y el A/B/C compartían la franja fija del sábado 15:00-17:00; desde la v6.07 ningún domingo traía A/B/C)
-    const shipMin = pcMin >= 120 ? 120 : pcMin || 120;
+    // v7.01f: con la ventana del IA tras las cifras del domingo de plan (shipVentanaTrasPmDe: dom 13 y 27-dic, 15:30-16:45), sus minutos (75′): el recorte sale del
+    //   CERRAR (SHIP) o del AVANZAR (avance); los demás pasos no cambian
+    const shipMin0 = pcMin >= 120 ? 120 : pcMin || 120;
+    const shipMin = ventIA ? Math.min(shipMin0, ventIA.min) : shipMin0;
+    if (ventIA && shipMin < shipMin0) avisoVent = ` Hoy ${shipMin}′ en vez de ${shipMin0}′: el recorte sale del ${main.tipo === 'ship' ? 'CERRAR' : 'AVANZAR'}.`;
     const manual = p.verificacion.map((v, i) => (v.tipo === 'manual' ? i + 1 : 0)).filter(Boolean);
     // v6.10q · v6.10y (lun 23-nov): un SHIP que ABSORBE un paso del proyecto (_fechas_v6.json › corrida_s1.alias_frente.vibecoding.en_ship: dom 29-nov = el paso
     //   5/5 de S1, «commit [S1] + verify 1 + cerrar lo rojo», porque S1 corrió una sesión) lo hace PRIMERO y en sus mismos 120′ (el SHIP es flexible y se hace con lo
@@ -1523,7 +1548,7 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
         ...(mTest ? [P(mTest, '[TEST S1] → is_test (con tu OK) + la predicción «segura» fallada → 1 tarjeta', 'Primero, solo lectura: Claude Code hace un select de las filas «TEST S1» en apex_blocks y apex_reports y te enseña cuántas son. Con tu OK, un update de is_test = true SOLO en esas filas (nada se borra). La predicción que marcaste «segura» y falló → 1 tarjeta en Anki (el mazo lo decides tú; se crea hoy, con esa 1.ª tarjeta).')] : []),
         // v6.10l (rev. c15, cambios #17 · diffs #37): en F1 la prioridad del plan B va delante en una cláusula corta y su detalle (minutos de cada pendiente)
         //   detrás de los criterios, para que el Calendar (corte del «cómo» a 110) enseñe el criterio (1) y no «… a cuenta de estos 80′: los A …»
-        P(shipMin - 40 - mTest, 'CERRAR lo que el verify marque en rojo', `${textosQSDe(iso) ? 'Si hubo días sin PC, su plan B va primero. Luego, en orden' : 'En el orden de los criterios'}: ${((l) => (/…$/.test(l) ? l : `${l}.`))(p.aceptacion.map((a, i) => `(${i + 1}) ${critCorto(a)}`).join(' · '))}${textosQSDe(iso) ? ` El plan B sale de estos ${shipMin - 40 - mTest}′: cada paso de vibecoding, 35′.` : ''} Si todo está verde, el tiempo que sobra es libre (o haces el Feynman).`),
+        P(shipMin - 40 - mTest, 'CERRAR lo que el verify marque en rojo', `${textosQSDe(iso) ? 'Si hubo días sin PC, su plan B va primero. Luego, en orden' : 'En el orden de los criterios'}: ${((l) => (/…$/.test(l) ? l : `${l}.`))(p.aceptacion.map((a, i) => `(${i + 1}) ${critCorto(a)}`).join(' · '))}${textosQSDe(iso) ? ` El plan B sale de estos ${shipMin - 40 - mTest}′: cada paso de vibecoding, 35′${shipMin - 40 - mTest < 35 ? ' (hoy no cabe uno entero: lo que no quepa, queda escrito como no cerrado)' : ''}.` : ''} Si todo está verde, el tiempo que sobra es libre (o haces el Feynman).`),
         P(10, manual.length ? `VERIFY definitivo con el criterio manual ${manual.join(',')} visto` : `VERIFY definitivo: node DATA/_scripts/verify_vibecoding.js ${p.s}`,
           manual.length ? `${p.verificacion[manual[0] - 1]?.resumen ?? 'comprobación manual'} → si lo viste: \`node DATA/_scripts/verify_vibecoding.js ${p.s} --ok-manual ${manual.join(',')}\` → SHIPPED ${p.verificacion.length}/${p.verificacion.length}. Pega en la consola de la app el one-liner que imprime (guarda 'jmd-vibe-ship').`
             : 'Escribe el resultado en DATA/SYNAPSE/_vibecoding_ship.json; pega en la consola de la app el one-liner que imprime.'),
@@ -1588,7 +1613,10 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
   if (!total) return null;
   const ej = shipEjemploIni(iso); // v6.08 (rev. dia7): 14:45 (antes 15:00, encima del Anki del domingo 16:45-17:00) o 07:25 si el ENCAPS ocupa la tarde
   // v7.00a: el domingo a hora fija (ship_hora) no es flexible: el aviso dice la hora (corrida_s1.reemplazos del dom 6-dic añade el porqué en la app)
-  const flexTxt = fijaShip ? `Hoy, a hora fija: de ${fijaShip.ini} a ${fijaShip.fin} (semana corrida).` : `Domingo flexible: sin hora fija, a la hora que puedas (la franja ${franjaDesde(ej, total).replace('–', '-')} es solo un ejemplo).`;
+  // v7.01f: con la ventana tras las cifras del domingo de plan (dom 13 y 27-dic), el aviso la dice: de 15:30 a 16:45, tras las cifras ENCAPS y antes del Anki
+  const flexTxt = fijaShip ? `Hoy, a hora fija: de ${fijaShip.ini} a ${fijaShip.fin} (semana corrida).`
+    : ventIA && ej === ventIA.ini ? `Domingo flexible, sin hora fija: hoy va de ${ventIA.ini} a ${ventIA.fin}, después de las cifras, normas y flashcards ENCAPS (${ventIA.pm[0]}-${ventIA.pm[1]}, al terminar un compromiso fijo) y antes del Anki del domingo.${avisoVent}`
+    : `Domingo flexible: sin hora fija, a la hora que puedas (la franja ${franjaDesde(ej, total).replace('–', '-')} es solo un ejemplo).`;
   return bloque(franjaDesde(ej, total), 'vibecoding', titulo, pasos, recursos, hecho, { aviso: [flexTxt, avisoF1, aviso].filter(Boolean).join(' '), flex: 2, planB });
 }
 export function guiaFeynmanDe(iso: string): GuiaBloque | null {
