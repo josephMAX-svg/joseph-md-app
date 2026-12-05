@@ -615,7 +615,18 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
             if (mant && (hora('usmle-mant') !== `${mant.ini}–${mant.fin}` || !!B_('encaps-pm'))) errores.push(`${tag}: día con sesión USMLE de mantenimiento sin usmle-mant ${mant.ini}-${mant.fin} o con un bloque encaps-pm (hay ${hora('usmle-mant')} / ${hora('encaps-pm')})`);
             if (mant && B_('encaps-am')) {
               const gC = EM2.guiaEncapsCifrasAmDe(iso);
-              if (!gC || gC.franja !== '05:00–05:10' || gC.pasos.length !== 1 || !/^Cifras y plazos de .* · 40 filas a 15 s = 10′/.test(gC.pasos[0].que)) errores.push(`${tag}: las cifras de la mañana ENCAPS no van a las 05:00-05:10 en un solo paso de 40 filas (${gC ? `${gC.franja} · ${gC.pasos.length} paso(s)` : 'sin guía'})`);
+              // v7.01d (5-dic-2026): N filas (≤ 40: las retenidas por un test ciego guardan su hueco y no se leen) = las del «hecho» = las del nombre del Anki de
+              //   plantillasV6 (encapsManana.cifrasAmFilasDe), con sus minutos a 15 s y su fuente, el «ANEXO cifras 05:00 · <día>» de GoodNotes
+              const mC = gC && gC.pasos.length === 1 ? /^Cifras y plazos de .* · (\d+) filas? a 15 s = (\d+)′(?:(\d+)″)?/.exec(gC.pasos[0].que) : null;
+              if (!gC || gC.franja !== '05:00–05:10' || !mC) errores.push(`${tag}: las cifras de la mañana ENCAPS no van a las 05:00-05:10 en un solo paso «Cifras y plazos de … · N filas a 15 s = …» (${gC ? `${gC.franja} · ${gC.pasos.length} paso(s)` : 'sin guía'})`);
+              else {
+                const nC = Number(mC[1]), bA = B_('anki');
+                if (nC < 1 || nC > 40 || Number(mC[2]) * 60 + Number(mC[3] || 0) !== nC * 15) errores.push(`${tag}: cifras de las 05:00 con ${nC} filas y ${mC[2]}′${mC[3] || ''} (tienen que ser 1-40 filas a 15 s)`);
+                if (EM2.cifrasAmFilasDe(iso) !== nC) errores.push(`${tag}: cifras de las 05:00 con ${nC} filas en el paso y ${EM2.cifrasAmFilasDe(iso)} en cifrasAmFilasDe`);
+                if (!gC.hecho.startsWith(`las ${nC} filas del anexo `)) errores.push(`${tag}: el «hecho» de las cifras de las 05:00 no dice «las ${nC} filas del anexo» (${gC.hecho})`);
+                if (!bA || !bA.nombre.includes(`(${nC} ${nC === 1 ? 'fila' : 'filas'} del anexo)`) || !(bA.detalle || '').includes(`CIFRAS ENCAPS (${nC} ${nC === 1 ? 'fila' : 'filas'} del anexo)`)) errores.push(`${tag}: el bloque Anki 05:00 no dice las ${nC} filas reales del anexo en su nombre y su detalle (${bA ? `${bA.nombre} · ${bA.detalle || ''}` : 'sin bloque'})`);
+                if (!gC.pasos[0].como.includes(`Desde el «ANEXO cifras 05:00 · `) || !gC.pasos[0].como.includes('NO desde la tabla CIFRAS_CRITICAS ni desde el Explorador de Anki')) errores.push(`${tag}: las cifras de las 05:00 no dicen su fuente, el «ANEXO cifras 05:00 · <día>» de GoodNotes`);
+              }
               if (EM2.guiaEncapsTardeDe(iso)) errores.push(`${tag}: guía de tarde ENCAPS en un día con las 18:00 de USMLE`);
               const uA = UGx.guiaUsmleEnRango(iso, '05:00', '05:45').map((g) => g.franja).join(' + ');
               if (uA !== '05:10–05:13') errores.push(`${tag}: con las cifras a las 05:00, el Anki USMLE tiene que ir 05:10-05:13 (hay ${uA || 'nada'})`);

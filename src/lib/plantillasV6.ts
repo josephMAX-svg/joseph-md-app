@@ -177,7 +177,7 @@ import { SYN_PLAN_META, synColaDe, SYN_COLA_POST_STEP1, synRecsDe } from './syna
 import { VIBE_META, vibePCDomingo, vibeDiaDe } from './vibecodingPlan';
 import type { Frente } from './homeBriefing';
 import { bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
-import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, encapsRecuperasDe, ENCAPS_MANANA_FECHAS } from './encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + clase EN VIVO del sábado + ENCAPS opcional del domingo
+import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, encapsRecuperasDe, ENCAPS_MANANA_FECHAS, cifrasAmFilasDe } from './encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + clase EN VIVO del sábado + ENCAPS opcional del domingo
 import { mirSesionDe } from './mirDailyPlan'; // v6.05 (fix): F5 solo pinta el MIR si hay sesión
 import { MIR_MANT_DIAS } from './mirMantenimiento'; // v6.06 (fix): F5 — «el banqueo ya cerró» solo sin filas posteriores (repuestas hasta el vie 5-nov-2027)
 import { USMLE_FIJO } from './usmleGuia'; // bloque USMLE a hora fija de un sábado o domingo de F1 (vídeo FSRS + manual de una configuración que no se hizo: corrida_s1.config_anki)
@@ -331,7 +331,7 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
       ? bloque('vibe', '04:15', `04:${String(15 + vMin).padStart(2, '0')}`, `IA · VIBECODING con Claude Code (deload, ${vMin}′)`, 'vibecoding', 'vibecoding')
       : bloque('vibe', '04:15', '05:00', 'IA · VIBECODING con Claude Code (1 proyecto real/semana)', 'vibecoding', 'vibecoding'),
     bloque('anki', '05:00', '05:45', ankiNombreF1(iso), 'usmle', 'usmle-anki', step ? undefined : cifrasAm
-      ? `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: hoy (18:00 = USMLE) 05:00-05:10 CIFRAS ENCAPS (40 filas) · USMLE 05:10-05:13 solo si hay vencidas o nuevas (≤3′, Good / Again, FSRS 90 %) · el resto, Anki ENCAPS`
+      ? `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: hoy (18:00 = USMLE) 05:00-05:10 CIFRAS ENCAPS (${cifrasFilasTxt(iso)}) · USMLE 05:10-05:13 solo si hay vencidas o nuevas (≤3′, Good / Again, FSRS 90 %) · el resto, Anki ENCAPS`
       : `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: USMLE 05:00-05:10 solo si hay vencidas o nuevas (Good / Again, FSRS 90 %); el resto, ENCAPS`),
     step
       ? (() => { // v6.07: NBME de F1 (jue 10-dic) = su franja 07:00-12:30, como en F3 (sustituye al bloque de la mañana)
@@ -375,9 +375,12 @@ function ankiNombreF1(iso: string): string {
   if (stepMananaF1(iso)) return 'ANKI · USMLE 30′ + repasos ENCAPS 15′';
   if (iso === FECHAS_V6.step1.pausa_desde && iso === FECHAS_V6.f1.inicio) return 'ANKI · PRESET «APEX USMLE» 10′ (una vez, engranaje de APEX::USMLE) + ENCAPS 35′';
   // v7.00 (28-nov): mar · jue con la sesión USMLE a las 18:00 y mañana ENCAPS (= encapsManana.guiaEncapsCifrasAmDe) → cifras ENCAPS 05:00-05:10, USMLE ≤3′, ENCAPS
-  if (usmleMantDe(iso) && encapsMananaDe(iso)) return 'ANKI · CIFRAS ENCAPS 10′ (40 filas) + USMLE ≤3′ (vencidas o nuevas) + ENCAPS 32′ (ENCAPS::Cifras + APEX::ENCAPS)';
+  if (usmleMantDe(iso) && encapsMananaDe(iso)) return `ANKI · CIFRAS ENCAPS 10′ (${cifrasFilasTxt(iso)}) + USMLE ≤3′ (vencidas o nuevas) + ENCAPS 32′ (ENCAPS::Cifras + APEX::ENCAPS)`;
   return 'ANKI · USMLE ≤10′ (solo vencidas o nuevas) + ENCAPS 35′ (ENCAPS::Cifras + APEX::ENCAPS)';
 }
+/** v7.01d (5-dic-2026): las filas que se LEEN en las cifras ENCAPS de las 05:00 de un mar · jue (las 40 menos las retenidas por un test ciego: encapsManana.cifrasAmFilasDe,
+ *  = las de su «ANEXO cifras 05:00 · <día>» de GoodNotes); antes «40 filas» fijo (el mar 8-dic se leen 34) */
+function cifrasFilasTxt(iso: string): string { const n = cifrasAmFilasDe(iso); return n == null ? 'filas del anexo' : `${n} ${n === 1 ? 'fila' : 'filas'} del anexo`; }
 /** v6.09 (16-nov-2026): el D1 del MIR (mar 17-nov) no tiene día anterior que evaluar → el bloque se llama «Arranque + Deep Work» ese día (la guía ya dice «ARRANQUE (D1 no tiene anclas)»). */
 function mirNombreF1(iso: string): string { return mirSesionDe(iso)?.dia.d === 1 ? 'MIR · Arranque (D1) + Deep Work (1 h)' : 'MIR · Eval D-1 + Deep Work (1 h)'; }
 /** v6.09 (16-nov-2026): DÍA HÁBIL DE LA TRANSICIÓN con mañana ENCAPS (v6.09: jue 31-dic, que dejó de ser SKIP para recuperar el lun 16-nov) = la plantilla de

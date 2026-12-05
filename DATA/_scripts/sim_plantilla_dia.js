@@ -220,7 +220,10 @@ function controlCifrasAm(iso0, p) {
   const gs = bA ? guiasReales(bA, p, iso) || [] : [];
   const fr = gs.map((g) => g.franja).join(' + ');
   if (fr !== '05:00–05:10 + 05:10–05:13 + 05:13–05:45') e.push(`bloque Anki: ${fr || 'sin guías'} (esperado 05:00–05:10 cifras + 05:10–05:13 USMLE + 05:13–05:45 ENCAPS)`);
-  if (gC.pasos.length !== 1 || !/^Cifras y plazos de .* · 40 filas/.test(gC.pasos[0].que)) e.push(`cifras de las 05:00 sin su paso de 40 filas («${(gC.pasos[0] || {}).que || ''}»)`);
+  // v7.01d (5-dic-2026): N filas (≤ 40: las retenidas por un test ciego guardan su hueco y no se leen) = las de cifrasAmFilasDe = las del nombre del bloque Anki
+  const mC = gC.pasos.length === 1 ? /^Cifras y plazos de .* · (\d+) filas?/.exec(gC.pasos[0].que) : null;
+  if (!mC || Number(mC[1]) < 1 || Number(mC[1]) > 40) e.push(`cifras de las 05:00 sin su paso de 1-40 filas («${(gC.pasos[0] || {}).que || ''}»)`);
+  else if (EM.cifrasAmFilasDe(iso) !== Number(mC[1]) || !(bA && bA.nombre.includes(`(${mC[1]} ${mC[1] === '1' ? 'fila' : 'filas'} del anexo)`))) e.push(`cifras de las 05:00: ${mC[1]} filas en el paso, ${EM.cifrasAmFilasDe(iso)} en cifrasAmFilasDe y el bloque Anki dice «${bA ? bA.nombre : '—'}»`);
   if (p.bloques.some((b) => b.id === 'encaps-pm')) e.push('sigue un bloque encaps-pm (mar · jue: las 18:00 son USMLE y las cifras van a las 05:00)');
   const alm = p.bloques.filter((b) => b.ini && b.fin && hm(b.ini) < hm('12:30') && hm('12:00') < hm(b.fin));
   if (alm.length) e.push(`el almuerzo 12:00-12:30 no está entero (${alm.map((b) => `${b.id} ${b.hora}`).join(', ')})`);

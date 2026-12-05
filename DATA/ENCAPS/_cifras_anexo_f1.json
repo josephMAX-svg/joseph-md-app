@@ -1,0 +1,25 @@
+{
+  "_doc": "v7.01d (sáb 5-dic-2026, auditoría de CONTENIDO del chat ENCAPS contra las pruebas ciegas pendientes, con 2 revisiones adversariales). Lo lee DATA/_scripts/gen_encaps_manana.js (bloques «Cifras y plazos …» de F1). (1) retenidas: filas de CIFRAS_CRITICAS_2027-I.md §3 que dan la clave o estrechan un ítem de un runner ciego aún no hecho: van al «Salta sin leer» de cada bloque de cifras hasta que TERMINE la sesión de las 16:15 de su runner (la fila conserva su hueco en las 40: no se rellena con otra) y vuelven, las primeras, en el primer paso de cifras posterior (si no hay ninguno en F1, el generador aborta). runner = fichero de BANCO_PROPIO (pre-test · mini-sim · simulacro, no sustituido) y nombre = como lo nombra la pizarra (PIZARRA.nombre). Regla hasta «hasta» (ningún runner después). (2) eval_dia: el día de una eval anclada, las filas cuyas tarjetas salen de sus ítems no van en el bloque de cifras de ese día (mismo trato: «Salta sin leer», hueco conservado, vuelven las primeras el día siguiente). (3) anexos: la fuente de cada bloque de cifras es su «ANEXO cifras HH:MM · <día>» de GoodNotes (lo publica el chat ENCAPS antes de cada fecha), no la tabla CIFRAS_CRITICAS ni el Explorador de Anki; clave «AAAA-MM-DD HH:MM» = fecha de plan y hora de inicio del bloque que lleva las cifras; el enlace va en el paso (sin enlace, el texto genérico). Cada enlace tiene que caer en un bloque de cifras (si no, aborta). (4) El repo es PÚBLICO: los enlaces compartidos de GoodNotes NO van aquí (anexos = {}); viven solo en el Google Calendar (privado), en el evento de cada bloque de cifras. La app nombra el anexo sin enlace.",
+  "version": "v7.01d",
+  "decidido": "2026-12-05",
+  "hasta": "2026-12-29",
+  "retenidas": [
+    { "runner": "pretest_arranque_2026-12-08.json", "nombre": "pre-test 2/2", "filas": [96, 103] },
+    { "runner": "minisim_2026-12-11.json", "nombre": "mini-sim 1/3", "filas": [72, 190, 199] },
+    { "runner": "minisim_2026-12-18.json", "nombre": "mini-sim 2/3", "filas": [105] },
+    { "runner": "minisim_2026-12-29.json", "nombre": "mini-sim 3/3", "filas": [25, 43, 102, 156, 195] }
+  ],
+  "eval_dia": [
+    {
+      "eval": "eval_2026-12-08.json",
+      "filas": [
+        57,
+        58,
+        59,
+        61,
+        209
+      ]
+    }
+  ],
+  "anexos": {}
+}

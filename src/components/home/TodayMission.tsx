@@ -50,6 +50,11 @@ const researchAtomoDe = (iso: string) => [...RESEARCH_DIAS, ...RESEARCH_DIAS_202
 /** v6.02c (E5): 1.er enlace https de una guía (paso o recurso) — botón directo «al recurso de hoy». */
 const primerEnlace = (g: GuiaBloque | null | undefined, re: RegExp = /^https?:/): string | null =>
   !g ? null : (g.pasos.find((p) => p.enlace && re.test(p.enlace.url))?.enlace?.url ?? g.recursos.find((r) => re.test(r.url))?.url ?? null);
+/** v7.01d (5-dic-2026): enlace del «ANEXO cifras HH:MM · <día>» de GoodNotes del paso de cifras ENCAPS (encapsManana; solo si el chat ENCAPS ya lo publicó y está en
+ *  DATA/ENCAPS/_cifras_anexo_f1.json): las cifras se leen de ahí, no de la tabla CIFRAS_CRITICAS ni del Explorador de Anki */
+const anexoCifrasDe = (gs: (GuiaBloque | null | undefined)[]): string | null => gs.map((g) => primerEnlace(g, /^https:\/\/web\.goodnotes\.com\/s\//)).find(Boolean) ?? null;
+/** v7.01d: ¿la guía lleva un paso de cifras ENCAPS (las del día o las de otro día en la pizarra)? */
+const conCifrasEncaps = (g: GuiaBloque | null | undefined): boolean => !!g && g.pasos.some((p) => /^Cifras y plazos de |^Pizarra del mes · hoy con las cifras/.test(p.que));
 const ANKIWEB = 'https://ankiweb.net/decks';
 const vsRevision = (iso: string) => `vscode://file/D:/joseph-md-app/DATA/USMLE/REVISIONES/${revisionFicheroDe(revisionSabadoDe(iso))}`; // v6.09b: el domingo de llegada (dom 22-nov) abre la del sábado sin sesión de la víspera
 /**
@@ -492,8 +497,9 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
         const finC = gC ? (partesFranja(gC.franja)?.fin ?? '05:10') : '05:10';
         const gA = gC && !gU.some((g) => { const q = partesFranja(g.franja); return !!q && aMinutos(q.ini) < aMinutos(finC); }) ? [gC, ...gA0] : gA0;
         const vidA = gA.map((g) => primerEnlace(g, /youtube|qbankly/)).find(Boolean);
+        const anxA = anexoCifrasDe(gA); // v7.01d: las cifras de las 05:00, desde su ANEXO de GoodNotes
         return { tema: b.detalle ?? 'Pasada principal FSRS del deck USMLE · Fases B-C: + stress set 10Q/12min', sub: us ? `Step 1 · ${etiquetaDiaUSMLE(us)}` : 'Step 1',
-          acciones: [{ lbl: 'AnkiWeb ↗', color: GREEN, url: ANKIWEB, fill: true }, ...(vidA ? [{ lbl: 'Vídeo ↗', color: EDGE, url: vidA }] : [])], guias: gA };
+          acciones: [{ lbl: 'AnkiWeb ↗', color: GREEN, url: ANKIWEB, fill: true }, ...(vidA ? [{ lbl: 'Vídeo ↗', color: EDGE, url: vidA }] : []), ...(anxA ? [{ lbl: 'Anexo cifras ↗', color: TEAL, url: anxA }] : [])], guias: gA };
       }
       if (b.frente === 'usmle-eval') return { tema: b.nombre.includes('hito') ? 'Registra el % del hito en 📏 Medición (Cola de hoy)' : 'Bloque timed mixto de temas vistos + corrección + APEX', sub: 'termómetro diario del Step 1 · anchoring pre-sueño · registra las horas netas del día (GO/NO-GO por horas)', acciones: [{ lbl: '◆ Obsidian', color: OBS, url: OBS_MAPA_URL }], guias: guiasEn(b.ini ?? '18:00', b.fin ?? '18:45') };
       // v7.00: sesión USMLE de MANTENIMIENTO (plantillasV6 › bloqueUsmleMant, fechasV6.usmleMantDe: mar · jue 18:00 en F1 y la transición · sáb 04:15 en la intensiva):
@@ -572,7 +578,9 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       }
       if (b.id === 'encaps-pm') {
         const g = guiaEncapsTardeDe(iso);
-        if (g) return { tema: g.titulo, sub: 'Anki APEX::ENCAPS + ENCAPS::Cifras · la norma del día', acciones: [campus('Campus ↗', ENCAPS_MANANA_META.campus.curso)], guias: [g] };
+        // v7.01d: las cifras, desde su «ANEXO cifras 18:00 · <día>» de GoodNotes (no desde ENCAPS::Cifras ni la tabla); su botón si ya está publicado
+        const anx = anexoCifrasDe([g]);
+        if (g) return { tema: g.titulo, sub: conCifrasEncaps(g) ? 'cifras desde su ANEXO de GoodNotes · flashcards APEX::ENCAPS · la norma del día' : 'Anki APEX::ENCAPS + ENCAPS::Cifras · la norma del día', acciones: [campus('Campus ↗', ENCAPS_MANANA_META.campus.curso), ...(anx ? [campus('Anexo cifras ↗', anx)] : [])], guias: [g] };
       }
       if (b.id === 'theomed-prep' || b.id === 'theomed-vivo') {
         const viv = theomedSabadoDe(iso);
@@ -593,7 +601,8 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
         const dom = dom0 && trB ? { ...dom0, tema: trB.tema } : dom0;
         const g = guiaEncapsDomingoDe(iso, dom0?.tramos ? b.ini : undefined);
         // v6.07d: tema, sub y botón del campus salen de encapsManana (curso 105 = simulacros · curso 116 = banqueos grabados)
-        if (dom && g) return { tema: dom.tema, sub: dom.sub, acciones: dom.campus === 'simulacros' ? [campus('Simulacros ↗', ENCAPS_MANANA_META.campus.simulacros, true)] : dom.campus === 'adicionales' ? [campus('Banqueos ↗', ENCAPS_MANANA_META.campus.adicionales, true)] : [], guias: [g] };
+        const anxD = anexoCifrasDe([g]); // v7.01d: las cifras que no cupieron, desde su ANEXO de GoodNotes (si ya está publicado)
+        if (dom && g) return { tema: dom.tema, sub: dom.sub, acciones: [...(dom.campus === 'simulacros' ? [campus('Simulacros ↗', ENCAPS_MANANA_META.campus.simulacros, true)] : dom.campus === 'adicionales' ? [campus('Banqueos ↗', ENCAPS_MANANA_META.campus.adicionales, true)] : []), ...(anxD ? [campus('Anexo cifras ↗', anxD)] : [])], guias: [g] };
       }
       // v6.06 (fix): CARRIL SÁBADO de la intensiva (bloque encaps-sab de plantillasV6, sáb 9/16/23/30-ene y 6-feb 09:30) → guía «qué · cuánto ·
       // cómo» de encapsGuia (guiaEncapsSabadoDe: la receta de 60′ de F1 + nota de reposición; movida a la hora real del bloque si Business lo
