@@ -688,6 +688,23 @@ function bloquePC(semana, fecha) {
   const leccion = `${pre}${p.ship} Criterio de aceptación: ${p.aceptacion.join(' · ')}. Entregable: ${p.entregable}`;
   return { tag: 'PC', min: 120, formato: 'pc', material, leccion, url: assertUrl(p.docs[0].url), real: true };
 }
+// v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 8): DOMINGO DE PLAN con sus cifras ENCAPS al terminar un compromiso fijo
+//   (DATA/ENCAPS/_encaps_manana_v607.json › _meta.domingos_plan[].compromiso_fijo + tarde: dom 13 y 27-dic, cifras 14:45-15:30) → el IA del domingo va de su fin
+//   al Anki del domingo (16:45): la ventana (75′) = PC + R (el Feynman va DENTRO: al final del CERRAR del SHIP, solo con 3/4 · al empezar el AVANZAR) → PC 65′ + R 10′
+//   (antes PC 120′ + R 10′ y la app recortaba el PC a 75′). Misma regla que rutinaGuia.shipVentanaTrasPmDe (sin el domingo con corrida_s1.reparto.ship_hora).
+const VENT_IA_DOM = (() => {
+  const m = new Map();
+  const hmN = (h) => +h.slice(0, 2) * 60 + +h.slice(3);
+  const tarde = hmN('14:45'), fin = tarde + 120, fey = 10; // SHIP_EJ de rutinaGuia: ejemplo de tarde 14:45, 120′, Feynman 10′ → 16:45
+  const rep = ((require('./gen_fechas_v6').cargarFechasV6().corrida_s1 || {}).reparto) || {};
+  for (const x of ((require('../ENCAPS/_encaps_manana_v607.json')._meta || {}).domingos_plan) || []) {
+    if (!x.compromiso_fijo || !x.tarde || (rep[x.fecha] && rep[x.fecha].ship_hora)) continue;
+    if (!(hmN(x.tarde[0]) < fin && hmN(x.tarde[1]) > tarde - fey)) continue;
+    const min = fin - hmN(x.tarde[1]);
+    if (min > 0) m.set(x.fecha, { ini: x.tarde[1], fin: '16:45', min });
+  }
+  return m;
+})();
 // ─── Domingo = Feynman del proyecto (10', opcional; no rompe la racha si se salta) ───
 // v6.07 (fix lote 1b del Calendar, 8-nov-2026): el Feynman explica el proyecto del PC de ESE domingo —el que hace SHIP o, si ninguno cierra, el
 //   que está en curso: la MISMA regla que bloquePC (vibeDe / vibeEnCurso sobre las fechas de vibecodingPlan.ts)—, no el de la semana del SYNAPSE.
@@ -837,6 +854,15 @@ for (let d = 1; d <= TOTAL; d++) {
     if (DIA_PC === 'Dom') {
       for (const x of pcDesplazadosDe(fecha)) bloques.push(x); // v6.01: PC propio de una entrada del taper que cerró la semana anterior junto con otra
       bloques.push(bloquePC(semana, fecha)); if (semana === 12) pc12Emitido = true;
+      // v7.01g: domingo de plan con la ventana del IA tras sus cifras ENCAPS (VENT_IA_DOM: dom 13 y 27-dic) → PC + R = la ventana (65′ + 10′ = 75′), el Feynman dentro
+      const vIA = VENT_IA_DOM.get(fecha);
+      const pcV = bloques[bloques.length - 1], rV = bloques.find((b) => b.tag === 'R' && /^Feynman/.test(b.material));
+      if (vIA && pcV && pcV.tag === 'PC' && rV && /^(SHIP proyecto|Avance del proyecto) /.test(pcV.material)) {
+        const ship = /^SHIP /.test(pcV.material);
+        pcV.min = vIA.min - rV.min;
+        pcV.leccion = `Hoy ${vIA.ini}-${vIA.fin} (${vIA.min}′ con el Feynman dentro), tras las cifras ENCAPS del domingo de plan. ${pcV.leccion}`;
+        rV.leccion = `${rV.leccion} Hoy va DENTRO del ${ship ? 'CERRAR del SHIP, al final y solo si el verify en seco no marca ningún rojo automático; con cualquier rojo, hoy no hay Feynman' : `AVANZAR, al empezarlo (el AVANZAR baja a ${pcV.min - 15}′)`}.`;
+      }
     }
     // v6.09: DOMINGO DE RECUPERACIÓN (dom 29-nov) → + 1 A-unit + las piezas B/C del carril que se perdió (lun 16 = sem 1 del lunes)
     const rc = DOM_RECUPERA.get(fecha);

@@ -176,7 +176,7 @@ import { LIV_META, livDiaDe } from './livianoStudyPlan';
 import { SYN_PLAN_META, synColaDe, SYN_COLA_POST_STEP1, synRecsDe } from './synapseDailyPlan'; // v6.10w: + synRecsDe (dom 3-ene: dos sesiones a hora fija) // v6.09b lote 1-ter: + la cola del SYNAPSE de F1 con franja real
 import { VIBE_META, vibePCDomingo, vibeDiaDe } from './vibecodingPlan';
 import type { Frente } from './homeBriefing';
-import { bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
+import { bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, feynmanDentroShipDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
 import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, encapsRecuperasDe, ENCAPS_MANANA_FECHAS, cifrasAmFilasDe } from './encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + clase EN VIVO del sábado + ENCAPS opcional del domingo
 import { mirSesionDe } from './mirDailyPlan'; // v6.05 (fix): F5 solo pinta el MIR si hay sesión
 import { MIR_MANT_DIAS } from './mirMantenimiento'; // v6.06 (fix): F5 — «el banqueo ya cerró» solo sin filas posteriores (repuestas hasta el vie 5-nov-2027)
@@ -839,7 +839,9 @@ function extrasDomingo(iso: string): BloqueV6[] {
   if (dom?.tramos && dom.tramos.length > 1) dom.tramos.forEach((t, i) => bs.push({ ...bloque(i === 0 ? 'encaps-dom' : `encaps-dom${i + 1}`, t.ini, t.fin, t.nombre, 'encaps', 'encaps', t.tema), min: t.min }));
   else if (dom) bs.push(dom.fija ? { ...bloque('encaps-dom', dom.fija[0], dom.fija[1], dom.nombre, 'encaps', 'encaps', dom.tema), min: dom.min } : bloque('encaps-dom', null, null, dom.nombre, 'encaps', 'encaps', dom.tema, dom.min, dom.hora));
   const pc = bloquePCDomingo(iso); if (pc) bs.push(pc);
-  const g = guiaFeynmanDe(iso);
+  // v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 2): el dom 13 y el 27-dic el Feynman va DENTRO del IA del domingo (feynmanDentroShipDe: al final del
+  //   CERRAR del SHIP S1, solo con 3/4 · al empezar el AVANZAR) → sin bloque aparte; su guía va en el bloque PC (TodayMission)
+  const g = feynmanDentroShipDe(iso) ? null : guiaFeynmanDe(iso);
   if (g) bs.push(bloque('feynman', null, null, 'IA · FEYNMAN del proyecto (opcional, 10′)', 'vibecoding', 'vibecoding', undefined, g.totalMin, `flexible · ${fmtH(g.totalMin)}`));
   // mar 24-nov-2026: + el bloque USMLE a hora fija del domingo (usmleGuia.USMLE_FIJO: dom 6-dic 10:10-10:52, «Anki Almost Broke Me…» entero + el manual FSRS de la
   //   configuración que no se hizo el mar 24; corrida_s1.config_anki); su guía es la de esa franja (TodayMission › usmle-anki)
@@ -1055,7 +1057,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
     // v7.01f: con el compromiso fijo antes de las cifras (dom 13 y 27-dic: 14:45-15:30), la nota dice por qué van a esa hora y que el IA del domingo y el Feynman
     //   (flexibles) van después, hasta el Anki del domingo
     const ankiD = bsD.find((b) => b.id === 'anki-dom');
-    const iaD = bsD.some((b) => b.id === 'pc') ? `el IA del domingo${bsD.some((b) => b.id === 'feynman') ? ' y el Feynman' : ''}` : bsD.some((b) => b.id === 'feynman') ? 'el Feynman' : '';
+    const iaD = bsD.some((b) => b.id === 'pc') ? `el IA del domingo${bsD.some((b) => b.id === 'feynman') ? ' y el Feynman' : feynmanDentroShipDe(iso) ? ' (con el Feynman dentro)' : ''}` : bsD.some((b) => b.id === 'feynman') ? 'el Feynman' : '';
     const fijoTxtD = hD?.fijo ? ` Hoy van al terminar el compromiso fijo de ${hD.fijo[0]}-${hD.fijo[1]}${iaD ? `; ${iaD}, después (${hD.tarde[1]}-${ankiD?.ini ?? '17:00'})` : ''};` : '';
     // v6.09 (fix 2): la nota del domingo de plan va PRIMERA (empieza a las 04:15 como entre semana), antes de la de los bloques flexibles
     const notaPlanD = !amD ? null : (hD

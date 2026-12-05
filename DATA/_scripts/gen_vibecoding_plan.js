@@ -648,7 +648,7 @@ const ts = `/**
  *
  * Filosofía (CURSO_IA_04H_31AGO.md): builder, no estudiante. Cada semana termina 1 proyecto REAL con
  * entregable verificable y criterio de aceptación MECÁNICO — 'shipped' lo decide
- * node DATA/_scripts/verify_vibecoding.js <n> (→ DATA/SYNAPSE/_vibecoding_ship.json, horneado aquí en VIBE_SHIP_LOG
+ * node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js <n> (→ DATA/SYNAPSE/_vibecoding_ship.json, horneado aquí en VIBE_SHIP_LOG
  * y leído en vivo desde localStorage 'jmd-vibe-ship'); el ✓ manual (PlanKey 'vibecoding') solo cuenta días.
  * Ciclo diario: 5' objetivo → 35' construir → 5' commit + journal (D:/synapse-journal, node DATA/_scripts/journal_hoy.js).
  * FRENO 04:55: commit SELECTIVO de los ficheros del proyecto (nunca git add . ni git stash global) o, sin código, nota de estado; 05:00 Anki sin excepción; si el día se recorta pierde el proyecto, nunca el Anki.
@@ -684,7 +684,7 @@ export interface DiaVibe {
   d: number; fecha: string; wd: string; semana: number; proyecto: string; k: number;
   tipo: VibeTipo; min: number; deload: boolean; paso: string;
 }
-/** Resultado de node DATA/_scripts/verify_vibecoding.js <s> (una entrada por ejecución; s=0 = --sensores). */
+/** Resultado de node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js <s> (una entrada por ejecución; s=0 = --sensores). */
 export interface VibeShipEntry { s: number; id: string; fecha: string; hora: string; criterios_ok: number; total: number; shipped: boolean; resumen: string }
 
 export const VIBE_META = {
@@ -889,7 +889,7 @@ for (const p of P) {
   md.push(`- **Objetivo**: ${p.objetivo}`);
   md.push(`- **Entregable verificable**: ${p.entregable}`);
   md.push(`- **Dónde**: ${p.repo}`);
-  md.push(`- **Criterio de aceptación (definition of done)** — \`node DATA/_scripts/verify_vibecoding.js ${p.s}\`:`);
+  md.push(`- **Criterio de aceptación (definition of done)** — \`node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${p.s}\`:`);
   p.aceptacion.forEach((a, i) => { const v = p.verificacion[i]; md.push(`  - [ ] ${a} _(verify: ${v.tipo}${v.tipo === 'manual' ? ' — ' + v.como : ''})_`); });
   md.push('- **Docs (verificadas 5-sep-2026)**: ' + p.docs.map((x) => `[${x.label}](${x.url})`).join(' · '));
   // v5.19: la etiqueta del deload sale de los días reales con 15' (antes fija en «mar/jue», solo cierta con bloques lun→vie)

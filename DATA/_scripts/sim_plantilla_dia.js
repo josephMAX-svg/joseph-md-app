@@ -58,7 +58,7 @@ if (!dias.length) { console.error('uso: node DATA/_scripts/sim_plantilla_dia.js 
 /** Guías del bloque (réplica de TodayMission.contenidoBloquePlan para las consultas) · null = SIN contenido. */
 function guiasDe(b, p, iso) {
   switch (b.plan) {
-    case 'vibecoding': { const g = b.id === 'pc' ? RT.guiaShipDe(iso) : b.id === 'feynman' ? RT.guiaFeynmanDe(iso) : VB.vibeDiaDe(iso) ? RT.guiaVibeDe(iso) : null; return g ? [g] : null; }
+    case 'vibecoding': { const g = b.id === 'pc' ? RT.guiaShipDe(iso) : b.id === 'feynman' ? RT.guiaFeynmanDe(iso) : VB.vibeDiaDe(iso) ? RT.guiaVibeDe(iso) : null; const gF = g && b.id === 'pc' && RT.feynmanDentroShipDe(iso) ? RT.guiaFeynmanDe(iso) : null; /* v7.01g: Feynman dentro del PC (dom 13 y 27-dic) */ return g ? (gF ? [g, gF] : [g]) : null; }
     case 'synapse': { const g = b.id === 'syn-cola' ? RT.guiaSynapseColaDe(iso) /* v6.09b lote 1-ter: cola del SYNAPSE de F1 con franja real */ : b.id === 'syn-rec' || b.id === 'syn-rec2' ? RT.guiaSynapseRecDe(iso, b.ini) /* v6.10w: + syn-rec2 */ /* v6.10: recuperación del mar 17 (sáb 28-nov 07:15) */ : RT.guiaSynapseDe(iso); return g ? [g] : null; }
     case 'business': { const g = RT.guiaBusinessDe(iso); return g ? [g] : null; }
     case 'aurum': { const g = b.id === 'aurum-l' ? RT.guiaAurumSabadoDe(iso) /* v6.09b lote 1-bis S2: sábado 04:15 de F1 */ : AU.aurumDiaDe(iso) ? RT.guiaAurumDe(iso, F6.faseV6(iso) === 'F4' ? b.ini : undefined) : null; return g ? [g] : null; }

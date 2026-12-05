@@ -231,7 +231,10 @@ const esperado = [
     // v7.01f (sáb 5-dic-2026, chat de plan): si ese domingo es de plan con sus cifras a hora fija al terminar un compromiso fijo (encapsManana.domingoPlanHoras.fijo:
     //   dom 13-dic, 14:45-15:30), el ejemplo del SHIP va de su fin al Anki del domingo (15:30-16:45) y el Feynman, en sus 10′ iniciales
     const hPm = ((EMs.encapsMananaDe(dom) || {}).domingoPlanHoras) || null;
-    if (hPm && hPm.fijo) { const i0 = +hPm.tarde[1].slice(0, 2) * 60 + +hPm.tarde[1].slice(3); return [[dom, RG.guiaShipDe, `${hPm.tarde[1]}–16:45`], [dom, RG.guiaFeynmanDe, `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
+    //   v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 2): con el Feynman DENTRO del IA del domingo (RG.feynmanDentroShipDe: dom 13 al final del CERRAR,
+    //   16:10-16:20), su franja es esa
+    const dFe = RG.feynmanDentroShipDe ? RG.feynmanDentroShipDe(dom) : null;
+    if (hPm && hPm.fijo) { const i0 = +hPm.tarde[1].slice(0, 2) * 60 + +hPm.tarde[1].slice(3); return [[dom, RG.guiaShipDe, `${hPm.tarde[1]}–16:45`], [dom, RG.guiaFeynmanDe, dFe ? `${dFe.ini}–${dFe.fin}` : `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1R, RG.guiaSynapseDe, '07:15–07:45'] /* v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
@@ -535,7 +538,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const avisosSim = [];
   const contenido = (b, iso) => {   // guías del bloque (null = SIN contenido) — mismas consultas que TodayMission.contenidoBloquePlan
     switch (b.plan) {
-      case 'vibecoding': { const g = b.id === 'pc' ? RG2.guiaShipDe(iso) : b.id === 'feynman' ? RG2.guiaFeynmanDe(iso) : VB2.vibeDiaDe(iso) ? RG2.guiaVibeDe(iso) : null; return g ? [g] : null; }
+      case 'vibecoding': { const g = b.id === 'pc' ? RG2.guiaShipDe(iso) : b.id === 'feynman' ? RG2.guiaFeynmanDe(iso) : VB2.vibeDiaDe(iso) ? RG2.guiaVibeDe(iso) : null; const gF = g && b.id === 'pc' && RG2.feynmanDentroShipDe(iso) ? RG2.guiaFeynmanDe(iso) : null; /* v7.01g: Feynman dentro del PC */ return g ? (gF ? [g, gF] : [g]) : null; }
       case 'synapse': { const g = b.id === 'syn-cola' ? RG2.guiaSynapseColaDe(iso) /* v6.09b lote 1-ter */ : b.id === 'syn-rec' || b.id === 'syn-rec2' ? RG2.guiaSynapseRecDe(iso, b.ini) /* v6.10w: + syn-rec2 */ /* v6.10: recuperación a hora fija (sáb 28-nov 07:15), como TodayMission */ : SY2.synDiaDe(iso) ? RG2.guiaSynapseDe(iso) : null; return g ? [g] : null; }
       case 'business': { const g = RG2.guiaBusinessDe(iso); return g ? [g] : null; }
       case 'aurum': { const g = b.id === 'aurum-l' ? RG2.guiaAurumSabadoDe(iso) /* v6.09b lote 1-bis S2: sábado 04:15 de F1 */ : AU2.aurumDiaDe(iso) ? RG2.guiaAurumDe(iso, F62.faseV6(iso) === 'F4' ? b.ini : undefined) : null; return g ? [g] : null; }
@@ -1034,7 +1037,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         if (en && !fijaS && cruza(s, frm(en.franja))) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el ejemplo del ENCAPS del domingo ${en.franja}`);
         // v6.08 (Calendar): desde el dom 6-dic, con el ejemplo de tarde, el Feynman va en los 10′ iniciales del SHIP (RG2.feynmanAlEmpezarShip)
         const alEmp = RG2.feynmanAlEmpezarShip(iso);
-        if (fe && (!frm(fe.franja) || (alEmp ? frm(fe.franja)[0] !== s[0] || frm(fe.franja)[1] > s[1] : frm(fe.franja)[1] !== s[0]))) errores.push(`${iso} (16): el Feynman ${fe.franja} no va ${alEmp ? 'al empezar' : 'justo antes'} del SHIP ${sh.franja}`);
+        // v7.01g: el dom 13 y el 27-dic el Feynman va DENTRO del IA del domingo (RG2.feynmanDentroShipDe: al final del CERRAR · al empezar el AVANZAR), dentro del SHIP
+        const dFe16 = RG2.feynmanDentroShipDe ? RG2.feynmanDentroShipDe(iso) : null;
+        if (fe && dFe16 && (fe.franja !== `${dFe16.ini}–${dFe16.fin}` || !frm(fe.franja) || frm(fe.franja)[0] < s[0] || frm(fe.franja)[1] > s[1])) errores.push(`${iso} (16): el Feynman ${fe.franja} no va dentro del ${dFe16.paso} (${dFe16.ini}–${dFe16.fin}) del SHIP ${sh.franja}`);
+        if (fe && !dFe16 && (!frm(fe.franja) || (alEmp ? frm(fe.franja)[0] !== s[0] || frm(fe.franja)[1] > s[1] : frm(fe.franja)[1] !== s[0]))) errores.push(`${iso} (16): el Feynman ${fe.franja} no va ${alEmp ? 'al empezar' : 'justo antes'} del SHIP ${sh.franja}`);
         if (fe && en && !fijaS && cruza(frm(fe.franja), frm(en.franja))) errores.push(`${iso} (16): el ejemplo del Feynman ${fe.franja} pisa el ejemplo del ENCAPS ${en.franja}`); // v7.00a: salvo el domingo a hora fija (arriba)
         if (s && s[0] < hm('07:15')) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} empieza antes de las 07:15 (caminata, ducha y desayuno)`);
         // v7.00a (lun 30-nov-2026): un SHIP que ABSORBE pasos (corrida_s1.alias_frente.vibecoding.en_ship: dom 6-dic = el paso 5/5 de S1) manda en su plan B «el commit
@@ -1047,7 +1053,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
           const gsPB = [addDias(iso, 1), addDias(iso, 2)].map((d) => RG2.guiaVibeDe(d)).filter(Boolean);
           // v7.00f (mar 1-dic-2026, chat de vibecoding): si el plan B DESBORDA la sesión de 45′ («(55′: lo que no quepa en esa sesión de 45′ sigue el mar 8-dic a las
           //   04:15)»), esa sesión lo dice en orden y con la fecha: «primero el paso 4/5 (35′[; escribe …]), después el commit [S1] del paso 5/5 y el verify (20′; node
-          //   DATA/_scripts/verify_vibecoding.js 1) y lo rojo de S1; lo que no quepa antes de las 04:55 sigue el mar 8-dic a las 04:15. Hoy CONSTRUIR = 0′» y la sesión
+          //   D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js 1) y lo rojo de S1; lo que no quepa antes de las 04:55 sigue el mar 8-dic a las 04:15. Hoy CONSTRUIR = 0′» y la sesión
           //   de esa fecha empieza por «Si el lun 7-dic no terminó el plan B de S1: primero lo que quedó (paso 4/5, commit [S1], verify), en ese orden; …» y su CIERRE
           //   (qué, cómo y hecho) deja hacer «el commit [S1] si quedó pendiente del plan B del lun 7-dic». Sin desborde, como hasta la v7.00e
           const desbPB = mPB0 ? / \((\d+)′: lo que no quepa en esa sesión de 45′ sigue el (.+?) a las 04:15\)$/.exec(mPB0[1]) : null;
@@ -1056,7 +1062,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
           if (desbPB) {
             const prev = [...mPB[1].matchAll(/el paso (\d+\/\d+) \((\d+)′\), /g)], ult = /el commit \[S(\d+)\] del paso (\d+\/\d+) y el verify \((\d+)′\)$/.exec(mPB[1]);
             const destPB = /^Sin PC el domingo: el (.+?) a las 04:15 empieza por/.exec(sh.planB || '');
-            const reA = ult && prev.length ? new RegExp(`primero ${prev.map((x) => `el paso ${escRe(x[1])} \\(${x[2]}′(?:; [^()]*)?\\)`).join(', ')}, después el commit \\[S${ult[1]}\\] del paso ${escRe(ult[2])} y el verify \\(${ult[3]}′; node DATA/_scripts/verify_vibecoding\\.js ${ult[1]}\\) y lo rojo de S${ult[1]}; lo que no quepa antes de las 04:55 sigue el ${escRe(desbPB[2])} a las 04:15\\. Hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`) : null;
+            const reA = ult && prev.length ? new RegExp(`primero ${prev.map((x) => `el paso ${escRe(x[1])} \\(${x[2]}′(?:; [^()]*)?\\)`).join(', ')}, después el commit \\[S${ult[1]}\\] del paso ${escRe(ult[2])} y el verify \\(${ult[3]}′; node D:/joseph-md-app/DATA/_scripts/verify_vibecoding\\.js ${ult[1]}\\) y lo rojo de S${ult[1]}; lo que no quepa antes de las 04:55 sigue el ${escRe(desbPB[2])} a las 04:15\\. Hoy CONSTRUIR = ${Math.max(0, 35 - minPB)}′`) : null;
             okPB = !!reA && gsPB.some((g) => g.pasos.some((p) => reA.test(p.como || '')));
             if (!okPB) errores.push(`${iso} (16): el plan B del SHIP que absorbe pasos y desborda la sesión de 45′ («${mPB[1]}», sigue el ${desbPB[2]}) no sale igual, en orden y con CONSTRUIR = ${Math.max(0, 35 - minPB)}′, en la sesión siguiente`);
             // la sesión de esa fecha (corta: lun, mar … + día-mes) recoge lo que quedó, al principio de su 1.er paso, y su CIERRE deja hacer el commit
@@ -1765,7 +1771,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const g = RG.guiaShipDe(iso); const p = g && g.pasos.find((x) => /^CERRAR lo que el verify/.test(x.que)); const pr = p && V.vibePCDomingo(iso).at(-1);
       if (p && pr && pr.proyecto) {
         const ac = pr.proyecto.aceptacion.map((a) => a.split('→')[0].trim());
-        const items = [...p.como.matchAll(/\((\d+)\) (.+?)(?= · \(\d+\) |\.? El plan B|\.? Si todo|\.?$)/g)].map((m) => [Number(m[1]), m[2]]);
+        const items = [...p.como.matchAll(/\((\d+)\) (.+?)(?= · \(\d+\) |\.? El plan B|\.? Si todo|\.? El \d+ \(manual\)|\.?$)/g)].map((m) => [Number(m[1]), m[2]]); // v7.01g: + «El 4 (manual), en 10′ …» (SHIP S1, dom 13-dic)
         if (items.length !== ac.length) lErr.push(`${iso} (v610l-a): SHIP con ${items.length} criterios en «CERRAR» (esperados ${ac.length})`);
         for (const [n, t] of items) {
           const full = ac[n - 1] || '', cut = /\s…$/.test(t), base = t.replace(/\s…$/, '');

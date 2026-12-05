@@ -41,7 +41,7 @@ import { guiaResearchDe, GUIA_RESEARCH_MINIMO } from '../../lib/researchGuia';
 import { REC as RESEARCH_REC } from '../../lib/researchDailyPlan';
 import { researchObsUrlDay } from '../../lib/obsidianResearchMap';
 // v6.02c (E5 · resto del día): guías «qué · cuánto · cómo» de vibecoding · SYNAPSE · Business · AURUM · LIVIANO · revisión · SHIP · Feynman
-import { guiaVibeDe, guiaSynapseDe, guiaSynapseColaDe, guiaSynapseRecDe, guiaShipDe, guiaFeynmanDe, guiaAurumDe, guiaAurumSabadoDe, guiaLivianoDe, guiaBusinessDe, guiaRevisionDe, revisionFicheroDe, revisionSabadoDe } from '../../lib/rutinaGuia';
+import { guiaVibeDe, guiaSynapseDe, guiaSynapseColaDe, guiaSynapseRecDe, guiaShipDe, guiaFeynmanDe, feynmanDentroShipDe, guiaAurumDe, guiaAurumSabadoDe, guiaLivianoDe, guiaBusinessDe, guiaRevisionDe, revisionFicheroDe, revisionSabadoDe } from '../../lib/rutinaGuia';
 import { aurumObsUrl } from '../../lib/aurumDailyPlan';
 import { bizDiaDe } from '../../lib/businessStudyPlan';
 import { useHoyReal, useSelDeHoy } from '../../lib/useHoyReal'; // c45: con la pestaña abierta de un día para otro, la misión y el modo pasan al día nuevo
@@ -458,7 +458,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const tema = vibeP
         ? (vibeDia
           ? `S${vibeP.s} · ${vibeP.nombre} — hoy (${VIBE_TIPO_LABEL[vibeDia.tipo]}${vibeDia.min !== 45 ? ` ${vibeDia.min}'` : ''}): ${vibeDia.paso}`
-          : `S${vibeP.s} · ${vibeP.nombre} — fuera de L-V · SHIP dom ${vibeP.ship.slice(8)}-${vibeP.ship.slice(5, 7)} (PC del domingo, 2 h, flexible · node DATA/_scripts/verify_vibecoding.js ${vibeP.s}) + Feynman`) // v6.01 (10-oct): la fecha real del SHIP (sáb 26-dic = avance de S11, su SHIP es el sáb 2-ene; ver vibePCSabado) · v6.07: el SHIP es el DOMINGO (vibePCDomingo; el sábado 15:00-17:00 es la clase EN VIVO de Theomed)
+          : `S${vibeP.s} · ${vibeP.nombre} — fuera de L-V · SHIP dom ${vibeP.ship.slice(8)}-${vibeP.ship.slice(5, 7)} (PC del domingo, 2 h, flexible · node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${vibeP.s}) + Feynman`) // v6.01 (10-oct): la fecha real del SHIP (sáb 26-dic = avance de S11, su SHIP es el sáb 2-ene; ver vibePCSabado) · v6.07: el SHIP es el DOMINGO (vibePCDomingo; el sábado 15:00-17:00 es la clase EN VIVO de Theomed)
         : vibeT
           ? (vibeDia ? `S${vibeT.s} · ${vibeT.nombre} — hoy (${VIBE_TIPO_LABEL[vibeDia.tipo]} ${vibeDia.min}'): ${vibeDia.paso}` : `S${vibeT.s} · ${vibeT.nombre} — ${vibeT.shipTxt}`)
           : `fuera del rango del plan (${VIBE_META.inicio.slice(8)}-${VIBE_META.inicio.slice(5, 7)} → ${VIBE_META.finTaper.slice(8)}-${VIBE_META.finTaper.slice(5, 7)})`;
@@ -470,7 +470,9 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       if (b.id === 'pc') {
         const g = guiaShipDe(iso);
         const synA = primerEnlace(g, /skilljar|academy|anthropic/);
-        return { tema: g ? g.titulo : tema, sub: `PC · ${sub}`, acciones: [...acciones, ...(synA ? [{ lbl: 'SYNAPSE A ↗', color: OBS, url: synA }] : [])], ...(g ? { guias: [g] } : {}) };
+        // v7.01g: el dom 13 y el 27-dic el Feynman va DENTRO del IA del domingo (sin bloque aparte): su guía, detrás de la del SHIP / avance
+        const gF = g && feynmanDentroShipDe(iso) ? guiaFeynmanDe(iso) : null;
+        return { tema: g ? g.titulo : tema, sub: `PC · ${sub}`, acciones: [...acciones, ...(synA ? [{ lbl: 'SYNAPSE A ↗', color: OBS, url: synA }] : [])], ...(g ? { guias: gF ? [g, gF] : [g] } : {}) };
       }
       if (b.id === 'feynman') {
         const g = guiaFeynmanDe(iso);
@@ -815,7 +817,11 @@ function cabeceraBloque(b: BloqueV6, c: { tema: string; sub: string; guias?: Gui
     };
   }
   const tema = fechasRealesEnTexto(gs.length === 1 ? (gs[0] as GuiaBloque).titulo : gs.map((g) => `${g.franja.slice(0, 5)} ${tituloCorto(g.titulo)}`).join(' → '), b.plan); // v6.02d: fechas reales visibles
-  const sub = `🧭 la guía manda · ${span.ini}–${span.fin} · ${fmtMin(gs.reduce((a, g) => a + g.totalMin, 0))}${gs.length > 1 ? ` en ${gs.length} franjas` : ''} · pasos en la tarjeta de abajo${b.plan !== 'usmle' && c.sub ? ` · ${c.sub}` : ''}`;
+  // v7.01g (sáb 5-dic-2026, revisión): una guía DENTRO de la franja de otra más larga del mismo bloque (el Feynman del dom 13 y 27-dic, dentro del IA del domingo:
+  //   feynmanDentroShipDe) no suma sus minutos ni cuenta como franja aparte: ya van en los de la de fuera (sin esto, «1 h 25′ en 2 franjas» en la ventana de 75′)
+  const largo = (f: { ini: string; fin: string }): number => aMinutos(f.fin) - aMinutos(f.ini);
+  const gsMin = gs.filter((g) => { const a = partesFranja(g.franja); return !a || !gs.some((h) => { const q = h === g ? null : partesFranja(h.franja); return !!q && aMinutos(q.ini) <= aMinutos(a.ini) && aMinutos(a.fin) <= aMinutos(q.fin) && largo(q) > largo(a); }); });
+  const sub = `🧭 la guía manda · ${span.ini}–${span.fin} · ${fmtMin(gsMin.reduce((a, g) => a + g.totalMin, 0))}${gsMin.length > 1 ? ` en ${gsMin.length} franjas` : ''} · pasos en la tarjeta de abajo${b.plan !== 'usmle' && c.sub ? ` · ${c.sub}` : ''}`;
   return {
     ini: span.ini, fin: span.fin, enCurso: gs.some((g) => enFranja(g.franja, ahora)), pasado: ahora >= hm(span.fin),
     nombre: nombreBase(b.nombre), tema, sub, varias: gs.length > 1, conGuia: true,
