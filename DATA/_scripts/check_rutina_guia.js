@@ -325,7 +325,9 @@ for (const x of B.BIZ_DIAS.filter((r) => B.bizModo(r) !== 'DESCANSO' && RG.encap
   }
   console.log(`Business en días protegidos / SKIP: 0 esperado · ${sabs.length} semana(s) con OUTPUT · ${nMov} cierre(s) movido(s) a un día hábil (sábado protegido / SKIP)`);
 }
-for (const [iso, f, fr] of esperado) { const g = f(iso); if (!g || g.franja !== fr) errores.push(`${iso} ${f.name}: franja ${g ? g.franja : 'null'} ≠ ${fr}`); }
+// v7.01n: el sábado hábil (sáb 12-dic) tiene su horario: SYNAPSE 04:15 · revisión 18:45 · cierre de Business 19:15 (baile 20:00)
+const SAB_HAB_FR = { guiaSynapseDe: '04:15–04:45', guiaRevisionDe: '18:45–19:15', guiaBusinessDe: '19:15–19:30' };
+for (const [iso, f, fr0] of esperado) { const fr = (FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(iso) ? SAB_HAB_FR[f.name] || fr0 : fr0; const g = f(iso); if (!g || g.franja !== fr) errores.push(`${iso} ${f.name}: franja ${g ? g.franja : 'null'} ≠ ${fr}`); }
 // v6.06 (fix): AURUM en un día de HITO USMLE de F1/F3 (filas 🎯 de DIAS + DIAS_T2; en F4 el hito se reordena por turno) → la guía lo avisa en su 1.er
 //   aviso (hito por la mañana · AURUM a su hora, tras el hito) y nombra el PITCH y el CHECKPOINT ENCAPS de ese día si los hay (v6.06: D35 vie 18-dic)
 {
@@ -659,7 +661,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
           if (!anOk) errores.push(`${tag}: el Anki 05:00 no dice ${step ? '«USMLE 30′ + repasos ENCAPS 15′»' : d1Pausa ? '«PRESET «APEX USMLE» 10′ … ENCAPS 35′»' : marjue ? '«CIFRAS ENCAPS 10′ … USMLE ≤3′ … ENCAPS 32′»' : '«USMLE ≤10′ … ENCAPS 35′»'} (hay «${an ? an.nombre : '—'}»)`);
           if (marjue && B_('encaps-pm')) errores.push(`${tag}: mar·jue con USMLE a las 18:00 no debe llevar bloque ENCAPS 12:00 (las cifras van a las 05:00 y el almuerzo queda entero)`);
         }
-        if (w === 6 && RG2.sabadoTheomed(iso) && bs.length) {
+        if (w === 6 && RG2.sabadoTheomed(iso) && bs.length && !(FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(iso)) { // v7.01n: el sábado hábil tiene su propio horario (sim_plantilla_dia)
           const viv = EM2.theomedSabadoDe(iso);
           if (hora('revision') !== '14:00–14:30') errores.push(`${tag}: revisión semanal ${hora('revision')} ≠ 14:00–14:30`);
           if (viv && viv.vivo && (hora('theomed-prep') !== '14:45–15:00' || hora('theomed-vivo') !== '15:00–17:00')) errores.push(`${tag}: clase en vivo «${viv.vivo}» sin theomed-prep 14:45 + theomed-vivo 15:00-17:00`);
@@ -1829,6 +1831,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   //   synDiaDe o planHoyD de studyProgress, replicado aquí) y es un interruptor → (c) una sesión pide «✓ en … › ⚡ run» solo si esa fila es la suya; la
   //   cadena (cola de la sesión de su día), la recuperación sin fila propia y las colas, ningún ✓; (d) ninguna fila se pide dos veces
   const planHoyD = (iso) => { const e = S.SYN_DIAS.find((x) => x.fecha === iso); if (e) return e.d; const nx = S.SYN_DIAS.find((x) => FV.fechaRealDe(x.fecha) > iso); return nx ? nx.d : S.SYN_DIAS[S.SYN_DIAS.length - 1].d; };
+  // v7.01n: en el sábado hábil (sáb 12-dic) hay dos sesiones (D5 del vie 11 a las 12:30 y la D6 del sábado a las 04:15): «⚡ run» pinta la D6 y la D5 se marca con ◄ (como en el Calendar)
   const runD = (real) => { const p = FV.fechaPlanDe(real, 'synapse'); const t = S.synDiaDe(p); return t ? t.d : planHoyD(p); };
   const pedidas = new Map();
   // v7.00a (lun 30-nov-2026): una sesión RECORTADA (corrida_s1.recortes: el SYNAPSE del vie 4 y del sáb 5-dic, que no caben en el reparto del fin de semana) no
@@ -1842,7 +1845,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const real = tipo === 'sesión' ? FV.fechaRealDe(iso, 'synapse') : iso;
     const fila = tipo === 'sesión' ? (S.synDiaDe(iso) || {}).d : null; // cadena, recuperación y cola: sin fila propia (la cadena es la cola de la sesión de su día)
     const quiere = fila == null ? null : ruta;
-    if (tipo === 'sesión' && fila != null && runD(real) !== fila) hErr.push(`${iso} SYNAPSE sesión ${g.franja} (v611-syn-hecho): su día real ${real} «⚡ run» pinta la fila D${runD(real)}, no la suya (D${fila}): el ✓ marcaría otra`);
+    if (tipo === 'sesión' && fila != null && runD(real) !== fila && !(FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(real)) hErr.push(`${iso} SYNAPSE sesión ${g.franja} (v611-syn-hecho): su día real ${real} «⚡ run» pinta la fila D${runD(real)}, no la suya (D${fila}): el ✓ marcaría otra`);
     if (quiere && subLbl && !h.includes(quiere)) hErr.push(`${iso} SYNAPSE ${tipo} ${g.franja} (v611-syn-hecho): el «hecho» no dice «${quiere}»: «${h.slice(0, 90)}»`);
     if (!quiere && /✓/u.test(h)) hErr.push(`${iso} SYNAPSE ${tipo} ${g.franja} (v611-syn-hecho): sin fila propia en «⚡ run» (ese día pinta la D${runD(real)}) y el «hecho» pide un ✓: «${h.slice(0, 90)}»`);
     if (fila != null) { if (pedidas.has(fila)) hErr.push(`${iso} SYNAPSE ${tipo} ${g.franja} (v611-syn-hecho): la fila D${fila} ya la pide ${pedidas.get(fila)} (el ✓ es un interruptor: dos pulsaciones la desmarcan)`); else pedidas.set(fila, `${tipo} ${real} ${g.franja}`); }
@@ -1919,8 +1922,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         const a = hmx(b.ini), z = hmx(b.fin);
         if (z > hmx('20:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: termina después de las 20:30 (0 pantallas)`);
         if (a < hmx('07:15') && z > hmx('05:45')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa la rutina 05:45-07:15`);
-        if (w === 6 && a < hmx('14:00') && z > hmx('08:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el gimnasio del sábado (08:30-14:00)`);
-        if (a < hmx('20:00') && z > hmx('17:00')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el baile (17:00-20:00)`);
+        const habS = w === 6 && (FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(iso); // v7.01n: sábado hábil = sin gimnasio, baile 20:00 (alistarse 19:30)
+        if (habS && z > hmx('19:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: sábado hábil, pisa alistarse + baile (19:30-20:30)`);
+        if (w === 6 && !habS && a < hmx('14:00') && z > hmx('08:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el gimnasio del sábado (08:30-14:00)`);
+        if (!habS && a < hmx('20:00') && z > hmx('17:00')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el baile (17:00-20:00)`);
       }
     }
   }

@@ -691,6 +691,8 @@ function planesHechosDe(F, frente) {
   if (af) for (const [r, v] of Object.entries(af.en_ship || {})) for (const de of enShipLista(v)) put(de, r, true);
   for (const d of Object.keys(c.extra || {})) for (const x of extraListaDe(d, F)) if (x.frente === frente) put(x.plan, d, x.plan !== d);
   for (const [p, x] of Object.entries(FILAS_FUERA_CORRIDA[frente] || {})) put(p, x.real, true);
+  // v7.01n (lun 7-dic-2026): un SÁBADO HÁBIL hace el plan que el alias global deja sin día en los frentes SIN alias propio (bloquesSabadoHabil de plantillasV6)
+  if (!af) for (const s of c.sabado_habil || []) { const p = planSabadoHabilDe(s, F); if (p && !(out.get(p) || []).some((y) => y.real === s)) put(p, s, true); }
   // v7.00a (lun 30-nov-2026): el REPARTO del fin de semana hace la fecha de plan repartida de los frentes con un bloque suyo en una parte de otro día; una vez por
   //   frente, en su día real (fechaRealDe: el del bloque PRINCIPAL si lo hay; el ENCAPS del vie 4 va el sáb 5 —mini-sim y 18:00— y el dom 6 —la mañana—)
   const ids = BLOQUES_POR_FRENTE[frente] || [];
@@ -821,9 +823,11 @@ function planSabadoHabilDe(s, F = fechasPorDefecto()) {
   if (!(c.sabado_habil || []).includes(s)) return null;
   const al = c.alias || {}, ks = Object.keys(al).sort();
   const prev = ks.filter((r) => r < s).pop(), next = ks.find((r) => r > s);
-  if (!prev || !next) return null;
+  // v7.01n (lun 7-dic-2026): sin alias después del sábado, el lunes siguiente hace su propio plan (sáb 12-dic = el plan del vie 11, que nadie hace)
+  if (!prev) return null;
+  const hasta = next ? al[next] : add(s, 2);
   const skip = new Set(F.skip || []), fer = new Set(F.feriados || []);
-  for (let d = add(al[prev], 1); d < al[next]; d = add(d, 1)) if (wd(d) >= 1 && wd(d) <= 5 && !skip.has(d) && !fer.has(d)) return d;
+  for (let d = add(al[prev], 1); d < hasta; d = add(d, 1)) if (wd(d) >= 1 && wd(d) <= 5 && !skip.has(d) && !fer.has(d)) return d;
   return null;
 }
 /** Inversa para MOSTRAR (gemelo node de fechaRealDe del .ts): día real en que se hace la fila con fecha de plan `plan`. */
@@ -1552,8 +1556,9 @@ export function planSabadoHabilDe(iso: string): string | null {
   if (!esSabadoHabil(iso)) return null;
   const ks = Object.keys(c.alias).sort();
   const prev = ks.filter((r) => r < iso).pop(), next = ks.find((r) => r > iso);
-  if (!prev || !next) return null;
-  for (let d = _add(c.alias[prev] as string, 1); d < (c.alias[next] as string); d = _add(d, 1)) { const w = _wd(d); if (w >= 1 && w <= 5 && !SKIP_V6.has(d) && !FERIADOS_V6.has(d)) return d; }
+  if (!prev) return null; // v7.01n: sin alias después del sábado, el lunes siguiente hace su propio plan
+  const hasta = next ? (c.alias[next] as string) : _add(iso, 2);
+  for (let d = _add(c.alias[prev] as string, 1); d < hasta; d = _add(d, 1)) { const w = _wd(d); if (w >= 1 && w <= 5 && !SKIP_V6.has(d) && !FERIADOS_V6.has(d)) return d; }
   return null;
 }
 /** v6.10 · bloques que un día de fin de semana recupera a hora fija (corrida_s1.extra): [{ frente, ini, fin, plan }] por hora; [] si ninguno.

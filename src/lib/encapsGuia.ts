@@ -7,7 +7,7 @@
  * Fuentes: filas del SQL vigente (_encaps_mantenimiento_2027.sql = Supabase; no cambia fechas, dia ni códigos del régimen v7.01) · runners de
  * DATA/ENCAPS/BANCO_PROPIO publicados en https://joseph-md-app.vercel.app/encaps/bp/ (public/encaps/bp) · material del Drive del 18-oct por código · nota Obsidian del CÓDIGO ·
  * proyecto de Claude del área. Una sesión cuya fila de Supabase no cuadre (dia/código) con la de aquí NO usa la guía (sesionEncapsCuadra).
- * v6.02c (18-oct-2026, E4): nuevo. · v7.01 (generado 2026-12-07): F1 dia 1-18 desde el lun 7-dic (corrimiento D1 lun 30-nov → lun 7-dic: 5 hábiles sin estudio; runners re-fechados por sesión).
+ * v6.02c (18-oct-2026, E4): nuevo. · v7.01 (generado 2026-12-07): F1 dia 1-18 desde el lun 7-dic (v7.01: SIN re-fecha — alias de corrida_s1: cada sesión se hace en su día real (fechaRealDe), mar 8-dic → vie 11-dic; las fechas de aquí, las de Supabase y las de los runners son de PLAN y la app las muestra con su día real).
  */
 import type { GuiaBloque } from './guia';
 

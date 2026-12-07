@@ -161,7 +161,8 @@ const siguienteDow = (iso: string, wd: number): string => addDias(iso, ((wd - do
  *  En F2+ el sábado sigue como estaba (07:15 revisión · F2 09:15 Business) hasta que Joseph decida los sábados de 2027. */
 export const sabadoTheomed = (iso: string): boolean => dow(iso) === 6 && iso >= FECHAS_V6.f1.inicio && iso <= FECHAS_V6.transicion.hasta;
 /** v6.07: hora de inicio de la REVISIÓN SEMANAL del sábado `iso` (14:00 con la clase en vivo · 07:15 en el resto). */
-export const revisionIniDe = (iso: string): string => (sabadoTheomed(iso) ? '14:00' : '07:15');
+// v7.01n (lun 7-dic-2026): un SÁBADO HÁBIL (sáb 12-dic, sin gimnasio y con el baile de las 20:00) hace el día de L-V hasta las 18:45 → la revisión va a las 18:45
+export const revisionIniDe = (iso: string): string => (esSabadoHabil(iso) ? '18:45' : sabadoTheomed(iso) ? '14:00' : '07:15');
 /** v6.09 (16-nov-2026): SÁBADO SIN SESIÓN dentro del plan (corrida_s1.sin_sesion ≥ D1: sáb 21-nov, viaje) → sin revisión ni cierre de Business ese día;
  *  lo suyo va al sábado siguiente con sesión (revisionesJuntasDe · bizOutputsDeSemana). Los sábados sin sesión ANTERIORES al D1 no cuentan. */
 export const sabadoLibre = (iso: string): boolean => dow(iso) === 6 && iso > FECHAS_V6.f1.inicio && corridaS1De(iso)?.tipo === 'sin_sesion';
@@ -278,7 +279,7 @@ const sinCierreTxt = (sab: string): string => (sabadoLibre(sab) ? 'no hay sesió
 /** v6.07: inicio del cierre de Business del sábado `sab` (tras la revisión): 14:30 con la clase en vivo · resto 07:45 (tras la revisión de las 07:15).
  *  v6.08 (14-nov-2026): en F2 también 07:45 (antes 09:15, tras el STEP 1 VIVO 07:45-09:15: los dos caían dentro del gimnasio 08:30-14:00; el STEP 1
  *  VIVO pasa a 04:15-05:45 en plantillasV6). Un cierre que no termine a las 08:25 va a las 14:00, tras el gimnasio (bizCierreDe). */
-const bizSabIni = (sab: string): string => (sabadoTheomed(sab) ? '14:30' : '07:45');
+const bizSabIni = (sab: string): string => (esSabadoHabil(sab) ? '19:15' : sabadoTheomed(sab) ? '14:30' : '07:45'); // v7.01n: sábado hábil → tras la revisión de las 18:45
 /** v6.08 (14-nov-2026): fin de la ventana de estudio de la mañana del SÁBADO real de Joseph (gimnasio 08:30-14:00) y vuelta del gimnasio. */
 const SAB_MANANA_FIN = '08:25';
 const SAB_TARDE_INI = '14:00';
@@ -1183,7 +1184,8 @@ export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja
   const vivoTxt = (sabTh ? !!sabTh.vivo : faseV6(iso) === 'F2') ? ' · 15:00-17:00 Theomed en vivo' : '';
   // v6.12 (mar 24-nov-2026): un SÁBADO HÁBIL (corrida_s1.sabado_habil: día de estudio completo, sin gimnasio ni baile) → A/B/C a las 21:00 como cada sábado, sin
   //   el horario del gimnasio y del baile, que ese día no hay
-  if (dow(iso) === 6 && esSabadoHabil(iso)) return { franja: franjaDesde('21:00', min), aviso: `Sábado hábil (hoy sin gimnasio ni baile): A/B/C a las 21:00, como cada sábado${faseV6(iso) === 'F1' ? '; después, el Anki de las 21:30' : ''}.${pcDomingoTxt(iso)}` };
+  // v7.01n: con el baile de las 20:00 (nada tras las 20:30) → a las 04:15, antes del carril ENCAPS del sábado (04:45)
+  if (dow(iso) === 6 && esSabadoHabil(iso)) return { franja: franjaDesde('04:15', min), aviso: `Sábado hábil (hoy sin gimnasio; el baile de las 20:00 sigue): A/B/C a las 04:15, antes del carril ENCAPS de las 04:45.${pcDomingoTxt(iso)}` };
   if (dow(iso) === 6) return sabadoTheomed(iso)
     // v6.07b (mar 10-nov): sábado real de Joseph = gimnasio 08:30-14:00 · 14:00 revisión · 15:00-17:00 en vivo · baile 17:00-20:00 → A/B/C a las 21:00, al volver
     // v7.00 (sáb 28-nov-2026 · regla de Joseph: desde las 20:30, 0 pantallas; el A es en pantalla): el A/B/C del sábado de F1 y de la transición pasa de las
@@ -1894,6 +1896,7 @@ const L_SAB_HABIL: [string, string] = ['12:30', '14:00'];
  *  dom 6 a las 12:30). Esa semana (lunes → domingo) no tiene L: lo que no cabe en la hora de cada sesión es lectura de huecos, sin fecha (no va al sábado
  *  siguiente, que es de otra semana y no cambia). Sin reparto, ningún sábado (= antes). */
 const sabSinLAurum = (s: string): boolean => {
+  if (esSabadoHabil(s)) return true; // v7.01n (Joseph, lun 7-dic): el sábado hábil no tiene «L de la semana»: lo que no cupo esa semana se recorta
   const c = corridaS1De(s);
   // v7.00d (mar 1-dic-2026): un sábado con lo suyo de siempre más piezas sueltas (reparto con de = el propio sábado: sáb 12-dic) conserva su L (su plantilla nativa)
   return !!c && c.tipo === 'reparto' && c.de !== s && dow(s) === 6 && !c.partes.some((p) => p.de === s && Object.prototype.hasOwnProperty.call(p.bloques, 'aurum-l'));
@@ -1963,7 +1966,8 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
   //   en su ventana (04:15-05:45) va al sábado ANTERIOR con Tracy (y así hacia atrás): el hilo es el mismo y en el mismo orden; solo cambia dónde corta cada tramo
   // v6.12 (mar 24-nov-2026): un SÁBADO HÁBIL (corrida_s1.sabado_habil: sáb 26-dic, día de estudio completo sin gimnasio ni baile) tiene el Anki a las 05:00 → su L va
   //   de 12:30 (tras la mañana ENCAPS y el almuerzo) a 14:00 (la revisión semanal): la misma ventana de 90′ que el 04:15-05:45 de los demás sábados
-  const venSab = (s: string): number => (esSabadoHabil(s) ? aMin(L_SAB_HABIL[1]) - aMin(L_SAB_HABIL[0]) : aMin('05:45') - aMin(INI_SAB));
+  // v7.01n (lun 7-dic-2026): la ventana acaba donde empieza el carril ENCAPS del sábado, si lo hay antes de las 05:45 (sáb 19-dic: 04:45); lo que no cabe, al sábado anterior
+  const venSab = (s: string): number => { if (esSabadoHabil(s)) return aMin(L_SAB_HABIL[1]) - aMin(L_SAB_HABIL[0]); const cs = encapsSabadoDe(s); const fin = cs && aMin(cs.ini) > aMin(INI_SAB) && aMin(cs.ini) < aMin('05:45') ? cs.ini : '05:45'; return aMin(fin) - aMin(INI_SAB); };
   {
     for (let k = conT.length - 1; k > 0; k--) {
       const S = sabs.get(conT[k] as string) as AurumLSab, A = sabs.get(conT[k - 1] as string) as AurumLSab;
@@ -1994,6 +1998,7 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
 /** v6.09b (lote 1-bis S2): bloque del SÁBADO de F1 con la lectura L de AURUM que no cupo a las 14:15 de su semana (04:15, antes de la rutina 05:45).
  *  null si ese sábado no tiene nada pendiente. Lo pinta plantillasV6 (bloque 'aurum-l') y lo guía guiaAurumSabadoDe. */
 export function aurumLSabadoDe(iso: string): { ini: string; fin: string; min: number; cupo: string } | null {
+  if (esSabadoHabil(iso)) return null; // v7.01n (Joseph, lun 7-dic): en el sábado hábil la L de AURUM se recorta
   const S = aurumLDe(iso);
   return S && S.min > 0 ? { ini: S.ini, fin: S.fin, min: S.min, cupo: aurumLCupoDe(S) } : null;
 }

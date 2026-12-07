@@ -2038,7 +2038,7 @@ const SAB_TRAMO = [];
 const SAB_EN_MANANA = []; // v6.09b lote 1-ter: tramos que van dentro de la clase en diferido de un domingo de plan (dom 27-dic: CI 3/8)
 const domEncapsTras = (f) => J.domingos.map((x) => x.fecha).find((x) => x > f && domConEncaps(x)) || null;
 for (const s of J.sabados) {
-  if (s.sin_sesion) continue; // v6.09: sábado sin sesión (sáb 21-nov, viaje): sin guías ni índice (la clase consta en el JSON, en diferido)
+  if (s.sin_sesion || s.diferido) continue; // v7.01n: clase en vivo que no se ve en vivo (diferido = qué se hace con ella) · v6.09: sábado sin sesión (sáb 21-nov, viaje): sin guías ni índice (la clase consta en el JSON, en diferido)
   // v6.08 (fix est6): el área sale del título («Cuidado Integral 6/8») o, en F2, de `area` (código SP · CI · GES · INV · ET, o null = varias áreas:
   //   el banqueo general del sáb 13-feb), porque los repasos se titulan «Repaso Investigación 1/2»
   const a = 'area' in s ? s.area : s.vivo ? AREA_DE_NOMBRE(s.vivo) : null;

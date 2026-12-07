@@ -393,7 +393,7 @@
     {"fecha":"2026-12-31","n":21,"fase":"cierre","teoria":[],"banqueo":{"area":"SIMULACRO DE CIERRE DE AÑO 100Q / 2 h (DR LOPEZ simulacro 1) + corrección","n":100,"cronometrado":true},"norma":null,"extra":"Mañana 21/21 (hábil de la transición): SIMULACRO DE CIERRE DEL AÑO (DR LOPEZ simulacro 1), entero, tras la hoja de reglas de ayer. 18:00 = USMLE: cifras de sus errores → verificación y tarjeta (11:40) → Anki ENCAPS del lun 4-ene."}
   ],
   "sabados": [
-    {"fecha":"2026-12-12","vivo":"Ética e Interculturalidad 3/3"},
+    {"fecha":"2026-12-12","vivo":"Ética e Interculturalidad 3/3","diferido":"v7.01n (lun 7-dic, orden de Joseph): no se ve en vivo; el sábado 12 es hábil con el plan del vie 11 y la clase se ve después en grabación (fecha por decidir)"},
     {"fecha":"2026-12-19","vivo":"Cuidado Integral 3/8"},
     {"fecha":"2026-12-26","vivo":null},
     {"fecha":"2027-01-02","vivo":null},

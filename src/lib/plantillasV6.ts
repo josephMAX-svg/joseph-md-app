@@ -547,9 +547,15 @@ const FRENTE_DE_ID: Record<string, string> = { vibe: 'vibecoding', syn: 'synapse
 function bloquesSabadoHabil(iso: string, plan: string): BloqueV6[] {
   const xs = bloquesExtraDe(iso);
   const conAlias = new Set(Object.keys(FECHAS_V6.corrida_s1.alias_frente ?? {}));
-  const delPlan = plantillaBase(plan).bloques.filter((b) => !conAlias.has(FRENTE_DE_ID[b.id] ?? '') && !xs.some((x) => x.id === b.id)).map((b) => bloqueCorrido(b, plan, 0));
+  // v7.01n (lun 7-dic-2026): con el carril ENCAPS del sábado (04:45-05:45, hora del SQL) el Anki de las 05:00 del plan va al hueco libre del R↔D (13:30-14:15) y
+  //   el hueco deja de pintarse; sin Anki de las 21:30 (el baile de las 20:00 sigue; nada tras las 20:30)
+  const base = plantillaBase(plan).bloques, carril = bloqueEncapsSabado(iso);
+  const hueco = carril.length ? base.find((b) => b.id === 'rd' && /hueco libre/i.test(b.nombre) && b.ini) : undefined;
+  const anki = base.find((b) => b.id === 'anki' && b.ini);
+  const desf = (b: BloqueV6): number => (hueco && anki && b.id === 'anki' ? aMin(hueco.ini as string) - aMin(anki.ini as string) : 0);
+  const delPlan = base.filter((b) => !conAlias.has(FRENTE_DE_ID[b.id] ?? '') && !xs.some((x) => x.id === b.id) && !(hueco && b === hueco)).map((b) => bloqueCorrido(b, plan, desf(b)));
   const auL = aurumLSabadoDe(iso), fxU = USMLE_FIJO[iso];
-  return [...delPlan, ...xs, SABADO_REVISION(iso), ...extrasSabado(iso, true), ...bloquesTheomedSabado(iso),
+  return [...carril, ...delPlan, ...xs, SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso),
     ...(auL ? [bloque('aurum-l', auL.ini, auL.fin, `AURUM · L de la semana (${auL.min}′: lo que no cupo ${auL.cupo})`, 'aurum', 'aurum')] : []),
     ...(fxU ? [bloque('anki-fsrs', fxU.ini, fxU.fin, fxU.nombre, 'usmle', 'usmle-anki', fxU.detalle)] : []),
     ...encapsRecuperasDe(iso).map((r) => bloque('encaps-rec', r.ini, r.fin, r.nombre, 'encaps', 'encaps', r.tema))];
@@ -568,7 +574,7 @@ function notaSabadoHabil(iso: string, bs: BloqueV6[]): string | null {
   const propios = bs.filter((b) => b.fechaPlan === plan);
   const otros = [...new Set(bs.filter((b) => b.fechaPlan && b.fechaPlan !== plan).map((b) => b.fechaPlan as string))].sort();
   const sab = bs.filter((b) => !b.fechaPlan);
-  return `Sábado HÁBIL (corrida ${C.version}): ${ultSin ? `el ${fCorta(ultSin)} no se estudió y ` : ''}${desde && antes ? `del ${fCorta(desde)} al ${fCorta(antes)} cada hábil hizo el plan del hábil anterior; ` : ''}hoy, sin gimnasio ni baile, va el plan que quedó sin día, el del ${fCorta(plan)}: ${lst(propios)}`
+  return `Sábado HÁBIL (corrida ${C.version}): ${ultSin ? `el ${fCorta(ultSin)} no se estudió y ` : ''}${desde && antes ? `del ${fCorta(desde)} al ${fCorta(antes)} cada hábil hizo el plan del hábil anterior; ` : ''}hoy, sin gimnasio (el baile de las 20:00 sigue), va el plan que quedó sin día, el del ${fCorta(plan)}: ${lst(propios)}`
     + otros.map((o) => `; ${lst(bs.filter((b) => b.fechaPlan === o))}, el del ${fCorta(o)} (su alias propio)`).join('')
     + (sab.length ? `; y lo del sábado: ${lst(sab)}` : '') + `.${despues ? ` Desde el ${fCorta(despues)}, todo igual que antes.` : ''}`;
 }
@@ -1160,7 +1166,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       if (w === 6) {
         // v6.12 (mar 24-nov-2026): SÁBADO HÁBIL (corrida_s1.sabado_habil) = un día hábil completo de F1 con el plan que le toca (sabadoHabilF1)
         const pH = planSabadoHabilDe(iso);
-        if (pH) return out('F1', `Sábado HÁBIL · día extra de la corrida: el plan del ${fCorta(pH)} + revisión semanal (sin gimnasio ni baile)`, bloquesSabadoHabil(iso, pH),
+        if (pH) return out('F1', `Sábado HÁBIL · día extra de la corrida: el plan del ${fCorta(pH)} + revisión semanal 18:45 (sin gimnasio; el baile de las 20:00 sigue)`, bloquesSabadoHabil(iso, pH),
           { usmle: plantillaBase(pH, turno).usmle });
         const viv = theomedSabadoDe(iso);
         // v6.09b (lote 1-bis S2): + AURUM · L de la semana 04:15 (la lectura L que no cupo a las 14:15; rutinaGuia.aurumLSabadoDe)
