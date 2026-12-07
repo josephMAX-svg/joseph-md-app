@@ -1,0 +1,13 @@
+{
+  "_doc": "v7.01i (lun 7-dic-2026, aviso del chat ENCAPS tras una auditoría en solo lectura contra los 11 runners ciegos con fecha ≥ 7-dic). Preguntas del Qx banqueo F2 (Drive › SERUMS 2026 II › Qx MEDIC › Fase 2 › Banqueo) que son un ítem real de un runner ciego pendiente, o su mismo caso. Ningún paso de banqueo con su área, o con mezcla o mixto (09:45, la alternativa de los banqueos grabados de Theomed y lo que no cupo y va a otro día), de un día real ≤ el de su runner, manda abrirlas: el paso dice «sáltate sin leerlas …» hasta ese día inclusive, porque el banqueo va antes de las 16:15. Desde el día siguiente salen solas. Aquí solo van el número de la pregunta y el id del ítem real (que ya está en BANCO_PROPIO); nada de contenido de la academia. Lo valida gen_encaps_manana.js: el runner es ciego, vigente y sin sustituir, y el ítem es suyo. Según la auditoría del 7-dic, lo demás que se auditó está limpio (Qx F2 y los PosTest 1-2 del DR LOPEZ); el chat ENCAPS confirma el alcance exacto. «area» es la de por defecto; una entrada puede llevar la suya (NN_QX_Banqueo_<ÁREA>_N).",
+  "area": "INV",
+  "retenidas": [
+    { "fichero": "12_QX_Banqueo_INV_1", "q": 29, "runner": "minisim_2026-12-11.json", "item": "R-2024-2A-Q20" },
+    { "fichero": "12_QX_Banqueo_INV_1", "q": 56, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q22" },
+    { "fichero": "12_QX_Banqueo_INV_1", "q": 23, "runner": "minisim_2026-12-29.json", "item": "R-2024-2A-Q34" },
+    { "fichero": "13_QX_Banqueo_INV_2", "q": 37, "runner": "minisim_2026-12-11.json", "item": "R-2024-2A-Q61" },
+    { "fichero": "13_QX_Banqueo_INV_2", "q": 4, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q24" },
+    { "fichero": "13_QX_Banqueo_INV_2", "q": 47, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q24" },
+    { "fichero": "13_QX_Banqueo_INV_2", "q": 60, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q22", "mismo_caso": true }
+  ]
+}
