@@ -14,6 +14,8 @@ import { useDone } from '../../lib/useDone';
 import { synHoyReal, synFilaDeReal, synFilaSinSesion, synContarHechas, synDoneEfectivo, synGruposSemana, synRacha, synSinDiaPropio, synRunsDesde, synFilaVecina, synDiaRealDe, synSesionDeReal } from '../../lib/synapseProgreso';
 import { useHoyReal, useSelDeHoy } from '../../lib/useHoyReal'; // c45: la pestaña abierta de un día para otro vuelve a la fila de hoy
 import { FECHAS_V6, fechaPlanDe, fechaRealDe, enShipDe, shipHoraDe } from '../../lib/fechasV6'; // v6.10y: + FECHAS_V6 (alias propio del vibecoding, vibeFechaDe) y enShipDe (el paso que absorbe el SHIP del domingo)
+import { theomedSabadoDe } from '../../lib/encapsManana'; // v7.01n: la clase en vivo del sábado solo si ese sábado la hay (sáb 12-dic: diferida a grabación)
+const sabVivoTxt = (f: string): string => (theomedSabadoDe(f)?.vivo ? ' (15:00-17:00 es la clase EN VIVO de Theomed)' : '');
 import { synObsUrl } from '../../lib/obsidianVaultMap';
 import { PERIWINKLE, statusGlyph, tagBar, PromptGlyph } from './synapseConsole';
 import {
@@ -206,7 +208,7 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
         ) : wd === 6 ? (
           // integración v7.00 (revisión de regresiones): el sábado de un taper de deload dice lo mismo que el domingo (su shipTxt): «PC opcional y sin bloque: solo si es
           //   día VERDE, hasta 30′ de verify --sensores» (sáb 3, 10 y 17-abr) o, con «Sin PC» (S20, sáb 24-abr), que mañana no hay PC; antes «PC de 0′ (deload total)»
-          <Text style={st.vibeStep}>› SÁBADO: sin vibecoding (15:00-17:00 es la clase EN VIVO de Theomed). {mMan && !(t.tipo !== 'mantenimiento' && /^Sin PC/.test(t.shipTxt)) ? `${t.tipo === 'mantenimiento' ? `El PC opcional (30′) va mañana (${fmtFecha(manana)})` : `Mañana (${fmtFecha(manana)}), ${t.shipTxt.replace(/\s*\([^()]*\)\.?$/, '').replace(/\.$/, '').replace(/^Opcional/, 'PC opcional')}`}.${sigTxt}` : 'Mañana domingo no hay PC del vibecoding.'}</Text>
+          <Text style={st.vibeStep}>› SÁBADO: sin vibecoding{sabVivoTxt(fecha)}. {mMan && !(t.tipo !== 'mantenimiento' && /^Sin PC/.test(t.shipTxt)) ? `${t.tipo === 'mantenimiento' ? `El PC opcional (30′) va mañana (${fmtFecha(manana)})` : `Mañana (${fmtFecha(manana)}), ${t.shipTxt.replace(/\s*\([^()]*\)\.?$/, '').replace(/\.$/, '').replace(/^Opcional/, 'PC opcional')}`}.${sigTxt}` : 'Mañana domingo no hay PC del vibecoding.'}</Text>
         ) : (
           <Text style={st.vibeStep}>› Hoy no hay paso del vibecoding (feriado).</Text>
         )}
@@ -245,7 +247,7 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
         <Text style={st.vibeStep}>› DOMINGO PC ({pcDur(fecha)}, {shipModo(fecha) ?? 'a la hora que puedas'}) = {((xs) => (xs.length === 1 ? `primero el paso ${xs[0]!.k}/5 de S${p.s} (${VIBE_TIPO_LABEL[xs[0]!.tipo]}: commit [S${p.s}] + verify ${p.s}; márcalo con su botón), después el `
           : xs.length ? `primero los pasos ${xs.map((x, i) => `${x.k}/5 (${VIBE_TIPO_LABEL[x.tipo]}${i === xs.length - 1 ? `: commit [S${p.s}] + verify ${p.s}` : ''})`).join(' y ')} de S${p.s}, en ese orden (márcalos con su botón); después el ` : ''))(vdShips.filter((x) => x.semana === p.s))}SHIP: {p.shipTxt} Antes de marcar: node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js {p.s}. {feyD?.paso === 'CERRAR' ? `Feynman (10′) solo si el verify en seco da todo verde salvo el criterio manual, dentro del CERRAR (${feyD.ini}-${feyD.fin}): explica en voz alta qué construiste.` : 'Después, Feynman (10′, opcional): explica en voz alta qué construiste.'}</Text>
       ) : wd === 6 ? (
-        <Text style={st.vibeStep}>› SÁBADO: sin vibecoding (15:00-17:00 es la clase EN VIVO de Theomed). {mMan?.tipo === 'avance'
+        <Text style={st.vibeStep}>› SÁBADO: sin vibecoding{sabVivoTxt(fecha)}. {mMan?.tipo === 'avance'
           ? `Mañana (${fmtFecha(manana)}), AVANCE de S${p.s} (aún no termina: último día ${fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}).`
           : mMan ? `Mañana (${fmtFecha(manana)}), el SHIP de S${p.s} (${shipModo(manana) ?? 'flexible'}).${sigTxt}`
           : `El SHIP de S${p.s} es el domingo ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}.`}</Text>

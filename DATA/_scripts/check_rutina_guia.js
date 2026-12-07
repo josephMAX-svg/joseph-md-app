@@ -1844,7 +1844,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const h = String(g.hecho || '').replace(/\s{2,}/g, ' ').trim(), lim = limHecho(h);
     const real = tipo === 'sesión' ? FV.fechaRealDe(iso, 'synapse') : iso;
     const fila = tipo === 'sesión' ? (S.synDiaDe(iso) || {}).d : null; // cadena, recuperación y cola: sin fila propia (la cadena es la cola de la sesión de su día)
-    const quiere = fila == null ? null : ruta;
+    // v7.01n (revisión SYNAPSE, lun 7-dic): la sesión del PLAN que hace un sábado hábil (d5 del vie 11 → sáb 12 04:15) no tiene fila en «⚡ run» ese día (es la
+    //   del sábado, un interruptor): su ✓ va en ◈ checkpoints
+    const planSab = tipo === 'sesión' && (FV.FECHAS_V6.corrida_s1.sabado_habil || []).some((x) => FV.planSabadoHabilDe(x) === iso);
+    const quiere = fila == null ? null : planSab ? `☐ D${fila} en SYNAPSE › ◈ checkpoints` : ruta;
     if (tipo === 'sesión' && fila != null && runD(real) !== fila && !(FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(real)) hErr.push(`${iso} SYNAPSE sesión ${g.franja} (v611-syn-hecho): su día real ${real} «⚡ run» pinta la fila D${runD(real)}, no la suya (D${fila}): el ✓ marcaría otra`);
     if (quiere && subLbl && !h.includes(quiere)) hErr.push(`${iso} SYNAPSE ${tipo} ${g.franja} (v611-syn-hecho): el «hecho» no dice «${quiere}»: «${h.slice(0, 90)}»`);
     if (!quiere && /✓/u.test(h)) hErr.push(`${iso} SYNAPSE ${tipo} ${g.franja} (v611-syn-hecho): sin fila propia en «⚡ run» (ese día pinta la D${runD(real)}) y el «hecho» pide un ✓: «${h.slice(0, 90)}»`);

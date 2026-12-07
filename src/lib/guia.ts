@@ -139,7 +139,11 @@ export function moverGuia(g: GuiaBloque, desfaseMin: number): GuiaBloque {
   if (!desfaseMin || !p) return g;
   const a = aMinutos(p.ini), b = aMinutos(p.fin);
   const hhmm = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-  const moverHoras = (t: string): string => t.replace(/\b(\d{2}):(\d{2})\b/g, (x, h: string, m: string) => {
+  // v7.01n (revisión SYNAPSE, lun 7-dic-2026): una hora precedida de FECHA («sáb 12-dic 12:30», «lun 20-dic-2027 09:00») es la de OTRA sesión en su día, no la
+  //   de esta guía: no se mueve (el sáb 12 la d5 va de 12:30 a 04:15 y su «Resto → sáb 12-dic 12:30», la d6, salía «04:15»)
+  const FECHA_ANTES = /\b\d{1,2}-(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)(?:-\d{4})?\s$/;
+  const moverHoras = (t: string): string => t.replace(/\b(\d{2}):(\d{2})\b/g, (x, h: string, m: string, off: number, s: string) => {
+    if (FECHA_ANTES.test(s.slice(Math.max(0, off - 20), off))) return x;
     const v = Number(h) * 60 + Number(m);
     return v >= a && v <= b ? hhmm(v + desfaseMin) : x;
   });
