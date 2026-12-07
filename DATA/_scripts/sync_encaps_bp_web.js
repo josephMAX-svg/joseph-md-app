@@ -55,7 +55,19 @@ function validar(f) {
   // v6.10e (revisión del 18-nov · dias-1920-1): BASE CERO (regla de Joseph del 18-nov-2026): un runner con fecha ≥ 2026-11-18 que se va a hacer (no sustituido
   //   por el pre-test de arranque) solo publica ítems de EXAMEN REAL (ids R-…): nada de N- (redacción propia) ni BP- (espejo); misma regla que gen_encaps_minisim.js --check
   const fe = (PATRON.exec(f) || [])[2];
-  if (fe && fe >= '2026-11-18' && !(j._meta || {}).sustituido_por) { const malos = (j.items || []).filter((it) => !/^R-/.test(String(it.id || ''))); if (malos.length) aborta(`${f}: ${malos.length} ítem(s) que no son de examen real (${malos.slice(0, 5).map((x) => x.id).join(', ')}) — base cero: regenerar con gen_encaps_minisim.js`); }
+  if (fe && fe >= '2026-11-18' && !(j._meta || {}).sustituido_por) {
+    // v7.01k (revisión, hallazgo 1): única excepción, el RELLENO generado de --sustituir (fuera_de_n, G- «generada», en _meta.sustituciones), como en
+    //   gen_encaps_minisim.js --check (que valida el ítem entero y va antes en la cadena); su HTML lo separa y no cita Theomed / QX ni Drive (repo público)
+    const susG = new Set((((j._meta || {}).sustituciones) || []).filter((x) => x.origen === 'generada').map((x) => x.entra));
+    const esRelleno = (it) => !!it.fuera_de_n && /^G-/.test(String(it.id || '')) && it.origen === 'generada' && susG.has(it.id);
+    const malos = (j.items || []).filter((it) => !/^R-/.test(String(it.id || '')) && !esRelleno(it));
+    if (malos.length) aborta(`${f}: ${malos.length} ítem(s) que no son de examen real (${malos.slice(0, 5).map((x) => x.id).join(', ')}) — base cero: regenerar con gen_encaps_minisim.js`);
+    if ((j.items || []).some((it) => it.fuera_de_n && !esRelleno(it))) aborta(`${f}: un ítem va fuera_de_n sin ser un relleno generado de --sustituir`);
+    const rel = (j.items || []).filter(esRelleno);
+    if (rel.length && !fs.readFileSync(path.join(SRC, f), 'utf8').includes('preguntas_generadas')) aborta(`${f}: lleva relleno generado y su HTML no lo separa (gen_encaps_minisim.js --refrescar)`);
+    const priv = rel.filter((it) => /theo[\s_-]*med|(?<![a-z])qx(?![a-z])|qx[\s_-]*(?:med|banqueo)|campus\.academia|(?:drive|docs|sheets)(?:\.usercontent)?\.google/i.test(JSON.stringify(it)));
+    if (priv.length) aborta(`${f}: generada(s) que citan Theomed / QX o el Drive (${priv.map((x) => x.id).join(', ')}): no se publican`);
+  }
   const men = txt.match(LN_MENCION) || fs.readFileSync(path.join(SRC, f), 'utf8').match(LN_MENCION);
   if (men) aborta(`${f}: nombra el examen reservado como pre-test («${men[0]}») — corregir el texto en su fuente y correr gen_encaps_minisim.js --refrescar`);
   return (j.items || []).length;

@@ -76,6 +76,8 @@
  *   node DATA/_scripts/gen_encaps_minisim.js --textos-reales [--dry]   → (v6.10i) en las salidas YA ARMADAS reescribe la redacción vieja del re-test («rehechas en
  *        otro orden», «re-test con otro enfoque», «del tema de AYER» en el D1, «el banco … que SUSTITUYÓ el pre-test») sin re-seleccionar y re-emite el HTML
  *        (rótulo «re-test (misma pregunta real)» y día REAL en la cabecera). --check vigila esa redacción. Después: sync_encaps_bp_web.js + gen_encaps_guia.js.
+ *   node DATA/_scripts/gen_encaps_minisim.js --sustituir <salida> <idFuera>=<idEntra> [...] [--dry]
+ *        → (v7.01k) en un runner YA ARMADO cambia un ítem EXPUESTO por un R- libre o, si no queda, por una GENERADA (G-, relleno fuera de n; ver esGenerada)
  *   node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> [--append]
  *        → guarda TRACKING_ERRORES/RONDAS/<id>.json y muestra la línea para `gen_encaps_semana.js --cerrar`;
  *          con --append apenda la ronda (con preguntas[]) a _registro_resoluciones.json (append-only).
@@ -248,6 +250,44 @@ const LN_MENCION = /2026[-_ ]?II(?![A-Za-z])|2026-2(?!\d)|examen de agosto(?: de
 const BASE_CERO_DESDE = '2026-11-18';
 const esPreguntaReal = (it) => it.origen === 'examen_real' && /^R-/.test(String(it.id || ''));
 const poolBaseCero = (pool, fecha) => (fecha >= BASE_CERO_DESDE ? pool.filter(esPreguntaReal) : pool);
+// ── v7.01k (lun 7-dic-2026 · política de preguntas GENERADAS del chat de plan; autorización de Joseph de las 08:32, vía el chat ENCAPS) ──
+//   La MEDICIÓN sigue siendo solo real: n, % ciego, gates y pronóstico = ítems R-. Una GENERADA (id «G-<código>-<NNN>», origen «generada», con patron_de,
+//   verificado {fuente, ref} y generada_el) NUNCA entra en la selección automática (poolBaseCero la deja fuera): solo como RELLENO del hueco de un ítem
+//   EXPUESTO de un runner ya armado (--sustituir), cuando no queda real libre del código ni de un vecino del subtema. Va `fuera_de_n`: se ve igual al
+//   responder; el resultado la marca «GENERADA · fuera del % ciego» y la exporta aparte (preguntas_generadas · generadas{n,ok,seguras} · «|gen=x/y»).
+//   El repo es PÚBLICO: se rechaza la que cite Theomed / QX. Nunca en el 2026-II ni en un sim100 (exámenes enteros reservados).
+const esGenerada = (it) => !!it && it.origen === 'generada' && /^G-/.test(String(it.id || ''));
+const FUENTE_PRIVADA = /theo[\s_-]*med|(?<![a-z])qx(?![a-z])|qx[\s_-]*(?:med|banqueo)|campus\.academia|(?:drive|docs|sheets)(?:\.usercontent)?\.google/i; // revisión v7.01k: \bqx\b no veía «12_QX_Banqueo», «QX_MEDIC», «QxBanqueo», «Theo Med» ni enlaces de Drive
+const TXT_GEN = 'GENERADA · fuera del % ciego';
+// revisión v7.01k (hallazgo 2): ítems EXPUESTOS = vistos fuera de un runner (con su clave: un banco de academia, un post-test) → ninguna selección automática
+//   los vuelve a dar, ni como ciegos ni como re-test: los de BANCO_PROPIO/_expuestos.json (los pasa el chat ENCAPS; el «_» lo deja fuera del pool) + los «fuera»
+//   de _meta.sustituciones de toda salida. usadosPrevios e idsDesde los suman; --check avisa si uno sigue en una salida pendiente sin sustituir.
+const EXPUESTOS_F = path.join(BANCO, '_expuestos.json');
+function expuestosFichero() {
+  if (!fs.existsSync(EXPUESTOS_F)) return [];
+  const j = readJSON(EXPUESTOS_F);
+  if (!Array.isArray(j.items)) throw new Error('_expuestos.json: «items» debe ser una lista');
+  for (const x of j.items) if (!/^R-/.test(String(x.id || '')) || !/^\d{4}-\d\d-\d\d$/.test(String(x.desde || '')) || !x.via || FUENTE_URL.test(JSON.stringify(x))) throw new Error(`_expuestos.json: entrada no válida ${JSON.stringify(x)} (id R-, desde AAAA-MM-DD, via; sin enlaces)`);
+  return j.items;
+}
+const FUENTE_URL = /https?:|drive\.google|docs\.google/i;
+function expuestosIds() {
+  const s = new Set(expuestosFichero().map((x) => x.id));
+  for (const f of fs.readdirSync(BANCO)) { if (!USADOS_RE.test(f)) continue; try { for (const x of ((readJSON(path.join(BANCO, f))._meta || {}).sustituciones || [])) s.add(x.fuera); } catch (e) { /* ignorar */ } }
+  return s;
+}
+function erroresGenerada(it, codigo) {
+  const e = [], ABCD = ['A', 'B', 'C', 'D'], v = (it && it.verificado) || {};
+  if (!esGenerada(it)) e.push('no es un G- con origen «generada»');
+  if (codigo && it.codigo !== codigo) e.push(`código ${it.codigo} ≠ ${codigo} (el del ítem que sustituye)`);
+  if (!/^R-/.test(String((it || {}).patron_de || ''))) e.push('sin patron_de (el R-id cuyo patrón imita)');
+  if (!v.fuente || !v.ref) e.push('sin verificado {fuente, ref}');
+  if (!/^\d{4}-\d\d-\d\d$/.test(String((it || {}).generada_el || ''))) e.push('sin generada_el');
+  if (!it || !it.enunciado || !it.opciones || ABCD.some((k) => !it.opciones[k]) || Object.keys(it.opciones).length !== 4 || !ABCD.includes(it.clave)) e.push('enunciado / opciones A-D / clave incompletos');
+  if (FUENTE_PRIVADA.test(JSON.stringify(it || {}))) e.push('cita Theomed / QX: no entra en el repo público');
+  if (LN_MENCION.test(JSON.stringify(it || {}))) e.push('menciona el examen reservado como pre-test');
+  return e;
+}
 const OVERRIDE_TXT = 'el override que propone el próximo mini-sim (gen_encaps_semana.js)'; // v6.10e (dias-1920-9): sin día fijo (con el alias de corrida_s1 el mini-sim del viernes de plan se hace el lunes)
 // v6.10i (remate de la revisión del 18-nov · regla de Joseph: toda pregunta de evaluación es REAL): un ítem repetido es un RE-TEST de la MISMA pregunta
 //   real (nunca «rehecha con otro enfoque» / «rehechas en otro orden»); los textos que ve Joseph en el runner lo dicen así. TEXTO_VETADO lo vigila --check.
@@ -287,12 +327,13 @@ const tituloVis = (doc) => {
 };
 
 // ── pool del banco propio ──
-function cargarPool(pretestHecho) {
+function cargarPool(pretestHecho, conGeneradas = false) {
   const pool = []; const rechazados = []; const ids = new Set();
   for (const f of fs.readdirSync(BANCO)) {
     if (!f.endsWith('.json') || f.startsWith('_') || SALIDAS_RE.test(f)) continue;
     let j; try { j = readJSON(path.join(BANCO, f)); } catch (e) { console.warn('⚠ JSON ilegible', f); continue; }
     for (const it of j.items || []) {
+      if (!conGeneradas && (esGenerada(it) || it.origen === 'generada' || /^G-/.test(String(it.id || '')))) continue; // revisión v7.01k (hallazgo 9): una G- nunca entra en la selección automática ni en el inventario (solo --sustituir y --check)
       if (!it.id || !it.codigo || !it.enunciado || !it.opciones || !it.clave) { rechazados.push([f, it.id || '?', 'campos incompletos']); continue; }
       if (ids.has(it.id)) { rechazados.push([f, it.id, 'id duplicado']); continue; }
       if (!pretestHecho && enListaNegra(it)) { rechazados.push([f, it.id, 'LISTA NEGRA (examen reservado como pre-test)']); continue; }
@@ -310,6 +351,7 @@ function usadosPrevios(base, ignorar = new Set()) {
     if (!USADOS_RE.test(f) || f === `${base}.json` || ignorar.has(f)) continue;
     try { const doc = readJSON(path.join(BANCO, f)); if (estaSustituida(doc)) continue; for (const it of doc.items || []) usados.add(it.id); } catch (e) { /* ignorar */ }
   }
+  for (const x of expuestosIds()) usados.add(x); // revisión v7.01k (hallazgo 2)
   return usados;
 }
 // P1 (propuesta F1, 18-oct-2026): ids de las salidas con fecha >= `fecha` (salvo `base` y las de `ignorar`): el fallback NO los re-testea
@@ -321,6 +363,7 @@ function idsDesde(fecha, base, ignorar = new Set()) {
     const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || fe < fecha) continue;
     try { const doc = readJSON(path.join(BANCO, f)); if (estaSustituida(doc)) continue; for (const it of doc.items || []) fut.add(it.id); } catch (e) { /* ignorar */ }
   }
+  for (const x of expuestosIds()) fut.add(x); // revisión v7.01k (hallazgo 2): tampoco re-test de un expuesto
   return fut;
 }
 // una línea de INSERT de study_schedule → {dia, fecha, weekday, tipo, codigo, subtema, secundarios[], extra}
@@ -488,7 +531,30 @@ function ajustaEvalCiega(doc) {
   doc.instrucciones = String(doc.instrucciones || '').replace(/; (?:solución al final|sin solución al terminar: «Ver soluciones», después del [a-z-]+)\./, t ? `; sin solución al terminar: «Ver soluciones», después del ${t}.` : '; solución al final.');
 }
 // ── runner HTML (autocontenido, sin librerías; localStorage con prefijo jmd- y try/catch) ──
-function html(doc) {
+function html(doc) { // v7.01k
+  let h = htmlBase(doc);
+  if ((doc.items || []).some((it) => it.fuera_de_n)) h = conGeneradas(h);
+  // revisión v7.01k (hallazgo 4): con sustituciones, otra clave de progreso en el navegador (un progreso viejo no se aplica al ítem nuevo); sin ellas, byte a byte igual
+  const ns = (((doc._meta || {}).sustituciones) || []).length;
+  if (ns) { const a = "const KEY='jmd-encaps-runner-'+DOC.id;"; if (h.split(a).length !== 2) throw new Error('html: la clave de progreso no sale una vez en la plantilla'); h = h.replace(a, () => `const KEY='jmd-encaps-runner-'+DOC.id+'~s${ns}';`); }
+  return h;
+}
+/** v7.01k: el runner con RELLENO generado (fuera_de_n): n, % ciego, tablas y preguntas[] solo con los reales; la generada, marcada en la revisión y aparte en el export */
+function conGeneradas(h0) {
+  let h = h0; const r = (a, b, q) => { const n = h.split(a).length - 1; if (n !== 1) throw new Error(`conGeneradas · ${q}: ${n} apariciones en la plantilla`); h = h.replace(a, () => b); };
+  r("const rows=DOC.items.map((it)=>{const tu=state.ans[it.n]||null,ok=tu===it.clave,conf=state.conf[it.n]||1;return {it,tu,ok,conf,seg:state.seg[it.n]||0};});",
+    "const all=DOC.items.map((it)=>{const tu=state.ans[it.n]||null,ok=tu===it.clave,conf=state.conf[it.n]||1;return {it,tu,ok,conf,seg:state.seg[it.n]||0};}),G=all.filter((r)=>r.it.fuera_de_n),rows=all.filter((r)=>!r.it.fuera_de_n),gOk=G.filter((r)=>r.ok).length,gSeg=G.filter((r)=>r.ok&&r.conf===3).length;", 'filas');
+  r("const nota=DOC.n===25?'<b>NOTA '+ok+'/25</b>", "const nota=DOC.n===25?'<b>NOTA '+ok+'/'+n+' reales (≈ '+Math.round(ok*25/n)+'/25)</b>", 'nota');
+  // revisión v7.01k (hallazgo 5): gen_encaps_semana lee la nota del mini-sim en /25 → se exporta escalada (y la de los reales, aparte)
+  r("pct_ciego:pct(seg,n),nota:ok,puntaje:ok+'/'+n,", "pct_ciego:pct(seg,n),nota:(DOC.n===25?Math.round(ok*25/n):ok),nota_reales:ok,puntaje:ok+'/'+n,", 'nota export');
+  r("' · fallos '+(n-ok)+')", "' · fallos '+(n-ok)+') · n = '+n+' reales · <b>" + TXT_GEN.replace('GENERADA', 'generadas') + ": '+gOk+'/'+G.length+'</b> (seguras '+gSeg+')", 'resultado');
+  r("rows.map((r)=>{const it=r.it;return '<div class=\"q\" style=\"margin:8px 0\"><h3>'+it.n+' · '", "all.map((r)=>{const it=r.it;return '<div class=\"q\" style=\"margin:8px 0\"><h3>'+(it.fuera_de_n?'<span class=bad>" + TXT_GEN + "</span> · ':'')+it.n+' · '", 'revisión');
+  r("por_formato:Object.fromEntries(Object.entries(fmts).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),preguntas};",
+    "por_formato:Object.fromEntries(Object.entries(fmts).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),preguntas,generadas:{n:G.length,ok:gOk,seguras:gSeg},preguntas_generadas:G.map((r)=>{const rv=state.rev[r.it.n]||{};return {n:r.it.n,id:r.it.id||null,origen:'generada',codigo:r.it.codigo||null,patron_de:r.it.patron_de||null,fecha:DOC.fecha,bloque:DOC.tipoRonda,tu:r.tu,correcta:r.it.clave,ok:r.ok,confianza:({1:'adivinada',2:'dudosa',3:'segura'})[r.conf],seg:r.seg,error:r.ok?null:(rv.error||null),causa:rv.causa||null,ruta:rv.ruta||null};})};", 'export');
+  r("+(DOC.n===25?'|nota='+ok:'');", "+(DOC.n===25?'|nota='+Math.round(ok*25/n):'')+'|gen='+gOk+'/'+G.length;", 'línea');
+  return h;
+}
+function htmlBase(doc) {
   const data = JSON.stringify(doc).replace(/<\/script/gi, '<\\/script');
   // v6.11 (ítem 30): plantilla 2 (solo salidas nuevas: PLANTILLA_RUNNER) · tras = el test ciego del mismo día; hasta después de él, la eval no enseña soluciones
   const v2 = ((doc._meta || {}).plantilla || 1) >= 2, tras = v2 && doc.tipoRonda === 'eval_anclada' ? doc._meta.soluciones_tras || null : null;
@@ -840,6 +906,9 @@ function modoSemana(lunes) {
   // v6.06: + el SÁBADO (i = 5) solo si trae fila del carril SÁBADO (pendiente F1 de la intensiva); un sábado sin ella no se lista
   const diasSemana = [0, 1, 2, 3, 4, ...(filaSQL(addDays(lunes, 5)) ? [5] : []), ...(filaSQL(addDays(lunes, 6)) ? [6] : [])]; // v7.00 (corrector): + el DOMINGO (i = 6, carril DOMINGO)
   for (const i of diasSemana) { const f = addDays(lunes, i); const fila = filaSQL(f); if (fila && fila.tipo === 'banqueo1h') { pendientes.add(`banco_${f}.json`); if (i > 0 && i < 5) pendientes.add(`eval_${f}.json`); } }
+  // revisión v7.01k (2.ª, defecto 2): si una salida de la semana tiene sustituciones, --semana no corre (la conservaría y re-sortearía las demás contra ella → ítems repetidos)
+  const conSust = [...pendientes].filter((f) => { try { return ((((readJSON(path.join(OUT_DIR, f))._meta) || {}).sustituciones) || []).length > 0; } catch (e) { return false; } });
+  if (conSust.length) throw new Error(`--semana ${lunes}: ${conSust.join(', ')} tiene(n) _meta.sustituciones; genera día a día (--eval / --banco) solo las que no las tengan`);
   for (const i of diasSemana) {
     const f = addDays(lunes, i); const fila = filaSQL(f);
     if (!fila) { console.log(`— ${f}: sin sesión (${motivoSinSesion(f)})`); continue; }
@@ -882,6 +951,9 @@ function modoRealinear() {
     else { d.accion = 'borrar'; d.motivo = fila ? `${d.fecha} ya no es viernes de mini-sim (${fila.tipo})` : motivoSinSesion(d.fecha); d.motivo += ' y ninguna fila mini_sim libre lleva esa cola larga'; }
   }
   for (const d of docs) console.log(`minisim_${d.fecha} (cola larga ${d.cola || '?'}) → ${d.accion}${d.destino ? ' → minisim_' + d.destino : ''}${d.motivo ? ' (' + d.motivo + ')' : ''}`);
+  // revisión v7.01k (2.ª, defecto 3): borrar o regenerar perdería _meta.sustituciones (y sus expuestos volverían a estar libres); mover los conserva
+  const perderian = docs.filter((d) => (d.accion === 'borrar' || d.accion === 'regenerar') && ((((d.doc._meta) || {}).sustituciones) || []).length);
+  if (perderian.length) throw new Error(`--realinear: ${perderian.map((d) => 'minisim_' + d.fecha).join(', ')} tiene(n) sustituciones y se ${perderian.map((d) => d.accion).join('/')}ía(n): pasa sus «fuera» a _expuestos.json antes, o resuélvelo a mano`);
   if (DRY) return;
   // mover de la fecha más tardía a la más temprana: el destino de cada uno ya está libre cuando se escribe
   const mapa = {};
@@ -937,12 +1009,13 @@ function modoSim100(proceso) {
 function modoRegistrar(file, append) {
   const ronda = readJSON(path.resolve(file));
   if (!ronda.id || !ronda.fecha || ronda.n == null) throw new Error('el JSON no parece un export del runner (faltan id/fecha/n)');
+  { const g = (ronda.preguntas || []).filter((q) => /^G-/.test(String(q.id || ''))); if (g.length) throw new Error(`el export trae ${g.length} generada(s) dentro de preguntas[] (${g.map((q) => q.id).join(', ')}): contaría en n y en el % ciego; no se registra (v7.01k)`); }
   fs.mkdirSync(RONDAS, { recursive: true });
   const dst = path.join(RONDAS, `${ronda.id}.json`);
   fs.writeFileSync(dst, JSON.stringify(ronda, null, 1) + '\n', 'utf8');
   console.log('guardado →', dst);
   const fl = Object.values(ronda.fallos_por_tipo || {}).flatMap((g) => Object.entries(g)).filter(([, v]) => v).map(([k, v]) => `${k}:${v}`).join(',') || 'CONCEPTO:0';
-  const linea = `ENCAPS|${ronda.tipoRonda}|${ronda.fecha}|${ronda.codigo || 'MIX'}|n=${ronda.n}|seg=${ronda.correctas_seguras}|dud=${ronda.correctas_dudosas}|${fl}|t=${ronda.tiempo_medio_seg || 0}${ronda.sub_eje ? `|sub=${ronda.sub_eje}` : ''}|tema=${String(ronda.tema || '').replace(/\|/g, '/')}${ronda.tipoRonda === 'mini_sim' ? `|nota=${ronda.nota}` : ''}`;
+  const linea = `ENCAPS|${ronda.tipoRonda}|${ronda.fecha}|${ronda.codigo || 'MIX'}|n=${ronda.n}|seg=${ronda.correctas_seguras}|dud=${ronda.correctas_dudosas}|${fl}|t=${ronda.tiempo_medio_seg || 0}${ronda.sub_eje ? `|sub=${ronda.sub_eje}` : ''}|tema=${String(ronda.tema || '').replace(/\|/g, '/')}${ronda.tipoRonda === 'mini_sim' ? `|nota=${ronda.nota}` : ''}${ronda.generadas && ronda.generadas.n ? `|gen=${ronda.generadas.ok}/${ronda.generadas.n}` : ''}`; // v7.01k: + |gen=
   if (append) {
     const reg = readJSON(REG);
     if ((reg.rondas || []).some((r) => r.id === ronda.id)) { console.warn('⚠ la ronda ya está en el registro: no se duplica'); }
@@ -1186,7 +1259,20 @@ function erroresBaseCero() {
   for (const f of fs.readdirSync(OUT_DIR).filter((x) => USADOS_RE.test(x)).sort()) {
     const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || fe < BASE_CERO_DESDE) continue;
     const doc = readJSON(path.join(OUT_DIR, f)); if (estaSustituida(doc)) continue;
-    const malos = (doc.items || []).filter((it) => !/^R-/.test(String(it.id || '')));
+    // v7.01k: excepción = el RELLENO generado de --sustituir (fuera_de_n, en _meta.sustituciones y válido); un R- nunca va fuera_de_n
+    const susG = new Set((((doc._meta || {}).sustituciones) || []).filter((x) => x.origen === 'generada').map((x) => x.entra));
+    const malos = (doc.items || []).filter((it) => !/^R-/.test(String(it.id || '')) && !(it.fuera_de_n && susG.has(it.id) && !erroresGenerada(it).length));
+    for (const it of doc.items || []) if (it.fuera_de_n && !esGenerada(it)) errs.push(`${f}: ${it.id} va fuera_de_n sin ser una generada`);
+    if ((((doc._meta || {}).sustituciones) || []).length || (doc.items || []).some((it) => it.fuera_de_n)) { // revisión v7.01k (hallazgo 10): el HTML lleva el MISMO DOC que el JSON
+      const hf = path.join(OUT_DIR, f.replace(/\.json$/, '.html')); let d = null, ht = '';
+      try { ht = fs.readFileSync(hf, 'utf8'); d = JSON.parse(/\r?\nconst DOC=(.*);\r?\nconst KEY=/.exec(ht)[1]); } catch (e) { d = null; }
+      const firma = (x) => JSON.stringify((x.items || []).map((it) => [it.n, it.id, !!it.fuera_de_n]));
+      if (!d || firma(d) !== firma(doc)) errs.push(`${f}: su HTML no lleva los mismos ítems que el JSON (re-emitir con --refrescar)`);
+      else if ((doc.items || []).some((it) => it.fuera_de_n) && !ht.includes('preguntas_generadas')) errs.push(`${f}: lleva relleno generado y su HTML no lo separa (re-emitir con --refrescar)`);
+    }
+    // revisión v7.01k (hallazgo 2): un expuesto (_expuestos.json) en una salida que aún no se hizo → hay que sustituirlo (--sustituir)
+    const hoyL = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), rF = realDeEncaps(fe);
+    if (rF >= hoyL) for (const x of expuestosFichero()) if (rF >= x.desde && (doc.items || []).some((it) => FUGA.itemsRealesDe(String(it.id || '')).some((y) => FUGA.itemsRealesDe(x.id).includes(y)))) errs.push(`${f}: lleva ${x.id}, expuesto desde el ${x.desde} (${x.via}): sustitúyelo con --sustituir antes del runner`);
     if (malos.length) errs.push(`${f}: ${malos.length} ítem(s) que no son de examen real (${malos.slice(0, 6).map((x) => x.id).join(', ')}${malos.length > 6 ? '…' : ''})`);
     // v6.10i: ningún texto que ve Joseph (título, tema, instrucciones, avisos, cadena de fallback) con redacción vetada («otro enfoque», «rehechas», …)
     const vis = JSON.stringify([doc.titulo, doc.tema, doc.instrucciones, (doc._meta || {}).modo, (doc._meta || {}).avisos, ((doc._meta || {}).fallback || {}).cadena]);
@@ -1194,6 +1280,12 @@ function erroresBaseCero() {
     const sa = (doc._meta || {}).sesion_anterior;
     if (sa && sa.fecha && pretestArranqueDe(sa.fecha) && sa.tipo !== 'pretest_arranque') errs.push(`${f}: su sesión anterior (${sa.fecha}) fue el pre-test de arranque y _meta.sesion_anterior dice «${sa.tipo}»`);
   }
+  // revisión v7.01k (hallazgos 7 y 9): toda generada del pool, válida y sin Theomed / QX (el repo es público)
+  for (const f of fs.readdirSync(BANCO).filter((x) => x.endsWith('.json') && !x.startsWith('_') && !SALIDAS_RE.test(x))) { // en crudo: también las que cargarPool rechaza (campos, id duplicado)
+    let j = null; try { j = readJSON(path.join(BANCO, f)); } catch (e) { continue; }
+    for (const it of (j && j.items) || []) if (it && (esGenerada(it) || it.origen === 'generada' || /^G-/.test(String(it.id || '')))) { const e = erroresGenerada(it); if (e.length) errs.push(`${f}: ${it.id || '?'}: ${e.join(' · ')}`); }
+  }
+  try { expuestosFichero(); } catch (e) { errs.push(e.message); }
   return errs;
 }
 function modoCheck() {
@@ -1281,6 +1373,8 @@ function modoTextosReales() {
 function escribir(base, doc) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const j = path.join(OUT_DIR, base + '.json'), h = path.join(OUT_DIR, base + '.html');
+  // revisión v7.01k (hallazgo 2): ninguna regeneración (--semana, --banco, --eval…) pisa una salida con sustituciones sin conservarlas
+  if (fs.existsSync(j)) { let prev = null; try { prev = readJSON(j); } catch (e) { prev = null; } const ps = ((prev && prev._meta) || {}).sustituciones || [], ns = ((doc._meta || {}).sustituciones) || []; if (ps.length && (ns.length < ps.length || ps.some((x, k) => JSON.stringify(x) !== JSON.stringify(ns[k])))) throw new Error(`${base}: tiene ${ps.length} sustitución(es) en _meta.sustituciones y esta escritura las perdería: no se regenera`); }
   // v6.11 (ítem 30): la plantilla 2 solo para una salida NUEVA; la que ya existe conserva la suya (sin marca = la 1: su JSON y su HTML salen como siempre)
   if (!(doc._meta && doc._meta.plantilla)) { const p = plantillaDe(base); if (p >= 2) doc._meta = { ...(doc._meta || {}), plantilla: p }; }
   ajustaEvalCiega(doc);
@@ -1292,9 +1386,83 @@ function escribir(base, doc) {
   if (TEST_CIEGO_TXT[doc.tipoRonda] && !estaSustituida(doc) && fs.existsSync(path.join(OUT_DIR, ev + '.json')) && plantillaDe(ev) >= 2) escribir(ev, readJSON(path.join(OUT_DIR, ev + '.json')));
 }
 
+// v7.01k · --sustituir <salida> <idFuera>=<idEntra> [...] [--dry]: en un runner YA ARMADO (eval_/banco_/minisim_/pretest_arranque_) cambia un ítem EXPUESTO
+//   por otro, en el mismo número de pregunta, sin re-seleccionar el resto. Entra un R- del pool que no esté en ninguna otra salida (en un mini-sim, tampoco
+//   citado por una fila de cifras), o una GENERADA válida del mismo código como relleno fuera_de_n. Deja _meta.sustituciones y re-emite el HTML. Antes de
+//   que Joseph abra el runner (su progreso vive en el navegador con la clave del id). Después: sync_encaps_bp_web.js + gen_encaps_guia.js.
+function modoSustituir(base, pares, dry) {
+  if (!base || !USADOS_RE.test(base + '.json')) throw new Error('--sustituir: la salida debe ser eval_/banco_/minisim_/pretest_arranque_<fecha> (nunca el 2026-II ni un sim100)');
+  if (!pares.length) throw new Error('--sustituir: faltan pares <idFuera>=<idEntra>');
+  const fj = path.join(OUT_DIR, base + '.json'); if (!fs.existsSync(fj)) throw new Error('no existe ' + fj);
+  const doc = readJSON(fj); if (estaSustituida(doc)) throw new Error(base + ' está sustituida: no se resuelve');
+  // revisión v7.01k (hallazgos 4 y 13): nunca en un runner ya hecho o registrado; «hoy» en Lima (UTC-5)
+  const hoy = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), real = realDeEncaps(doc.fecha);
+  if (real < hoy) throw new Error(`${base} es del ${real} (día real), antes de hoy ${hoy}: ya se hizo; no se sustituye`);
+  if (fs.existsSync(path.join(RONDAS, `${doc.id}.json`))) throw new Error(`${base}: ya tiene su ronda en TRACKING_ERRORES/RONDAS (${doc.id}.json); no se sustituye`);
+  let reg = null; try { reg = readJSON(REG); } catch (e) { reg = null; }
+  if (reg && (reg.rondas || []).some((r) => r.id === doc.id)) throw new Error(`${base}: ya está en _registro_resoluciones.json; no se sustituye`);
+  // revisión v7.01k (hallazgo 3): si _qx_f2_retenidas.json retiene el ítem que sale para ESTE runner, primero se quita de allí (si no, la mañana no se genera)
+  let RET = []; try { RET = JSON.parse(fs.readFileSync(path.join(ENCAPS, '_qx_f2_retenidas.json'), 'utf8')).retenidas || []; } catch (e) { RET = []; }
+  const { pretestHecho } = leerRegistro(); const porId = new Map(cargarPool(pretestHecho, true).pool.map((it) => [it.id, it]));
+  const usados = usadosPrevios(base); // + los expuestos (revisión v7.01k)
+  // revisión v7.01k (2.ª, defecto 6): ítems de las demás salidas pendientes por día REAL (hoy en adelante), SIN los expuestos (un expuesto sí vale de patrón)
+  const pend = new Set();
+  for (const f of fs.readdirSync(BANCO)) {
+    if (!USADOS_RE.test(f) || f === `${base}.json`) continue;
+    const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || realDeEncaps(fe) < hoy) continue;
+    try { const d = readJSON(path.join(BANCO, f)); if (!estaSustituida(d)) for (const it of d.items || []) pend.add(it.id); } catch (e) { /* ignorar */ }
+  }
+  const cit = doc.tipoRonda === 'mini_sim' ? idsCitadosCifras().ids : new Set();
+  const forzarCod = has('--forzar-codigo'), forzarGen = has('--forzar-generada');
+  doc._meta = doc._meta || {}; doc._meta.sustituciones = doc._meta.sustituciones || [];
+  const enDoc = (id) => doc.items.some((d) => d.id === id);
+  for (const [fuera, entra] of pares) {
+    const i = doc.items.findIndex((it) => it.id === fuera); if (i < 0) throw new Error(`${fuera} no está en ${base}`);
+    if (enDoc(entra)) throw new Error(`${entra} ya está en ${base}`);
+    const nuevo = porId.get(entra); if (!nuevo) throw new Error(`${entra} no está en el pool de BANCO_PROPIO`);
+    const viejo = doc.items[i], rF = new Set(FUGA.itemsRealesDe(fuera));
+    const ret = RET.filter((r) => String(r.runner || '').replace(/\.json$/, '') === base && FUGA.itemsRealesDe(String(r.item || '')).some((x) => rF.has(x)));
+    if (ret.length) throw new Error(`${fuera}: _qx_f2_retenidas.json lo retiene para ${base} (${ret.map((r) => `${r.fichero || r.banco} Q${r.q != null ? r.q : r.pregunta}`).join(' · ')}): quita antes esas entradas y regenera la mañana`);
+    if (esPreguntaReal(nuevo)) {
+      if (usados.has(entra)) throw new Error(`${entra} ya está en otra salida del runner o está expuesto`);
+      if (cit.size && FUGA.itemsRealesDe(entra).some((x) => cit.has(x))) throw new Error(`${entra} lo cita una fila de cifras (mini-sim de F1)`);
+      // revisión v7.01k (hallazgo 6): el mismo código que el que sale (la receta del mini-sim y el «código de ayer» de la eval dependen de él)
+      if (nuevo.codigo !== viejo.codigo && !forzarCod) throw new Error(`${entra} es de ${nuevo.codigo} y ${fuera}, de ${viejo.codigo}: tiene que ser del mismo código (o --forzar-codigo)`);
+    } else if (esGenerada(nuevo)) {
+      const e = erroresGenerada(nuevo, viejo.codigo); if (e.length) throw new Error(`${entra}: ${e.join(' · ')}`);
+      // revisión v7.01k (hallazgo 6): una generada solo si no queda ningún real libre del código
+      const libres = [...porId.values()].filter((x) => esPreguntaReal(x) && x.codigo === viejo.codigo && !usados.has(x.id) && !enDoc(x.id) && !(cit.size && FUGA.itemsRealesDe(x.id).some((y) => cit.has(y))));
+      if (libres.length && !forzarGen) throw new Error(`${entra}: aún quedan ${libres.length} real(es) libre(s) de ${viejo.codigo} (${libres.slice(0, 5).map((x) => x.id).join(', ')}): entra uno de ellos (o --forzar-generada)`);
+      // revisión v7.01k (hallazgo 8): su patrón tiene que estar ya usado o expuesto, o ser el que sale; nunca un ítem de una salida pendiente (lo enseñaría)
+      const p = nuevo.patron_de;
+      if (p !== fuera && (!usados.has(p) || pend.has(p) || enDoc(p))) throw new Error(`${entra}: su patron_de ${p} no está ya usado ni expuesto, o está en una salida pendiente: la generada lo enseñaría`);
+    } else throw new Error(`${entra}: solo entra un R- (examen real) o una G- (generada)`);
+    const { _file, ...limpio } = nuevo;
+    const it = { ...limpio, n: viejo.n };
+    if (esGenerada(nuevo)) it.fuera_de_n = true;
+    if ('rol' in viejo) it.rol = viejo.rol; // revisión v7.01k (hallazgo 12): principal / secundario del banco
+    if ('motivo_seleccion' in viejo) it.motivo_seleccion = `sustituye a ${fuera} (expuesto)`;
+    if ('origen_pretest' in viejo) it.origen_pretest = esGenerada(nuevo) ? 'generada' : 'examen_real';
+    doc.items[i] = it;
+    doc._meta.sustituciones.push({ el: hoy, fuera, entra, origen: nuevo.origen, motivo: 'ítem expuesto antes del runner' });
+    usados.add(entra);
+    console.log(`${base} · P${viejo.n}: ${fuera} → ${entra}${esGenerada(nuevo) ? ' (GENERADA, fuera de n)' : ''}`);
+  }
+  if (dry) { console.log('--dry: no se escribe nada'); return; }
+  escribir(base, doc);
+  console.log('Siguiente: node DATA/_scripts/gen_encaps_minisim.js --check && node DATA/_scripts/sync_encaps_bp_web.js && node DATA/_scripts/gen_encaps_guia.js');
+}
+
 // ── main ──
 try {
   if (has('--check')) modoCheck();
+  else if (has('--sustituir')) { // v7.01k · revisión (hallazgo 11): todo token tras la salida, hasta el próximo --flag, es un par; uno mal escrito para todo
+    const k0 = argv.indexOf('--sustituir'), kO = argv.indexOf('--out'), toks = []; // 2.ª revisión (defecto 4): todo posicional, delante o detrás de cualquier --flag
+    for (let k = 0; k < argv.length; k++) if (!argv[k].startsWith('--') && k !== k0 + 1 && !(kO >= 0 && k === kO + 1)) toks.push(argv[k]);
+    const malos = toks.filter((a) => !/^[A-Z]-[^=\s]+=[A-Z]-[^=\s]+$/.test(a));
+    if (malos.length) throw new Error('--sustituir: par(es) mal escrito(s): ' + malos.join(' ') + ' (formato R-…=R-… o R-…=G-…)');
+    modoSustituir(opt('--sustituir'), toks.map((a) => a.split('=')), has('--dry'));
+  }
   else if (has('--sesion-pretest')) modoSesionPretest();
   else if (has('--textos-reales')) modoTextosReales();
   else if (has('--registrar')) modoRegistrar(opt('--registrar'), has('--append'));

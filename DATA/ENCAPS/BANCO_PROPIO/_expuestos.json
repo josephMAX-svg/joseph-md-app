@@ -1,0 +1,7 @@
+{
+ "_doc": "v7.01k (lun 7-dic-2026, revisión adversarial · hallazgo 2): ítems de examen real EXPUESTOS = Joseph los vio fuera de un runner, con su clave (un banco de academia, un post-test). gen_encaps_minisim.js los suma a los usados: ninguna selección automática (banco, eval, mini-sim, pre-test de arranque, fallback) los vuelve a dar, ni como ciegos ni como re-test; y --check falla si uno sigue en una salida que aún no se hizo (hay que sustituirlo con --sustituir). Los pasa el chat ENCAPS. Solo el id, el día y por dónde se vio (nombre del banco y nº de pregunta): nada de contenido de la academia ni enlaces (el repo es público). «condicional» = se excluye por precaución hasta que Joseph confirme; si confirma que no lo vio, se quita de aquí.",
+ "items": [
+  { "id": "R-2024-2A-Q53", "desde": "2026-12-07", "via": "DR LOPEZ PosTest 2 de INV, Q16 (mismo caso), banqueo del lun 7-dic", "motivo": "estaba en el pool del banco_2026-12-16 (IV-1)" },
+  { "id": "R-2024-2A-Q51", "desde": "2026-12-07", "via": "posible: QX INV 2 Q60 (idéntica) y QX INV 1 Q56 (mismo caso)", "motivo": "pool del banco_2026-12-16", "condicional": "hasta que Joseph confirme que nunca abrió esas dos preguntas" }
+ ]
+}

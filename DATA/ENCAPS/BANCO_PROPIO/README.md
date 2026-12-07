@@ -36,6 +36,35 @@ El examen reservado como pre-test vive SOLO en `DATA/ENCAPS/_examen_2026-2_items
 ```
 Prefijos de id: `R-` real · `N-` nuevo · `BP-` espejo v1. 4 opciones A-D (el examen real tiene 4). Un fichero = `{ _meta, items[] }`; cualquier `*.json` que no empiece por `_` ni sea salida del runner entra al pool.
 
+**v7.01k (lun 7-dic-2026) · `G-` = GENERADA** (política del chat de plan; autorización de Joseph del 7-dic, vía el chat ENCAPS). La medición sigue siendo solo real: n, % ciego, gates y pronóstico cuentan solo `R-`.
+- Campos: id `G-<código>-<NNN>`, `origen: "generada"`, `patron_de` (el `R-` cuyo patrón imita), `verificado` {fuente, ref}, `generada_el`, `liberada_desde`.
+- La selección automática nunca la toma: `poolBaseCero` solo deja `R-`.
+- Solo entra como RELLENO del hueco de un ítem expuesto en un runner ya armado, cuando no queda real libre del código ni de un vecino del subtema. Se hace con `gen_encaps_minisim.js --sustituir <salida> <R-expuesto>=<G-…>`; queda `fuera_de_n` y en `_meta.sustituciones`.
+- En el runner se ve igual al responder. El resultado la marca «GENERADA · fuera del % ciego» y el export la lleva aparte (`preguntas_generadas`, `generadas`, `|gen=x/y`). `--registrar` rechaza un export con una `G-` dentro de `preguntas[]`.
+- Nunca va en el 2026-II ni en un sim100.
+- **Repo público:** se rechaza la que cite Theomed o QX. Esas, fuera del repo.
+- **Remate de la revisión (mismo día).** `--sustituir` tiene estas reglas:
+  - Se niega si el runner ya se hizo (día real anterior a hoy, en Lima) o ya está registrado (`RONDAS/<id>.json` o `_registro_resoluciones.json`).
+  - Se niega si `_qx_f2_retenidas.json` retiene el ítem que sale para ese runner: primero se quita de allí.
+  - El `R-` que entra es del mismo código (si no, `--forzar-codigo`).
+  - Una `G-` solo entra si no queda ningún real libre del código (si no, `--forzar-generada`).
+  - El `patron_de` de la `G-` es el ítem que sale, o uno ya usado o expuesto; nunca uno de una salida pendiente.
+  - Copia el `rol` del ítem que sale.
+  - Un par mal escrito para todo.
+  - Con sustituciones, el HTML usa otra clave de progreso (`~sN`). Así un progreso viejo no se aplica al ítem nuevo.
+  - Ninguna regeneración (`--semana`, `--banco`, `--eval`…) pisa una salida con `_meta.sustituciones`.
+  - En el mini-sim, la nota se exporta escalada a /25 (y `nota_reales` aparte).
+  - `sync_encaps_bp_web.js` publica el relleno con la misma regla que `--check`.
+  - `--check` valida además:
+    - que el HTML lleve el mismo DOC que el JSON;
+    - toda `G-` del pool;
+    - `_expuestos.json`;
+    - que ningún expuesto siga en una salida pendiente.
+- **`_expuestos.json`** (v7.01k): ítems `R-` que Joseph vio fuera de un runner, con su clave. Lleva solo el id, `desde` y `via` (nombre del banco y nº), sin enlaces. Los pasa el chat ENCAPS.
+  - La selección automática los trata como usados: no salen ni como ciegos ni como re-test.
+  - Los «fuera» de `_meta.sustituciones` cuentan igual.
+  - Hoy lleva R-2024-2A-Q53 (DR LOPEZ PosTest 2 de INV, lun 7-dic). También R-2024-2A-Q51, condicional: se quita si Joseph confirma que nunca abrió esas preguntas de QX.
+
 ## 3) Cómo se consumen (todo con `node DATA/_scripts/gen_encaps_minisim.js`)
 
 | Cuándo | Comando | Qué arma | Reglas |
