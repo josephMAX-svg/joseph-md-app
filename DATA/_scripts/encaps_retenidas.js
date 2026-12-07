@@ -55,6 +55,19 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
     if (ids.length !== 1 || !x.items.has(ids[0])) aborta(`_qx_f2_retenidas.json: ${nombre} Q${r.q} → «${r.item}» no es un ítem de ${r.runner} (¿se sustituyó? quita la entrada)`);
     return { fam, nombre, corto, q: r.q, real: x.real, area };
   });
+  // ── reservadas_examen (v7.01l2): preguntas de un banco que están en un examen reservado → retenidas hasta su día inclusive (2026-II: pre-test · 2026-I: ensayo) ──
+  const { RESERVA_FECHAS } = require('./encaps_guia_catalogo');
+  const vistasEx = new Set();
+  for (const r of lista('reservadas_examen')) {
+    const mB = RE_BANCO.exec(r.banco || ''), aB = mB && (mB[2] || AREA_QX[mB[3]]);
+    if (!mB || aB !== r.area || !Number.isInteger(r.q) || r.q < 1 || !['2026-II', '2026-I', '2026-I y 2026-II'].includes(r.examen)) aborta(`_qx_f2_retenidas.json: reservadas_examen «${JSON.stringify(r)}» no válida (banco de su área, Q ≥ 1, examen 2026-II · 2026-I · «2026-I y 2026-II»)`);
+    const k = `${r.banco}#${r.q}`;
+    if (vistasEx.has(k)) aborta(`_qx_f2_retenidas.json: reservadas_examen ${r.banco} Q${r.q} está dos veces`);
+    vistasEx.add(k);
+    const hasta = r.examen === '2026-II' ? RESERVA_FECHAS.pretest : RESERVA_FECHAS.ensayo;
+    if (!ISO.test(hasta || '')) aborta('encaps_guia_catalogo.js: RESERVA_FECHAS sin pretest / ensayo');
+    RET.push({ fam: mB[1] ? 'drl' : 'qx', nombre: r.banco, corto: mB[1] ? `PosTest ${mB[1]}` : r.banco, q: r.q, real: hasta, area: r.area, ex: true });
+  }
   // ── sin_auditar · reservados · qx_f2_suspendido ──
   const SIN_AUD = lista('sin_auditar').map((s) => {
     if (!AREAS.includes(s.area) || !Array.isArray(s.ficheros) || !s.ficheros.length || s.ficheros.some((f) => !new RegExp(`^${s.area}_\\d+$`).test(f))) aborta(`_qx_f2_retenidas.json: sin_auditar «${JSON.stringify(s)}» no válido (área de ${AREAS.join(' · ')} y ficheros <ÁREA>_N de esa área)`);
@@ -95,10 +108,14 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
   const yaVistosDe = (area, real) => { const deArea = deAreaF(area); return YA.filter((v) => deArea(v.area) && real > v.visto).map((v) => ` ${v.fuente}: ya hechos el ${corta(v.visto)} → si los repites, son REPASO (fuera del % ciego).`).join(''); };
   const yo = (l) => (l.length === 1 ? l[0] : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
   const qxSuspendido = (area, real) => { const deArea = deAreaF(area); return SUSP.find((s) => real >= s.desde && (s.area === 'todas' || deArea(s.area))) || null; };
+  /** por qué se saltan: runner ciego pendiente · examen reservado (v7.01l2) · las dos */
+  const porQue = (v) => { const ex = v.some((r) => r.ex), ru = v.some((r) => !r.ex), uno = v.length === 1;
+    return ex && ru ? 'van en runners ciegos pendientes o en los exámenes reservados' : ex ? (uno ? 'va en un examen reservado' : 'van en los exámenes reservados') : (uno ? 'es de un runner ciego pendiente' : 'son de runners ciegos pendientes'); };
   /** «sáltate sin leerlas …» de una familia (qx | drl) para un banqueo de `area` el día real `real` ('' si no toca) */
   const saltaDe = (fam, area, real, extra) => {
     const deArea = deAreaF(area);
-    const vivas = RET.filter((r) => r.fam === fam && real <= r.real && deArea(r.area));
+    const enteros = new Set(RES.filter((x) => !x.rango).map((x) => x.banco)); // un Qx F2 reservado entero ya dice «entero, ninguna»: sus preguntas no se listan
+    const vivas = RET.filter((r) => r.fam === fam && real <= r.real && deArea(r.area) && !(fam === 'qx' && enteros.has(r.nombre)));
     if (!vivas.length && !extra) return '';
     const areas = [...new Set([...vivas.map((r) => r.area), ...(extra ? extra.areas : [])])].join(' + ');
     const varias = new Set(vivas.map((r) => r.area)).size > 1;
@@ -106,7 +123,7 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
     const bancos = [...new Set(vivas.map((r) => r.nombre))].sort((a, b) => { const [x1, y1] = ordB(a), [x2, y2] = ordB(b); return x1 - x2 || y1 - y2 || a.localeCompare(b, 'es', { numeric: true }); });
     const qsDe = (b) => [...new Set(vivas.filter((r) => r.nombre === b).map((r) => r.q))].sort((a, b2) => a - b2).map((q) => `Q${q}`).join(' · ');
     const nomDe = (b) => { const r = vivas.find((x) => x.nombre === b); return fam === 'drl' ? `del ${r.corto}${varias ? ` de ${r.area}` : ''}` : `de ${r.nombre}`; };
-    const fil = vivas.length ? `sáltate sin leerlas ${bancos.map((b) => `${qsDe(b)} ${nomDe(b)}`).join(fam === 'drl' ? ', ' : ' y ')} (${vivas.length === 1 ? 'es de un runner ciego pendiente' : 'son de runners ciegos pendientes'}); el resto, sí` : '';
+    const fil = vivas.length ? `sáltate sin leerlas ${bancos.map((b) => `${qsDe(b)} ${nomDe(b)}`).join(fam === 'drl' ? ', ' : ' y ')} (${porQue(vivas)}); el resto, sí` : '';
     const tail = [fil, ...(extra ? extra.txt : [])].filter(Boolean).join('; ');
     return ` ${fam === 'drl' ? 'DR LOPEZ' : 'Qx F2'} de ${areas}: ${tail}.${vivas.length ? (fam === 'drl' ? ' Tapa esas preguntas (y su clave, si el PDF la trae) si comparten página.' : ' Usa la versión SIN claves y tapa esas preguntas si comparten página.') : ''}`;
   };
@@ -133,7 +150,7 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
       const ok = Array.from({ length: DRL_N[a] }, (_, i) => i + 1).filter((n) => !sucios.has(n));
       return ok.length ? `${a} ${tramos(ok)}` : `${a} ninguno`;
     });
-    return ` DR LOPEZ: hoy solo estos PosTest (los demás tienen preguntas de runners ciegos pendientes): ${lim.join(' · ')}.`;
+    return ` DR LOPEZ: hoy solo estos PosTest (los demás tienen preguntas retenidas): ${lim.join(' · ')}.`;
   };
   /** la regla completa de un paso de banqueo: fuentes ya hechas + DR LOPEZ + Qx F2 */
   const qxRetDe = (area, real) => yaVistosDe(area, real) + drlRetDe(area, real) + qxRetSolo(area, real);
