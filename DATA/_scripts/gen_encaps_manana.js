@@ -718,7 +718,9 @@ function unidades(it) {
     // v7.00 (campus en vivo del 28-nov): `alternativa` = qué hacer en ESOS minutos si la grabación no está publicada (los banqueos 4/19, 5/19 y 6/19 no la
     //   tenían): preguntas REALES con su fuente; va al final del «cómo» (la app la enseña entera)
     // v7.01i: si la alternativa manda al Qx banqueo F2 (área mixta: puede ser INV), lleva el «sáltate sin leerlas …» de las preguntas de un mini-sim ciego pendiente
-    const altB = it.alternativa ? ` ${it.alternativa}${/Qx banqueo F2/.test(it.alternativa) ? qxRetDe('mixto', realDe(it.fecha)) : ''}` : '';
+    // v7.01l: con el Qx F2 suspendido, la alternativa no lo ofrece (y la regla dice «hoy no»)
+    const altTxt = it.alternativa && RETM.qxSuspendido('mixto', realDe(it.fecha)) ? it.alternativa.replace(/ o del Qx banqueo F2 \(/, ' (') : it.alternativa;
+    const altB = it.alternativa ? ` ${altTxt}${/Qx banqueo F2/.test(it.alternativa) ? qxRetDe('mixto', realDe(it.fecha)) : ''}` : '';
     return [{ tipo: 'activo', min: Math.round(ex), exact: ex,
       que: (min) => `${it.item} · ${durS} a ${vel(VEL_ACTIVO)} con pausa${min - ex >= 0.95 ? ` = ${dec(ex)}′ + ${dec(min - ex)}′ para releer las que fallaste` : ''} → ${min}′ · ACTIVO`,
       como: `${cap(MODO.activo)} (${cuenta}). Ruta: ${RUTA.adic} › banqueo semanal grabado.${altB}`,
@@ -771,7 +773,7 @@ function unidades(it) {
     if (it.resto_en) RESTOS.push({ dom: it.resto_en, de: it.fecha, clase: `${v[1]} ${v[2]}/${v[3]}`, item: it.item, dur: durJ, min: it.min, resto: ref - it.min, soloG });
     const cls = `${v[1]} ${v[2]}/${v[3]}`;
     const comoVivo = soloG
-      ? `Esta clase solo tiene la GRABACIÓN en el campus (el 28-nov, sin PPT ni post-test)${it.ppt ? `; sus diapositivas parecen estar en ${it.ppt}: ábrelas al lado` : ''}: grabación a ${vel(VIVO_VEL)} en sus tramos útiles (≈${pct100(VIVO_FRAC)} de la clase); notas SOLO en forma de pregunta. Ruta: ${RUTA.vivo(AREA[v[1]])}.`
+      ? `Esta clase solo tiene la GRABACIÓN en el campus (el 28-nov, sin PPT ni post-test)${it.ppt && !RETM.theoRetDe(it.ppt, realDe(it.fecha)) ? `; sus diapositivas parecen estar en ${it.ppt}: ábrelas al lado` : ''}: grabación a ${vel(VIVO_VEL)} en sus tramos útiles (≈${pct100(VIVO_FRAC)} de la clase); notas SOLO en forma de pregunta. Ruta: ${RUTA.vivo(AREA[v[1]])}.`
       : `${cap(MODO.vivo_diferido)}. Primero el PPT; el vídeo solo donde el PPT no explica. Ruta: ${RUTA.vivo(AREA[v[1]])}.`;
     // v6.09b lote 1-quater (R2 · N7, CI 3/8): el caso POR DEFECTO es que la clase del sábado se vio EN VIVO (el plan la tiene en vivo de 15:00 a 17:00) → hoy
     //   solo su tramo 17:00-17:30 (TRAMO_MIN) y los si_en_vivo.min restantes COMPLETAN HOY la clase `adelanta` de esta misma mañana (llega al 60 %: su resto_en ya
@@ -887,6 +889,7 @@ function repartir(dia) {
 
 // ── textos comunes ─────────────────────────────────────────────────────────────────────────────────────────────
 const FUENTES = J._meta.banqueo_fuentes.replace(/^por orden:\s*/, '').replace(/\.?\s*El material de academias no se copia al repo ni a la app\.?$/, '');
+if (!/ → Qx banqueo F2 del área \([^)]*\)$/.test(FUENTES)) aborta('_meta.banqueo_fuentes: ya no termina en «→ Qx banqueo F2 del área (…)» (v7.01l lo quita mientras el Qx F2 esté suspendido): revisa fuentesDe');
 // v6.10z-e (chat ENCAPS): la cuarentena va PRIMERO y justo detrás de «Sin mirar nada.» (el corte del Calendar la dejaba fuera en los banqueos de 50Q)
 // v6.11 (pendiente 21.2): la frase vive en encaps_guia_catalogo.js (la misma la dicen los pasos de las 16:15 con preguntas de QX / DR LOPEZ / Theomed);
 //   sus fechas = el pre-test 2026-II de _fechas_v6.json y el dress_rehearsal del SQL de la intensiva (si se mueven, aborta en vez de citar un día falso)
@@ -1045,80 +1048,20 @@ const RES_T = {}; // v6.10l: nombres de la teoría de cada mañana como en su t�
 const GM = {}, GT = {}, MD = {}, QUE_TRAMOS = {}; // v6.09 (fix 2): QUE_TRAMOS = qué lleva cada tramo de un domingo de plan en tramos
 const RB_INFO = {}, RB_DOM = {}; // v6.09b lote 1-quater FX1: reparto de la teoría de cada mañana · horario real de la rama B (clase del sábado NO vista en vivo)
 // v6.09b lote 1-bis (hallazgo 2): pasos de las 18:00 que no caben (lo pendiente de la mañana los desplaza) → se les da destino después de generar todas las tardes
-// v7.01i (lun 7-dic-2026, aviso del chat ENCAPS): preguntas del Qx banqueo F2 de INV que son ítems reales (o su mismo caso) de un mini-sim ciego pendiente
-//   (DATA/ENCAPS/_qx_f2_retenidas.json). El banqueo de las 09:45 con INV o mezcla, de un día real ≤ el de su runner, las nombra con «sáltate sin leerlas …», detrás de las
-//   fuentes. El banqueo va antes de las 16:15, así que el mismo día del runner también. Se valida aquí: un runner ciego vigente que las contiene. Va antes del bucle de
-//   las mañanas y lee los runners por su cuenta, porque RUNNERS_CIEGOS se define más abajo.
-const QX_RET = (() => {
-  const fQ = path.join(ROOT, 'DATA', 'ENCAPS', '_qx_f2_retenidas.json'), BP = path.join(ROOT, 'DATA', 'ENCAPS', 'BANCO_PROPIO'), FR = require('./gen_fechas_v6');
-  let j = null;
-  try { j = JSON.parse(fs.readFileSync(fQ, 'utf8')); } catch (e) { return aborta(`DATA/ENCAPS/_qx_f2_retenidas.json ilegible (${e.message}): sin él, el banqueo mandaría abrir preguntas de un mini-sim ciego pendiente`); }
-  const AREAS = ['INV', 'SP', 'CI', 'GES', 'ET'];
-  if (!AREAS.includes(j.area) || !Array.isArray(j.retenidas) || !j.retenidas.length) aborta(`_qx_f2_retenidas.json: «area» (la de por defecto) debe ser una de ${AREAS.join(' · ')} y «retenidas», una lista con algo`);
-  const vistas = new Set(), runners = new Map();
-  return j.retenidas.map((r) => {
-    const area = r.area || j.area, mF = /^\d+_QX_Banqueo_([A-Z]+)_\d+$/.exec(r.fichero || '');
-    if (!mF || !AREAS.includes(area) || mF[1] !== area || !Number.isInteger(r.q) || r.q < 1) aborta(`_qx_f2_retenidas.json: fichero «${r.fichero}» / área «${area}» / pregunta «${r.q}» no válidos (NN_QX_Banqueo_<ÁREA>_N con la misma área que la entrada, Q ≥ 1)`);
-    const k = `${r.fichero}#${r.q}`;
-    if (vistas.has(k)) aborta(`_qx_f2_retenidas.json: ${r.fichero} Q${r.q} está dos veces`);
-    vistas.add(k);
-    if (!runners.has(r.runner)) {
-      let x = null;
-      try { x = JSON.parse(fs.readFileSync(path.join(BP, r.runner || ''), 'utf8')); } catch (e) { aborta(`_qx_f2_retenidas.json: el runner «${r.runner}» no está en BANCO_PROPIO o es ilegible (${e.message})`); }
-      if (!['pretest', 'mini_sim', 'simulacro'].includes(x.tipoRonda) || (x._meta && x._meta.sustituido_por) || !/^\d{4}-\d\d-\d\d$/.test(x.fecha || '') || !Array.isArray(x.items)) aborta(`_qx_f2_retenidas.json: «${r.runner}» no es un runner ciego vigente (pre-test · mini-sim · simulacro, con fecha e items, sin sustituir)`);
-      runners.set(r.runner, { real: FR.ordenRealDe(x.fecha, F6, 'encaps'), items: new Set(x.items.flatMap((it) => FUGA.itemsRealesDe(it.id))) });
-    }
-    const x = runners.get(r.runner), ids = FUGA.itemsRealesDe(r.item);
-    if (ids.length !== 1 || !x.items.has(ids[0])) aborta(`_qx_f2_retenidas.json: ${r.fichero} Q${r.q} → «${r.item}» no es un ítem de ${r.runner}`);
-    return { fichero: r.fichero, q: r.q, real: x.real, area };
-  });
-})();
-// v7.01j (lun 7-dic, 07:40, chat ENCAPS): ficheros del Qx F2 sin auditar (no están en disco: INV_3 e INV_4) → ningún banqueo de su área o mezcla los manda
-//   abrir, sin fecha de fin (hasta que el chat ENCAPS los audite y se quiten del JSON)
-const QX_SIN_AUD = (() => {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_qx_f2_retenidas.json'), 'utf8')), AREAS = ['INV', 'SP', 'CI', 'GES', 'ET'];
-  const l = j.sin_auditar || [];
-  if (!Array.isArray(l)) aborta('_qx_f2_retenidas.json: «sin_auditar» debe ser una lista');
-  return l.map((s) => {
-    if (!AREAS.includes(s.area) || !Array.isArray(s.ficheros) || !s.ficheros.length || s.ficheros.some((f) => !new RegExp(`^${s.area}_\\d+$`).test(f))) aborta(`_qx_f2_retenidas.json: sin_auditar «${JSON.stringify(s)}» no válido (área de ${AREAS.join(' · ')} y ficheros <ÁREA>_N de esa área)`);
-    return { area: s.area, ficheros: s.ficheros };
-  });
-})();
-// v7.01j (revisión): fuentes que Joseph ya hizo (1.ª pasada el día «visto»: DR LOPEZ INV PosTest 1-2 el lun 7-dic) → en los banqueos de su área o mezcla de un
-//   día real posterior, si las repite, son REPASO (fuera del % ciego). Va delante de la regla del Qx F2 (qxRetDe) y el Calendar no la corta (c12v-j2)
-const YA_VISTOS = (() => {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_qx_f2_retenidas.json'), 'utf8')), AREAS = ['INV', 'SP', 'CI', 'GES', 'ET'];
-  const l = j.ya_vistos || [];
-  if (!Array.isArray(l)) aborta('_qx_f2_retenidas.json: «ya_vistos» debe ser una lista');
-  return l.map((v) => {
-    if (!AREAS.includes(v.area) || !/^\d{4}-\d\d-\d\d$/.test(v.visto || '') || !v.fuente || /[.:;()→]/.test(v.fuente)) aborta(`_qx_f2_retenidas.json: ya_vistos «${JSON.stringify(v)}» no válido (área de ${AREAS.join(' · ')}, «visto» AAAA-MM-DD y «fuente» sin . : ; ( ) →)`);
-    return { area: v.area, fuente: v.fuente, visto: v.visto };
-  });
-})();
-const yaVistosDe = (area, real) => {
-  const todas = /mezcla|mixto/.test(area), deArea = (a) => todas || new RegExp(`\\b${a}\\b`).test(area);
-  return YA_VISTOS.filter((v) => deArea(v.area) && real > v.visto).map((v) => ` ${v.fuente}: ya hechos el ${corta(v.visto)} → si los repites, son REPASO (fuera del % ciego).`).join('');
-};
-/** v7.01i: qué preguntas del Qx F2 se saltan sin leer en un paso de banqueo del día real `real` con área `area`, o '' si no toca. Cuentan las de su área
- *  y, si el área es mezcla o mixto (que sacan de todas), las de cualquier área. Remate de la revisión: «sáltate sin leerlas … el resto, sí», porque «NO abras» se
- *  leía como «no abras el fichero»; versión SIN claves y tapadas si comparten página (en un PDF no se «abre» una pregunta).
- *  v7.01j (revisión): + delante, las fuentes ya hechas de su área (yaVistosDe). */
-const qxRetDe = (area, real) => yaVistosDe(area, real) + qxRetSolo(area, real);
-const qxRetSolo = (area, real) => {
-  const todas = /mezcla|mixto/.test(area), deArea = (a) => todas || new RegExp(`\\b${a}\\b`).test(area);
-  const vivas = QX_RET.filter((r) => real <= r.real && deArea(r.area));
-  // v7.01j: + los ficheros sin auditar de su área («del INV_3 y el INV_4, ninguna (sin auditar)»), sin fecha de fin
-  const sa = QX_SIN_AUD.filter((s) => deArea(s.area)), nom = sa.flatMap((s) => s.ficheros);
-  if (!vivas.length && !nom.length) return '';
-  const areas = [...new Set([...vivas.map((r) => r.area), ...sa.map((s) => s.area)])].join(' + ');
-  const saTxt = nom.length ? `del ${nom.length === 1 ? nom[0] : `${nom.slice(0, -1).join(', el ')} y el ${nom[nom.length - 1]}`}, ninguna (sin auditar)` : '';
-  if (!vivas.length) return ` Qx F2 de ${areas}: ${saTxt}.`;
-  const fs_ = [...new Set(vivas.map((r) => r.fichero))].sort();
-  const lista = fs_.map((f) => `${vivas.filter((r) => r.fichero === f).map((r) => r.q).sort((a, b) => a - b).map((q) => `Q${q}`).join(' · ')} de ${f}`).join(' y ');
-  return ` Qx F2 de ${areas}: sáltate sin leerlas ${lista} (${vivas.length === 1 ? 'es de un mini-sim ciego pendiente' : 'son de mini-sims ciegos pendientes'}); el resto de ${fs_.length === 1 ? 'ese fichero' : 'esos ficheros'}, sí${saTxt ? `; ${saTxt}` : ''}. Usa la versión SIN claves y tapa esas preguntas si comparten página.`;
-};
-/** v7.01i: recordatorio corto para el paso que sigue con más preguntas del mismo tema (la lista va en el paso anterior) */
-const QX_RET_CORTA = ' Sin las del Qx F2 que te saltas (paso anterior).';
+// v7.01i-l: preguntas de bancos de academia retenidas (DATA/ENCAPS/_qx_f2_retenidas.json), leídas y validadas UNA vez en DATA/_scripts/encaps_retenidas.js (el mismo
+//   módulo que usa gen_encaps_guia.js para las 16:15). v7.01i: Qx F2 de INV de mini-sims ciegos · v7.01j: sin auditar + ya vistos · v7.01l (lun 7-dic, chat ENCAPS):
+//   + PosTest de DR LOPEZ de GES/ET/SP/CI con preguntas de runners ciegos pendientes (sáltate sin leerlas; en mezcla o mixto, «solo estos PosTest»), Qx F2 entero
+//   SUSPENDIDO hasta cruzarlo con los exámenes reservados («Qx banqueo F2: hoy no (…)» y fuera de FUENTES), Qx F2 reservados (bloques reales de examen) y material
+//   de Theomed que no se abre hasta una fecha (el paso que lo nombra lleva delante «⛔ Hasta el … inclusive, no abras …»: avisoTheo, al final). El banqueo va
+//   antes de las 16:15, así que el mismo día del runner también.
+const RETM = require('./encaps_retenidas').cargar({ ROOT, F6, FUGA, aborta, corta });
+const { qxRetDe, qxRetSolo } = RETM;
+/** v7.01i-l: recordatorio corto para el paso que sigue con más preguntas del mismo tema (la lista va en el paso anterior); solo si hay algo que SALTAR */
+const RET_CORTA = ' Sin las que te saltas (paso anterior).';
+const hayQueSaltar = (area, real) => /sáltate sin leerlas|hoy solo estos PosTest/.test(RETM.drlRetDe(area, real) + qxRetSolo(area, real));
+/** v7.01l: FUENTES del banqueo según el día: con el Qx F2 suspendido, sin él */
+const QX_EN_FUENTES = / → Qx banqueo F2 del área \([^)]*\)$/;
+const fuentesDe = (area, real) => (RETM.qxSuspendido(area, real) ? FUENTES.replace(QX_EN_FUENTES, '') : FUENTES);
 const DESPL = [];
 const FLASH_ANKI = []; // v7.00: flashcards de las mañanas de mar · jue (sus 18:00 son USMLE) → el Anki ENCAPS del día siguiente
 const PIZARRA_QUE = 'Pizarra del mes (memoria visible)';
@@ -1239,7 +1182,7 @@ for (const dia of J.mananas) {
       // v6.09b lote 1-quater FX1 (revisión V2 · planes B a franja llena): lo que no se vea hoy ya no va «a las 18:00» (sus 45′ ya están llenos): va al ENCAPS del
       //   domingo siguiente que lo tiene, antes del simulacro opcional (2027, sin cambios)
       // v6.10i (remate de la revisión del 18-nov): la mañana de la HOJA DE REGLAS (mar 5-ene, 21/21) no tiene sesión del campus → su plan B no remite al campus
-      hechoTeoria(dia), { aviso: avisoT, planB: /^Hoja de reglas/.test((dia.teoria[0] || {}).item || '') ? `Si no tienes el registro a mano: la hoja de reglas de tus notas de Obsidian (las ★ y las de los 8 críticos); las 10Q, de QX · App Banqueo (mezcla de áreas) o del post-test de DR LOPEZ del área (${RUTA.drLopezPT}), preguntas reales con su clave. Lo que no veas hoy va a las 18:00.` : `Si el campus no carga: la misma sesión en ${RUTA.theoDrive}, o el Theoesencial del tema. Lo que no veas hoy ${dia.fecha >= F6.encaps.intensiva_desde ? `va ${esDomPlan(dia.fecha) ? `a las cifras, normas y flashcards de hoy (${pmDomCuando(dia.fecha)})` : 'a las 18:00'}` : `→ ${destPBDom(J.domingos.map((x) => x.fecha).find((x) => x > realDe(dia.fecha) && domConEncaps(x)))}`}.` }));
+      hechoTeoria(dia), { aviso: avisoT, planB: /^Hoja de reglas/.test((dia.teoria[0] || {}).item || '') ? `Si no tienes el registro a mano: la hoja de reglas de tus notas de Obsidian (las ★ y las de los 8 críticos); las 10Q, de los post-tests de DR LOPEZ (${RUTA.drLopezPT}), preguntas reales con su clave, con la misma regla de los que se saltan que el banqueo de las 09:45. Lo que no veas hoy va a las 18:00.` : `Si el campus no carga: la misma sesión en ${RUTA.theoDrive}, o el Theoesencial del tema. Lo que no veas hoy ${dia.fecha >= F6.encaps.intensiva_desde ? `va ${esDomPlan(dia.fecha) ? `a las cifras, normas y flashcards de hoy (${pmDomCuando(dia.fecha)})` : 'a las 18:00'}` : `→ ${destPBDom(J.domingos.map((x) => x.fecha).find((x) => x > realDe(dia.fecha) && domConEncaps(x)))}`}.` }));
     // 09:15 post-test
     const pts = rep.manana.filter((u) => u.postTest).map((u) => u.postTest);
     gs.push(guia(fr('09:15', '09:30'), pts.length ? `${tag} · POST-TEST de Theomed · ${pts.join(' · ')}` : `${tag} · RECALL de cifras y definiciones de hoy`, pts.length
@@ -1264,14 +1207,15 @@ for (const dia of J.mananas) {
     const finB = fB ? fB[1] : '10:45';
     if (minQ > aMin(finB) - aMin('09:45')) aborta(`${dia.fecha}: ${nQ}Q × 72 s = ${minQ}′ no caben en el banqueo de 09:45-${finB}: baja el nº de preguntas en el JSON`);
     const mezcla = /mezcla/.test(dia.banqueo.area);
+    if (dia.banqueo.fuentes != null && (dia.banqueo.fuentes !== 'solo_drlopez' || mezcla)) aborta(`${dia.fecha}: banqueo.fuentes solo admite «solo_drlopez» y en un área (v7.01l)`);
     const pasosB = [P(Math.min(minQ, aMin(finB) - aMin('09:45')), `${nQ}Q de ${dia.banqueo.area}${dia.banqueo.cronometrado ? ' · EN BLOQUE CRONOMETRADO' : ''} · modo examen (72 s c/u)`,
       // v6.09 (fix revisión 16-nov, joseph 1): la 1.ª mañana no tiene reglas ★ del arranque (es la orientación en el campus) → sin esa frase
-      `Sin mirar nada. ${RESERVA} ${CONFIANZA} ${mezcla ? 'Reparto del vector v3: CI 30 · SP 27 · GES 21 · ET 13 · INV 9 (los 8 críticos primero). Fuentes: DR LOPEZ post-tests y Qx banqueo F2 de varias áreas' : `Fuentes, por orden: ${FUENTES}`}.${qxRetDe(dia.banqueo.area, realDe(dia.fecha))}${primera ? '' : ' Las reglas con ★ del arranque, primero.'}${trampasMezcla(dia.banqueo.area, dia.fecha)}`)];
+      `Sin mirar nada. ${RESERVA} ${CONFIANZA} ${mezcla ? `Reparto del vector v3: CI 30 · SP 27 · GES 21 · ET 13 · INV 9 (los 8 críticos primero). Fuentes: DR LOPEZ post-tests${RETM.qxSuspendido(dia.banqueo.area, realDe(dia.fecha)) ? '' : ' y Qx banqueo F2'} de varias áreas` : dia.banqueo.fuentes === 'solo_drlopez' ? `Fuentes: solo los post-tests de DR LOPEZ de ${dia.banqueo.area} (${RUTA.drLopezPT}), por orden, del 1 en adelante` : `Fuentes, por orden: ${fuentesDe(dia.banqueo.area, realDe(dia.fecha))}`}.${qxRetDe(dia.banqueo.area, realDe(dia.fecha))}${primera ? '' : ' Las reglas con ★ del arranque, primero.'}${trampasMezcla(dia.banqueo.area, dia.fecha)}`)];
     const restoB = aMin(finB) - aMin('09:45') - pasosB[0].min;
     const nMax = restoB >= 15 ? Math.min(40, nQ + Math.floor((restoB - 5) * 60 / 72)) : nQ; // v6.09b: lo que de verdad se corrige (las del «hasta NQ si sobra» también)
     // v7.01i (remate de la revisión): si el banqueo lleva preguntas del Qx F2 que se saltan, el paso que sigue con más del mismo tema lo recuerda
-    const qxR = qxRetSolo(dia.banqueo.area, realDe(dia.fecha)) ? QX_RET_CORTA : ''; // v7.01j: solo la regla del Qx F2 (no la de las fuentes ya hechas)
-    if (restoB > 0) pasosB.push(P(restoB, restoB >= 15 ? `Vuelta a las marcadas + hasta ${nMax}Q del mismo tema si sobra` : 'Vuelta a las marcadas', restoB >= 15 ? `Como en el examen: primero las dudosas, sin clave. Si sobra, sigue con preguntas del mismo tema (o los post-tests que no cupieron a las 09:15).${qxR}` : 'Como en el examen: las dudosas al final, sin clave.'));
+    const qxR = hayQueSaltar(dia.banqueo.area, realDe(dia.fecha)) ? RET_CORTA : ''; // v7.01j-l: solo si hay preguntas que saltar (no por las fuentes ya hechas ni por el Qx F2 suspendido)
+    if (restoB > 0) pasosB.push(P(restoB, restoB >= 15 ? `Vuelta a las marcadas + hasta ${nMax}Q del mismo tema si sobra` : 'Vuelta a las marcadas', restoB >= 15 ? `Como en el examen: primero las dudosas, sin clave. Si sobra, sigue con preguntas del mismo tema (${dia.banqueo.fuentes === 'solo_drlopez' ? `el siguiente post-test de DR LOPEZ de ${dia.banqueo.area}` : 'o los post-tests que no cupieron a las 09:15'}).${qxR}` : 'Como en el examen: las dudosas al final, sin clave.'));
     gs.push(guia(fr('09:45', finB), `${tag} · BANQUEO ${nQ}Q · ${dia.banqueo.area}`, pasosB, [R99],
       `${nQ}Q respondidas con su confianza (el % ciego, en la corrección)`, { planB: 'Si una fuente no carga, pasa a la siguiente del orden. Nunca el 2026-II.' })); // v6.10z-d: el % ciego necesita la clave
     // corrección — v6.09b (a1-8): 0,85′ por pregunta (fallos + dudosas; la tasa del simulacro de 100Q), el resto de la franja = verificación en la norma
@@ -3401,6 +3345,19 @@ const walk = (v) => { if (typeof v === 'string') { if (v.length >= 30) tabla.set
 const GT_OUT = Object.fromEntries(Object.entries(GT).filter(([f]) => !cifrasAm(f)));
 const GC = Object.fromEntries(Object.entries(GT).filter(([f]) => cifrasAm(f)));
 for (const [f, g] of Object.entries(GC)) if (g.franja !== `${CIFRAS_AM[0]}–${CIFRAS_AM[1]}` || g.pasos.length !== 1 || !/^Cifras y plazos de /.test(g.pasos[0].que)) aborta(`${f}: las cifras de las ${CIFRAS_AM.join('-')} no son un solo paso «Cifras y plazos de …» en su franja (${g.franja})`);
+// v7.01l: material de Theomed retenido (theomed_retenidos de _qx_f2_retenidas.json) → el paso cuyo «qué» o «cómo» lo nombra lleva DELANTE del «cómo»
+//   «⛔ Hasta el … inclusive, no abras …» (delante: el Calendar corta el «cómo»), si su día real es ≤ «hasta»
+let N_THEO = 0;
+const avisoTheo = (o, real) => {
+  if (Array.isArray(o)) { for (const x of o) avisoTheo(x, real); return; }
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o.pasos)) for (const p of o.pasos) {
+    const av = RETM.theoRetDe(`${p.que || ''} ${p.como || ''}`, real);
+    if (av && !String(p.como || '').startsWith('⛔')) { p.como = `${av} ${p.como || ''}`.trim(); N_THEO++; }
+  }
+  for (const [k, v] of Object.entries(o)) if (k !== 'pasos' && v && typeof v === 'object') avisoTheo(v, real);
+};
+for (const fam of [GM, GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GR_SAB]) for (const [f, v] of Object.entries(fam || {})) if (/^\d{4}-\d\d-\d\d$/.test(f)) avisoTheo(v, realDe(f));
 const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GRS: GR_SAB }; // v7.01 (rev.): + GDT (domingo a hora fija en tramos) // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
 walk(GUIAS);
 const T = [...tabla].filter(([, n]) => n >= 2).map(([s]) => s);
@@ -3431,7 +3388,7 @@ export interface EncapsMananaDia {
   fecha: string; n: number; de: number; fase: 'recuperacion' | 'ciclo' | 'cierre' | 'colchon'; teoria: EncapsTeoria[];
   /** v7.00: COLCHÓN k de N (n = 0): simulacro Theomed 100Q + corrección mientras no se gasta; si se perdió una mañana, ese día la recupera */
   colchon?: number; colchones?: number; simulacro?: { label: string; quiz: number; alternativa: string };
-  banqueo: { area: string; n: number; cronometrado?: boolean; /** v6.09b: otra franja del banqueo (mar 5-ene: 09:45-10:57, la de la fila D34 ya sembrada) */ franja?: [string, string] }; norma: string | null; extra: string | null;
+  banqueo: { area: string; n: number; cronometrado?: boolean; /** v6.09b: otra franja del banqueo (mar 5-ene: 09:45-10:57, la de la fila D34 ya sembrada) */ franja?: [string, string]; /** v7.01l (chat ENCAPS): «solo_drlopez» = ese día, solo los post-tests de DR LOPEZ del área (mar 8-dic, GES) */ fuentes?: 'solo_drlopez' }; norma: string | null; extra: string | null;
   /** texto corto para el Home: teoría + banqueo */
   resumen: string;
   /** lo que no cupo en 07:30-09:15 y va a las 18:00 del mismo día (v6.08: + lo que va directo a las 18:00 de un día extra) */

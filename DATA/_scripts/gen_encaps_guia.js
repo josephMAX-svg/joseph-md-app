@@ -188,12 +188,18 @@ const realE = (f) => require('./gen_fechas_v6').fechaRealDe(f, F6, 'encaps');
 //   está sin auditar frente a los mini-sims ciegos pendientes. Lo que saldría de ella para un código de esa área sale de «sustituto», que Joseph ya hizo el día
 //   «visto» → REPASO, no medición: fuera de n del registro y del % ciego, y el rótulo lo separa de las CIEGAS
 const SIGLA_AREA = { I: 'SP', II: 'CI', III: 'ET', IV: 'INV', V: 'GES' };
-const APP_VETO = (() => {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_qx_f2_retenidas.json'), 'utf8')), l = j.app_banqueo_vetada || [];
-  if (!Array.isArray(l)) aborta('_qx_f2_retenidas.json: «app_banqueo_vetada» debe ser una lista');
-  for (const v of l) if (!Object.values(SIGLA_AREA).includes(v.area) || !/^\d{4}-\d\d-\d\d$/.test(v.hasta || '') || !/^\d{4}-\d\d-\d\d$/.test(v.visto || '') || !v.sustituto || !v.motivo) aborta(`_qx_f2_retenidas.json: app_banqueo_vetada «${JSON.stringify(v)}» no válida (area ${Object.values(SIGLA_AREA).join(' · ')}, hasta y visto ISO, sustituto y motivo)`);
-  return l;
-})();
+// v7.01l (lun 7-dic, chat ENCAPS): _qx_f2_retenidas.json se lee y valida en DATA/_scripts/encaps_retenidas.js (el mismo módulo que gen_encaps_manana.js).
+//   app_banqueo_vetada va SIN fecha de fin: la entrada de un área con «visto» (INV: DR LOPEZ INV PosTest 1-2, 2.ª pasada) sigue siendo REPASO (APP_VETO, como en la
+//   v7.01j); la de «todas» cambia la App por el PosTest de DR LOPEZ del área (1.ª pasada, preguntas reales con su clave) en TODO el plan: CAT.PLAN_B_QX pasa a ser
+//   ese banco (el rótulo, el «cómo», el registro y el plan B lo nombran) y el paso que lo usa lleva las preguntas retenidas de ese área («sáltate sin leerlas …»).
+const RETM = require('./encaps_retenidas').cargar({ ROOT, F6, FUGA: CAT.FUGA, aborta, corta: (x) => corta(x) });
+const APP_VETO = RETM.APP.filter((v) => v.area !== 'todas').map((v) => {
+  if (!Object.values(SIGLA_AREA).includes(v.area) || !v.visto) aborta(`_qx_f2_retenidas.json: app_banqueo_vetada «${JSON.stringify(v)}» de un área necesita «visto» (su sustituto es REPASO)`);
+  return { ...v, hasta: v.hasta || '9999-12-31' };
+});
+const APP_TODAS = RETM.APP.find((v) => v.area === 'todas') || null;
+if (APP_TODAS) CAT.PLAN_B_QX = { t: 'DR LOPEZ · PosTest del área (banco de respaldo)', url: CAT.POSTEST_DRLOPEZ.url };
+const DRL_PASO = /DR LOPEZ · PosTest del área → área ([^→]+?) → tema/;
 const ayerReal = (prevF, filaF) => (realE(prevF) === realDe(prevF) && realE(filaF) === realDe(filaF)) || addD(realE(filaF), -1) === realE(prevF);
 if (FILAS.length !== F1_DIAS) aborta(`el SQL tiene ${FILAS.length} filas MANTENIMIENTO (se esperan f1.dias ${F6.f1.dias} + ${HAB_TRANS.length} hábil(es) de la transición + ${EXTRA_ENC.length} fin(es) de semana de corrida_s1.extra = ${F1_DIAS})`);
 const cabSql = (fs.readFileSync(SQL, 'utf8').split(/\r?\n/)[0] || '').replace(/^--\s*/, '');
@@ -1133,6 +1139,21 @@ const META = {
   const vis = (v, k, ruta) => { if (typeof v === 'string') { if (VIS.has(k)) for (const a of RESP) if (v.includes(a)) fugas.push(`${ruta}: «${a}»`); } else if (Array.isArray(v)) v.forEach((x) => vis(x, k, ruta)); else if (v && typeof v === 'object') for (const [kk, x] of Object.entries(v)) vis(x, kk, `${ruta}.${kk}`); };
   vis(GUIA, '', 'GUIA'); vis(GUIA_SAB, '', 'GUIA_SAB');
   if (fugas.length) aborta(`cifras o listas-respuesta a la vista en la guía (encapsCiego.ts): ${fugas.slice(0, 5).join(' · ')}${fugas.length > 5 ? ` (+${fugas.length - 5})` : ''}`); }
+// v7.01l: el paso que saca preguntas del PosTest de DR LOPEZ del área (sustituto de la App) lleva al final las retenidas de ese área por el día real
+let N_DRL = 0;
+const _drlRet = (o, real) => {
+  if (Array.isArray(o)) { for (const x of o) _drlRet(x, real); return; }
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o.pasos)) for (const p of o.pasos) {
+    const m = DRL_PASO.exec(`${p.que || ''} ${p.como || ''}`);
+    const sig = m && Object.entries(SIGLA_AREA).find(([r]) => (CAT.AREA[r] || {}).nombre === m[1].trim());
+    if (m && !sig) aborta(`DR LOPEZ · PosTest del área: no sé qué sigla es el área «${m[1]}»`);
+    const t = sig ? RETM.drlRetDe(sig[1], real) : '';
+    if (t && !String(p.como || '').includes(t.trim())) { p.como = `${p.como || ''}${t}`; N_DRL++; }
+  }
+  for (const [k, v] of Object.entries(o)) if (k !== 'pasos' && v && typeof v === 'object') _drlRet(v, real);
+};
+for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) if (/^\d{4}-\d\d-\d\d$/.test(f)) _drlRet(g, realE(f));
 // tabla de textos repetidos (≥24 caracteres y ≥2 apariciones) → el .ts pesa la mitad
 const _cnt = new Map();
 const _walk = (v) => { if (typeof v === 'string') { if (v.length >= 24) _cnt.set(v, (_cnt.get(v) || 0) + 1); } else if (Array.isArray(v)) v.forEach(_walk); else if (v && typeof v === 'object') Object.values(v).forEach(_walk); };
