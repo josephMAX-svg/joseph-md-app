@@ -552,7 +552,8 @@ function bloquesSabadoHabil(iso: string, plan: string): BloqueV6[] {
   const base = plantillaBase(plan).bloques, carril = bloqueEncapsSabado(iso);
   const hueco = carril.length ? base.find((b) => b.id === 'rd' && /hueco libre/i.test(b.nombre) && b.ini) : undefined;
   const anki = base.find((b) => b.id === 'anki' && b.ini);
-  const desf = (b: BloqueV6): number => (hueco && anki && b.id === 'anki' ? aMin(hueco.ini as string) - aMin(anki.ini as string) : 0);
+  // v7.01n (revisión SYNAPSE, lun 7-dic): el SYNAPSE del plan (la sesión anterior de la cola) se adelanta a las 04:15; la fila propia del sábado va a las 12:30 (synFranjaDe)
+  const desf = (b: BloqueV6): number => (hueco && anki && b.id === 'anki' ? aMin(hueco.ini as string) - aMin(anki.ini as string) : b.id === 'syn' && b.ini ? aMin('04:15') - aMin(b.ini) : 0);
   const delPlan = base.filter((b) => !conAlias.has(FRENTE_DE_ID[b.id] ?? '') && !xs.some((x) => x.id === b.id) && !(hueco && b === hueco)).map((b) => bloqueCorrido(b, plan, desf(b)));
   const auL = aurumLSabadoDe(iso), fxU = USMLE_FIJO[iso];
   return [...carril, ...delPlan, ...xs, SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso),

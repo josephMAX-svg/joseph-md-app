@@ -326,7 +326,7 @@ for (const x of B.BIZ_DIAS.filter((r) => B.bizModo(r) !== 'DESCANSO' && RG.encap
   console.log(`Business en días protegidos / SKIP: 0 esperado · ${sabs.length} semana(s) con OUTPUT · ${nMov} cierre(s) movido(s) a un día hábil (sábado protegido / SKIP)`);
 }
 // v7.01n: el sábado hábil (sáb 12-dic) tiene su horario: SYNAPSE 04:15 · revisión 18:45 · cierre de Business 19:15 (baile 20:00)
-const SAB_HAB_FR = { guiaSynapseDe: '04:15–04:45', guiaRevisionDe: '18:45–19:15', guiaBusinessDe: '19:15–19:30' };
+const SAB_HAB_FR = { guiaSynapseDe: '12:30–13:00', guiaRevisionDe: '18:45–19:15', guiaBusinessDe: '19:15–19:30' };
 for (const [iso, f, fr0] of esperado) { const fr = (FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(iso) ? SAB_HAB_FR[f.name] || fr0 : fr0; const g = f(iso); if (!g || g.franja !== fr) errores.push(`${iso} ${f.name}: franja ${g ? g.franja : 'null'} ≠ ${fr}`); }
 // v6.06 (fix): AURUM en un día de HITO USMLE de F1/F3 (filas 🎯 de DIAS + DIAS_T2; en F4 el hito se reordena por turno) → la guía lo avisa en su 1.er
 //   aviso (hito por la mañana · AURUM a su hora, tras el hito) y nombra el PITCH y el CHECKPOINT ENCAPS de ese día si los hay (v6.06: D35 vie 18-dic)

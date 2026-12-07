@@ -163,7 +163,8 @@ function crear(MED, ctx) {
   const addDest = (k, fecha, det, hora) => { if (!destinos.has(k)) destinos.set(k, []); destinos.get(k).push({ fecha, hora: hora || null, det }); };
   const AUD = MED.audio;
   /** hora de la sesión de destino que conviene escribir (las de hora no habitual): comodín del sábado 21:00 · el resto, la franja de su día */
-  const horaSes = (f) => (dowOf(f) === 6 ? '07:15' : null); // v7.00: el A/B/C del sábado de F1 va a las 07:15 (desde las 20:30, 0 pantallas) · v6.07b-v6.12: '21:00'
+  // v7.01n (lun 7-dic-2026): en un SÁBADO HÁBIL la fila propia del sábado va a las 12:30 (rutinaGuia.synFranjaDe); a las 04:15 va el SYNAPSE del plan del hábil anterior
+  const horaSes = (f) => (dowOf(f) === 6 ? (SAB_HABIL.has(f) ? '12:30' : '07:15') : null); // v7.00: el A/B/C del sábado de F1 va a las 07:15 (desde las 20:30, 0 pantallas) · v6.07b-v6.12: '21:00'
   /** v6.11 (revisión c32): ¿la pieza de la cola ya existe en el DÍA REAL de la sesión `fecha`? (ctx.realDe: fecha de plan → día real, con las cadenas). El recorrido
    *  va en orden de PLAN y los sábados nativos no corren con el alias: con un hábil más de alias, el resto que deja la sesión del mar 1-dic de plan (lun 7-dic
    *  real) lo leía el comodín del sáb 5-dic, dos días ANTES. Una pieza cuyo origen se hace después del día real de la sesión espera al siguiente comodín. */

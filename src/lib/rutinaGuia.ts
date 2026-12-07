@@ -1184,8 +1184,9 @@ export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja
   const vivoTxt = (sabTh ? !!sabTh.vivo : faseV6(iso) === 'F2') ? ' · 15:00-17:00 Theomed en vivo' : '';
   // v6.12 (mar 24-nov-2026): un SÁBADO HÁBIL (corrida_s1.sabado_habil: día de estudio completo, sin gimnasio ni baile) → A/B/C a las 21:00 como cada sábado, sin
   //   el horario del gimnasio y del baile, que ese día no hay
-  // v7.01n: con el baile de las 20:00 (nada tras las 20:30) → a las 04:15, antes del carril ENCAPS del sábado (04:45)
-  if (dow(iso) === 6 && esSabadoHabil(iso)) return { franja: franjaDesde('04:15', min), aviso: `Sábado hábil (hoy sin gimnasio; el baile de las 20:00 sigue): A/B/C a las 04:15, antes del carril ENCAPS de las 04:45.${pcDomingoTxt(iso)}` };
+  // v7.01n: con el baile de las 20:00 (nada tras las 20:30) la sesión PROPIA del sábado va a las 12:30, tras la mañana ENCAPS; a las 04:15 va la del plan del hábil
+  //   anterior (plantillasV6 › bloquesSabadoHabil la adelanta), para que el orden de la cola A/B/C se respete (la del plan primero; revisión SYNAPSE, lun 7-dic)
+  if (dow(iso) === 6 && esSabadoHabil(iso)) return { franja: franjaDesde('12:30', min), aviso: `Sábado hábil (hoy sin gimnasio; el baile de las 20:00 sigue): A/B/C de hoy a las 12:30, tras la mañana ENCAPS; la sesión del plan anterior va a las 04:15, antes del carril ENCAPS de las 04:45.${pcDomingoTxt(iso)}` };
   if (dow(iso) === 6) return sabadoTheomed(iso)
     // v6.07b (mar 10-nov): sábado real de Joseph = gimnasio 08:30-14:00 · 14:00 revisión · 15:00-17:00 en vivo · baile 17:00-20:00 → A/B/C a las 21:00, al volver
     // v7.00 (sáb 28-nov-2026 · regla de Joseph: desde las 20:30, 0 pantallas; el A es en pantalla): el A/B/C del sábado de F1 y de la transición pasa de las
