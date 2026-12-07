@@ -1061,11 +1061,14 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     });
   } else {
     const runBanco = runnerUrl(ses?.principal);
+    // v7.01j (revisión): App Banqueo de QX vetada para el área del principal (guía de la hora: ses.vetoApp) → el relleno y el plan B salen de su sustituto, que es
+    //   REPASO (fuera de n y del % ciego); nunca la App ni el «Postest alternativo» de Theomed (sin auditar)
+    const veto = ses?.vetoApp;
     items.push({
       key: `D${N}:m_banco`, kind: 'theomed',
-      label: `🎯 BANCO DEL DÍA: ${day.codigo} — ${subtemaCiego(day.subtema)} (${ses?.principal ? `${ses.principal.n}Q con el secundario` : secCL ? '16-20Q' : '20-25Q'} ciegas)`,
-      detail: `Prioridad ${day.prioridad || 'MEDIA'}${se ? ` · sub-eje ${se.n}/${se.total} (sesión ${se.instancia}/${se.de} del código)` : ''} · ~50% viñeta / 50% recall de cifras · pregunta-por-pregunta con corrección inmediata · pronóstico v3${runBanco ? ` · runner ${ses?.principal?.f}` : ses ? ' · runner por generar (plan B: QX App Banqueo)' : ` · fuente: ${FUENTE_REAL_F2}`}${ses ? ' · 20Q en 30′ (90 s/Q): las que el runner no traiga, de QX App Banqueo, mismo tema (la guía de la hora dice cuántas)' : ''}`,
-      url: runBanco ?? ENCAPS_BANCOS[0]?.url, source: runBanco ? 'BANCO_PROPIO · runner' : (ENCAPS_BANCOS[0]?.fuente || 'Banco'), code: day.codigo,
+      label: `🎯 BANCO DEL DÍA: ${day.codigo} — ${subtemaCiego(day.subtema)} (${ses?.principal ? `${ses.principal.n}Q con el secundario` : secCL ? '16-20Q' : '20-25Q'} ${veto ? 'ciegas; el relleno, REPASO' : 'ciegas'})`,
+      detail: `Prioridad ${day.prioridad || 'MEDIA'}${se ? ` · sub-eje ${se.n}/${se.total} (sesión ${se.instancia}/${se.de} del código)` : ''} · ~50% viñeta / 50% recall de cifras · pregunta-por-pregunta con corrección inmediata · pronóstico v3${runBanco ? ` · runner ${ses?.principal?.f}` : veto ? ` · runner por generar (plan B: ${veto.sustituto} = REPASO, fuera de n; la App Banqueo de QX, no para ${veto.area})` : ses ? ' · runner por generar (plan B: QX App Banqueo)' : ` · fuente: ${FUENTE_REAL_F2}`}${veto ? ` · 20Q en 30′ (90 s/Q): las que el runner no traiga, de ${veto.sustituto}, mismo tema = REPASO, fuera de n (la guía de la hora dice cuántas); la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : ses ? ' · 20Q en 30′ (90 s/Q): las que el runner no traiga, de QX App Banqueo, mismo tema (la guía de la hora dice cuántas)' : ''}`,
+      url: runBanco ?? (veto ? veto.url : ENCAPS_BANCOS[0]?.url), source: runBanco ? 'BANCO_PROPIO · runner' : veto ? `${veto.sustituto} (REPASO)` : (ENCAPS_BANCOS[0]?.fuente || 'Banco'), code: day.codigo,
       dur: ses ? 30 : (secCL ? 32 : 40), hora: ses ? '16:25–16:55' : (secCL ? '16:30–17:02' : '16:30–17:10'),
     });
     if (secCL) {
@@ -1077,7 +1080,7 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
       });
     }
   }
-  if (!pre) (area ? (ENCAPS_POSTESTS[area] || []).slice(0, 1) : []).forEach((q, i) => {
+  if (!pre && !ses?.vetoApp) (area ? (ENCAPS_POSTESTS[area] || []).slice(0, 1) : []).forEach((q, i) => { // v7.01j: con la App vetada, tampoco el Postest de Theomed (sin auditar)
     items.push({
       key: `D${N}:m_postest:${i}`, kind: 'theomed',
       label: `🎯 Postest alternativo: ${q.label}`,

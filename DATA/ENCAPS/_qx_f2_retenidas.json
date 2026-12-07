@@ -1,5 +1,5 @@
 {
-  "_doc": "v7.01i (lun 7-dic-2026, aviso del chat ENCAPS tras una auditoría en solo lectura contra los 11 runners ciegos con fecha ≥ 7-dic). Preguntas del Qx banqueo F2 (Drive › SERUMS 2026 II › Qx MEDIC › Fase 2 › Banqueo) que son un ítem real de un runner ciego pendiente, o su mismo caso. Ningún paso de banqueo con su área, o con mezcla o mixto (09:45, la alternativa de los banqueos grabados de Theomed y lo que no cupo y va a otro día), de un día real ≤ el de su runner, manda abrirlas: el paso dice «sáltate sin leerlas …» hasta ese día inclusive, porque el banqueo va antes de las 16:15. Desde el día siguiente salen solas. Aquí solo van el número de la pregunta y el id del ítem real (que ya está en BANCO_PROPIO); nada de contenido de la academia. Lo valida gen_encaps_manana.js: el runner es ciego, vigente y sin sustituir, y el ítem es suyo. Según la auditoría del 7-dic, lo demás que se auditó está limpio (Qx F2 y los PosTest 1-2 del DR LOPEZ); el chat ENCAPS confirma el alcance exacto. «area» es la de por defecto; una entrada puede llevar la suya (NN_QX_Banqueo_<ÁREA>_N).",
+  "_doc": "v7.01i (lun 7-dic-2026, aviso del chat ENCAPS tras una auditoría en solo lectura contra los 11 runners ciegos con fecha ≥ 7-dic). Preguntas del Qx banqueo F2 (Drive › SERUMS 2026 II › Qx MEDIC › Fase 2 › Banqueo) que son un ítem real de un runner ciego pendiente, o su mismo caso. Ningún paso de banqueo con su área, o con mezcla o mixto (09:45, la alternativa de los banqueos grabados de Theomed y lo que no cupo y va a otro día), de un día real ≤ el de su runner, manda abrirlas: el paso dice «sáltate sin leerlas …» hasta ese día inclusive, porque el banqueo va antes de las 16:15. Desde el día siguiente salen solas. Aquí solo van el número de la pregunta y el id del ítem real (que ya está en BANCO_PROPIO); nada de contenido de la academia. Lo valida gen_encaps_manana.js: el runner es ciego, vigente y sin sustituir, y el ítem es suyo. Según la auditoría del 7-dic, lo demás que se auditó está limpio (Qx F2 INV_1-2 y los PosTest 1-2 del DR LOPEZ); el chat ENCAPS confirma el alcance exacto. «area» es la de por defecto; una entrada puede llevar la suya (NN_QX_Banqueo_<ÁREA>_N). v7.01j (lun 7-dic, 07:40, chat ENCAPS): «sin_auditar» = ficheros del Qx F2 que nadie ha auditado (no están en disco): el mismo paso dice «del …, ninguna (sin auditar)» en todo banqueo de su área o mezcla, sin fecha de fin, hasta que el chat ENCAPS los audite y se quiten de aquí. «app_banqueo_vetada» = la App Banqueo de QX (online, sin auditar) no se usa para su área en las 16:15 de un día real ≤ «hasta»: lo que saldría de ella sale de «sustituto», que Joseph ya hizo el día «visto», así que cuenta como REPASO, no como medición (fuera de n y del % ciego). Lo valida gen_encaps_guia.js. «ya_vistos» = fuentes que Joseph ya hizo el día «visto» (1.ª pasada): en los banqueos de la mañana de su área o mezcla de un día real posterior, si las repite, son REPASO (fuera del % ciego). Lo valida gen_encaps_manana.js.",
   "area": "INV",
   "retenidas": [
     { "fichero": "12_QX_Banqueo_INV_1", "q": 29, "runner": "minisim_2026-12-11.json", "item": "R-2024-2A-Q20" },
@@ -9,5 +9,14 @@
     { "fichero": "13_QX_Banqueo_INV_2", "q": 4, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q24" },
     { "fichero": "13_QX_Banqueo_INV_2", "q": 47, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q24" },
     { "fichero": "13_QX_Banqueo_INV_2", "q": 60, "runner": "minisim_2026-12-18.json", "item": "R-2024-2A-Q22", "mismo_caso": true }
+  ],
+  "sin_auditar": [
+    { "area": "INV", "ficheros": ["INV_3", "INV_4"] }
+  ],
+  "app_banqueo_vetada": [
+    { "area": "INV", "hasta": "2026-12-29", "sustituto": "DR LOPEZ INV PosTest 1-2, 2.ª pasada", "visto": "2026-12-07", "motivo": "sin auditar frente a los mini-sims ciegos pendientes" }
+  ],
+  "ya_vistos": [
+    { "area": "INV", "fuente": "DR LOPEZ INV PosTest 1-2", "visto": "2026-12-07" }
   ]
 }

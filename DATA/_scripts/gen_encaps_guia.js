@@ -115,6 +115,9 @@
  * v7.01e (sáb 5-dic-2026, chat ENCAPS): REACTIVAR — las sesiones de las 16:15 de los runners de DATA/ENCAPS/_cifras_anexo_f1.json › reactivar (principal o eval
  *   de una sesión de F1 a las 16:15 de su día real; si no, aborta) llevan en su aviso «Al terminar (con Anki abierto): escribe «reactiva» en el chat ENCAPS.»
  *   (al final si cabe en los 240 del «Ojo» del Calendar; si no, al principio, detrás de la línea de la pizarra). Mismos pasos y minutos.
+ * v7.01j (lun 7-dic-2026, 07:40, chat ENCAPS): la App Banqueo de QX no se usa para INV en las 16:15 hasta el mar 29-dic (sin auditar frente a los mini-sims
+ *   ciegos pendientes): en su lugar, «DR LOPEZ INV PosTest 1-2, 2.ª pasada», que cuenta como REPASO, no como medición (fuera de n y del % ciego). Hoy solo toca
+ *   el banco IV-1 del mié 16-dic (arranque sin runner, relleno del principal, registro, «hecho» y plan B). Dato: _qx_f2_retenidas.json › app_banqueo_vetada (APP_VETO).
  */
 'use strict';
 const fs = require('fs');
@@ -181,6 +184,16 @@ const conAlias = (f) => realDe(f) !== f;
 //   la sesión de la fecha de plan anterior NO es la de ayer aunque las fechas de plan sean seguidas (sáb 2 → lun 4). Solo cuando entra un día extra; el resto,
 //   como siempre (la app traduce «ayer» con el alias global: corridaTexto.relativosReales)
 const realE = (f) => require('./gen_fechas_v6').fechaRealDe(f, F6, 'encaps');
+// v7.01j (lun 7-dic-2026, 07:40, chat ENCAPS): la App Banqueo de QX VETADA por área hasta un día real (DATA/ENCAPS/_qx_f2_retenidas.json › app_banqueo_vetada):
+//   está sin auditar frente a los mini-sims ciegos pendientes. Lo que saldría de ella para un código de esa área sale de «sustituto», que Joseph ya hizo el día
+//   «visto» → REPASO, no medición: fuera de n del registro y del % ciego, y el rótulo lo separa de las CIEGAS
+const SIGLA_AREA = { I: 'SP', II: 'CI', III: 'ET', IV: 'INV', V: 'GES' };
+const APP_VETO = (() => {
+  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_qx_f2_retenidas.json'), 'utf8')), l = j.app_banqueo_vetada || [];
+  if (!Array.isArray(l)) aborta('_qx_f2_retenidas.json: «app_banqueo_vetada» debe ser una lista');
+  for (const v of l) if (!Object.values(SIGLA_AREA).includes(v.area) || !/^\d{4}-\d\d-\d\d$/.test(v.hasta || '') || !/^\d{4}-\d\d-\d\d$/.test(v.visto || '') || !v.sustituto || !v.motivo) aborta(`_qx_f2_retenidas.json: app_banqueo_vetada «${JSON.stringify(v)}» no válida (area ${Object.values(SIGLA_AREA).join(' · ')}, hasta y visto ISO, sustituto y motivo)`);
+  return l;
+})();
 const ayerReal = (prevF, filaF) => (realE(prevF) === realDe(prevF) && realE(filaF) === realDe(filaF)) || addD(realE(filaF), -1) === realE(prevF);
 if (FILAS.length !== F1_DIAS) aborta(`el SQL tiene ${FILAS.length} filas MANTENIMIENTO (se esperan f1.dias ${F6.f1.dias} + ${HAB_TRANS.length} hábil(es) de la transición + ${EXTRA_ENC.length} fin(es) de semana de corrida_s1.extra = ${F1_DIAS})`);
 const cabSql = (fs.readFileSync(SQL, 'utf8').split(/\r?\n/)[0] || '').replace(/^--\s*/, '');
@@ -768,12 +781,21 @@ function construirGuia(fila, sab = null) {
       const QXC = CAT.PLAN_B_QX.t.replace(/ \(.*\)$/, ''); // «QX · App Banqueo»
       const temaCorto = (t) => String(t || '').split(/[:(]/)[0].trim();
       const qxDe = (cod, tema) => `${QXC} → área ${(CAT.AREA[romano(cod)] || {}).nombre || '—'} → tema «${temaCorto(tema)}»`;
+      // v7.01j: App Banqueo de QX vetada para el área del principal (APP_VETO, por el día real) → su sustituto, que es REPASO (fuera de n y del % ciego)
+      const vetoDe = (cod) => (cod ? APP_VETO.find((v) => v.area === SIGLA_AREA[romano(cod)] && realE(fila.fecha) <= v.hasta) || null : null);
+      const vP = vetoDe(codigo);
+      if (secCods.length && vetoDe(secCods[0]) && (!rBan || !rcB || qxS !== 0)) aborta(`${fila.fecha}: la App Banqueo de QX está vetada para el secundario ${secCods[0]} (_qx_f2_retenidas.json › app_banqueo_vetada) y el secundario saca preguntas de ella: ese caso no tiene texto (añádelo antes de generar)`);
+      const repCorta = (v) => `la 1.ª pasada fue el ${corta(v.visto)}: hoy es REPASO, no medición (fuera de n y del % ciego)`;
+      const noApp = (v) => `la App Banqueo de QX, no para ${v.area}: ${v.motivo}`; // revisión v7.01j: «no para INV» (en el secundario de otra área, sí)
+      const susCorto = (v) => v.sustituto.replace(/,.*$/, ''); // «DR LOPEZ INV PosTest 1-2» (rótulos que el Calendar corta)
+      const nRep = vP && rcB && qxP ? qxP : 0; // las del sustituto en el principal: REPASO
       const qPri = rcB ? `${rcB.principal}Q` : nPri != null ? `${nPri}Q` : '16-20Q';
       const qSec = rcB ? `${rcB.secundario}Q` : nSec != null ? `${nSec}Q` : '4-5Q';
       const subTxt = Object.keys(porSub).length ? ` (${Object.entries(porSub).map(([k, v]) => `${v} ${k}`).join(' · ')})` : '';
       const pendiente = !rBan;
       const runTxt = rBan ? rBan.f : `banco_${fila.fecha} POR GENERAR${prev2 ? ` (${CAT.PREVISTO_ORIGEN})` : ''}`; // v6.10l: «(composición prevista)»
-      const priReparto = !rcB || qxP === 0 ? '' : qxP == null ? ` (las del runner, 16-20; las que falten hasta ${rcB.principal}, de ${QXC})` : ` (${nPri} del runner + ${qxP} de ${QXC})`; // antes del sub-eje: el Calendar corta el rótulo a 150 car.
+      const priReparto = !rcB || qxP === 0 ? '' : vP ? (qxP == null ? ` (las del runner, 16-20; las que falten hasta ${rcB.principal}, de ${susCorto(vP)})` : ` (${nPri} del runner + ${qxP} de ${susCorto(vP)})`) // v7.01j (el «de REPASO» va en ciegasP)
+        : qxP == null ? ` (las del runner, 16-20; las que falten hasta ${rcB.principal}, de ${QXC})` : ` (${nPri} del runner + ${qxP} de ${QXC})`; // antes del sub-eje: el Calendar corta el rótulo a 150 car.
       // remate v6.10j (revisión adversarial, verdad #1): la composición REAL del principal (sin usar del código · del código en RE-TEST · cola larga del área)
       //   va en el «qué» del BANCO DEL DÍA y en el «hecho»: con «16 del runner + 4 de QX» solo el aviso (que el Calendar corta) decía que la mitad o más eran
       //   RE-TEST o de otros códigos. Con runner, de sus ítems (fallback null = sin usar del código · 1-2 = del código en RE-TEST · 3-5 = cola larga del
@@ -785,7 +807,10 @@ function construirGuia(fila, sab = null) {
       const codPool = POOL_CODE_RUNNER[codigo] || codigo; // el runner toma el pool del código agrupado («IV-1+IV-2»), como su nota
       const compTxt = (qx, qxLbl) => [compPri[0] ? `${compPri[0]} de ${codPool} sin usar` : '', compPri[1] ? `${compPri[1]} de ${codPool} en RE-TEST` : '',
         compPri[2] ? `${compPri[2]} de la cola larga del área ${romano(codigo)}` : '', qx ? `${qx} de ${qxLbl}` : ''].filter(Boolean).join(' + ');
-      const priLbl = mixto ? `${qPri} CIEGAS (${compTxt(qxP, QXC)})` : `${qPri} CIEGAS de ${codigo}${priReparto}`;
+      // v7.01j: con la App vetada, las del sustituto no son CIEGAS: «20Q (16 CIEGAS + 4 de REPASO: … + 4 de DR LOPEZ INV PosTest 1-2)»; el validador de
+      //   minutos de abajo lee «BANCO DEL DÍA · 20Q (16 CIEGAS + 4 de REPASO» igual que «20Q CIEGAS»
+      const ciegasP = !vP || !rcB || qxP === 0 ? `${qPri} CIEGAS` : qxP == null ? `${qPri} (CIEGAS + REPASO)` : `${qPri} (${nPri} CIEGAS + ${qxP} de REPASO)`;
+      const priLbl = mixto ? (nRep ? `${ciegasP.replace(/\)$/, '')}: ${compTxt(qxP, susCorto(vP))})` : `${ciegasP} (${compTxt(qxP, QXC)})`) : `${ciegasP} de ${codigo}${priReparto}`;
       const secFuente = !rcB || qxS === 0 ? '' : qxS == null ? ` (las del runner; las que falten hasta ${rcB.secundario}, de ${QXC})` : nSec === 0 ? ` (las ${rcB.secundario} de ${QXC}: el runner no trae ninguna)` : ` (${nSec} del runner + ${qxS} de ${QXC})`;
       const nRun = nPri != null && nSec != null ? nPri + nSec : null;
       const nQx = rcB ? (qxP == null || (secCods.length && qxS == null) ? null : qxP + (qxS || 0)) : 0;
@@ -795,7 +820,11 @@ function construirGuia(fila, sab = null) {
       const vieAnt = ultimoDiaPlanAntes(cmdSemana);
       // v6.10p (auditoría c18 · dias-clave #0): la eval es MIX o de un código por su runner (evalCodigoDe), no por ir tras un mini-sim · n del Registro
       const evalCod = sab ? null : evalCodigoDe(rEval, prev);
-      const nTxtReg = !rcB ? (nRun != null ? nRun : 'las del runner') : nQx == null ? `${rcB.principal + (secCods.length ? rcB.secundario : 0)}: las del runner + las de QX` : nQx ? `${nRun} del runner + ${nQx} de QX` : nRun;
+      // v7.01j: las del sustituto de la App vetada (nRep) son REPASO → fuera de n
+      const nQxMed = nQx == null ? null : nQx - nRep;
+      // revisión v7.01j: ¿hay alguna de QX (medición) en n? con la App vetada y la cantidad aún desconocida, solo si el secundario saca de QX
+      const qxAlguna = !!rcB && (nQxMed == null ? (!vP || (secCods.length > 0 && qxS !== 0)) : nQxMed !== 0);
+      const nTxtReg = !rcB ? (nRun != null ? nRun : 'las del runner') : nQxMed == null ? (vP ? `las del runner${qxAlguna ? ' + las de QX' : ''} (sin las de REPASO)` : `${rcB.principal + (secCods.length ? rcB.secundario : 0)}: las del runner + las de QX`) : nQxMed ? `${nRun} del runner + ${nQxMed} de QX` : nRun;
       // v6.11 (pendiente 21.2): la cuarentena (CAT.RESERVA, por el día real) en el paso que saca preguntas de QX / DR LOPEZ: el principal si el runner está por
       //   generar o no trae las 20 · el secundario si el runner no trae las 5 o, en el carril SÁBADO, si se completa con el banco de respaldo
       const resPri = pendiente || (!!rcB && qxP !== 0) ? reservaDe(fila) : '';
@@ -810,20 +839,24 @@ function construirGuia(fila, sab = null) {
           // remate v6.10m (rev. c16 · visibilidad #7 = cambios-c16 #10/#21): también en el CARRIL SÁBADO con el banco POR GENERAR (su eval no lleva runner: la
           //   dice su propio paso) va su (1) y su (2) del plan B en corto; su cuerpo del Calendar va al límite de 2400 y el plan B entero no cabe: este «cómo»
           //   sustituye al de «Los runners abren …» (y así el corte no cae en «(3 = segura …»)
-          PASO_ARRANQUE([rEval, rBan], pendiente ? `Sin runner: ${qPri} del tema en ${QXC} (reales, con clave)${sab ? '; si no lo trae, el PosTest de DR LOPEZ' : !rEval ? `; eval = ${evalPBCorto(fila, prev, lunes)}` : ''}.` : ''),
+          // v7.01j: con la App vetada, el sustituto (REPASO) y «la App Banqueo de QX, no»
+          PASO_ARRANQUE([rEval, rBan], pendiente ? `Sin runner: ${vP ? `hasta ${qPri} del tema en ${vP.sustituto} (REPASO, no medición; la App Banqueo de QX, no para ${vP.area})` : `${qPri} del tema en ${QXC} (reales, con clave)`}${sab ? (vP ? '' : '; si no lo trae, el PosTest de DR LOPEZ') : !rEval ? `; eval = ${evalPBCorto(fila, prev, lunes)}` : ''}.` : ''),
           { min: 8, que: `EVAL ANCLADA · ${evalTxt}${rEval ? ` — ${rEval.f}` : sab ? '' : ' — runner POR GENERAR'}`, como: sab ? 'De memoria y sin material: 72 s/Q (6′) + 2′ para leer la solución de cada fallo. Si fallas ≥2 de un código, queda CALIENTE en el registro (temas calientes de ENCAPS → Plan): no cambia el banco de hoy.'
             // v6.10o (auditoría c17 · dias-clave #2): lo mismo que el Registro (que siempre registra el JSON de la eval): sin condición
             : 'De memoria y sin material: 72 s/Q (6′) + 2′ para leer la solución de cada fallo. Si fallas ≥2, ese código queda CALIENTE (su JSON va en el Registro) para el override que propone el próximo mini-sim (no cambia el tema de la próxima sesión).', ...(rEval ? { enlace: enlaceRunner(rEval, 'Eval 5Q') } : {}) },
           // remate v6.10m (rev. c16 · visibilidad #5 = cambios-c16 #6): sin runner y con la composición PREVISTA, el aviso va DELANTE del reparto («20Q CIEGAS,
           //   composición prevista (8 de …) — banco_… POR GENERAR · sub-eje …»): el Calendar corta el «qué» a 150 y se llevaba «— banco_… POR GENERAR (composición
           //   prevista)»; el sub-eje, detrás (ya está en el título)
-          { min: 30, que: pendiente && prev2 && mixto ? `BANCO DEL DÍA · ${qPri} CIEGAS, ${CAT.PREVISTO_ORIGEN} (${compTxt(qxP, QXC)}) — banco_${fila.fecha} POR GENERAR · sub-eje «${subLbl}»${subTxt}`
+          { min: 30, que: pendiente && prev2 && mixto ? `BANCO DEL DÍA · ${ciegasP}, ${CAT.PREVISTO_ORIGEN} (${compTxt(qxP, vP ? susCorto(vP) : QXC)}) — banco_${fila.fecha} POR GENERAR · sub-eje «${subLbl}»${subTxt}`
             : `BANCO DEL DÍA · ${priLbl} · sub-eje «${subLbl}»${subTxt} — ${runTxt}`,
             // v6.11 (pendiente 21.2): si este paso saca preguntas de QX / DR LOPEZ (runner por generar o que no trae las 20), la cuarentena delante
             como: `${resPri ? `${resPri} ` : ''}Pregunta a pregunta con corrección INMEDIATA (≈90 s/Q con la explicación): primero respondes y marcas confianza, después lees la clave y la fuente y recalibras (Palmerton). Meta crucero ≥75 % ciego.${!rcB ? ''
+              // v7.01j: App vetada → el sustituto (REPASO) y por qué no la App
+              : vP && qxP == null ? ` ${rcB.principal}Q × 90 s = 30′: si el runner trae menos de ${rcB.principal}, completa hasta ${rcB.principal} con las del tema «${temaCorto(subLblRaw)}» de ${vP.sustituto}; ${repCorta(vP)}; si no trae bastantes, para ahí. Mismo método; ${noApp(vP)}.`
+              : vP && qxP > 0 ? ` ${rcB.principal}Q × 90 s = 30′: al acabar las ${nPri} del runner, ${qxP} del tema «${temaCorto(subLblRaw)}» de ${vP.sustituto}; ${repCorta(vP)}; si no trae ${qxP}, para ahí. Mismo método; ${noApp(vP)}.`
               : qxP == null ? ` ${rcB.principal}Q × 90 s = 30′: si el runner trae menos de ${rcB.principal}, completa con ${qxDe(codigo, subLblRaw)} hasta ${rcB.principal}, mismo método.`
               : qxP > 0 ? ` ${rcB.principal}Q × 90 s = 30′: al acabar las ${nPri} del runner, ${qxP} de ${qxDe(codigo, subLblRaw)} (las primeras que no hayas visto), mismo método; si QX no trae el tema, ${CAT.POSTEST_DRLOPEZ.t}.`
-              : ` ${rcB.principal}Q × 90 s = 30′.`}`, ...(rBan ? { enlace: enlaceRunner(rBan, 'Banco') } : {}) },
+              : ` ${rcB.principal}Q × 90 s = 30′.`}`, ...(rBan ? { enlace: enlaceRunner(rBan, 'Banco') } : vP ? { enlace: { t: susCorto(vP), url: CAT.POSTEST_DRLOPEZ.url } } : {}) },
           { min: 8, que: secCods.length ? `SECUNDARIO de cola larga · ${qSec} de ${secCods.join(' + ')}${secFuente} — ${sec.map((s) => subtemaCiego(s.subtema)).join(' / ').slice(0, 160)}` : 'Sin secundario: 8′ más del banco principal (sub-ejes distintos)',
             como: !secCods.length ? 'Mismo método.' : `${resSec ? `${resSec} ` : ''}${!rcB ? 'Las últimas preguntas del mismo runner, mismo método (corrección inmediata + confianza). Si el runner trae menos de 4, completa con el banco de respaldo (plan B) hasta 5.'
               : `${qxS == null ? `Las últimas del mismo runner; si trae menos de ${rcB.secundario}, completa con ${qxDe(secCods[0], sec[0].subtema)} hasta ${rcB.secundario}.`
@@ -837,13 +870,18 @@ function construirGuia(fila, sab = null) {
           // v6.10p (auditoría c18 · vetadas-cortes #9 · diffs #15): delante del corte del Calendar, las 2 rondas, «cada uno por UNA vía» y las de QX (F1) o el CIERRE
           //   «Eval anclada» de la eval (carril SÁBADO); en el «cómo», la vía (b) del móvil y después los comandos --registrar enteros
           { min: 3, que: sab ? `Registro: banco (n = ${nTxtReg}) y eval (CIERRE «Eval anclada», uno por código, a mano: no MIX)` // remate v6.10p (revisión «visibilidad» BAJA): el formulario del sábado propone MIX
-            : `Registro: banco (n = ${nTxtReg}) y eval${evalCod ? '' : ' MIX'} (5Q), cada uno por UNA vía${rcB && nQx !== 0 ? ' · QX: fallos → nota del código (PC) o súmalas a n (móvil)' : ''}`,
-            como: `${REGISTRO_RUNNER(rBan, sab ? '«Carril B 16:15»' : 'banco del día', sab, evalCod)}${rcB && nQx !== 0 ? ` Las${nQx ? ` ${nQx}` : ''} de QX no están en el runner: con (a), anota sus fallos en la nota del código; con (b), súmalas a n.` : ''}` },
+            : `Registro: banco (n = ${nTxtReg}) y eval${evalCod ? '' : ' MIX'} (5Q), cada uno por UNA vía${qxAlguna ? ' · QX: fallos → nota del código (PC) o súmalas a n (móvil)' : ''}`,
+            // v7.01j: las del sustituto de la App vetada (REPASO) no van a n por ninguna vía
+            como: `${REGISTRO_RUNNER(rBan, sab ? '«Carril B 16:15»' : 'banco del día', sab, evalCod)}${qxAlguna ? ` Las${nQxMed ? ` ${nQxMed}` : ''} de QX no están en el runner: con (a), anota sus fallos en la nota del código; con (b), súmalas a n.` : ''}${vP && rcB && qxP !== 0 ? ` Las${nRep ? ` ${nRep}` : ''} de ${susCorto(vP)} son REPASO: no van a n por ninguna vía; sus fallos, a la nota del código.` : ''}${vP && pendiente ? ' Sin runner (plan B): todo el principal es REPASO, fuera de n; registra la eval y, con (b), solo las del secundario.' : ''}` },
           { min: 2, que: '1-3 APEX de los errores de CONOCIMIENTO', como: `A la nota Obsidian del código (${codigo}) y a Anki APEX::ENCAPS: la regla corregida + la cifra exacta, en una frase.`, ...(obs ? { enlace: obs } : {}) },
         ],
-        recursos: [...recursoRunner(rEval, `Eval ${rEval ? rEval.f : ''}`), ...recursoRunner(rBan, `Banco ${rBan ? rBan.f : ''}`), ...mat.items.slice(0, 4), ...matSec, ...(obs ? [obs] : []), ...obsSec, proyecto, ...(area ? [area.videoclases] : [])],
-        hecho: `Eval 5/5 + ${mixto ? `las ${qPri} del banco` /* remate v6.10j: su composición va en el «qué» (con ella el «hecho» pasaba de 180 y el Calendar escondía «1-3 APEX creados») */ : `${qPri} de ${codigo}${qxP ? ` (${nPri} del runner + ${qxP} de QX)` : ''}`}${secCods.length ? ` + ${qSec} de ${secCods.join(' + ')}${qxS ? (nSec ? ` (${nSec} + ${qxS} de QX)` : ' (de QX)') : ''}` : ''} respondidas con confianza · ${sab ? 'banco (--registrar o CIERRE) y eval (CIERRE «Eval anclada») registrados' : !evalCod ? 'banco (UNA vía: --registrar o CIERRE) y eval MIX (--registrar) registrados' : 'banco y eval registrados (cada uno por UNA vía: --registrar o CIERRE)'} · 1-3 APEX creados.`, // v6.10p (c18 #0/#15): por el código de la eval, no por ir tras un mini-sim · sábado: + la eval
-        planB: pendiente
+        recursos: [...recursoRunner(rEval, `Eval ${rEval ? rEval.f : ''}`), ...recursoRunner(rBan, `Banco ${rBan ? rBan.f : ''}`), ...(vP ? [{ t: `${vP.sustituto} (REPASO)`, url: CAT.POSTEST_DRLOPEZ.url }] : []), ...mat.items.slice(0, 4), ...matSec, ...(obs ? [obs] : []), ...obsSec, proyecto, ...(area ? [area.videoclases] : [])],
+        hecho: `Eval 5/5 + ${mixto ? `las ${qPri} del banco${nRep ? ` (${nRep} de REPASO${pendiente ? '; todas, si fue el plan B' : ''})` : vP && pendiente ? ' (todas de REPASO si fue el plan B)' : ''}` /* remate v6.10j: su composición va en el «qué» (con ella el «hecho» pasaba de 180 y el Calendar escondía «1-3 APEX creados») */ : `${qPri} de ${codigo}${qxP ? ` (${nPri} del runner + ${qxP} de ${nRep ? 'REPASO' : 'QX'})` : ''}`}${secCods.length ? ` + ${qSec} de ${secCods.join(' + ')}${qxS ? (nSec ? ` (${nSec} + ${qxS} de QX)` : ' (de QX)') : ''}` : ''} respondidas con confianza · ${sab ? 'banco (--registrar o CIERRE) y eval (CIERRE «Eval anclada») registrados' : !evalCod ? 'banco (UNA vía: --registrar o CIERRE) y eval MIX (--registrar) registrados' : 'banco y eval registrados (cada uno por UNA vía: --registrar o CIERRE)'} · 1-3 APEX creados.`, // v6.10p (c18 #0/#15): por el código de la eval, no por ir tras un mini-sim · sábado: + la eval
+        // v7.01j: con la App vetada para el área del principal, su sustituto (REPASO) y «la App Banqueo de QX, no»
+        planB: pendiente && vP
+          ? `Runner sin generar al empezar: (1) ${vP.sustituto} → ${CAT.POSTEST_DRLOPEZ.url} → hasta ${qPri} del tema «${subLbl}» en modo estudio; ${repCorta(vP)}; (2) si no trae bastantes, para ahí y pasa al MATERIAL. ${noApp(vP).replace(/^l/, 'L')}. Nada de preguntas generadas: solo bancos reales.${reservaDe(fila) ? ` ${reservaDe(fila)}` : ''}${!rEval ? (sab && sab.evalPB ? sab.evalPB : evalSinRunnerPB(fila, prev, sab, lunes)) : ''}`
+          : vP ? `Si el enlace web no abre: en el PC ${rBan.local}${rEval ? ` y ${rEval.local}` : ''}. Si el runner se queda corto: en ${codigo}, ${vP.sustituto} → ${CAT.POSTEST_DRLOPEZ.url} (mismo tema; ${repCorta(vP)}; si no trae bastantes, para ahí), nunca la App Banqueo de QX (${vP.motivo})${secCods.length ? `; en ${secCods.join(' + ')}, ${CAT.PLAN_B_QX.t} (mismo tema) o ${CAT.POSTEST_DRLOPEZ.t}` : ''}.${reservaDe(fila) ? ` ${reservaDe(fila)}` : ''}`
+          : pendiente
           ? `Runner sin generar al empezar: (1) ${CAT.PLAN_B_QX.t} → área ${area ? area.nombre : ''} → ${qPri} del tema «${subLbl}» en modo estudio (preguntas reales, con su clave); (2) si QX no trae el tema, ${CAT.POSTEST_DRLOPEZ.t} → ${CAT.POSTEST_DRLOPEZ.url}. Nada de preguntas generadas: solo bancos reales.${reservaDe(fila) ? ` ${reservaDe(fila)}` : ''}${!rEval ? (sab && sab.evalPB ? sab.evalPB : evalSinRunnerPB(fila, prev, sab, lunes)) : ''}`
           : `Si el enlace web no abre: en el PC ${rBan.local}${rEval ? ` y ${rEval.local}` : ''}. Si el runner se queda corto: ${CAT.PLAN_B_QX.t} (mismo tema) o ${CAT.POSTEST_DRLOPEZ.t} (preguntas reales, con su clave).${reservaDe(fila) ? ` ${reservaDe(fila)}` : ''}`, // v6.11 (pendiente 21.2): la cuarentena
         ...((() => {
@@ -901,7 +939,7 @@ function construirGuia(fila, sab = null) {
           return av.filter(Boolean).length ? { aviso: av.filter(Boolean).join(' · ') } : {};
         })()),
       };
-      ses = { fecha: fila.fecha, dia: fila.dia, tipo: 'banco', codigo, subEje, secundarios: secCods, eval: rEval ? { f: rEval.f, url: rEval.url, local: rEval.local, n: rEval.n, codigo: rEval.j.codigo || null } : null, principal: rBan ? { f: rBan.f, url: rBan.url, local: rBan.local, n: rBan.n } : null, pretest: null, obsidian: obs ? obs.url : null, proyecto };
+      ses = { fecha: fila.fecha, dia: fila.dia, tipo: 'banco', codigo, subEje, secundarios: secCods, eval: rEval ? { f: rEval.f, url: rEval.url, local: rEval.local, n: rEval.n, codigo: rEval.j.codigo || null } : null, principal: rBan ? { f: rBan.f, url: rBan.url, local: rBan.local, n: rBan.n } : null, pretest: null, obsidian: obs ? obs.url : null, proyecto, ...(vP ? { vetoApp: { area: vP.area, sustituto: vP.sustituto, visto: vP.visto, motivo: vP.motivo, url: CAT.POSTEST_DRLOPEZ.url } } : {}) }; // revisión v7.01j: para encapsPlan.ts (vista HOY)
       if (!sab) TABLA.push({ fecha: fila.fecha, dia: fila.dia, tipo: 'BANCO', principal: `${qPri} ${codigo} · ${subEje} + ${qSec} ${secCods.join(' + ')}`, eval: evalTxt, runners: [rEval ? rEval.f : 'eval POR GENERAR', rBan ? rBan.f : 'banco POR GENERAR'].join(' + '), material: [mat1 && mat1.t, ...matSec.map((m) => m.t)].filter(Boolean).join(' · '), obs: obs ? obs.t : '—', proyecto: proyecto.t });
     }
   }
@@ -923,7 +961,7 @@ function construirGuia(fila, sab = null) {
     for (const p of g.pasos) {
       let m, need = null;
       if ((m = /^EVAL ANCLADA · (\d+)Q/.exec(p.que))) need = +m[1] * 1.2 + (ciego ? 0 : +m[1] * 0.4);
-      else if ((m = /^BANCO DEL DÍA · (\d+)Q CIEGAS/.exec(p.que))) need = +m[1] * 1.5;
+      else if ((m = /^BANCO DEL DÍA · (\d+)Q (?:CIEGAS|\((?:\d+ )?CIEGAS \+ (?:\d+ de )?REPASO[:)])/.exec(p.que))) need = +m[1] * 1.5; // v7.01j: + «20Q (16 CIEGAS + 4 de REPASO»
       else if ((m = /^SECUNDARIO de cola larga · (\d+)Q/.exec(p.que))) need = +m[1] * 1.5;
       else if ((m = /^(?:MINI-SIMULACRO|PRE-TEST DE ARRANQUE parte \d\/\d ·) (\d+)Q/.exec(p.que))) need = +m[1] * 1.2;
       else if (/^Corrección: cada fallo y cada «dudosa»/.test(p.que)) need = 25 * 0.85;
@@ -1125,6 +1163,8 @@ export interface EncapsSesionGuia {
   eval: EncapsRunnerRef | null; principal: EncapsRunnerRef | null;
   pretest: { parte: number; de: number; codigos: string[]; n: number } | null;
   obsidian: string | null; proyecto: { t: string; url: string };
+  /** v7.01j: App Banqueo de QX vetada para el área del principal (_qx_f2_retenidas.json › app_banqueo_vetada): su sustituto es REPASO (fuera de n) */
+  vetoApp?: { area: string; sustituto: string; visto: string; motivo: string; url: string };
 }
 
 export const ENCAPS_GUIA_META = ${JSON.stringify(META, null, 2)};
