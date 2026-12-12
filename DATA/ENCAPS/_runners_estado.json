@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "que": "Estado REAL de los runners ciegos de BANCO_PROPIO (por nombre de fichero). Manda sobre la fecha de plan y el alias de gen_fechas_v6.",
+    "reglas": [
+      "pendientes: no terminados para nadie; hasta que pasen a «hechos», sus ítems siguen retenidos sin fecha (pool ciego, gemelos de academia, Theomed) y, si son pre-test · mini-sim · simulacro, también sus filas de cifras y la pizarra (las de una eval, por su entrada eval_dia). Un banco no retiene filas de cifras (preguntan lo ya estudiado; ningún script lo cambia): al programar su reposición en F2, el chat ENCAPS marca como REPASO (fuera del % ciego) sus preguntas cuya fila de cifras ya se leyó.",
+      "hechos: fichero → fin real «AAAA-MM-DD HH:MM» (Lima); esa hora sustituye al alias.",
+      "anulados: no se harán y nada los programa; sus ítems quedan CONSUMIDOS (no vuelven al pool ciego: gen_encaps_minisim › usadosPrevios), y por eso sus gemelos de academia, sus filas de cifras y su eval_dia se liberan.",
+      "un runner que no está en ninguna lista sigue con la lógica por fecha."
+    ],
+    "al_terminar_un_runner": "pasarlo de «pendientes» a «hechos» con su hora de fin real, CONSERVANDO su línea en «programados» (la sesión de corrección de las 16:15 y la eval siguiente se construyen con ella), y regenerar (gen_encaps_manana → gen_encaps_guia, con sus --check). Una eval nueva (p. ej. eval_2026-12-15) lleva antes su entrada eval_dia en _cifras_anexo_f1.json.",
+    "version": "v7.02e · 12-dic-2026 (chat ENCAPS): ninguno de los 9 runners del 7 al 11-dic se hizo."
+  },
+  "hechos": {},
+  "pendientes": [
+    "pretest_arranque_2026-12-07.json",
+    "eval_2026-12-07.json",
+    "pretest_arranque_2026-12-08.json",
+    "eval_2026-12-08.json",
+    "banco_2026-12-09.json",
+    "banco_2026-12-10.json",
+    "minisim_2026-12-11.json"
+  ],
+  "anulados": {
+    "eval_2026-12-09.json": "eval anclada del dia 3 (12-dic): su sesión no se hizo y su anclaje ya no tiene sentido; aprobado por el chat de plan el 12-dic.",
+    "eval_2026-12-10.json": "eval anclada del dia 4 (12-dic): ídem."
+  },
+  "programados": {
+    "_nota": "Dónde va cada pendiente (textos y la sesión de corrección de las 16:15: gen_encaps_guia › CORR16). NO libera nada: un pendiente sigue retenido hasta que pase a «hechos». Todo runner de «pendientes» o «hechos» conserva aquí su línea.",
+    "pretest_arranque_2026-12-07.json": "2026-12-14 07:15 (corrección 16:15)",
+    "eval_2026-12-07.json": "2026-12-14 07:15 (corrección 16:15)",
+    "pretest_arranque_2026-12-08.json": "2026-12-14 07:47 (corrección 16:15)",
+    "eval_2026-12-08.json": "2026-12-14 16:15",
+    "banco_2026-12-09.json": "F2 · reposición de F1 (16:15, fecha por fijar)",
+    "banco_2026-12-10.json": "F2 · reposición de F1 (16:15, fecha por fijar)",
+    "minisim_2026-12-11.json": "F2 · reposición de F1 (16:15, fecha por fijar)"
+  }
+}

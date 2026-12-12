@@ -691,6 +691,25 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
     // v6.10j (auditoría c14, dias-clave #8): «Hoy mini-sim» y no «Viernes»: con el alias de corrida_s1 (19-nov → 1-ene) el mini-sim de F1 se hace en lunes
     return { modo: 'ninguna', codigo: 'MIX', label: 'Hoy mini-sim: sin eval anclada (el mini-sim ya incluye ≥5Q de fallos previos)', detail: regla, regla };
   }
+  // v7.02e (sáb 12-dic-2026 · stopgap, pendiente de decisión del chat de plan): la 16:15 que CORRIGE los pre-tests de arranque (sesión 'correccion' de
+  //   encapsGuia.ts, gen_encaps_guia.js › guiaCorreccion) no es «código de AYER» ni «fallos del mini-sim» (el mini-sim no se hizo): su eval es la de su guía;
+  //   y la del día siguiente re-testea los fallos de esos pre-tests (antes: «5Q del código de AYER II-5 (D6)», un banco que no hubo)
+  const sesC = sesionGuiaDe(day);
+  if (esCorreccion(sesC)) {
+    const pEv = guiaEncapsDe(String(day.fecha).slice(0, 10))?.pasos.find((p) => p.que.startsWith('EVAL ANCLADA'));
+    return {
+      modo: 'lunes', codigo: sesC.eval?.codigo || 'MIX',
+      label: `🎯 ${pEv ? pEv.que : `EVAL ANCLADA · ${sesC.eval?.n ?? 5}Q CIEGA, antes de corregir nada${sesC.eval ? ` — ${sesC.eval.f}` : ''}`}`,
+      detail: `sin «Ver soluciones»: se corrige en esta misma hora, después del pre-test · 72 s/Q, confianza 1-3 · de memoria, sin material · ${regla}`, regla,
+    };
+  }
+  if (prev && esCorreccion(sesionGuiaDe(prev))) {
+    return {
+      modo: 'lunes', codigo: 'MIX',
+      label: `🎯 EVAL ANCLADA: 5Q REALES de tus fallos de los pre-tests de arranque (corregidos el ${diaRealTxt(prev)}, D${prev.dia}) en RE-TEST`,
+      detail: `preguntas reales: las de tu runner de hoy (sale de los fallos que registró la corrección; examen oficial con clave); sin runner, ${RETEST_SIM} · ${regla}`, regla,
+    };
+  }
   if (!prev) {
     return {
       modo: 'inicio', codigo: 'MIX',
@@ -1005,6 +1024,11 @@ export function sesionGuiaDe(day: StudyScheduleDay | null | undefined): EncapsSe
   const f = String(day.fecha || '').slice(0, 10);
   return sesionEncapsCuadra(f, day.dia, day.codigo ?? null) ? sesionEncapsDe(f) : null;
 }
+/** v7.02e: ¿es la 16:15 que CORRIGE los pre-tests de arranque (gen_encaps_guia.js › guiaCorreccion)? Compara como texto: vale también con un encapsGuia.ts
+ *  generado antes de la v7.02e (sin 'correccion' en el tipo) */
+export function esCorreccion(s: EncapsSesionGuia | null | undefined): s is EncapsSesionGuia {
+  return (s?.tipo as string | undefined) === 'correccion';
+}
 const runnerUrl = (r: EncapsRunnerRef | null | undefined): string | null => (r ? r.url || r.local : null);
 
 // v6.00: rama MANTENIMIENTO (16:15-17:15) extraída de itemsForDay para reutilizarla en el CARRIL B de la intensiva (pseudo-fila).
@@ -1013,6 +1037,28 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
   const items: PlanItem[] = [];
   const area = ENCAPS_AREA_PREFIJO[((day.codigo || '').match(/^[IVX]+/) || [''])[0]];
   const ses = sesionGuiaDe(day); // v6.02c: runners del día (null fuera de F1 o si la fila no cuadra con la guía)
+  // v7.02e (sáb 12-dic-2026 · stopgap, pendiente de decisión del chat de plan): la CORRECCIÓN de los pre-tests de arranque (sesión 'correccion', gen_encaps_guia.js
+  //   › guiaCorreccion) sustituye al banco del día (que pasa a F2): los ítems son los pasos de su guía, en su orden y con sus minutos desde las 16:15 (eval ciega →
+  //   correcciones → los JSON al chat ENCAPS → APEX). Sin esto, la vista HOY pintaba «BANCO DEL DÍA … runner por generar»
+  if (esCorreccion(ses)) {
+    const gC = guiaEncapsDe(String(day.fecha).slice(0, 10));
+    if (gC) {
+      const hh = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      let t = 16 * 60 + 15;
+      gC.pasos.forEach((p, i) => {
+        const esEval = p.que.startsWith('EVAL ANCLADA');
+        items.push({
+          key: esEval ? `D${N}:m_eval` : `D${N}:m_corr:${i}`, kind: esEval ? 'eval' : 'material',
+          label: esEval ? `🎯 ${p.que}` : p.que, detail: p.como,
+          ...(p.enlace ? { url: p.enlace.url, source: /^obsidian:/.test(p.enlace.url) ? 'Obsidian' : 'BANCO_PROPIO · runner' } : {}),
+          ...(esEval && ses.eval?.codigo && ses.eval.codigo !== 'MIX' ? { code: ses.eval.codigo } : {}),
+          dur: p.min, hora: `${hh(t)}–${hh(t + p.min)}`,
+        });
+        t += p.min;
+      });
+      return items;
+    }
+  }
   if (day.tipo === 'mini_sim') {
     const rec = miniSimRecetaDe(day);
     const run = runnerUrl(ses?.principal);

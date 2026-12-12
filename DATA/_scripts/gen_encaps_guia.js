@@ -118,6 +118,16 @@
  * v7.01j (lun 7-dic-2026, 07:40, chat ENCAPS): la App Banqueo de QX no se usa para INV en las 16:15 hasta el mar 29-dic (sin auditar frente a los mini-sims
  *   ciegos pendientes): en su lugar, «DR LOPEZ INV PosTest 1-2, 2.ª pasada», que cuenta como REPASO, no como medición (fuera de n y del % ciego). Hoy solo toca
  *   el banco IV-1 del mié 16-dic (arranque sin runner, relleno del principal, registro, «hecho» y plan B). Dato: _qx_f2_retenidas.json › app_banqueo_vetada (APP_VETO).
+ * v7.02e (sáb 12-dic-2026, chat ENCAPS + chat de plan: ninguno de los runners del 7 al 11-dic se hizo): el estado REAL de los runners ciegos manda sobre la fecha de
+ *   plan y el alias (DATA/ENCAPS/_runners_estado.json, leído por CAT.ESTADO: pendiente · hecho { real, fin } · anulado · programado). (1) CORR16 / guiaCorreccion: la
+ *   16:15 cuyos «programados» corrigen runners de la mañana (lun 14-dic: eval_2026-12-08 CIEGA primero · eval_2026-12-07 → pre-test 1/2 → eval_2026-12-08 → pre-test
+ *   2/2 · los 4 JSON al chat ENCAPS · APEX) sustituye al banco de su fila (II-5 → F2), sesión tipo 'correccion'; sus fechas no cuentan como banco (proximaDe,
+ *   bancosSinRunner, overrideTrasMS). (2) La eval del día siguiente re-testea los fallos de los pre-tests (MIX; su runner, solo tras el registro de la corrección) y
+ *   los avisos de esa semana dicen «NO --semana» sin «(regla: el …)». (3) Un mini-sim pendiente o anulado no da EXCEPCIÓN ni «fallos del mini-sim» (msHecho) y una
+ *   ronda pendiente o anulada no es una «ronda anterior» (rondasPreviasDe). (4) REACTIVAR: anulado → sin sesión · pendiente sin corrección → sin sesión (se anotan) ·
+ *   varios runners de una sesión → una línea · hora real fuera de las 16:15 → aviso, no aborto. (5) Revisión adversarial: CORR16 solo con los «(corrección 16:15)»
+ *   y la 16:15 de su día (otro «programados» de F1 → aviso, no aborto) · REACTIVAR: hecho en F2 → aviso, sin línea en su guía de F1 · la eval tras la corrección
+ *   pide su eval_dia + gen_encaps_manana.js antes del sync · ENCAPS_GUIA_META.runnersEstado + estadoRunnerEncaps() (el estado real, para la app).
  */
 'use strict';
 const fs = require('fs');
@@ -332,7 +342,8 @@ function runner(f) {
   if (!fs.existsSync(json)) return null;
   const j = JSON.parse(fs.readFileSync(json, 'utf8'));
   const publicado = fs.existsSync(path.join(PUB, f + '.html'));
-  if (!publicado) avisos.push(`${f}: existe en BANCO_PROPIO pero no está publicado (node DATA/_scripts/sync_encaps_bp_web.js)`);
+  // v7.02e (revisión 2): un runner ANULADO (_runners_estado.json) no se publica (sync_encaps_bp_web.js lo retira): sin aviso, y su url queda null
+  if (!publicado && !CAT.ESTADO.anulado(f)) avisos.push(`${f}: existe en BANCO_PROPIO pero no está publicado (node DATA/_scripts/sync_encaps_bp_web.js)`);
   const porCod = {}; for (const it of j.items || []) porCod[it.codigo] = (porCod[it.codigo] || 0) + 1;
   return { f, url: publicado ? WEB + f + '.html' : null, local: LOCAL + f + '.html', n: (j.items || []).length, seg: j.seg_por_q || null, umbral: j.umbral ?? null, porCod, meta: j._meta || {}, j };
 }
@@ -348,7 +359,7 @@ const DOM_LLEGADA = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'ENCA
   .filter((x) => x.llegada && x.recupera && Array.isArray(x.recupera.franja))
   .map((x) => { const [h, m] = x.recupera.franja[0].split(':').map(Number), t = h * 60 + m - 30; return { fecha: x.fecha, rev: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }; });
 /** Bancos de F1 (lun-jue) en [desde, hasta] sin su eval o sin su banco generados (los mini-sims, aparte). */
-const bancosSinRunner = (desde, hasta) => FILAS.filter((r) => r.fecha >= desde && r.fecha <= hasta && r.tipo === 'banqueo1h' && !PRETEST_FECHAS.has(r.fecha)
+const bancosSinRunner = (desde, hasta) => FILAS.filter((r) => r.fecha >= desde && r.fecha <= hasta && r.tipo === 'banqueo1h' && !PRETEST_FECHAS.has(r.fecha) && !CORR16.has(r.fecha) // v7.02e: la CORRECCIÓN de los pre-tests no es un banco
   && (!fs.existsSync(path.join(BP, `eval_${r.fecha}.json`)) || !fs.existsSync(path.join(BP, `banco_${r.fecha}.json`)))).map((r) => r.fecha);
 /** «node … --eval 2026-11-24 → --banco 2026-11-24 (y lo mismo el 25 y el 26) → sync → guía → deploy (o pídeselo a Claude); --eval y --banco: …»
  *  remate v6.10p (revisión «verdad» BAJA): «→ --banco …» no se puede pegar tal cual en la consola → detrás de la cadena, que son DOS órdenes del mismo script
@@ -356,9 +367,12 @@ const bancosSinRunner = (desde, hasta) => FILAS.filter((r) => r.fecha >= desde &
 //  v6.10t (auditoría c19 · dias-clave #1, vetadas-cortes #14): CADA orden entera, una por fecha y runner que falte (gen_encaps_minisim.js despacha UNA sola de
 //  --banco / --eval por llamada: con las dos solo corre --banco, comprobado con --dry), en cadena con «→» hasta sync → guía → deploy. Sin el «(o pídeselo a
 //  Claude)»: lo añade quien la usa, detrás (pegado a la cadena, el Calendar lo contaría como parte del comando)
-const cmdRunnersDias = (fechas) => [
-  ...fechas.flatMap((f) => [!fs.existsSync(path.join(BP, `eval_${f}.json`)) ? `--eval ${f}` : null, !fs.existsSync(path.join(BP, `banco_${f}.json`)) ? `--banco ${f}` : null].filter(Boolean)),
-].map((x) => `node DATA/_scripts/gen_encaps_minisim.js ${x}`).concat(['node DATA/_scripts/sync_encaps_bp_web.js', 'node DATA/_scripts/gen_encaps_guia.js', 'deploy']).join(' → ');
+//  v7.02e (revisión 2): + el paso de la eval_dia (pasoEvalDia) pegado al último comando de runners si alguna de sus --eval lo pide
+const cmdRunnersDias = (fechas) => {
+  const evs = fechas.filter((f) => !fs.existsSync(path.join(BP, `eval_${f}.json`)));
+  const gen = fechas.flatMap((f) => [evs.includes(f) ? `--eval ${f}` : null, !fs.existsSync(path.join(BP, `banco_${f}.json`)) ? `--banco ${f}` : null].filter(Boolean)).map((x) => `node DATA/_scripts/gen_encaps_minisim.js ${x}`);
+  return [...(gen.length ? [`${gen.join(' → ')}${pasoEvalDia(evs)}`] : []), 'node DATA/_scripts/sync_encaps_bp_web.js', 'node DATA/_scripts/gen_encaps_guia.js', 'deploy'].join(' → ');
+};
 /** v6.10j (auditoría c14, dias-clave #1): lunes de la semana de una fecha de plan. */
 const lunesDe = (iso) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 /** v6.10j: el DOMINGO DE LLEGADA (DOM_LLEGADA: dom 22-nov) que prepara los runners de `pend` (bancos de plan sin runner de la semana siguiente) · null si no hay. */
@@ -395,7 +409,7 @@ function overrideTrasMS(fila, sab = null) {
   const pendMS = !sab && SIN_SESION_S1.has(addD(fila.fecha, 1)) ? bancosSinRunner(addD(fila.fecha, 1), addD(fila.fecha, 9)) : [];
   const llMS = llegadaDe(pendMS);
   const lunSig = siguiente ? lunesDe(siguiente.fecha) : null;
-  const bancosSig = lunSig ? FILAS.filter((x) => x.tipo === 'banqueo1h' && x.fecha >= lunSig && x.fecha <= addD(lunSig, 4) && !PRETEST_FECHAS.has(x.fecha)).map((x) => x.fecha) : [];
+  const bancosSig = lunSig ? FILAS.filter((x) => x.tipo === 'banqueo1h' && x.fecha >= lunSig && x.fecha <= addD(lunSig, 4) && !PRETEST_FECHAS.has(x.fecha) && !CORR16.has(x.fecha)).map((x) => x.fecha) : []; // v7.02e: sin la CORRECCIÓN
   const armadoSig = !sab && bancosSig.length > 0 && bancosSig.every((f) => conRunner(f) || (llMS && pendMS.includes(f)));
   const msSig = armadoSig ? FILAS.find((x) => x.tipo === 'mini_sim' && x.dia > fila.dia) || null : null;
   const trasMsSig = msSig ? FILAS.find((x) => x.dia > msSig.dia) || null : null;
@@ -407,7 +421,7 @@ function overrideTrasMS(fila, sab = null) {
 const excepcionLunes = (fila, rEval) => {
   if (!rEval || new Date(fila.fecha + 'T12:00:00Z').getUTCDay() !== 1) return null;
   const sa = rEval.meta.sesion_anterior || {};
-  const ms = sa.fecha ? FILAS.find((x) => x.tipo === 'mini_sim' && x.fecha > sa.fecha && x.fecha < fila.fecha) : null;
+  const ms = sa.fecha ? FILAS.find((x) => x.tipo === 'mini_sim' && x.fecha > sa.fecha && x.fecha < fila.fecha && msHecho(x.fecha)) : null; // v7.02e: sin EXCEPCIÓN que nombre un mini-sim no hecho
   // v6.10e (dias-1920-1): esa sesión anterior pudo ser el pre-test de arranque que sustituyó al banco (jue 19-nov de plan): la excepción vale igual
   return ms && (sa.tipo === 'banqueo1h' || sa.tipo === 'pretest_arranque') && SIN_SESION_S1.has(addD(ms.fecha, 1)) ? { ms, sa } : null;
 };
@@ -429,7 +443,10 @@ function rondasPreviasDe(r, fila, cod, msExc = null) {
   const ids = new Set((r.j.items || []).map((x) => x.id));
   const ROTULO = { eval: 'la eval', minisim: 'el mini-sim', banco: 'el banco' };
   let pre = false; const otras = []; const rep = new Set();
-  const fs0 = fs.readdirSync(BP).map((f) => /^(pretest_arranque|eval|minisim|banco)_(\d{4}-\d\d-\d\d)\.json$/.exec(f)).filter((m) => m && m[2] < fila.fecha)
+  // v7.02e (_runners_estado.json): una ronda PENDIENTE o ANULADA no es una ronda anterior que Joseph viera; una HECHA cuenta solo si su fin real es anterior al
+  //   día real de esta sesión (CAT.ESTADO.finReal → { real, fin })
+  const fs0 = fs.readdirSync(BP).map((f) => /^(pretest_arranque|eval|minisim|banco)_(\d{4}-\d\d-\d\d)\.json$/.exec(f)).filter((m) => m && m[2] < fila.fecha
+    && !CAT.ESTADO.pendiente(m[0]) && !CAT.ESTADO.anulado(m[0]) && (!CAT.ESTADO.finReal(m[0]) || CAT.ESTADO.finReal(m[0]).real < realE(fila.fecha)))
     .sort((a, b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]));
   for (const m of fs0) {
     let j; try { j = JSON.parse(fs.readFileSync(path.join(BP, m[0]), 'utf8')); } catch (e) { aborta(`rondasPreviasDe: ${m[0]} no es JSON`); }
@@ -453,7 +470,74 @@ const proyectoDe = (codigo) => CAT.PROYECTO[romano(codigo)] || CAT.PROYECTO.LOPE
 
 // próxima sesión de banco de un código (las de pre-test no cuentan: su banco se sustituye)
 const PRETEST_FECHAS = new Set(FILAS.filter((r) => fs.existsSync(path.join(BP, `pretest_arranque_${r.fecha}.json`))).map((r) => r.fecha));
-const proximaDe = (codigo, desdeDia) => FILAS.find((r) => r.dia > desdeDia && r.tipo === 'banqueo1h' && r.codigo === codigo && !PRETEST_FECHAS.has(r.fecha));
+const proximaDe = (codigo, desdeDia) => FILAS.find((r) => r.dia > desdeDia && r.tipo === 'banqueo1h' && r.codigo === codigo && !PRETEST_FECHAS.has(r.fecha) && !CORR16.has(r.fecha));
+// v7.02e (revisión 3): + el banco del CARRIL SÁBADO de F1 (SABADOS, carril «sab», antes de la intensiva) si llega antes: «II-3 sáb 19-dic (carril sábado)»; antes
+//   decía «(sin banco en F1)» para un código con banco el sábado siguiente
+const proxTxt = (c, fila) => {
+  const cod = String(c).split('+')[0], p = proximaDe(cod, fila.dia);
+  const s = Object.values(SABADOS).filter((x) => x.carril === 'sab' && x.tipo === 'banqueo1h' && x.codigo === cod && x.fecha > fila.fecha && x.fecha < F6.encaps.intensiva_desde).sort((a, b) => (a.fecha < b.fecha ? -1 : 1))[0];
+  if (s && (!p || realE(s.fecha) < realE(p.fecha))) return `${c} ${corta(s.fecha)} (carril sábado)`;
+  return p ? `${c} ${corta(p.fecha)}` : `${c} (sin banco en F1)`;
+};
+// v7.02e (sáb 12-dic-2026, chat de plan + chat ENCAPS): sesión de las 16:15 que CORRIGE los runners ciegos hechos esa mañana. Dato: DATA/ENCAPS/_runners_estado.json
+//   › programados (CAT.ESTADO.programados(), sin las claves «_»): «AAAA-MM-DD HH:MM (corrección 16:15)» = runner de la mañana que se corrige a las 16:15 de ese día
+//   real · «AAAA-MM-DD 16:15» = la eval que se hace a esa hora. CORR16 = fecha de PLAN de F1 → [{ f, ini, manana }]. Esa fila deja de ser banco (su banco va a la
+//   reposición de F1 en F2, fecha por fijar) y su guía es guiaCorreccion(). Vale también con los runners ya en «hechos» (no borres sus «programados»: la guía de ese
+//   día volvería a ser el banco). Los «programados» de F2 (sin fecha o desde la intensiva) y los anulados no cuentan.
+//   v7.02e (revisión robustez[5]): entran SOLO los «… (corrección 16:15)» y, sin él, el «AAAA-MM-DD 16:15» de un día que ya tiene alguno (así entra la eval de las
+//   16:15: eval_2026-12-08 «2026-12-14 16:15»). Cualquier otro «programados» con fecha de F1 (p. ej. un banco o un mini-sim pendiente reprogramado a mano a una
+//   16:15 de F1) se ignora aquí con un aviso: antes abortaba con «no corrige nada de la mañana», que no decía qué pasaba
+const CORR16 = new Map();
+// la 1.ª lectura de CAT.ESTADO en este script: si _runners_estado.json no vale, ESTADO lanza y aquí se aborta (después ya está leído y guardado)
+const PROG16 = (() => { try { return CAT.ESTADO.programados(); } catch (e) { return aborta(e.message); } })();
+const RX16 = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)(?: \(corrección (\d\d:\d\d)\))?$/;
+// días reales de F1 con algún «… (corrección 16:15)» (su 16:15 es la de la corrección)
+const DIAS_CORR16 = new Set(Object.entries(PROG16).filter(([f]) => !CAT.ESTADO.anulado(f)).map(([, h]) => RX16.exec(String(h))).filter((m) => m && m[3] === '16:15' && m[1] < F6.encaps.intensiva_desde).map((m) => m[1]));
+for (const [f, h] of Object.entries(PROG16)) {
+  if (CAT.ESTADO.anulado(f)) continue;
+  const m = RX16.exec(String(h)), d0 = /^(\d{4}-\d\d-\d\d)\b/.exec(String(h));
+  if (!m && d0 && d0[1] < F6.encaps.intensiva_desde) aborta(`_runners_estado.json › programados de ${f}: «${h}» empieza por una fecha de F1 pero no es «AAAA-MM-DD HH:MM» ni «AAAA-MM-DD HH:MM (corrección HH:MM)»: corrígelo (si no, la sesión de corrección de las 16:15 volvería en silencio al plan viejo)`);
+  const esCorr = !!m && m[1] < F6.encaps.intensiva_desde && (m[3] ? m[3] === '16:15' : m[2] === '16:15' && DIAS_CORR16.has(m[1]));
+  if (!esCorr) {
+    if (d0 && d0[1] < F6.encaps.intensiva_desde) avisos.push(`_runners_estado.json › programados de ${f} (${h}) no es una corrección: se ignora para la sesión de las 16:15 (reprogramar un banco/mini-sim en F1 no está soportado: ponlo en F2)`);
+    continue;
+  }
+  const fila = FILAS.find((r) => realE(r.fecha) === m[1]);
+  if (!fila || fila.tipo !== 'banqueo1h' || PRETEST_FECHAS.has(fila.fecha)) aborta(`_runners_estado.json › programados: «${f}» se corrige el ${m[1]} a las 16:15, que no es una sesión de banco de F1`);
+  CORR16.set(fila.fecha, [...(CORR16.get(fila.fecha) || []), { f: String(f).replace(/\.json$/, ''), ini: m[2], manana: !!m[3] }]);
+}
+for (const [d, l] of CORR16) if (!l.some((x) => x.manana)) aborta(`_runners_estado.json › programados: el ${d} a las 16:15 no corrige nada de la mañana («… (corrección 16:15)»)`);
+// v7.02e: un mini-sim PENDIENTE o ANULADO (_runners_estado.json) no tiene fallos que re-testear ni EXCEPCIÓN que lo nombre (`f` = su fecha de plan)
+const msHecho = (f) => !CAT.ESTADO.pendiente(`minisim_${f}`) && !CAT.ESTADO.anulado(`minisim_${f}`);
+// v7.02e (revisión 2): EVAL_DIA = DATA/ENCAPS/_cifras_anexo_f1.json › hasta + eval_dia. gen_encaps_manana.js ABORTA (también con --check) si una eval anclada vigente
+//   de BANCO_PROPIO desde el 7-dic (no sustituida, no anulada) con día real hasta «hasta» no tiene su entrada en eval_dia; la cadena de runners documentada en las
+//   guías («--eval / --banco / --semana → sync → gen_encaps_guia → deploy») no lo hacía, así que sus filas de cifras salían el día de la eval y el aborto llegaba
+//   el día que alguien corría gen_encaps_manana.js. Ahora: (1) las cadenas que generan una eval así llevan, delante del sync, su paso (pasoEvalDia); (2) este
+//   script hace la misma comprobación sin abortar (EVAL_DIA_FALTA: ✗ y código 1 al final, también con --check, como MANANA_DESFASADA); (3) META.evalDiaHasta
+//   = «hasta» (la app decide con él cuándo enseña el mismo paso)
+const EVAL_DIA = (() => {
+  let j = null;
+  try { j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_cifras_anexo_f1.json'), 'utf8')); } catch (e) { return aborta(`DATA/ENCAPS/_cifras_anexo_f1.json ilegible (${e.message}): sin él, no se sabe qué evals ancladas necesitan su entrada eval_dia`); }
+  if (!/^\d{4}-\d\d-\d\d$/.test((j && j.hasta) || '') || !Array.isArray(j.eval_dia)) aborta('_cifras_anexo_f1.json: «hasta» no es una fecha AAAA-MM-DD o «eval_dia» no es una lista');
+  return { hasta: j.hasta, con: new Set(j.eval_dia.map((r) => CAT.ESTADO.norm(r && r.eval))) };
+})();
+const EVAL_DIA_DESDE = '2026-12-07'; // el mismo límite que el aborto de gen_encaps_manana.js (las evals de antes, sin entrada, son historia)
+/** día real de la eval anclada de la fecha de plan `f`: su fin real si está en «hechos» (_runners_estado.json); si no, el del alias (gen_encaps_manana.js, igual) */
+const realEval = (f) => { const h = CAT.ESTADO.finReal(`eval_${f}`); return h ? h.real : require('./gen_fechas_v6').ordenRealDe(f, F6, 'encaps'); };
+/** ¿la eval anclada de la fecha de plan `f` (por generar con --eval / --semana) pedirá su entrada en eval_dia? (la condición del aborto de gen_encaps_manana.js) */
+const evalPideEvalDia = (f) => f >= EVAL_DIA_DESDE && !CAT.ESTADO.anulado(`eval_${f}`) && realEval(f) <= EVAL_DIA.hasta;
+/** evals ancladas que arma gen_encaps_minisim.js --semana <lunes>: mar-jue con fila de banco de F1 (modoSemana; las de más no estorban: el paso solo pide mirar) */
+const evalsDeSemana = (lunes) => [1, 2, 3].map((k) => addD(lunes, k)).filter((f) => FILAS.some((r) => r.fecha === f && r.tipo === 'banqueo1h'));
+/** el paso de la eval_dia de una cadena de runners (va pegado al último comando de runners, delante de «→ node … sync_encaps_bp_web.js») si alguna de las evals
+ *  `fechas` lo pide · '' si ninguna. Las palabras de evCorr («su entrada eval_dia en _cifras_anexo_f1.json → node … gen_encaps_manana.js», sin su «(las filas
+ *  de sus ítems)»: 91 caracteres, lo justo para que eval + banco + paso quepan en el «Ojo» del Calendar) con el primer tramo dentro de un PARÉNTESIS: el Calendar
+ *  (corte.js de la v7.02, GAP_RE) solo protege la cadena «cmd → cmd → … → deploy» como un solo tramo si entre dos comandos no hay más que «→» y, como mucho, un
+ *  paréntesis (sin paréntesis dentro); con «→ su entrada … →» suelto la partiría y podría enseñar solo «--eval … → --banco …» (los runners sin el paso ni el
+ *  sync). Sin fechas «d-mes»: no mueve ninguna fecha de destino del aviso */
+const pasoEvalDia = (fechas) => {
+  const n = [...new Set(fechas)].filter(evalPideEvalDia).length;
+  return n ? ` (→ ${n > 1 ? 'sus entradas' : 'su entrada'} eval_dia en _cifras_anexo_f1.json) → node DATA/_scripts/gen_encaps_manana.js` : '';
+};
 
 // v6.10l (auditoría c15 · dias-clave #12): `sinRunner` = el plan B corto de la app cuando el runner del día está POR GENERAR (el Calendar no copia el plan B):
 //   va al principio del «cómo» del arranque, delante del corte del Calendar («Sin runner: 20Q del tema en QX · App Banqueo (reales, con clave); eval = …»)
@@ -517,6 +601,17 @@ const evalDesc = (r, fila, prev) => {
   //   del registro (antes «5Q de FALLOS PREVIOS del registro», que podía leerse como preguntas propias)
   // v6.10j (auditoría c14): si el registro no trae 5 fallos previos, el runner completa con ítems reales LIBRES del pool (fallback, «último recurso») → se dice
   //   cuántos (simulación del 18-nov de la eval del día siguiente al mini-sim del 27-nov de plan: 1 de fallos previos + 4 del pool, con el registro de hoy)
+  // v7.02e: la sesión anterior fue la CORRECCIÓN de los pre-tests (CORR16): el runner de la eval sale de sus fallos registrados (gen_encaps_minisim.js --eval, tras el
+  //   registro de esa sesión); lo que trae se cuenta por ids de los pre-tests corregidos (nada se supone)
+  if (prev && prev.tipo === 'correccion') {
+    const idsPre = new Set((prev.corr || []).map((x) => runner(x.f)).filter((x) => x && x.j.tipoRonda === 'pretest').flatMap((x) => (x.j.items || []).map((it) => it.id)));
+    const nPre = (r.j.items || []).filter((x) => idsPre.has(x.id)).length;
+    const cuando = addD(fila.fecha, -1) === prev.fecha && ayerReal(prev.fecha, fila.fecha) ? 'ayer' : `el ${corta(prev.fecha)}`;
+    const hoyCods = `examen oficial con clave · hoy: ${Object.entries(r.porCod).map(([c, n]) => `${n} × ${c}`).join(' + ')}`;
+    return nPre === r.n ? `${r.n}Q REALES de tus fallos de los pre-tests de arranque (corregidos ${cuando}) en RE-TEST: las mismas, sin la clave (${hoyCods})`
+      : nPre ? `${r.n}Q REALES: ${nPre} de tus fallos de los pre-tests de arranque (corregidos ${cuando}) en RE-TEST + ${r.n - nPre} de otras rondas (${hoyCods})`
+      : `${r.n}Q REALES (${hoyCods}); ninguna de los pre-tests de arranque corregidos ${cuando}`;
+  }
   if (/fallos previos/i.test(modo)) {
     const nFb = (r.j.items || []).filter((x) => x.fallback != null).length, nFp = r.n - nFb;
     return `${nFb ? `${r.n}Q REALES: ${nFp} de tus fallos previos del registro + ${nFb} sin usar del pool (el registro no traía más)` : `${r.n}Q REALES de tus fallos previos del registro`} (examen oficial con clave · hoy: ${Object.entries(r.porCod).map(([c, n]) => `${n} × ${c}`).join(' + ')})`;
@@ -538,7 +633,7 @@ const evalDesc = (r, fila, prev) => {
   }
   if (sa.fecha && (sa.fecha !== ayer || !ayerReal(sa.fecha, fila.fecha))) {
     // v6.07 (fix lote 1b): «tras el mini-sim» solo si hubo una fila mini-sim entre la sesión anterior y hoy; si lo que hubo es un SKIP, se nombra
-    const ms = FILAS.find((x) => x.tipo === 'mini_sim' && x.fecha > sa.fecha && x.fecha < fila.fecha);
+    const ms = FILAS.find((x) => x.tipo === 'mini_sim' && x.fecha > sa.fecha && x.fecha < fila.fecha && msHecho(x.fecha)); // v7.02e: un mini-sim no hecho no tiene fallos
     const sk = saltadosEntre(sa.fecha, fila.fecha);
     { const exc = excepcionLunes(fila, r); if (exc) return `5Q de ${cod}, ${excepcionCorta(fila, exc, cod)} · ${cod} = código de la sesión anterior (${corta(sa.fecha)}) (${formatoEval(r)})`; } // v6.09 (fix revisión, datos 6) · v6.10i: la excepción, explicada al principio
     return `5Q de ${cod} = código de la sesión anterior (${corta(sa.fecha)}${ms ? `; tras el mini-sim del ${corta(ms.fecha)}: si ya registraste sus fallos, primero re-test de esas mismas preguntas reales, sin la clave` : sk.length ? `; ${sk.map((x) => 'el ' + corta(x)).join(' y ')} ${sk.length > 1 ? 'fueron' : 'fue'} SKIP` : ''}) (${formatoEval(r)})`;
@@ -571,8 +666,11 @@ const saltadosEntre = (a0, b0) => { const a = realDe(a0), b = realDe(b0); const 
  *  no tiene código → 5Q de fallos previos con otro enfoque · si no → 5Q de su código, «de AYER» solo si fue el día anterior. Antes: «lunes» =
  *  fallos del mini-sim del viernes, y el lun 28-dic (sesión anterior jue 24-dic, banco III-8; vie 25-dic SKIP, sin mini-sim) lo decía mal. */
 function evalSinRunner(fila, prev) {
+  // v7.02e (D5 del chat de plan): tras la CORRECCIÓN de los pre-tests (CORR16) la eval re-testea sus fallos; su runner sale de ellos (gen_encaps_minisim.js --eval, solo
+  //   después del registro de esa sesión y con los pre-tests en «hechos»), nunca del código de la fila de esa sesión
+  if (prev && prev.tipo === 'correccion') return `5Q REALES de tus fallos de los pre-tests de arranque (corregidos ${addD(fila.fecha, -1) === prev.fecha && ayerReal(prev.fecha, fila.fecha) ? 'ayer' : `el ${corta(prev.fecha)}`}) en RE-TEST: las mismas, sin la clave`;
   if (!prev || prev.tipo === 'mini_sim' || !prev.codigo) {
-    const de = !prev || prev.tipo !== 'mini_sim' ? 'del registro' : (() => { const d = new Date(fila.fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 3); return d.getUTCDay() === 5 && d.toISOString().slice(0, 10) === prev.fecha && !conAlias(fila.fecha) ? 'del mini-sim del viernes' : `del mini-sim del ${corta(prev.fecha)}`; })(); // v6.10d: con alias, la fecha de plan (la app la pinta con su día real)
+    const de = !prev || prev.tipo !== 'mini_sim' || !msHecho(prev.fecha) ? 'del registro' : (() => { const d = new Date(fila.fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 3); return d.getUTCDay() === 5 && d.toISOString().slice(0, 10) === prev.fecha && !conAlias(fila.fecha) ? 'del mini-sim del viernes' : `del mini-sim del ${corta(prev.fecha)}`; })(); // v6.10d: con alias, la fecha de plan (la app la pinta con su día real)
     // v6.10h (regla de Joseph del 18-nov): el runner de esa eval (gen_encaps_minisim.js --eval, modo fallos previos) solo trae ítems de EXAMEN OFICIAL (R-…) de
     //   los códigos fallados; nada «rehecho con otro enfoque» (antes «5Q REHECHAS con otro enfoque de los fallos …»)
     return /^del mini-sim/.test(de) ? `5Q REALES de los códigos que fallaste en el mini-sim${de.replace(/^del mini-sim/, '')} (examen oficial con clave)` : `5Q REALES de tus fallos previos ${de} (examen oficial con clave)`;
@@ -592,14 +690,17 @@ function evalSinRunner(fila, prev) {
 function evalSinRunnerPB(fila, prev, sab, lunes) {
   const reTest = 'sin la clave a la vista; si tienes menos de 5, recall en blanco de la regla de cada fallo, contrastado con la norma';
   if (sab) return ` Eval sin runner: re-test de 5 preguntas reales que ya fallaste (las del registro), ${reTest}.`;
-  if (lunes && prev && prev.tipo === 'mini_sim') return ` Eval ${conAlias(fila.fecha) ? 'de hoy' : 'del lunes'} sin runner: re-test de 5 de las preguntas reales que fallaste en el mini-sim del ${conAlias(fila.fecha) ? corta(prev.fecha) : 'viernes'} (las guarda su runner), ${reTest}.`;
+  if (prev && prev.tipo === 'correccion') return ` Eval sin runner: re-test de 5 de las preguntas reales que fallaste en los pre-tests de arranque (corregidos el ${corta(prev.fecha)}; las guardan sus runners), ${reTest}.`; // v7.02e
+  if (prev && prev.tipo === 'mini_sim' && !msHecho(prev.fecha)) return ` Eval sin runner: re-test de 5 preguntas reales que ya fallaste (las del registro), ${reTest}.`; // v7.02e: el mini-sim no se hizo (sin fallos suyos)
+  if (lunes && prev && prev.tipo === 'mini_sim' && msHecho(prev.fecha)) return ` Eval ${conAlias(fila.fecha) ? 'de hoy' : 'del lunes'} sin runner: re-test de 5 de las preguntas reales que fallaste en el mini-sim del ${conAlias(fila.fecha) ? corta(prev.fecha) : 'viernes'} (las guarda su runner), ${reTest}.`;
   return ` Eval sin runner: re-test de las preguntas reales de ${prev && prev.codigo ? prev.codigo : 'la sesión anterior'} que fallaste el ${prev ? corta(prev.fecha) : 'último día'} (las guarda su runner), ${reTest}.`;
 }
 
 /** v6.10l (auditoría c15 · dias-clave #12): la eval SIN runner de evalSinRunnerPB en corto (va en el «cómo» del arranque, delante del corte del Calendar). La
  *  fecha es de PLAN (la app la pinta con su día real). */
 function evalPBCorto(fila, prev, lunes) {
-  if (lunes && prev && prev.tipo === 'mini_sim') return `re-test de 5 de tus fallos del mini-sim del ${corta(prev.fecha)}`;
+  if (prev && prev.tipo === 'correccion') return `re-test de 5 de tus fallos de los pre-tests del ${corta(prev.fecha)}`; // v7.02e
+  if (lunes && prev && prev.tipo === 'mini_sim' && msHecho(prev.fecha)) return `re-test de 5 de tus fallos del mini-sim del ${corta(prev.fecha)}`;
   return prev && prev.codigo ? `re-test de tus fallos de ${prev.codigo} del ${corta(prev.fecha)}` : 're-test de 5 fallos del registro';
 }
 
@@ -609,6 +710,65 @@ function evalPBCorto(fila, prev, lunes) {
 const MS_F1 = FILAS.filter((r) => r.tipo === 'mini_sim').map((r) => r.dia).sort((a, b) => a - b);
 // ── construcción por sesión ───────────────────────────────────────────────────────────────────────────────────
 const SES = {}; const GUIA = {}; const TABLA = [];
+/** v7.02e (sáb 12-dic-2026, D4 del chat de plan): la sesión de las 16:15 que CORRIGE los runners ciegos de esa mañana (CORR16: los 2 pre-tests de arranque + la eval
+ *  de la mañana) y hace ANTES la eval que queda, CIEGA (sus preguntas salen de un pre-test de la mañana: va antes de corregir nada). Orden y minutos de la D4: eval
+ *  ciega 6′ (72 s/Q, sin solución) · eval de la mañana 2′ · pre-test 1/2 17′ · eval de las 16:15 + pre-test 2/2 (2 + 17) · los 4 JSON al chat ENCAPS 10′ · APEX
+ *  6′ = 60 (16:15-16:21 · 16:21-16:59 · 16:59-17:09 · 17:09-17:15); la eval de la mañana va en su paso para que su enlace (el MISMO de esta mañana) esté a mano.
+ *  El validador la trata como un día de test ciego (la eval sin solución y la corrección «… y de la eval»). Fila, dia y código = los del SQL (la app la casa con
+ *  sesionEncapsCuadra); tipo 'correccion' (ses.eval = la eval de las 16:15 · ses.corrige = el resto). */
+function guiaCorreccion(fila, cx, sec) {
+  const R = cx.map((x) => { const r = runner(x.f); if (!r) aborta(`_runners_estado.json › programados: «${x.f}» no está en BANCO_PROPIO`); return { ...x, r }; });
+  const pre = R.filter((x) => x.manana && x.r.j.tipoRonda === 'pretest').sort((a, b) => (a.r.meta.parte || 0) - (b.r.meta.parte || 0));
+  const evM = R.filter((x) => x.manana && x.r.j.tipoRonda === 'eval_anclada'), ev = R.filter((x) => !x.manana && x.r.j.tipoRonda === 'eval_anclada');
+  if (R.length !== 4 || pre.length !== 2 || evM.length !== 1 || ev.length !== 1) aborta(`D${fila.dia} ${fila.fecha}: la corrección de las 16:15 espera 2 pre-tests + 1 eval de la mañana («… (corrección 16:15)») + 1 eval a las 16:15 en _runners_estado.json › programados (hay ${R.map((x) => x.f).join(', ')})`);
+  const e = ev[0], m = evM[0], [p1, p2] = pre, orden = [m, p1, p2, e]; // orden en que se hicieron (mañana: eval → pre-test 1/2 → pre-test 2/2; 16:15: la eval)
+  // de qué pre-test de la mañana salen las preguntas de la eval de las 16:15 (por ids de BANCO_PROPIO; nada se supone)
+  const enE = (p) => { const ids = new Set((p.r.j.items || []).map((it) => it.id)); return (e.r.j.items || []).filter((it) => ids.has(it.id)).length; };
+  const src = enE(p1) >= enE(p2) ? p1 : p2, nSrc = enE(src);
+  const parte = (p) => `${p.r.meta.parte || '?'}/${p.r.meta.de || 2}`;
+  const cods = [...new Set(pre.flatMap((p) => p.r.meta.codigos || Object.keys(p.r.porCod)))];
+  const prox = cods.map((c) => proxTxt(c, fila)); // v7.02e (revisión 3): con el carril sábado
+  const obsCods = cods.map((c) => obsidianDe(c.split('+')[0], null)).filter(Boolean);
+  const ref = (x) => ({ f: x.r.f, url: x.r.url, local: x.r.local, n: x.r.n, codigo: x.r.j.codigo || null });
+  const CLASIF = 'clasifica (knowledge: CONCEPTO · OLVIDO · CRONOLOGIA / transfer: CCSN · CONTEXTO / proceso: CAMBIO · TIEMPO · LECTURA) y escribe la regla en 1 línea';
+  const REABRE = 'reábrelo por el MISMO enlace y en el MISMO navegador que esta mañana; si no sale ya corregido, «Terminar y corregir»';
+  const codE = e.r.j.codigo && e.r.j.codigo !== 'MIX' ? e.r.j.codigo : 'MIX';
+  const minEv = Math.round(e.r.n * 1.2), minM = Math.round(m.r.n * 0.4), minP1 = Math.round(p1.r.n * 0.85), minC2 = Math.round(e.r.n * 0.4) + Math.round(p2.r.n * 0.85), minReg = 10;
+  const minApex = 60 - minEv - minM - minP1 - minC2 - minReg;
+  if (minApex < 4) aborta(`D${fila.dia} ${fila.fecha}: la corrección de las 16:15 no cabe en 60′ (eval ${minEv}′ + correcciones ${minM}′ + ${minP1}′ + ${minC2}′ + JSON ${minReg}′ deja ${minApex}′ de APEX)`);
+  const codigo = fila.codigo, secCods = sec.map((s) => s.codigo);
+  const sig = FILAS.find((x) => x.dia > fila.dia) || null;
+  const g = {
+    franja: FRANJA, plan: 'encaps',
+    titulo: `D${fila.dia} · 🔁 CORRECCIÓN de los pre-tests ${parte(p1)} y ${parte(p2)} y de la eval de esta mañana + eval ${e.r.n}Q ciega de ${codE}`,
+    totalMin: 60,
+    pasos: [
+      { min: minEv, que: `EVAL ANCLADA · ${e.r.n}Q de ${codE}${nSrc === e.r.n ? ` del pre-test ${parte(src)} de esta mañana en RE-TEST, CIEGA (las mismas, en otro orden)` : ', CIEGA'} — ${e.r.f}`,
+        como: `PRIMERO, antes de corregir nada${nSrc ? `: ${nSrc === e.r.n ? 'sus' : `${nSrc} de sus`} ${e.r.n} preguntas salen del pre-test ${parte(src)}` : ''}. Ábrela en el MISMO navegador de esta mañana (ahí viven tus respuestas de ${orden.slice(0, 3).map((x) => x.r.f).join(' · ')}: se reabren después), móvil en silencio y NADA de material. Sin «Ver soluciones»: la eval se corrige después del pre-test ${parte(p1)}. De memoria: 72 s/Q (${minEv}′), confianza 1-3 OBLIGATORIA en cada una (3 = segura · 2 = dudosa · 1 = adivinada; el % CIEGO = correctas Y seguras ÷ total); al responder la ${e.r.n}.ª pulsa «Terminar» (guarda tus respuestas sin enseñar nada). Si esta mañana viste la corrección del pre-test ${parte(src)}, díselo al chat ENCAPS: esta eval ya no es ciega. Si fallas ≥2, ${codE} queda CALIENTE.`,
+        enlace: enlaceRunner(e.r, `Eval ${e.r.n}Q`) },
+      { min: minM, que: `Corrección de la eval de esta mañana (${m.r.f}): cada fallo y cada «dudosa»`,
+        como: `${m.r.n}Q × 0,4′ ≈ ${minM}′. Reábrela por el MISMO enlace y en el MISMO navegador que esta mañana y pulsa «Ver soluciones»; la regla de cada fallo en 1 línea.`,
+        enlace: enlaceRunner(m.r, 'Eval de la mañana') },
+      { min: minP1, que: `Corrección del pre-test ${parte(p1)}: cada fallo y cada «dudosa»`,
+        como: `${p1.r.n}Q × 0,85′ ≈ ${minP1}′ (${p1.r.f}): ${REABRE}; lee la explicación y la fuente del runner, ${CLASIF}. Hoy NO abres material del Drive.`,
+        enlace: enlaceRunner(p1.r, `Pre-test ${parte(p1)}`) },
+      { min: minC2, que: `Corrección del pre-test ${parte(p2)} y de la eval de las 16:15 (${e.r.f}): cada fallo y cada «dudosa»`,
+        como: `${e.r.n}Q × 0,4′ ≈ ${Math.round(e.r.n * 0.4)}′ + ${p2.r.n}Q × 0,85′ ≈ ${Math.round(p2.r.n * 0.85)}′. Primero ${e.r.f}: reábrela y pulsa «Ver soluciones»${src === p1 && nSrc ? ` (${nSrc === e.r.n ? 'sus preguntas son' : `${nSrc} de sus preguntas son`} del pre-test ${parte(p1)}, que ya corregiste: mira si repetiste el fallo)` : ''}. Después el pre-test ${parte(p2)} (${p2.r.f}): ${REABRE}; explicación y fuente, ${CLASIF}. Cada código se trabaja en su propia sesión de banco (${prox.join(' · ')}).`,
+        enlace: enlaceRunner(p2.r, `Pre-test ${parte(p2)}`) },
+      { min: minReg, que: `Los ${orden.length} JSON al chat ENCAPS: «Descargar .json» en cada runner y pégalos en el chat ENCAPS (NO el CIERRE DE SESIÓN: guardaría los pre-tests como MIX)`,
+        como: `En el orden en que los hiciste: ${orden.map((x) => x.r.f).join(' → ')}. El chat ENCAPS los registra (node DATA/_scripts/gen_encaps_minisim.js --registrar "<JSON>" --append, uno por JSON) y los pasa a «hechos» en DATA/ENCAPS/_runners_estado.json con su hora de fin: hasta entonces siguen retenidos. Pre-tests: n = 5 por crítico, tu LÍNEA BASE ciega; evals: ≥2 fallos de un código = CALIENTE.${sig && sig.tipo === 'banqueo1h' ? ` La eval del ${corta(sig.fecha)} sale de los fallos que se registren aquí.` : ''}` },
+      { min: minApex, que: '1-3 APEX de los errores de CONOCIMIENTO (CONCEPTO / OLVIDO)', como: 'Cada APEX a la nota Obsidian del código fallado (las notas en recursos) y a Anki APEX::ENCAPS: la regla corregida + la cifra exacta, en una frase.', ...(obsCods[0] ? { enlace: obsCods[0] } : {}) },
+    ],
+    recursos: [...recursoRunner(e.r, `Eval ${e.r.f}`), ...[m, p1, p2].flatMap((x) => recursoRunner(x.r, `${x.r.j.tipoRonda === 'pretest' ? `Pre-test ${parte(x)}` : 'Eval de la mañana'} ${x.r.f}`)), ...obsCods],
+    hecho: `Eval ${e.r.n}/${e.r.n} ciega antes de corregir nada · ${m.r.f}, pre-test ${parte(p1)}, ${e.r.f} y pre-test ${parte(p2)} corregidos en ese orden · ${orden.length} JSON en el chat ENCAPS · 1-3 APEX creados.`,
+    planB: `Si un enlace no abre, reintenta en el MISMO navegador: tus respuestas de esta mañana se guardan en ese navegador y para ese enlace (el fichero local del PC, ${orden.map((x) => x.r.local).join(' · ')}, es el mismo runner pero no las ve). Sin ellas, no vuelvas a responder un runner (ya no sería ciego): díselo al chat ENCAPS.`,
+    // ≤ 168 caracteres: así la línea «reactiva» (REACTIVAR, abajo) cabe al final dentro de los 240 del «Ojo» del Calendar
+    aviso: `Hoy NO hay «banco ${codigo}${secCods.length ? ` + ${secCods.join(' + ')}` : ''}»: la hora corrige los runners ciegos de esta mañana y hace ${e.r.f}; el banco ${codigo} va a la reposición de F2 (fecha por fijar).`,
+  };
+  const ses = { fecha: fila.fecha, dia: fila.dia, tipo: 'correccion', codigo, subEje: (fila.extra || {}).sub_eje || null, secundarios: secCods, eval: ref(e), principal: null, pretest: null, obsidian: obsCods[0] ? obsCods[0].url : null, proyecto: proyectoDe(codigo), corrige: [m, p1, p2].map(ref) };
+  TABLA.push({ fecha: fila.fecha, dia: fila.dia, tipo: 'CORRECCIÓN', principal: `corrección de los pre-tests ${parte(p1)} y ${parte(p2)} + ${m.r.f} (sustituye ${codigo})`, eval: `${e.r.n}Q ${codE} ciega${nSrc === e.r.n ? ` (RE-TEST del pre-test ${parte(src)})` : ''}`, runners: orden.map((x) => x.r.f).join(' + '), material: '—', obs: obsCods.map((o) => o.t).join(' · '), proyecto: '—' });
+  return { g, ses };
+}
 /**
  * Guía «qué · cuánto · cómo» de una sesión (banco · pre-test · mini-sim). v6.06 (fix): función (antes el cuerpo del bucle de F1) para
  * reutilizarla en el CARRIL SÁBADO de la intensiva: `sab` = null en F1 · en el sábado { franja, etq, simN, host, hostTxt, lunesSem, evalSin,
@@ -618,15 +778,19 @@ function construirGuia(fila, sab = null) {
   // v6.10 (17-nov-2026): la sesión «anterior» de la eval salta los días de FIN DE SEMANA que recuperan un día perdido (dom 29-nov = D9): el lun 30 sigue con
   //   la regla de los lunes (5Q rehechas del mini-sim del vie 27, como en la v6.09) y el propio dom 29 lleva la eval de la última sesión de BANCO (I-4 del jue 26)
   const finde = (r) => !!r && [0, 6].includes(new Date(r.fecha + 'T12:00:00Z').getUTCDay());
-  const prev = sab ? null : finde(fila) ? [...FILAS].reverse().find((r) => r.dia < fila.dia && r.tipo === 'banqueo1h') || null
+  const prev0 = sab ? null : finde(fila) ? [...FILAS].reverse().find((r) => r.dia < fila.dia && r.tipo === 'banqueo1h') || null
     : [...FILAS].reverse().find((r) => r.dia < fila.dia && !finde(r)) || null;
+  // v7.02e: si la sesión anterior es la CORRECCIÓN de los pre-tests (CORR16), la eval de hoy sale de sus fallos: sin código (MIX) ni «banco de ayer»
+  const prev = prev0 && CORR16.has(prev0.fecha) ? { ...prev0, tipo: 'correccion', codigo: null, corr: CORR16.get(prev0.fecha) } : prev0;
   const e = fila.extra || {};
   const sec = (fila.temas_secundarios || []).filter((s) => s.rol === 'cola_larga');
   const rEval = runner(`eval_${fila.fecha}`);
   const lunes = new Date(fila.fecha + 'T12:00:00Z').getUTCDay() === 1;
   let g; let ses;
 
-  if (fila.tipo === 'mini_sim') {
+  const cx = sab ? null : CORR16.get(fila.fecha) || null; // v7.02e: la CORRECCIÓN de los pre-tests sustituye al banco de la fila (que pasa a F2)
+  if (cx) ({ g, ses } = guiaCorreccion(fila, cx, sec));
+  else if (fila.tipo === 'mini_sim') {
     const r = runner(`minisim_${fila.fecha}`);
     const cola = e.cola_larga || sec.map((s) => s.codigo);
     const receta = e.receta || {};
@@ -724,7 +888,7 @@ function construirGuia(fila, sab = null) {
       const ovPre = !ovA ? null : !ovA.armadoSig ? { reg: `entra en el override del ${corta(ovA.siguiente.fecha)}`, regs: `entran en el override del ${corta(ovA.siguiente.fecha)}`, ev: null }
         : ovA.msSig && ovA.trasMsSig && cuentaEn(ovA.msSig) ? { reg: `cuenta en los temas calientes del cierre del mini-sim ${nMS(ovA.msSig)}, cuyo override vale desde el ${corta(ovA.trasMsSig.fecha)} (el del ${nMS(msA)} no se aplica)`, regs: `las 2 cuentan en los temas calientes del cierre del mini-sim ${nMS(ovA.msSig)}, cuyo override vale desde el ${corta(ovA.trasMsSig.fecha)} (el del ${nMS(msA)} no se aplica)`, ev: `cuenta en el cierre del mini-sim ${nMS(ovA.msSig)}` }
         : { reg: `el override del mini-sim ${nMS(msA)} no se aplica`, regs: `el override del mini-sim ${nMS(msA)} no se aplica`, ev: null };
-      const prox = cods.map((c) => { const p = proximaDe(c.split('+')[0], fila.dia); return p ? `${c} ${corta(p.fecha)}` : `${c} (sin banco en F1)`; });
+      const prox = cods.map((c) => proxTxt(c, fila)); // v7.02e (revisión 3): con el carril sábado
       const obsCods = cods.map((c) => obsidianDe(c.split('+')[0], null)).filter(Boolean);
       const matCods = cods.flatMap((c) => materialDe(c.split('+')[0], null).items.slice(0, 1).map((m) => ({ ...m, t: `${c} · ${m.t}` })));
       g = {
@@ -892,10 +1056,29 @@ function construirGuia(fila, sab = null) {
           : `Si el enlace web no abre: en el PC ${rBan.local}${rEval ? ` y ${rEval.local}` : ''}. Si el runner se queda corto: ${CAT.PLAN_B_QX.t} (mismo tema) o ${CAT.POSTEST_DRLOPEZ.t} (preguntas reales, con su clave).${reservaDe(fila) ? ` ${reservaDe(fila)}` : ''}`, // v6.11 (pendiente 21.2): la cuarentena
         ...((() => {
           const av = [];
+          // v7.02e: semana con la CORRECCIÓN de los pre-tests a las 16:15 (CORR16): --semana armaría el banco de esa fila (que pasa a F2) y re-sortearía. La eval de la
+          //   sesión siguiente a la corrección sale de sus fallos: se genera DESPUÉS del registro de esa sesión, con los pre-tests en «hechos» (D5), nunca antes
+          //   v7.02e (revisión fuga[1]): y antes del sync, su entrada eval_dia en _cifras_anexo_f1.json (lista a mano: sin ella, las filas de cifras de sus ítems se
+          //   leen esa misma mañana) + gen_encaps_manana.js, que la aplica
+          const corrSem = sab ? null : [...CORR16.keys()].find((d) => d >= cmdSemana && d <= addD(cmdSemana, 4) && d !== fila.fecha) || null;
+          // v7.02e (revisión 2): el SÁBADO de esa semana tampoco usa --semana (armaría la eval del día siguiente a la corrección antes de su registro y re-sortearía
+          //   los runners del día que las guías lun-jue mandan generar uno a uno): solo su --banco, como las guías lun-jue de esa semana
+          const corrSab = sab ? [...CORR16.keys()].find((d) => d >= cmdSemana && d <= addD(cmdSemana, 4)) || null : null;
+          const trasCorr = !!(prev && prev.tipo === 'correccion');
+          const SYNC_GUIA = 'node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy';
+          const evCorr = trasCorr && !rEval ? ` La eval de hoy sale de tus fallos de los pre-tests: después del registro del ${corta(prev.fecha)} y con ellos en «hechos» (_runners_estado.json), node DATA/_scripts/gen_encaps_minisim.js --eval ${fila.fecha} → su entrada eval_dia en _cifras_anexo_f1.json (las filas de sus ítems) → node DATA/_scripts/gen_encaps_manana.js → ${SYNC_GUIA}.` : '';
           // v6.03: si la semana ya tiene runners armados (p.ej. los re-fechados del lun 26 / mar 27-oct), --semana los re-sortearía → comandos del día
           const semanaArmada = [0, 1, 2, 3].map((k) => { const d = new Date(cmdSemana + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); })
             .some((f) => f !== fila.fecha && (fs.existsSync(path.join(BP, `banco_${f}.json`)) || fs.existsSync(path.join(BP, `eval_${f}.json`))));
-          const cmdDia = [!rEval && !lunes ? `--eval ${fila.fecha}` : null, `--banco ${fila.fecha}`, !rEval && lunes ? `--eval ${fila.fecha}` : null].filter(Boolean).map((x) => `node DATA/_scripts/gen_encaps_minisim.js ${x}`).join(' → ');
+          // v7.02e (revisión 2): + pasoDia = su entrada eval_dia y gen_encaps_manana.js si su --eval la pide (evCorr ya la lleva). Con él, las dos ramas «NO --semana»
+          //   de abajo abrevian su cabeza («NO --semana …» sin el nombre del script; la semana armada, con su «(regla: …)» detrás de «→ deploy»): si no, la cadena
+          //   eval + banco + paso pasaba de 440 en el «Ojo» del Calendar (corte.js de la v7.02: corte a 240 + 200 de un comando) y el corte la escondía entera
+          //   (mié 16 y jue 17-dic, comprobado con corte.js)
+          const pasoDia = pasoEvalDia(!rEval && !trasCorr ? [fila.fecha] : []);
+          const cmdDia = [!rEval && !trasCorr && !lunes ? `--eval ${fila.fecha}` : null, `--banco ${fila.fecha}`, !rEval && !trasCorr && lunes ? `--eval ${fila.fecha}` : null].filter(Boolean).map((x) => `node DATA/_scripts/gen_encaps_minisim.js ${x}`).join(' → ') + pasoDia; // v7.02e: tras la corrección, su --eval va aparte (evCorr)
+          const noSem = `NO ${pasoDia ? '' : 'gen_encaps_minisim.js '}--semana ${cmdSemana}`; // v7.02e (revisión 2): ver pasoDia
+          // v7.02e (revisión 2): lo mismo tras --semana (sus evals mar-jue) y tras la --eval aparte de un lunes / fin de semana
+          const pasoSem = (masEval) => pasoEvalDia([...evalsDeSemana(cmdSemana), ...(masEval ? [fila.fecha] : [])]);
           if (sab) av.push(sab.nota); // v6.06 (fix): nota de reposición del carril SÁBADO
           // v6.09 (fix revisión 16-nov, datos 6): la excepción de la eval de este lunes, explícita
           const exc = !sab && excepcionLunes(fila, rEval);
@@ -922,22 +1105,30 @@ function construirGuia(fila, sab = null) {
           const pendArm = bancosSinRunner(cmdSemana, addD(cmdSemana, 4));
           const primeraPend = pendArm[0] || fila.fecha; // v6.09 (fix): con la semana armada, el plazo es la 1.ª sesión sin runner
           const llArm = pendiente && !sab && semanaArmada ? llegadaDe(pendArm) : null; // v6.10j: semana del domingo de LLEGADA (dom 22-nov)
-          if (pendiente && sab) av.push(semanaArmada // v6.06 (fix): el sábado se arma con su semana del carril B (--semana) o solo (--eval / --banco del sábado)
+          if (pendiente && sab) av.push(corrSab
+            ? `NO --semana ${cmdSemana}: el ${corta(corrSab)} es la corrección de los pre-tests (su banco pasa a F2). Runners ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --banco ${fila.fecha} → ${SYNC_GUIA} (la eval del sábado es el re-test de los fallos del mini-sim, sin runner propio).`
+            : semanaArmada // v6.06 (fix): el sábado se arma con su semana del carril B (--semana) o solo (--eval / --banco del sábado)
             ? `NO gen_encaps_minisim.js --semana ${cmdSemana}: la semana del carril B ya tiene runners armados y los re-sortearía. Runners por generar ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --banco ${fila.fecha} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.`
             // v6.10l (auditoría c15 · vetadas-cortes #24): la cadena «--semana → sync → guía → deploy» va SEGUIDA (el Calendar la protege entera como un solo comando) y el
             //   paréntesis, detrás de «→ deploy» (antes, en medio: más de 60 caracteres entre dos comandos rompían la cadena y solo se veía el primer comando)
-            : `Runners ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --semana ${cmdSemana} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy (con el carril B lun-jue, --semana arma también el banco del sábado: banco_${fila.fecha}; la eval del sábado es el re-test de los fallos del simulacro, sin runner propio).`);
+            : `Runners ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --semana ${cmdSemana}${pasoSem(false)} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy (con el carril B lun-jue, --semana arma también el banco del sábado: banco_${fila.fecha}; la eval del sábado es el re-test de los fallos del simulacro, sin runner propio).`);
+          // v7.02e: semana de la CORRECCIÓN de los pre-tests → NO --semana (armaría el banco de esa fila, que pasa a F2, y re-sortearía): los runners del día, y la eval del
+          //   día siguiente a la corrección, tras su registro. Va antes que la regla de la semana armada y sin «(regla: el …)» (el sáb 12-dic no es día de plan)
+          else if (pendiente && corrSem) av.push(`${noSem}: el ${corta(corrSem)} es la corrección de los pre-tests (su banco pasa a F2). Runners ANTES del ${corta(fila.fecha)}: ${cmdDia} → ${SYNC_GUIA}.${evCorr}`);
           // v6.10j (auditoría c14, dias-clave #1): banco sin runner de la semana del domingo de LLEGADA → la misma regla que el mini-sim y los bancos con runner
           //   (antes «(regla: el lun 23-nov, tras el mini-sim)», que contradecía al mini-sim y al mar 24)
           else if (llArm) av.push(reglaRunnersLlegada(pendArm, llArm, fila.fecha) || null);
           else if (pendiente) av.push(semanaArmada
             // v6.10i (remate, revisión adversarial del 18-nov): «NO --semana» va DELANTE de la receta (el Calendar corta el aviso a 240 y, detrás de la cadena
             //   de comandos, se perdía el aviso que impide re-sortear los runners de la semana)
-            ? `NO gen_encaps_minisim.js --semana ${cmdSemana}: la semana ya tiene runners armados y los re-sortearía. Runners por generar ANTES del ${corta(primeraPend)} (regla: el ${corta(vieAnt)}, tras el mini-sim): ${cmdDia} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.`
+            ? (pasoDia // v7.02e (revisión 2): con el paso de la eval_dia, la cabeza abreviada y la regla detrás de «→ deploy» (ver pasoDia)
+              ? `${noSem}: la semana ya tiene runners armados y los re-sortearía. Runners por generar ANTES del ${corta(primeraPend)}: ${cmdDia} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy (regla: el ${corta(vieAnt)}, tras el mini-sim).`
+              : `${noSem}: la semana ya tiene runners armados y los re-sortearía. Runners por generar ANTES del ${corta(primeraPend)} (regla: el ${corta(vieAnt)}, tras el mini-sim): ${cmdDia} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.`)
             // v6.11 fase 2 (remate, revisión «textos» BAJA): la eval de un lunes / fin de semana (fallos previos) depende del registro de la sesión anterior; si esa
             //   sesión se hace DESPUÉS del plazo de --semana (D32 dom 24-ene: su anterior, el D31, es el lun 4-ene), su --eval va aparte, tras ese registro
-            : (() => { const evT = lunes || finde(fila), evTarde = evT && prev && realE(prev.fecha) > realE(cmdSemana);
-              return `Runners por generar ANTES del ${corta(cmdSemana)} (regla: el ${corta(vieAnt)}, ≥5 sesiones de stock): node DATA/_scripts/gen_encaps_minisim.js --semana ${cmdSemana}${evT && !evTarde ? ` → node DATA/_scripts/gen_encaps_minisim.js --eval ${fila.fecha}` : ''} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.${evTarde ? ` La eval de hoy, después del registro del ${corta(prev.fecha)} y antes de hoy: node DATA/_scripts/gen_encaps_minisim.js --eval ${fila.fecha} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.` : ''}`; })());
+            : (() => { const evT = (lunes || finde(fila)) && !trasCorr, evTarde = evT && prev && realE(prev.fecha) > realE(cmdSemana); // v7.02e: tras la corrección, evCorr
+              return `Runners por generar ANTES del ${corta(cmdSemana)} (regla: el ${corta(vieAnt)}, ≥5 sesiones de stock): node DATA/_scripts/gen_encaps_minisim.js --semana ${cmdSemana}${evT && !evTarde ? ` → node DATA/_scripts/gen_encaps_minisim.js --eval ${fila.fecha}` : ''}${pasoSem(evT && !evTarde)} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.${evTarde ? ` La eval de hoy, después del registro del ${corta(prev.fecha)} y antes de hoy: node DATA/_scripts/gen_encaps_minisim.js --eval ${fila.fecha}${pasoEvalDia([fila.fecha])} → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.` : ''}`; })()); // v7.02e (revisión 2): + pasoSem / pasoEvalDia
+          if (evCorr && !(pendiente && corrSem)) av.push(evCorr.trim()); // v7.02e: banco ya generado (u otra rama): la eval del día siguiente a la corrección, aún no
           if (prev2 && prev2.nota) av.push(prev2.nota);
           if (rBan && (rBan.meta.avisos || []).length) av.push(...rBan.meta.avisos.map((x) => String(x).replace(/re-test con otro enfoque/g, 're-test de las mismas preguntas reales, sin la clave'))); // v6.10h: el re-test es de las MISMAS preguntas
           for (const c of [codigo, ...secCods]) if (CAT.AVISO_CODIGO[c]) av.push(CAT.AVISO_CODIGO[c]);
@@ -959,7 +1150,8 @@ function construirGuia(fila, sab = null) {
   // v6.11 (pendiente 23.2): con un TEST CIEGO detrás de la eval (pre-test · mini-sim) la eval no lleva solución (1,2′/Q) y la corrección del test suma la de la
   //   eval (0,4′/Q); y los pasos lo dicen: «Empezar» del test al salir de la eval · eval sin «Terminar y corregir» · corrección «… y de la eval»
   const pEv = g.pasos.find((p) => /^EVAL ANCLADA · /.test(p.que));
-  const ciego = !!pEv && g.pasos.some((p) => /^(PRE-TEST DE ARRANQUE parte|MINI-SIMULACRO)/.test(p.que));
+  // v7.02e: la CORRECCIÓN de los pre-tests (guiaCorreccion) también: su eval va ciega y sin solución (6′) y se corrige en un paso «Corrección del pre-test … y de la eval»
+  const ciego = !!pEv && (g.pasos.some((p) => /^(PRE-TEST DE ARRANQUE parte|MINI-SIMULACRO)/.test(p.que)) || ses.tipo === 'correccion');
   const nEv = pEv && /^EVAL ANCLADA · (\d+)Q/.test(pEv.que) ? +/^EVAL ANCLADA · (\d+)Q/.exec(pEv.que)[1] : 5;
   if (ciego && (!/se corrige después del/.test(pEv.como) || !g.pasos.some((p) => /^Corrección .* y de la eval/.test(p.que))
     || (/Terminar y corregir/.test(pEv.como) && !/«Empezar» del /.test(g.pasos[0].como)))) aborta(`D${fila.dia} ${fila.fecha}: día de test ciego sin la regla de la eval (sin corregir hasta después del test · «Empezar» del test al salir de ella · corrección «… y de la eval»)`);
@@ -985,6 +1177,7 @@ function construirGuia(fila, sab = null) {
 }
 for (const fila of FILAS) { const { g, ses } = construirGuia(fila); GUIA[fila.fecha] = g; SES[fila.fecha] = ses; }
 let MANANA_DESFASADA = null; // ronda c40 (remate): encapsManana.ts generado con otros runners ciegos que los de BANCO_PROPIO
+let PIZ_L = new Map(); // v7.02e (revisión 2): líneas de la pizarra por bloque (CAT.PIZARRA.lineas) → las del carril sábado se ponen tras construir GUIA_SAB
 const PIZ16 = new Map(); // v7.01e: fecha → línea de la pizarra al principio del aviso de su 16:15 (la línea «reactiva» va detrás)
 // v6.11 · ronda c40 (ítem 36a, chat ENCAPS · PIZARRA FÍSICA = fuga): la hora de las 16:15 que es el PRIMER bloque ENCAPS de su día real (ese día no hay mañana
 //   ENCAPS) lleva al principio de su aviso la línea de la pizarra (encaps_guia_catalogo.PIZARRA): «Pizarra tapada entera hasta …» con un runner ciego pendiente
@@ -1003,9 +1196,14 @@ const PIZ16 = new Map(); // v7.01e: fecha → línea de la pizarra al principio 
     // v7.00c (lun 30-nov-2026): la hora real de las 16:15 = PIZARRA.ini16De (bloque movido de corrida_s1.extra o, desde la v7.00c, del REPARTO del fin de semana:
     //   el mini-sim 1/3 del vie 4 va el sáb 5 a las 04:15, el primer bloque ENCAPS de ese día, y lleva la línea de la pizarra)
     ...FILAS.map((r) => { const real = realO(r.fecha); return { key: `16 ${r.fecha}`, real, ini: CAT.PIZARRA.ini16De(r.fecha, real, F6, FRV) }; }),
+    // v7.02e (revisión 2): + el CARRIL SÁBADO de F1 (GS: sáb 12, 19, 26-dic y 2-ene; los de la intensiva, después del pre-test, los quita PIZARRA.cubre) por su día
+    //   real y la hora de inicio de su franja (SABADOS: la de su guía). El sáb 26-dic (14:45) y el sáb 2-ene (04:45) es el único bloque ENCAPS del día y no llevaba
+    //   la línea. La línea se le pone a su guía cuando existe (GUIA_SAB, más abajo: PIZ_L) · gen_encaps_manana.js mete los mismos bloques con la misma clave
+    ...Object.values(SABADOS).map((s) => ({ key: `gs ${s.fecha}`, real: realO(s.fecha), ini: s.ini })),
   ].filter((b) => CAT.PIZARRA.cubre(b.real, F6)); // F1 + transición + semana 1 de la intensiva hasta el pre-test (después manda el SQL de la intensiva)
   const RUN = CAT.PIZARRA.runners(BP, F6, FRV);
   const L = CAT.PIZARRA.lineas(CAT.PIZARRA.conProgramados(RUN, F6, FRV), bloques, corta); // remate c42: + el pre-test 2026-II aunque aún no tenga JSON · ronda c44: + los mini-sims de F1 programados sin runner
+  PIZ_L = L; // v7.02e (revisión 2): las del carril sábado (claves «gs <fecha>») se ponen cuando existe GUIA_SAB
   // ronda c40 (remate): las líneas de las mañanas y de las 18:00, el filtro de cifras y el «HOY NO» los pone gen_encaps_manana.js con los mismos runners
   //   (ENCAPS_MANANA_META.runnersCiegos): si encapsManana.ts se generó con otros (un runner ciego nuevo), se avisa al final y sale con código 1
   const mm = /"runnersCiegos": (\[[^\]]*\])/.exec(fs.readFileSync(path.join(ROOT, 'src', 'lib', 'encapsManana.ts'), 'utf8'));
@@ -1031,11 +1229,22 @@ const REACTIVA = 'Al terminar (con Anki abierto): escribe «reactiva» en el cha
     try { x = JSON.parse(fs.readFileSync(path.join(BP, r), 'utf8')); } catch (e) { aborta(`_cifras_anexo_f1.json › reactivar: el runner «${r}» no existe en DATA/ENCAPS/BANCO_PROPIO o es ilegible (${e.message})`); }
     if (x && x._meta && x._meta.sustituido_por) aborta(`_cifras_anexo_f1.json › reactivar: el runner «${r}» está sustituido (por ${x._meta.sustituido_por})`);
     const f0 = r.replace(/\.json$/, '');
-    const fila = FILAS.find((y) => SES[y.fecha] && [SES[y.fecha].principal, SES[y.fecha].eval].some((z) => z && z.f === f0));
+    // v7.02e (_runners_estado.json · D11 del chat ENCAPS): ANULADO → ninguna sesión (se anota) · manda la sesión de CORRECCIÓN que lo lleva (su eval o ses.corrige) ·
+    //   PENDIENTE sin ella → ninguna sesión (se anota; sus tarjetas siguen suspendidas) · fuera de las listas (o hecho sin corrección), la regla de siempre
+    if (CAT.ESTADO.anulado(r)) { REACT_RES.push(`${r}: ANULADO, sin sesión de las 16:15 (no lleva línea «reactiva»; sus tarjetas, las decide el chat ENCAPS)`); continue; }
+    // v7.02e (revisión robustez[3]): HECHO en F2 (fin real desde la intensiva) → su sesión de F1 (la de su fecha de plan) ya pasó y no es donde se hizo: no se le pega
+    //   la línea; aviso (sin abortar): va en su fila del SQL de la intensiva, que no tiene guía local
+    const hF2 = CAT.ESTADO.finReal(r);
+    if (hF2 && hF2.real >= F6.encaps.intensiva_desde) { REACT_RES.push(`⚠ ${r}: hecho el ${hF2.real} ${hF2.fin} en F2 → su fila del SQL de la intensiva debe llevar «reactiva» (no hay guía local)`); continue; }
+    const fila = FILAS.find((y) => SES[y.fecha] && SES[y.fecha].tipo === 'correccion' && [SES[y.fecha].eval, ...(SES[y.fecha].corrige || [])].some((z) => z && z.f === f0))
+      || (CAT.ESTADO.pendiente(r) ? null : FILAS.find((y) => SES[y.fecha] && [SES[y.fecha].principal, SES[y.fecha].eval].some((z) => z && z.f === f0)));
+    if (!fila && CAT.ESTADO.pendiente(r)) { REACT_RES.push(`${r}: PENDIENTE sin sesión de las 16:15 (${CAT.ESTADO.programado(r) || 'sin programar'}): sus tarjetas siguen suspendidas`); continue; }
     if (!fila) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» no es el principal ni la eval de ninguna sesión de F1 (encapsGuia.ts)`);
     const g = GUIA[fila.fecha], real = FRV.ordenRealDe(fila.fecha, F6, 'encaps'), ini = CAT.PIZARRA.ini16De(fila.fecha, real, F6, FRV);
-    if (ini !== '16:15' || !/^16:15–/.test(g.franja)) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» (D${fila.dia} ${fila.fecha}) no cae en una sesión de las 16:15 (día real ${real} a las ${ini}; franja ${g.franja})`);
-    if (vistas.has(fila.fecha)) aborta(`_cifras_anexo_f1.json › reactivar: «${r}» y «${vistas.get(fila.fecha)}» son de la misma sesión de las 16:15 (D${fila.dia} ${fila.fecha}): basta uno`);
+    // v7.02e (D11): una hora real fuera de las 16:15 (bloque movido, reparto del fin de semana) ya no aborta: se avisa y la línea va igual en el aviso de su sesión
+    if (ini !== '16:15' || !/^16:15–/.test(g.franja)) REACT_RES.push(`⚠ ${r} (D${fila.dia} ${fila.fecha}): su sesión no va a las 16:15 (día real ${real} a las ${ini}; franja ${g.franja}); la línea «reactiva» va igual en su aviso`);
+    // v7.02e (D11): varios runners de la misma sesión (la corrección de las 16:15) → UNA línea «reactiva»; el resumen los nombra uno a uno (antes abortaba)
+    if (vistas.has(fila.fecha)) { REACT_RES.push(`D${fila.dia} ${fila.fecha} ${g.franja} (${r}: la misma línea que ${vistas.get(fila.fecha)})`); continue; }
     vistas.set(fila.fecha, r);
     const av = g.aviso || '', piz = PIZ16.get(fila.fecha) || '';
     if (av.includes(REACTIVA)) aborta(`D${fila.dia} ${fila.fecha}: el aviso ya lleva la línea «reactiva»`);
@@ -1087,6 +1296,9 @@ for (const [fecha, s] of Object.entries(SABADOS)) {
   const { g, ses } = construirGuia(fila, sab);
   GUIA_SAB[fecha] = g; SES_SAB[fecha] = ses;
 }
+// v7.02e (revisión 2): la línea de la pizarra del CARRIL SÁBADO de F1 (PIZ_L, clave «gs <fecha>»: la regla del primer bloque ENCAPS de su día real) al principio de
+//   su aviso, como la de las 16:15 (gen_encaps_manana.js lo comprueba con todos los bloques del día y con el corte del Calendar)
+for (const [fecha, g] of Object.entries(GUIA_SAB)) { const l = PIZ_L.get(`gs ${fecha}`); if (l) g.aviso = `${l.texto}${g.aviso ? ` ${g.aviso}` : ''}`; }
 // controles del carril SÁBADO: cada sábado de SABADOS tiene su guía (franja = la del carril, rótulo y nota de reposición) y su sesión (dia del
 //   viernes host, tipo y código = los del pendiente; el mini-sim con su sim_n) · y TodayMission la devuelve en el bloque encaps-sab
 for (const [fecha, s] of Object.entries(SABADOS)) {
@@ -1118,6 +1330,36 @@ if (Object.keys(SABADOS).length) {
   if (Object.keys(SABADOS).length && !/b\.id === 'encaps-sab'[\s\S]{0,600}guiaEncapsSabadoDe\(/.test(tm)) aborta('TodayMission.tsx: el bloque encaps-sab no devuelve guiaEncapsSabadoDe(iso) como guías (carril SÁBADO sin «qué · cuánto · cómo» en el Home)');
 }
 function PREVISTO(fecha) { return CAT.PREVISTO_SEMANA2[fecha] || null; }
+// v7.02e (revisión 2): la MISMA comprobación que el aborto «eval_dia» de gen_encaps_manana.js (eval anclada de BANCO_PROPIO desde el 7-dic, no sustituida, no
+//   anulada, con día real —su fin real si está en «hechos»; si no, el del alias— hasta «hasta», sin entrada en eval_dia y con alguna fila de CIFRAS_CRITICAS por su
+//   Fuente: sin ninguna, allí solo es un aviso, porque una entrada sin filas no vale), pero sin abortar: se escribe igual y sale con ✗ y código 1 al final (también
+//   con --check), como MANANA_DESFASADA. Así la cadena documentada «… → sync → gen_encaps_guia → deploy» se para donde se pararía gen_encaps_manana.js. JSON
+//   ilegible de una eval de antes del 7-dic = se ignora (igual que allí); desde el 7-dic, o sin fecha en el nombre, también es ✗
+const EVAL_DIA_FALTA = [];
+{
+  let CIF = null; // CIFRAS_CRITICAS_2027-I.md §3 (CAT.FUGA.filasCifras): solo se lee si alguna eval no tiene entrada
+  const cif = () => { if (!CIF) { try { CIF = CAT.FUGA.filasCifras(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', 'CIFRAS_CRITICAS_2027-I.md'), 'utf8')); } catch (e) { CIF = { error: e.message }; } } return CIF; };
+  for (const f of fs.readdirSync(BP).filter((x) => /^eval_.*\.json$/.test(x)).sort()) {
+    if (EVAL_DIA.con.has(f) || CAT.ESTADO.anulado(f)) continue;
+    let e = null;
+    try { e = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (err) {
+      const d = (/^eval_(\d{4}-\d\d-\d\d)/.exec(f) || [])[1];
+      if (d && d < EVAL_DIA_DESDE) continue;
+      EVAL_DIA_FALTA.push(`BANCO_PROPIO/${f}: eval con JSON ilegible (${err.message}): no se puede comprobar su entrada en _cifras_anexo_f1.json › eval_dia (gen_encaps_manana.js aborta)`);
+      continue;
+    }
+    if (!e || e.tipoRonda !== 'eval_anclada' || (e._meta && e._meta.sustituido_por)) continue;
+    if (!/^\d{4}-\d\d-\d\d$/.test(e.fecha || '') || !Array.isArray(e.items)) { EVAL_DIA_FALTA.push(`BANCO_PROPIO/${f}: eval anclada sin fecha o sin items: no se puede comprobar su entrada en _cifras_anexo_f1.json › eval_dia (gen_encaps_manana.js aborta)`); continue; }
+    if (e.fecha < EVAL_DIA_DESDE) continue;
+    const h = CAT.ESTADO.finReal(f), real = h ? h.real : require('./gen_fechas_v6').ordenRealDe(e.fecha, F6, 'encaps');
+    if (real > EVAL_DIA.hasta) continue; // después de «hasta»: fuera de _cifras_anexo_f1.json
+    const c = cif();
+    if (c.error) { EVAL_DIA_FALTA.push(`DATA/ENCAPS/CIFRAS_CRITICAS_2027-I.md ilegible (${c.error}): no se puede comprobar la entrada eval_dia de ${f}`); continue; }
+    const its = new Set(e.items.flatMap((it) => CAT.FUGA.itemsRealesDe(it.id)));
+    if (!c.some((r) => r.items.some((i) => its.has(i)))) continue; // ninguna fila por su Fuente: gen_encaps_manana.js solo avisa
+    EVAL_DIA_FALTA.push(`_cifras_anexo_f1.json › eval_dia: falta la entrada de ${f} (eval anclada del ${corta(e.fecha)}, día real ${real}): corre node DATA/_scripts/gen_encaps_manana.js (te da las filas por su Fuente), pon su entrada y vuelve a correr gen_encaps_manana.js y este script`);
+  }
+}
 
 // ── emisión ───────────────────────────────────────────────────────────────────────────────────────────────────
 const conRunner = Object.values(SES).filter((s) => s.principal && s.principal.url).length;
@@ -1125,6 +1367,18 @@ const conRunner = Object.values(SES).filter((s) => s.principal && s.principal.ur
 //   no las del último corrimiento. El --check y la escritura comparan SIN esa fecha (como gen_research_plan.js): regenerar sin cambios de
 //   contenido no reescribe el fichero y conserva su fecha.
 const HOY_LIMA = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+// v7.02e (para la app: estadoRunnerEncaps() del .ts, que lee src/lib/rutinaGuia.ts): estado REAL de cada runner de las listas de _runners_estado.json (hechos · pendientes ·
+//   anulados), leído por CAT.ESTADO (el lector único): los ficheros de BANCO_PROPIO que están en alguna (ESTADO exige que todos existan ahí). Clave = el runner sin
+//   «.json», ordenada · { estado, real?, fin? (su fin real, si está en «hechos»), programado? (su texto de «programados», informativo) }
+const RUNNERS_ESTADO = (() => {
+  const o = {};
+  for (const n of fs.readdirSync(BP).filter((x) => /\.json$/i.test(x))) {
+    const h = CAT.ESTADO.finReal(n), pg = CAT.ESTADO.programado(n);
+    const estado = CAT.ESTADO.pendiente(n) ? 'pendiente' : h ? 'hecho' : CAT.ESTADO.anulado(n) ? 'anulado' : null;
+    if (estado) o[n.replace(/\.json$/i, '')] = { estado, ...(h ? { real: h.real, fin: h.fin } : {}), ...(pg ? { programado: pg } : {}) };
+  }
+  return Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+})();
 const META = {
   version: F6.version, generado: HOY_LIMA, fuente: 'DATA/_scripts/gen_encaps_guia.js + encaps_guia_catalogo.js · ' + cabSql.slice(0, 120),
   sesiones: FILAS.length, conRunnerPublicado: conRunner, web: WEB, carrilSabado: Object.keys(GUIA_SAB).length, intensivaF2: Object.keys(F2_DIAS).length,
@@ -1132,6 +1386,8 @@ const META = {
     // v6.09b (lote 1-bis G): F1 desde el mié 18-nov (el carril SÁBADO de 2027 sigue con el reparto de arriba)
     f1: { desde: RF1.desde, pretest: `2 arranque · ${RF1.pretest.eval} eval 5Q · 24 pre-test 20Q · ${RF1.pretest.correccion} corrección · 5 registro · 4 APEX`, banco: `2 arranque · 8 eval 5Q · 30 banco ${RF1.banco.principal}Q · 8 secundario ${RF1.banco.secundario}Q (lo que falte del runner, de QX) · 7 material (≤${RF1.banco.material.paginas} p, solo si ≥2 fallos) · 3 registro · 2 APEX`, minisim: `2 arranque · 30 mini-sim 25Q · ${RF1.minisim.correccion} corrección · ${RF1.minisim.registro} registro + cierre semanal · ${RF1.minisim.apex} APEX + 1 cifra por código caliente` } },
   tecnicaSimulacro: CAT.TECNICA_SIM.doc,
+  runnersEstado: RUNNERS_ESTADO, // v7.02e: estado REAL de los runners ciegos (estadoRunnerEncaps)
+  evalDiaHasta: EVAL_DIA.hasta, // v7.02e (revisión 2): «hasta» de _cifras_anexo_f1.json (AAAA-MM-DD): una eval anclada nueva con día real hasta ahí pide su entrada eval_dia
 };
 // remate v6.10p (revisión «verdad» ALTA): GUARDA — ningún texto VISIBLE de la guía (título, pasos, aviso, plan B, hecho, rótulos) trae un fragmento-respuesta
 //   de encapsCiego.ts ni los tiempos del triaje: el aviso de II-EMG los daba ENCIMA de las 5Q ciegas de su secundario (la app pinta el aviso sobre los pasos)
@@ -1154,6 +1410,35 @@ const _drlRet = (o, real) => {
   for (const [k, v] of Object.entries(o)) if (k !== 'pasos' && v && typeof v === 'object') _drlRet(v, real);
 };
 for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) if (/^\d{4}-\d\d-\d\d$/.test(f)) _drlRet(g, realE(f));
+// v7.02e (revisión 3 · ciego): el CARRIL SÁBADO («Sin runner: … en DR LOPEZ · PosTest del área (reales, con clave) …» y «completa con el banco de respaldo
+//   (plan B)») y el «plan B» de toda guía mandan al PosTest de DR LOPEZ del área SIN «→ área X → tema»: DRL_PASO no los ve y salían sin su «sáltate sin leerlas»
+//   (preguntas de los mini-sims del 18 y del 29-dic, de los runners PENDIENTES y las reservadas de los exámenes). Su lista de retenidas del área (RETM.drlRetDe,
+//   por el día real) va al final de ese paso (el principal en el arranque, el secundario en la cola larga) y del plan B (principal + secundarios), como en lun-jue
+const drlAreasDe = (cods) => [...new Set(cods.filter(Boolean).flatMap((c) => String(c).split('+')).map((c) => SIGLA_AREA[romano(c)]).filter(Boolean))];
+const drlListaDe = (cods, real) => drlAreasDe(cods).map((a) => RETM.drlRetDe(a, real)).filter(Boolean).join('');
+const pegaDrl = (txt, t) => { const falta = String(t || '').split(/(?= DR LOPEZ)/).filter((x) => x.trim() && !String(txt || '').includes(x.trim())).join(''); return falta ? `${txt || ''}${falta}` : txt; };
+let N_DRL2 = 0;
+for (const [G, SS] of [[GUIA, SES], [GUIA_SAB, SES_SAB]]) for (const [f, g] of Object.entries(G)) {
+  const ses = SS[f]; if (!/^\d{4}-\d\d-\d\d$/.test(f) || !ses || !g || typeof g !== 'object') continue;
+  const real = realE(f), pri = [ses.codigo], sec = ses.secundarios || [];
+  for (const p of g.pasos || []) {
+    const tx = `${p.que || ''} ${p.como || ''}`;
+    const cods = /banco de respaldo \(plan B\)/.test(p.como || '') && /^SECUNDARIO/.test(p.que || '') ? sec : /^Sin runner: [^.]*DR LOPEZ/.test(p.como || '') ? pri : null;
+    if (!cods || DRL_PASO.test(tx)) continue;
+    const n = pegaDrl(p.como, drlListaDe(cods, real)); if (n !== p.como) { p.como = n; N_DRL2++; }
+  }
+  if (typeof g.planB === 'string' && /DR LOPEZ/.test(g.planB)) { const n = pegaDrl(g.planB, drlListaDe([...pri, ...sec], real)); if (n !== g.planB) { g.planB = n; N_DRL2++; } }
+}
+// v7.02e (revisión 4 · ciego): el Calendar corta el «cómo» de cada paso a ~110 caracteres (lib_txt del volcado) y la lista «sáltate» va al FINAL: en un paso
+//   que la lleva más allá de ese corte, un aviso corto DELANTE («DR LOPEZ: salta las de la lista del final (app).»), para que quien lea el evento sepa que hay
+//   preguntas que no puede leer aunque el evento no traiga la lista (la lista entera solo cabe en la app)
+const DRL_LISTA_RX = / DR LOPEZ de [A-Z]+: sáltate sin leerlas| DR LOPEZ: hoy solo estos PosTest/;
+const DRL_PTR = 'DR LOPEZ: salta las de la lista del final (app). ';
+let N_DRL_PTR = 0;
+for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(f) || !g || !Array.isArray(g.pasos)) continue;
+  for (const p of g.pasos) { const m = DRL_LISTA_RX.exec(p.como || ''); if (m && m.index > 100 && !String(p.como).startsWith(DRL_PTR)) { p.como = DRL_PTR + p.como; N_DRL_PTR++; } }
+}
 // tabla de textos repetidos (≥24 caracteres y ≥2 apariciones) → el .ts pesa la mitad
 const _cnt = new Map();
 const _walk = (v) => { if (typeof v === 'string') { if (v.length >= 24) _cnt.set(v, (_cnt.get(v) || 0) + 1); } else if (Array.isArray(v)) v.forEach(_walk); else if (v && typeof v === 'object') Object.values(v).forEach(_walk); };
@@ -1180,15 +1465,29 @@ import type { GuiaBloque } from './guia';
 //   deduzcan de la posición (tras un mini-sim = MIX) cuando es la EXCEPCIÓN de un código
 export interface EncapsRunnerRef { f: string; url: string | null; local: string; n: number; codigo?: string | null }
 export interface EncapsSesionGuia {
-  fecha: string; dia: number; tipo: 'pretest' | 'banco' | 'minisim'; codigo: string | null; subEje: string | null; secundarios: string[];
+  fecha: string; dia: number; tipo: 'pretest' | 'banco' | 'minisim' | 'correccion'; codigo: string | null; subEje: string | null; secundarios: string[];
   eval: EncapsRunnerRef | null; principal: EncapsRunnerRef | null;
   pretest: { parte: number; de: number; codigos: string[]; n: number } | null;
   obsidian: string | null; proyecto: { t: string; url: string };
   /** v7.01j: App Banqueo de QX vetada para el área del principal (_qx_f2_retenidas.json › app_banqueo_vetada): su sustituto es REPASO (fuera de n) */
   vetoApp?: { area: string; sustituto: string; visto: string; motivo: string; url: string };
+  /** v7.02e: tipo 'correccion' (la 16:15 que corrige los runners ciegos de esa mañana; _runners_estado.json › programados): los runners que CORRIGE (la eval que se
+   *  hace a esa hora va en \`eval\`; principal y pretest, null) */
+  corrige?: EncapsRunnerRef[];
 }
 
 export const ENCAPS_GUIA_META = ${JSON.stringify(META, null, 2)};
+
+/** v7.02e: estado REAL de un runner ciego de BANCO_PROPIO (DATA/ENCAPS/_runners_estado.json › hechos · pendientes · anulados = ENCAPS_GUIA_META.runnersEstado):
+ *  real / fin = su fin real (Lima) si está en «hechos» · programado = su texto de «programados» (informativo). */
+export interface EncapsRunnerEstado { estado: 'pendiente' | 'hecho' | 'anulado'; real?: string; fin?: string; programado?: string }
+const RUNNERS_ESTADO = ENCAPS_GUIA_META.runnersEstado as unknown as Record<string, EncapsRunnerEstado>;
+/** Estado REAL del runner \`f\` (con o sin «.json»), o null si no está en ninguna lista de _runners_estado.json (sigue la lógica por fecha). */
+export function estadoRunnerEncaps(f: string): EncapsRunnerEstado | null {
+  const k = String(f).replace(/\\.json$/, '');
+  const r = Object.prototype.hasOwnProperty.call(RUNNERS_ESTADO, k) ? RUNNERS_ESTADO[k] : undefined;
+  return r ? { ...r } : null;
+}
 
 const S: Record<string, EncapsSesionGuia> = ${JSON.stringify(SES)};
 
@@ -1296,12 +1595,13 @@ if (CHECK) {
 } else {
   const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   if (old && sinGen(old) === sinGen(ts)) console.log(`= src/lib/encapsGuia.ts (sin cambios de contenido; conserva su fecha de generación)`);
-  else { fs.writeFileSync(OUT, ts); console.log(`✓ src/lib/encapsGuia.ts (${FILAS.length} sesiones · ${conRunner} con runner publicado · carril SÁBADO ${Object.keys(GUIA_SAB).length} guías · índice F2 ${Object.keys(F2_DIAS).length} filas · ${Math.round(ts.length / 1024)} KB)`); }
+  else { fs.writeFileSync(OUT, ts); console.log(`✓ src/lib/encapsGuia.ts (${FILAS.length} sesiones · ${conRunner} con runner publicado · carril SÁBADO ${Object.keys(GUIA_SAB).length} guías · índice F2 ${Object.keys(F2_DIAS).length} filas · ${Math.round(ts.length / 1024)} KB · DR LOPEZ «sáltate» en ${N_DRL} pasos lun-jue + ${N_DRL2} del carril sábado / plan B, ${N_DRL_PTR} con aviso delante)`); }
 }
 if (REACT_RES.length) console.log(`  «reactiva» (v7.01e, _cifras_anexo_f1.json › reactivar): ${REACT_RES.join(' · ')}`);
 if (avisos.length) console.warn([...new Set(avisos)].map((a) => '⚠ ' + a).join('\n'));
 if (!vaultMontado) console.warn('⚠ vault de Obsidian no montado: no se comprobó que las notas existan');
 if (MANANA_DESFASADA) { console.error(`✗ ${MANANA_DESFASADA}`); process.exitCode = 1; }
+for (const m of EVAL_DIA_FALTA) { console.error(`✗ ${m}`); process.exitCode = 1; } // v7.02e (revisión 2): la eval_dia que falta (no aborta: el .ts ya está escrito)
 
 if (INFORME) {
   const L = ['| Fecha | D | Tipo | Qué (principal) | Eval 16:15 | Runner(s) | Material del Drive / fichas | Obsidian | Proyecto Claude |', '|---|---|---|---|---|---|---|---|---|'];

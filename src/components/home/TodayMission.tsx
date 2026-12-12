@@ -232,7 +232,10 @@ export function encapsLabelDe(iso: string): string | null {
   const pre = am ? (am.fase === 'colchon' ? `ENCAPS COLCHÓN ${am.colchon ?? '?'}/${am.colchones ?? 2} · simulacro Theomed` : `ENCAPS mañana ${am.n}/${am.de} · ${am.resumen.split(' · ')[0]}`) : null;
   const s = pc ? (b16 ? sesionEncapsDe(b16.fechaPlan ?? iso) : null) : sesionEncapsDe(fechaPlanDe(iso, 'encaps')); // v6.06a: semana corrida → la sesión de la fecha de plan (como mirLabelDe)
   if (s) {
-    const tarde = s.tipo === 'pretest' ? `D${s.dia} · pre-test ${s.pretest?.parte ?? 1}/${s.pretest?.de ?? 2}` : s.tipo === 'minisim' ? `D${s.dia} · mini-sim 25Q` : `D${s.dia} · banco ${s.codigo ?? ''}`.trim();
+    // v7.02e (stopgap): la 16:15 que CORRIGE los pre-tests de arranque (gen_encaps_guia.js › guiaCorreccion) no es «banco II-5» (tipo como texto: vale también con
+    //   un encapsGuia.ts generado antes de la v7.02e)
+    const tarde = (s.tipo as string) === 'correccion' ? `D${s.dia} · corrección de los pre-tests`
+      : s.tipo === 'pretest' ? `D${s.dia} · pre-test ${s.pretest?.parte ?? 1}/${s.pretest?.de ?? 2}` : s.tipo === 'minisim' ? `D${s.dia} · mini-sim 25Q` : `D${s.dia} · banco ${s.codigo ?? ''}`.trim();
     // v6.07d: la hora real del bloque (los domingos de plan va a las 16:00 o a las 15:00), no «16:15» fijo
     // v7.00b (revisión): en orden de hora (sáb 5-dic: la recuperación 1/2 de las 04:15 iba antes del mini-sim de las 04:45; antes salía detrás) · v7.00c: el
     //   mini-sim va primero (04:15) y la recuperación 1/2 detrás (05:15): «ENCAPS 04:15 D5 · mini-sim 25Q + 05:15 recuperación 1/2»
@@ -638,6 +641,25 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       if (ses && gE) {
         const run = (r: { url: string | null; local: string } | null) => (r ? r.url || r.local : null);
         const pri = run(ses.principal), ev = run(ses.eval);
+        // v7.02e (stopgap, pendiente de decisión del chat de plan): la 16:15 que CORRIGE los pre-tests de arranque (gen_encaps_guia.js › guiaCorreccion; su banco
+        //   pasa a F2): título de su guía, el orden de la hora y un botón por runner (la eval de las 16:15 primero: va ciega antes de corregir nada). Tipo y
+        //   «corrige» leídos como texto/opcional: vale también con un encapsGuia.ts generado antes de la v7.02e
+        if ((ses.tipo as string) === 'correccion') {
+          const corrige = (ses as { corrige?: { f: string; url: string | null; local: string }[] }).corrige ?? [];
+          const nPre = corrige.filter((r) => r.f.startsWith('pretest_')).length;
+          let kPre = 0;
+          return {
+            tema: gE.titulo,
+            sub: `eval ${ses.eval?.n ?? 5}Q ciega → corrección (eval de la mañana → pre-test 1/2 → eval → pre-test 2/2) → los ${corrige.length + (ses.eval ? 1 : 0)} JSON al chat ENCAPS (no el formulario) → APEX · NO es «banco del día»`,
+            acciones: [
+              ...(ev ? [{ lbl: 'Eval 16:15 ↗', color: TEAL, url: ev, fill: true }] : []),
+              ...corrige.map((r) => ({ lbl: r.f.startsWith('pretest_') ? `Pre-test ${++kPre}/${nPre} ↗` : 'Eval mañana ↗', color: TEAL, url: r.url || r.local })),
+              ...(ses.obsidian ? [{ lbl: '◆ Obsidian', color: OBS, url: ses.obsidian }] : []),
+              { lbl: 'Claude ↗', color: EDGE, url: ses.proyecto.url },
+            ],
+            guias: [gE],
+          };
+        }
         const tema = ses.tipo === 'pretest' && ses.pretest
           ? `D${ses.dia} · 🧪 PRE-TEST DE ARRANQUE ${ses.pretest.parte}/${ses.pretest.de} · ${ses.pretest.n}Q (${ses.pretest.codigos.join(' · ')}) · modo examen 72 s/Q`
           : ses.tipo === 'minisim' ? `D${ses.dia} · 🔥 MINI-SIM 25Q · cola larga ${ses.secundarios.join(' + ')}` : `D${ses.dia} · 🎯 BANCO ${ses.codigo} · ${ses.subEje ?? ''}${ses.secundarios.length ? ` + ${ses.secundarios.join(' + ')}` : ''}`;

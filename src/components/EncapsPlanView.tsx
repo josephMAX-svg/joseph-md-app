@@ -44,6 +44,7 @@ import { ENCAPS_COBERTURA, CoberturaTema } from '../lib/encapsCobertura';
 import GuiaBloqueCard from './GuiaBloqueCard';
 import { guiaEncapsDe, guiaEncapsSabadoDe, sabadoEncapsCuadra } from '../lib/encapsGuia'; // v6.06 (fix): + guía del carril SÁBADO
 import { sesionGuiaDe, subtemaCiego } from '../lib/encapsPlan'; // v6.10p (auditoría c18 · #11): subtemaCiego = el sub-eje sin las cifras-respuesta del pre-test / banco ciego
+import { esCorreccion } from '../lib/encapsPlan'; // v7.02e: la 16:15 que CORRIGE los pre-tests de arranque (sesión 'correccion' de encapsGuia.ts; tipo comparado como texto)
 import { fechaPlanDe, fechaRealDe, extraDePlan } from '../lib/fechasV6';
 import { fechasRealesEnTexto, reemplazosCorrida } from '../lib/corridaTexto'; // v6.10d: los textos del Horario (study_metrics.extra.horarios) citan fechas de PLAN → día real
 import { franjaCorrSimDe, franjaCierreSemanalDe, ultimoHabilDeSemana } from '../lib/encapsFranjasF2'; // v6.07 (fix rev. e5fd4bd): corrección de TODO simulacro + cierre semanal = Home (plantillasV6.bloqueCorrSim / bloqueCierreSemanal) = ítems
@@ -436,19 +437,26 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
   const esHoyLima = (() => { try { const d = new Date(); const z = (n: number) => String(n).padStart(2, '0'); return fechaPlanDe(`${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, 'encaps') === String(today.fecha).slice(0, 10); } catch { return false; } })();
 
   const fPlanHoy = String(today.fecha).slice(0, 10), fRealHoy = fechaRealDe(fPlanHoy, 'encaps'); // v6.02d: fecha real visible (semana corrida)
+  // v7.02e (sáb 12-dic-2026 · stopgap, pendiente de decisión del chat de plan): día de CORRECCIÓN de los pre-tests de arranque (sesión 'correccion' de encapsGuia.ts,
+  //   gen_encaps_guia.js › guiaCorreccion; el banco de la fila pasa a F2) → el título es el de su guía (no «II-5 …» de la fila de Supabase), sin la píldora ni la línea
+  //   del sub-eje ni el secundario de cola larga del banco, y SIN el CIERRE DE SESIÓN (lo prellenaba como banco_dia del código de la fila): el registro son los JSON de
+  //   los runners al chat ENCAPS (--registrar … --append). esCorreccion compara el tipo como texto: vale también con un encapsGuia.ts anterior a la v7.02e
+  const esCorr = esCorreccion(ses);
+  const guiaCorr = esCorr && guia ? reemplazosCorrida(guia, fPlanHoy) : null;
+  const corrJson: string[] = esCorreccion(ses) ? [...((ses as { corrige?: { f: string }[] }).corrige ?? []).map((r) => r.f), ...(ses.eval ? [ses.eval.f] : [])] : [];
 
   return (
     <View>
       <View style={styles.hoyHeader}>
         <Text style={styles.hoyDay}>D{dia}/{total} · {wdVisible(fRealHoy, fPlanHoy, today.weekday)} {fRealHoy.slice(5)}</Text>
-        <Text style={styles.hoyTema}>{prePlan ? `🧪 PRE-TEST DE ARRANQUE ${prePlan.parte}/${prePlan.de} · ${prePlan.codigos.join(' · ')} (sustituye al banco de ${today.codigo || 'hoy'})` : tema}</Text>
+        <Text style={styles.hoyTema}>{prePlan ? `🧪 PRE-TEST DE ARRANQUE ${prePlan.parte}/${prePlan.de} · ${prePlan.codigos.join(' · ')} (sustituye al banco de ${today.codigo || 'hoy'})` : esCorr ? (guiaCorr?.titulo || tema) : tema}</Text>
         <View style={styles.hoyMetaRow}>
           {/* v6.05 (fix): antes del D1 esta es la PRIMERA sesión, no la de hoy */}
           {!!plan.antesD1 && <Pill text={`aún sin sesión · empieza el ${fechaCorta(fechaRealDe(plan.antesD1, 'encaps')).replace(/-\d{4}$/, '')}`} color={Colors.gold} />}
           {!!today.prioridad && <Pill text={today.prioridad} color={today.prioridad.includes('CRÍT') ? Colors.gold : Colors.brass} />}
           {!!today.modo && <Pill text={`Modo ${today.modo}`} color={Colors.blue} />}
           {!!vueltas && <Pill text={`${vueltas} vueltas`} color={Colors.green} />}
-          {!!subEje && <Pill text={`sub-eje ${subEje.n}/${subEje.total} · sesión ${subEje.instancia}/${subEje.de}`} color={Colors.teal} />}
+          {!!subEje && !esCorr && <Pill text={`sub-eje ${subEje.n}/${subEje.total} · sesión ${subEje.instancia}/${subEje.de}`} color={Colors.teal} />}
           {/* v6.10i: el orden del mini-sim en F1 («1/5»), como el título de su guía; sim_n (= dia) sigue siendo la clave de la nota */}
           {!!receta && <Pill text={`mini-sim ${(() => { const o = miniSimOrdenF1(plan.days, today); return o ? `${o.n}/${o.de}` : `#${receta.simN}`; })()} · /25`} color={Colors.gold} />}
           {metrics?.qx_pct != null && <Pill text={`QX ${metrics.qx_pct}%`} color={Colors.blue} />}
@@ -461,11 +469,12 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
           <TouchableOpacity activeOpacity={0.8}
             onPress={() => Linking.openURL(ANKIWEB).catch(() => {})}
             style={{ borderWidth: 1, borderColor: Colors.teal + '99', backgroundColor: Colors.teal + '1F', borderRadius: 999, paddingVertical: 2, paddingHorizontal: 10 }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: Colors.teal }}>◈ {(() => { const m = encapsMatch(today.subtema || tema, today.codigo || undefined); return m ? `Anki · ${m.id.slice(0, 2)}` : 'Anki'; })()}</Text>
+            {/* v7.02e (revisión 2): el día de CORRECCIÓN, sin el mazo del banco de la fila (pasó a F2): «Anki» a secas (mismo enlace) */}
+            <Text style={{ fontSize: 11, fontWeight: '800', color: Colors.teal }}>◈ {esCorr ? 'Anki' : (() => { const m = encapsMatch(today.subtema || tema, today.codigo || undefined); return m ? `Anki · ${m.id.slice(0, 2)}` : 'Anki'; })()}</Text>
           </TouchableOpacity>
         </View>
         {!!today.nts && !esMant && <Text style={styles.ntsLine}>▪ NTS Tier-1: {today.nts}</Text>}
-        {!!today.temas_secundarios?.length && !receta && !prePlan && (
+        {!!today.temas_secundarios?.length && !receta && !prePlan && !esCorr && (
           <Text style={styles.secLine}>
             {esMant ? '▶ Secundario de cola larga (4-5Q dentro de la hora): ' : '+ Tema liviano extra: '}
             {today.temas_secundarios.map(s => `${s.codigo} ${subtemaCiego(s.subtema)}${(s as { q?: string }).q && (s as { q?: string }).q !== 'incluido' ? ` (${(s as { q?: string }).q})` : ''}`).join(' · ')}
@@ -504,7 +513,7 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
           </View>
         )}
         {/* Lun-jue de MANTENIMIENTO: el sub-eje concreto de esta sesión (para no repetir POI/PEI/FODA 11 veces) */}
-        {!!subEje && (
+        {!!subEje && !esCorr && (
           <Text style={styles.subEjeLine}>◈ Sub-eje de hoy ({subEje.n}/{subEje.total}): {subtemaCiego(subEje.label)}</Text>
         )}
         {/* v6.00: CARRIL B 16:15-17:15 (sus ítems van en la checklist con claves D{dia}:b_*; cierre tipo «Carril B 16:15»)
@@ -550,6 +559,10 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
             // v6.10o (auditoría c17 · dias-clave #1): el registro de hoy son 2 JSON, el del pre-test y el de la eval anclada (si no, sus fallos no cuentan como calientes)
             <Text style={styles.groupHint}>Hoy el registro son 2 JSON, el del pre-test y el de la eval (que se corrige después del pre-test): «Descargar .json» en cada runner → node DATA/_scripts/gen_encaps_minisim.js --registrar &lt;export.json&gt; --append, una vez por JSON. El formulario CIERRE DE SESIÓN de abajo guardaría el pre-test como una ronda MIX: no lo uses hoy.</Text>
           )}
+          {esCorr && (
+            // v7.02e (stopgap): el registro de la corrección son los JSON de los runners que corrige + el de la eval de las 16:15 (encapsGuia › corrige + eval), al chat ENCAPS
+            <Text style={styles.groupHint}>Hoy el registro son {corrJson.length ? `los ${corrJson.length} JSON (${corrJson.join(' → ')})` : 'los JSON de los runners que corriges y el de la eval'} en el chat ENCAPS: «Descargar .json» en cada runner y el chat ENCAPS los registra con node DATA/_scripts/gen_encaps_minisim.js --registrar &lt;export.json&gt; --append, uno por JSON. No el formulario CIERRE DE SESIÓN: guardaría los pre-tests como un «banco del día»{today.codigo ? ` ${today.codigo}` : ''} que hoy no hay (pasó a F2); por eso hoy no sale abajo.</Text>
+          )}
         </View>
       )}
 
@@ -558,7 +571,8 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
       {esMant ? (
         <View style={{ marginBottom: Spacing.section }}>
           <TouchableOpacity onPress={() => setRefOpen(!refOpen)} activeOpacity={0.7}>
-            <Text style={styles.groupHdr}>{refOpen ? '▾' : '▸'} 📚 REFERENCIA DEL TEMA · {[today.codigo, ...(today.temas_secundarios || []).map((s) => s.codigo)].filter(Boolean).join(' · ')} · no es tarea de hoy</Text>
+            {/* v7.02e (revisión 2): el día de CORRECCIÓN el tema de la fila es el del banco que pasó a F2 → se dice (sigue plegada) */}
+            <Text style={styles.groupHdr}>{refOpen ? '▾' : '▸'} 📚 REFERENCIA DEL TEMA · {[today.codigo, ...(today.temas_secundarios || []).map((s) => s.codigo)].filter(Boolean).join(' · ')} · {esCorr ? '(banco movido a F2: no es tarea de hoy)' : 'no es tarea de hoy'}</Text>
           </TouchableOpacity>
           <Text style={styles.groupHint}>
             Hoy el ENCAPS de esta pantalla es SOLO la guía de la hora de arriba ({guia?.franja || '16:15–17:15'}, 60′). Lo de aquí es el mapa completo del tema
@@ -669,7 +683,15 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
 
       {/* CIERRE DE SESIÓN al final de la cola (MANTENIMIENTO): % ciego real → study_progress (+ study_sim_scores el viernes) */}
       {/* v6.00: también en INTENSIVO (cierre del loop / SIM y, con el chip «Carril B 16:15», el del carril B → APP_CARRIL_B_…) */}
-      {(esMant || today.modo === 'INTENSIVO') && <CierreSesionCard plan={plan} />}
+      {(esMant || today.modo === 'INTENSIVO') && !esCorr && <CierreSesionCard plan={plan} />}
+      {/* v7.02e (stopgap): el día de CORRECCIÓN de los pre-tests de arranque no hay CIERRE (lo prellenaba como banco_dia del código de la fila, un banco que pasó a F2) */}
+      {/* v7.02e (revisión 2): …pero «⟳ Sincronizar N pendientes» y «⎘ exportar todos» solo existen en esa tarjeta → en modo soloSync (sin formulario; nada si no hay cierres) */}
+      {esCorr && (
+        <>
+          <Text style={styles.groupHint}>◈ CIERRE DE SESIÓN: hoy no se usa (corrección de los pre-tests de arranque; el banco{today.codigo ? ` ${today.codigo}` : ' del día'} pasó a F2). El registro de hoy son {corrJson.length ? `los ${corrJson.length} JSON` : 'los JSON de los runners'} en el chat ENCAPS (--registrar … --append), no este formulario. Abajo, si los hay, solo sincronizar o exportar los cierres ya guardados.</Text>
+          <CierreSesionCard plan={plan} soloSync />
+        </>
+      )}
 
       {/* NTS Tier-1 — qué normas y dónde estudiarlas (v6.09: en MANTENIMIENTO va dentro de «REFERENCIA DEL TEMA», plegada) */}
       {!!today.nts && !esMant && (
@@ -967,6 +989,20 @@ function TheomedBlockRow({ b, base }: { b: TheomedBloque; base: string }) {
   );
 }
 
+// v7.02e (revisión 2): el día de CORRECCIÓN de los pre-tests de arranque (sesión 'correccion' de encapsGuia.ts; el banco de la fila de Supabase pasó a F2), para
+//   SEMANA y HORARIO como ya hace HOY: el título de su guía (con reemplazosCorrida y sin el «D{n} · » que la fila ya dice) y los JSON que se registran (los runners
+//   que corrige + la eval de las 16:15). null cualquier otro día o si la fila no cuadra con la guía (sesionGuiaDe)
+function correccionDe(day: StudyScheduleDay | null | undefined): { titulo: string; json: string[] } | null {
+  const ses = sesionGuiaDe(day);
+  if (!day || !esCorreccion(ses)) return null;
+  const f = String(day.fecha).slice(0, 10);
+  const g = guiaEncapsDe(f);
+  return {
+    titulo: (g ? reemplazosCorrida(g, f).titulo.replace(/^D\d+\s*·\s*/, '') : '') || '🔁 CORRECCIÓN de los pre-tests de arranque',
+    json: [...((ses as { corrige?: { f: string }[] }).corrige ?? []).map((r) => r.f), ...(ses.eval ? [ses.eval.f] : [])],
+  };
+}
+
 function SemView({ days, dia, proximos, metrics, onOpenDay }: { days: StudyScheduleDay[]; dia: number; proximos: ProximoVideo[]; metrics: StudyMetrics | null; onOpenDay: (dia: number) => void }) {
   const next = days.filter(d => d.dia >= dia && d.dia < dia + 7);
   const ex = (metrics?.extra as Record<string, unknown> | undefined) || {};
@@ -980,7 +1016,8 @@ function SemView({ days, dia, proximos, metrics, onOpenDay }: { days: StudySched
         <Text style={styles.empty}>Sin próximos días.</Text>
       ) : next.map(d => {
         const isToday = d.dia === dia;
-        const tema = `${d.codigo || ''} ${subtemaCiego(d.subtema)}`.trim() || (d.extra?.theme as string) || d.tipo || '—';
+        const corr = correccionDe(d); // v7.02e (revisión 2): día de CORRECCIÓN → su título, sin el sub-eje ni el secundario del banco que pasó a F2
+        const tema = corr ? corr.titulo : `${d.codigo || ''} ${subtemaCiego(d.subtema)}`.trim() || (d.extra?.theme as string) || d.tipo || '—';
         const fPlan = String(d.fecha).slice(0, 10), fReal = fechaRealDe(fPlan, 'encaps'); // v6.02d: fecha real visible (semana corrida)
         return (
           <TouchableOpacity key={d.dia} style={[styles.semRow, isToday && styles.semRowToday]}
@@ -995,8 +1032,9 @@ function SemView({ days, dia, proximos, metrics, onOpenDay }: { days: StudySched
                 {fReal.slice(5)}
                 {d.n_videos ? ` · ${d.n_videos} vids` : ''}
                 {d.simulacro ? ' · ▲ simulacro' : d.tipo === 'mini_sim' ? ' · ▲ mini-sim 25Q' : ''}
-                {(d.extra as Record<string, unknown> | undefined)?.sub_eje_n ? ` · sub-eje ${(d.extra as Record<string, unknown>).sub_eje_n}/${(d.extra as Record<string, unknown>).sub_ejes_total}` : ''}
-                {(d.extra as Record<string, unknown> | undefined)?.secundario ? ` · +${(d.extra as Record<string, unknown>).secundario}` : ''}
+                {!corr && (d.extra as Record<string, unknown> | undefined)?.sub_eje_n ? ` · sub-eje ${(d.extra as Record<string, unknown>).sub_eje_n}/${(d.extra as Record<string, unknown>).sub_ejes_total}` : ''}
+                {!corr && (d.extra as Record<string, unknown> | undefined)?.secundario ? ` · +${(d.extra as Record<string, unknown>).secundario}` : ''}
+                {corr && d.codigo ? ` · banco ${d.codigo} → F2` : ''}
               </Text>
             </View>
             {!!d.prioridad && d.prioridad.includes('CRÍT') && <Text style={styles.semCrit}>CRÍTICA</Text>}
@@ -1199,7 +1237,9 @@ function HorarioView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
   // v6.00: fechas del texto de cabecera leídas de study_metrics.extra (exam_date PROVISIONAL / intensiva), no escritas a mano
   const exFecha = examDateDe(metrics), exProv = examenProvisionalDe(metrics), exRendido = examenRendidoDe(metrics), intM = intensivaMetaDe(metrics);
 
-  const tema = today ? `${today.codigo || ''} ${subtemaCiego(today.subtema)}`.trim() : '';
+  // v7.02e (revisión 2): el día de CORRECCIÓN de los pre-tests, «→ HOY:» del bloque apex = el título de su guía (no el banco de la fila, que pasó a F2)
+  const corrH = correccionDe(today);
+  const tema = corrH ? corrH.titulo : today ? `${today.codigo || ''} ${subtemaCiego(today.subtema)}`.trim() : '';
 
   // Micro-horario: reparte los videos del día dentro del bloque deep-prime, hora exacta.
   const apexBlock = blocks.find(b => b.apex);
@@ -1222,6 +1262,8 @@ function HorarioView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
       <Text style={styles.horarioHint}>
         {esIntensivo
           ? (useSimTemplate ? `▲ Fase intensiva: simulacro 100Q (72s/Q) desde las ${simIntensivoDe(today)?.hora || '07:15'} + corrección por código v3` : `● Fase intensiva (${intM.desde ? `${fechaCorta(intM.desde)} → ${fechaCorta(intM.hasta)}` : 'feb-mar 2027'} · examen ${exFecha ? fechaCorta(exFecha) : 'por confirmar'}${exProv ? ' PROVISIONAL' : ''}): bloques sembrados en la fila del día — loop v6 (extra.loop, horas definitivas F2) o día especial (señales / D-1 medio día) + CARRIL B 16:15 si la fila lo trae`)
+          // v7.02e (revisión 2): el día de CORRECCIÓN, su resumen (= HOY) en vez de la plantilla eval → banco → registro
+          : corrH ? `● 16:15 corrección de los pre-tests de arranque → ${corrH.json.length ? `los ${corrH.json.length} JSON` : 'sus JSON'} al chat ENCAPS (--registrar … --append); el banco${today?.codigo ? ` ${today.codigo}` : ' del día'} pasó a F2: manda la 🧭 GUÍA DE LA HORA de HOY, no la plantilla lun-jue de abajo`
           : useSimTemplate ? `▲ ${diaSimTxt}: mini-simulacro 25Q mixtas (72s/Q) + corrección` : '● Mantenimiento 2027-I (lun-jue): eval anclada 5Q → banco 20-25Q → registro'}
       </Text>
       {exRendido && <Text style={styles.horarioWarn}>▪ Examen ENCAPS rendido ({fechaCorta(exFecha)}): el plan queda en su último día.</Text>}
@@ -1296,7 +1338,9 @@ function NumField({ label, value, onChange, width = 56, placeholder = '–', hin
   );
 }
 
-function CierreSesionCard({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
+// v7.02e (revisión 2): soloSync = el día de CORRECCIÓN de los pre-tests (HoyView › esCorr): sin formulario, solo «⟳ Sincronizar N pendientes» y «⎘ exportar todos»
+//   (no existen en otro sitio) con su estado; nada si no hay cierres. Los hooks, arriba y sin condición; sin soloSync, la tarjeta de siempre
+function CierreSesionCard({ plan, soloSync = false }: { plan: ReturnType<typeof useEncapsPlan>; soloSync?: boolean }) {
   const { today, prevDay, evalHoy, cierres, refetch } = plan;
   const [open, setOpen] = useState(true);
   const [tipo, setTipo] = useState<TipoRonda>('banco_dia');
@@ -1401,6 +1445,39 @@ function CierreSesionCard({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) 
     setFallos(Object.fromEntries(SUBTIPOS_PLANO.map(s => [s, pl[s] ? String(pl[s]) : ''])) as Record<SubtipoFallo, string>);
     setUltimo(c); setEstado({ tipo: 'info', msg: `Cargado ${c.id}: «Guardar de nuevo» sobrescribe esa misma ronda` });
   };
+  // v7.02e (revisión 2): la fila de sincronizar / exportar, la misma en la tarjeta completa y en el modo soloSync
+  const botonesSync = (pendientes.length > 0 || cierres.length > 0) ? (
+    <View style={styles.cBtnRow}>
+      {pendientes.length > 0 && (
+        <TouchableOpacity onPress={sincronizar} disabled={saving} activeOpacity={0.8} style={styles.cBtnGhost}>
+          <Text style={[styles.cBtnGhostText, { color: Colors.brass }]}>⟳ Sincronizar {pendientes.length} pendiente{pendientes.length === 1 ? '' : 's'}</Text>
+        </TouchableOpacity>
+      )}
+      {cierres.length > 0 && (
+        <TouchableOpacity onPress={() => copiar(exportCierresJSON(cierres), `JSON de ${cierres.length} cierres`)} activeOpacity={0.8} style={styles.cBtnGhost}>
+          <Text style={styles.cBtnGhostText}>⎘ exportar todos ({cierres.length})</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  ) : null;
+
+  if (soloSync) {
+    if (!botonesSync) return null;
+    return (
+      <View style={styles.cBox}>
+        <Text style={styles.cTitle}>■ CIERRES GUARDADOS · solo sincronizar / exportar</Text>
+        <Text style={styles.cHint}>Hoy sin formulario (corrección de los pre-tests de arranque: el registro son los JSON en el chat ENCAPS). Solo los cierres ya guardados: reintentar los que quedaron en este dispositivo (jmd-encaps-cierres) y exportarlos.</Text>
+        {botonesSync}
+        {!!estado && <Text style={[styles.cEstado, { color: estadoColor }]}>{estado.msg}</Text>}
+        {/* sin portapapeles (copiar → verExport): el JSON de todos, para seleccionarlo a mano */}
+        {verExport && (
+          <View style={styles.cMono}>
+            <Text selectable style={[styles.cMonoText, NUM]}>{exportCierresJSON(cierres)}</Text>
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.cBox}>
@@ -1492,20 +1569,7 @@ function CierreSesionCard({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) 
               ))}
             </View>
           )}
-          {(pendientes.length > 0 || cierres.length > 0) && (
-            <View style={styles.cBtnRow}>
-              {pendientes.length > 0 && (
-                <TouchableOpacity onPress={sincronizar} disabled={saving} activeOpacity={0.8} style={styles.cBtnGhost}>
-                  <Text style={[styles.cBtnGhostText, { color: Colors.brass }]}>⟳ Sincronizar {pendientes.length} pendiente{pendientes.length === 1 ? '' : 's'}</Text>
-                </TouchableOpacity>
-              )}
-              {cierres.length > 0 && (
-                <TouchableOpacity onPress={() => copiar(exportCierresJSON(cierres), `JSON de ${cierres.length} cierres`)} activeOpacity={0.8} style={styles.cBtnGhost}>
-                  <Text style={styles.cBtnGhostText}>⎘ exportar todos ({cierres.length})</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
+          {botonesSync}
         </>
       )}
     </View>

@@ -23,6 +23,8 @@
  *   node DATA/_scripts/sync_encaps_bp_web.js --check   → exit 1 si public/encaps/bp no es copia exacta del origen (o si hay algo de la lista negra)
  * Correrlo después de cada `gen_encaps_minisim.js --semana/--banco/--eval/<viernes>` y antes del deploy (y luego gen_encaps_guia.js).
  * v6.02c (18-oct-2026, E4): nuevo.
+ * v7.02e (sáb 12-dic-2026): los runners ANULADOS de DATA/ENCAPS/_runners_estado.json no se publican y su copia en public/encaps/bp se borra en el
+ *   siguiente sync (--check falla mientras siga allí); su .json/.html se quedan en BANCO_PROPIO como registro.
  */
 'use strict';
 const fs = require('fs');
@@ -73,7 +75,12 @@ function validar(f) {
   return (j.items || []).length;
 }
 
-const fuentes = fs.readdirSync(SRC).filter((f) => PATRON.test(f)).sort();
+// v7.02e (sáb 12-dic-2026): un runner ANULADO en DATA/ENCAPS/_runners_estado.json (lector único: encaps_guia_catalogo.js › ESTADO) no se publica: no se hará y sus
+//   ítems volvieron al pool como ciegos; su .json/.html se quedan en BANCO_PROPIO como registro y su copia en public/encaps/bp se borra abajo
+const { ESTADO } = require('./encaps_guia_catalogo');
+if (!ESTADO || typeof ESTADO.anulado !== 'function') aborta('encaps_guia_catalogo.js no exporta ESTADO (v7.02e): sin el estado real de los runners no se publica nada');
+const anulado = (f) => ESTADO.anulado(f.replace(/\.html$/, '.json'));
+const fuentes = fs.readdirSync(SRC).filter((f) => PATRON.test(f) && !anulado(f)).sort();
 const enDst = fs.existsSync(DST) ? fs.readdirSync(DST).filter((f) => f.endsWith('.html')).sort() : [];
 const prohibidos = enDst.filter((f) => !PATRON.test(f));
 if (prohibidos.length) aborta(`public/encaps/bp contiene ficheros fuera del patrón permitido: ${prohibidos.join(', ')}`);
@@ -91,8 +98,8 @@ for (const f of fuentes) {
 }
 for (const f of enDst) {
   if (fuentes.includes(f)) continue;
-  if (CHECK) { console.error(`✗ ${f}: está en public/encaps/bp pero ya no existe en BANCO_PROPIO`); errores++; continue; }
-  fs.unlinkSync(path.join(DST, f)); borrados++; console.log(`− ${f} (ya no existe en el origen)`);
+  if (CHECK) { console.error(`✗ ${f}: está en public/encaps/bp pero ${anulado(f) ? 'está ANULADO en _runners_estado.json (correr sync_encaps_bp_web.js para retirarlo)' : 'ya no existe en BANCO_PROPIO'}`); errores++; continue; }
+  fs.unlinkSync(path.join(DST, f)); borrados++; console.log(`− ${f} (${anulado(f) ? 'anulado en _runners_estado.json' : 'ya no existe en el origen'})`);
 }
 const robots = path.join(ROOT, 'public', 'robots.txt');
 const ROBOTS = 'User-agent: *\nDisallow: /encaps/\n';

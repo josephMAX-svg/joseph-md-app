@@ -28,6 +28,8 @@
  *   re-simulado con la F1 corrida al lun 26-oct (semana 2 = lun 2 → jue 5-nov) + PREVISTO_ORIGEN (texto de la guía, antes «--dry del 18-oct»).
  *   · v6.06 (31-oct-2026): re-simulado con la F1 corrida al lun 2-nov (semana 2 = lun 9 → jue 12-nov): mismas cifras que en v6.05 (mismo pool,
  *   sin rondas registradas; solo cambia la fecha).
+ * v7.02e (sáb 12-dic-2026, chat de plan · fuga «hecho por fecha»): + ESTADO = estado REAL de los runners ciegos (DATA/ENCAPS/_runners_estado.json: pendiente ·
+ *   hecho · anulado), lector único de todos los generadores; la PIZARRA lo aplica (ver sus comentarios).
  */
 'use strict';
 
@@ -318,9 +320,11 @@ const PREVISTO_ORIGEN = 'composición prevista';
 //   siguiente de un mini-sim (5Q de fallos previos del registro) y el mié 9 (IV-1) lleva la del código de ayer (I-4).
 // v7.01 (5-dic-2026, rebase nativo: D1 = lun 7-dic): las mismas 6 sesiones, una semana después (lun 14 → jue 17 y lun 21 → mar 22-dic: rígido por slots). Semana 1
 //   armada (runners re-fechados): pre-test lun 7 y mar 8, banco mié 9 (V-2) y jue 10 (III-5), mini-sim 1/3 vie 11; el mini-sim 3/3 (CHECKPOINT), mié 30-dic.
+// v7.02e (sáb 12-dic-2026, chat ENCAPS): sin el lun 14-dic: sus 16:15 son la CORRECCIÓN de los pre-tests de arranque (_runners_estado.json › programados) y el
+//   banco II-5 de la D6 va a la reposición de F2 (fecha por fijar) · el mar 15 sin eval_retest: su eval anclada es el re-test de 5 de los fallos de los dos
+//   pre-tests (corregidos el lun 14), no el banco de ayer (no lo hubo)
 const PREVISTO_SEMANA2 = {
-  '2026-12-14': { codigo: 'II-5', secundario: 'II-10', principal: 16, secundario_n: 2, comp: [0, 8, 8], nota: 'principal: 0Q de II-5 sin usar en el pool → 8 de II-5 en RE-TEST (las mismas preguntas reales, sin la clave) + 8 libres de la cola larga del área II · secundario II-10: solo 2Q en el pool (receta 4-5)', eval: 'día siguiente al mini-sim: 5Q REALES de fallos previos del registro (depende de las rondas registradas)' },
-  '2026-12-15': { codigo: 'I-4', secundario: 'I-5+I-6', principal: 16, secundario_n: 4, comp: [4, 7, 5], eval_retest: 'banco', nota: 'principal: 4Q de I-4 sin usar + 7 de I-4 en RE-TEST (las mismas preguntas reales, sin la clave) + 5 libres de la cola larga del área I · tras este banco quedan 0Q libres de I-4', eval: 'código de ayer II-5: 5Q en RE-TEST (las del banco del lun 7-dic)' },
+  '2026-12-15': { codigo: 'I-4', secundario: 'I-5+I-6', principal: 16, secundario_n: 4, comp: [4, 7, 5], nota: 'principal: 4Q de I-4 sin usar + 7 de I-4 en RE-TEST (las mismas preguntas reales, sin la clave) + 5 libres de la cola larga del área I · tras este banco quedan 0Q libres de I-4', eval: 're-test de 5 de los fallos de los dos pre-tests de arranque (corregidos el lun 14-dic): su runner se arma después del registro del lun 14' },
   '2026-12-16': { codigo: 'IV-1', secundario: 'II-EMG', principal: 16, secundario_n: 2, comp: [10, 6, 0], nota: 'principal: 10Q de IV-1+IV-2 sin usar + 6 en RE-TEST (las mismas preguntas reales, sin la clave) · secundario II-EMG: solo 2Q en el pool (receta 4-5)', eval: 'código de ayer I-4: 5Q (las del banco del mar 8-dic, en RE-TEST si no quedan libres)' },
   '2026-12-17': { codigo: 'II-4', secundario: 'I-OCC', principal: 16, secundario_n: 2, comp: [0, 6, 10], eval_retest: 'banco', nota: 'principal: 0Q de II-4 sin usar en el pool → 6 de II-4 en RE-TEST (las mismas preguntas reales, sin la clave) + 10 libres de la cola larga del área II · secundario I-OCC: solo 2Q en el pool (receta 4-5)', eval: 'código de ayer IV-1: 5Q en RE-TEST (las del banco del mié 9-dic)' },
   '2026-12-21': { codigo: 'II-1', secundario: 'III-3', principal: 16, secundario_n: 2, comp: [1, 9, 6], nota: 'principal: 1Q de II-1 sin usar + 9 de II-1 en RE-TEST (las mismas preguntas reales, sin la clave) + 6 libres de la cola larga del área II · secundario III-3: solo 2Q en el pool (receta 4-5)', eval: 'día siguiente al mini-sim: 5Q REALES de fallos previos del registro (depende de las rondas registradas)' },
@@ -392,6 +396,103 @@ const RESERVA_2026_I = 'Reservado: el ENCAPS 2026-I (ensayo general del jue 11-m
 const reservaDe = (realISO) => (realISO < RESERVA_FECHAS.pretest ? RESERVA : realISO < RESERVA_FECHAS.ensayo ? RESERVA_2026_I : '');
 
 /**
+ * v7.02e (sáb 12-dic-2026, chat de plan · fuga «hecho por fecha»): ESTADO REAL de los runners ciegos de BANCO_PROPIO = DATA/ENCAPS/_runners_estado.json, lector
+ * ÚNICO (require('./encaps_guia_catalogo').ESTADO: PIZARRA, encaps_retenidas.js, gen_encaps_manana.js, gen_encaps_guia.js y gen_encaps_minisim.js). Manda sobre
+ * la fecha de plan + alias (gen_fechas_v6.ordenRealDe) en todo predicado «¿ya terminó? / ¿ya se libera?»:
+ *   · pendiente(f) → true: no terminado para nadie; retenido SIN fecha de fin hasta que pase a «hechos»: sus ítems en todos los pasos y, si es pre-test · mini-sim ·
+ *     simulacro, sus filas de cifras y la pizarra (una eval, por su entrada eval_dia; un banco no retiene filas de cifras).
+ *   · finReal(f) → { real: 'AAAA-MM-DD', fin: 'HH:MM' } (un objeto, nunca un texto) de un runner de «hechos» (su fin real, Lima): sustituye al alias · null.
+ *   · anulado(f) → true: anulado = no se hará: sus ítems quedan consumidos (no vuelven al pool ciego: gen_encaps_minisim usadosPrevios) y, por eso, sus
+ *     gemelos de academia, sus filas de cifras y su eval_dia se liberan (salvo que otro runner vivo los retenga); nada lo programa · motivoAnulado(f) → su
+ *     motivo · null.
+ *   · programado(f) → el texto de «programados» (dónde va cada pendiente; no libera nada) · null · programados() → { fichero: texto }. v7.02e (revisión): todo
+ *     runner de «hechos» o «pendientes» conserva ahí su línea (gen_encaps_guia › CORR16 construye con ella la corrección de las 16:15 y la eval siguiente; sin
+ *     ella, las dos volverían al plan viejo sin avisar).
+ *   · un runner que no está en ninguna lista sigue con la lógica por fecha.
+ * f = nombre del fichero del runner, con o sin «.json» (y con o sin carpeta: norm). Se lee la primera vez y se guarda. Sin el fichero = estado vacío (todo por
+ * fecha). Las claves que empiezan por «_» (_meta, _nota…) no son runners. Error (el que llama aborta) si el JSON no se lee, un runner está en dos listas, un fin
+ * no es «AAAA-MM-DD HH:MM», un anulado no tiene motivo, un programado está anulado, un runner (de una lista o de «programados») no está en BANCO_PROPIO o uno
+ * de «hechos» o «pendientes» no tiene línea en «programados»: si no, un pendiente mal escrito se liberaría solo por su fecha (y, sin su línea, la corrección de
+ * las 16:15 volvería al banco).
+ * Regla para los que llaman: F1 (PIZARRA.sinVentanaDe) se decide SIEMPRE con el día real del ALIAS, nunca con finReal().real (un runner de F1 que se hace en F2
+ * sigue siendo de F1: si no, las guías de dic-ene enseñarían la pizarra en días en que estuvo tapada).
+ */
+const ESTADO = (() => {
+  const fs = require('fs'), path = require('path');
+  const FICHERO = path.join(__dirname, '..', 'ENCAPS', '_runners_estado.json'), BP = path.join(__dirname, '..', 'ENCAPS', 'BANCO_PROPIO');
+  const norm = (f) => { const b = path.basename(String(f == null ? '' : f).trim()); return /\.json$/i.test(b) ? b : `${b}.json`; };
+  let st = null;
+  const leer = () => {
+    if (st) return st;
+    const err = (m) => { throw new Error(`DATA/ENCAPS/_runners_estado.json: ${m}`); };
+    let j = {};
+    if (fs.existsSync(FICHERO)) { try { j = JSON.parse(fs.readFileSync(FICHERO, 'utf8')); } catch (e) { err(`ilegible (${e.message}): sin él, un runner pendiente se daría por hecho por su fecha`); } }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) err('debe ser un objeto { _meta, hechos, pendientes, anulados, programados }');
+    /** las entradas «fichero → valor» de una sección, sin las claves «_…» */
+    const ent = (k) => { const v = j[k] == null ? {} : j[k]; if (typeof v !== 'object' || Array.isArray(v)) err(`«${k}» debe ser un objeto fichero → valor`); return Object.entries(v).filter(([f]) => !f.startsWith('_')); };
+    const hechos = new Map(), pend = new Set(), anul = new Map(), prog = new Map(), meta = new Map();
+    const pon = (k, lista) => {
+      const f = norm(k);
+      if (meta.has(f)) err(meta.get(f).lista === lista ? `${f} está dos veces en «${lista}»` : `${f} está en «${meta.get(f).lista}» y en «${lista}»`);
+      let x = null;
+      try { x = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (e) { err(`${f} (en «${lista}») no está en BANCO_PROPIO o es ilegible (${e.message})`); }
+      meta.set(f, { lista, tipo: x && x.tipoRonda, plan: x && x.fecha });
+      return f;
+    };
+    for (const [k, v] of ent('hechos')) {
+      const m = /^(\d{4}-\d\d-\d\d) (\d\d):(\d\d)$/.exec(String(v)), d = m && new Date(`${m[1]}T12:00:00Z`);
+      if (!m || isNaN(d) || d.toISOString().slice(0, 10) !== m[1] || Number(m[2]) > 23 || Number(m[3]) > 59) err(`hechos «${k}»: «${v}» no es un fin real «AAAA-MM-DD HH:MM»`);
+      hechos.set(pon(k, 'hechos'), { real: m[1], fin: `${m[2]}:${m[3]}` });
+    }
+    const pl = j.pendientes == null ? [] : j.pendientes;
+    if (!Array.isArray(pl) || pl.some((x) => typeof x !== 'string' || !x.trim())) err('«pendientes» debe ser una lista de nombres de fichero');
+    for (const k of pl) pend.add(pon(k, 'pendientes'));
+    for (const [k, v] of ent('anulados')) { if (typeof v !== 'string' || !v.trim()) err(`anulados «${k}»: falta el motivo`); anul.set(pon(k, 'anulados'), v.trim()); }
+    for (const [k, v] of ent('programados')) {
+      const f = norm(k);
+      if (typeof v !== 'string') err(`programados «${k}»: el valor debe ser un texto`);
+      if (prog.has(f)) err(`programados: ${f} está dos veces`);
+      if (anul.has(f)) err(`programados «${k}»: ${f} está anulado (nada lo programa)`);
+      if (!fs.existsSync(path.join(BP, f))) err(`programados «${k}»: ${f} no está en BANCO_PROPIO`);
+      prog.set(f, v);
+    }
+    // v7.02e (revisión): un runner de «hechos» o «pendientes» sin su línea de «programados» → error. Con ella se construyen la corrección de las 16:15 y la eval
+    //   siguiente (gen_encaps_guia › CORR16): si se borrara al pasarlo a «hechos», esa sesión volvería al banco y nada avisaría
+    for (const [f, m] of meta) if ((m.lista === 'hechos' || m.lista === 'pendientes') && !String(prog.get(f) || '').trim()) err(`${f} está en «${m.lista}» y no tiene línea en «programados» (la corrección de las 16:15 y la eval siguiente se construyen con ella): consérvala`);
+    return (st = { hechos, pend, anul, prog, meta });
+  };
+  const pendiente = (f) => leer().pend.has(norm(f));
+  const finReal = (f) => { const h = leer().hechos.get(norm(f)); return h ? { ...h } : null; };
+  const anulado = (f) => leer().anul.has(norm(f));
+  const programado = (f) => leer().prog.get(norm(f)) || null;
+  return {
+    FICHERO, norm, pendiente, finReal, anulado, programado,
+    motivoAnulado: (f) => leer().anul.get(norm(f)) || null,
+    programados: () => Object.fromEntries(leer().prog),
+    pendientes: () => [...leer().pend].sort(),
+    /** el runner de una lista (hechos · pendientes · anulados) con esa fecha de PLAN (y un tipoRonda de `tipos`, si se da: el 9-dic tiene banco y eval) →
+     *  { f, estado: 'pendiente' | 'hecho' | 'anulado', fin: finReal(f) } · null */
+    dePlan: (plan, tipos) => {
+      for (const [f, m] of leer().meta) if (m.plan === plan && (!tipos || tipos.includes(m.tipo))) return { f, estado: m.lista === 'hechos' ? 'hecho' : m.lista === 'pendientes' ? 'pendiente' : 'anulado', fin: finReal(f) };
+      return null;
+    },
+    /** objeto runner { f, plan, real, ini, fin, … } (día real y hora con el alias) → null si está anulado · { …, pend: true } si está pendiente · { …, real, fin,
+     *  ini, hecho: true } con su fin REAL si está en «hechos» (ini = la hora de «programados» si es de ese día y no pasa del fin; si no, la de su bloque si no
+     *  pasa del fin; si no, el fin: no depende de que el que llama ya haya puesto el día real) · el mismo objeto si no está en ninguna lista. Idempotente; plan
+     *  y sinVentana NO cambian */
+    ajusta: (x) => {
+      if (!x || x.pend || x.hecho) return x;
+      if (anulado(x.f)) return null;
+      if (pendiente(x.f)) return { ...x, pend: true };
+      const h = finReal(x.f);
+      if (!h) return x;
+      const pg = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)\b/.exec(programado(x.f) || '');
+      return { ...x, real: h.real, fin: h.fin, ini: pg && pg[1] === h.real && pg[2] <= h.fin ? pg[2] : x.ini && x.ini <= h.fin ? x.ini : h.fin, hecho: true };
+    },
+  };
+})();
+
+/**
  * v6.11 · ronda c40 (ítem 36a, lun 23-nov, chat ENCAPS · PIZARRA FÍSICA = fuga): la pizarra del mes (cifras exactas: plazos, dosis, metas) está a la vista TODO
  * el día, no solo en su paso de las 18:00. Regla común de gen_encaps_guia.js (la hora de las 16:15) y gen_encaps_manana.js (mañanas, 18:00, sábado, domingo,
  * recuperaciones; comprueba también las 16:15 con todos los bloques del día):
@@ -415,16 +516,44 @@ const reservaDe = (realISO) => (realISO < RESERVA_FECHAS.pretest ? RESERVA : rea
  * PIZARRA.horaDe): tapada sin ventana hasta que termine el último mini-sim de F1 (hoy el 5/5 del vie 18-dic de plan, 16:15-17:15) y un solo «ya puedes
  * destaparla», tras él. Para las CIFRAS no aparta ninguna fila: sin ítems no hay nada que apartar (el filtro de cifras de gen_encaps_manana.js usa solo los
  * runners con JSON); que un mini-sim de F1 generado más tarde no tome un ítem que una fila de CIFRAS_CRITICAS ya enseñó lo hace gen_encaps_minisim.js (FUGA).
+ * v7.02e (sáb 12-dic-2026, chat de plan · fuga «hecho por fecha»; decisiones del chat ENCAPS): manda el ESTADO REAL de los runners (ESTADO, arriba), aplicado en
+ * PIZARRA.runners y PIZARRA.conProgramados (ESTADO.ajusta: anulado = fuera · pendiente = pend · hecho = su fin real). Tapan la pizarra solo los pre-tests, los
+ * mini-sims y los simulacros, como antes (los bancos y las evals ancladas no: las evals retienen sus filas por eval_dia y los bancos no llevan cifras). Un
+ * runner PENDIENTE cuyo día real ya pasó no termina nunca: la pizarra sigue tapada sin fecha de fin y la línea lo dice sin fecha ni hora («Pizarra tapada entera
+ * hasta que hagas los tests ciegos pendientes (3, del lun 7-dic al vie 11-dic).»); no hay destape mientras quede uno. Uno HECHO se nombra por su día de fin real
+ * y su franja. En el SQL de la intensiva un pendiente no hace fallar la comprobación (PIZARRA.faltaSQL): solo un aviso (PIZARRA.pendSQL), hasta que se fijen las
+ * fechas de la reposición de F2. Revisión: pendSQL mira todas las filas de la intensiva sin guía local (desde F6.encaps.intensiva_desde, el lun 4-ene: las guías
+ * locales acaban con la transición) y, cuando ya no queda ningún pendiente, una fila que aún diga «Pizarra tapada entera hasta» + PIZARRA.PEND hace fallar
+ * faltaSQL (entrada con «sobra»): si no, la pizarra quedaría tapada para siempre.
  */
 const PIZARRA_TIPO = { pretest: 'pre-test', mini_sim: 'mini-sim', simulacro: 'simulacro' };
 const pzMin = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + b; };
 const pzMas = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+/** filas ENCAPS del SQL de la intensiva → [{ real, l }] por día real (PIZARRA.faltaSQL y PIZARRA.pendSQL) */
+const pzFilasSQL = (F6, FR) => {
+  const fs = require('fs'), path = require('path');
+  return fs.readFileSync(path.join(__dirname, '_encaps_intensivo_2027.sql'), 'utf8').split(/\r?\n/).filter((l) => l.startsWith("('ENCAPS',"))
+    .map((l) => { const m = /^\('ENCAPS',\d+,'(\d{4}-\d\d-\d\d)'/.exec(l); return m ? { real: FR.ordenRealDe(m[1], F6, 'encaps'), l } : null; }).filter(Boolean)
+    .sort((a, b) => (a.real < b.real ? -1 : a.real > b.real ? 1 : 0));
+};
 const PIZARRA = {
   DESTAPA: 'Pizarra: ya puedes destaparla.',
   nombre: (x) => `${PIZARRA_TIPO[x.tipo] || x.tipo}${x.parte ? ` ${x.parte}` : ''}`,
-  /** «que termine el mini-sim 3/5 del vie 4-dic (16:15-17:15)»: lo dicen igual la línea del primer bloque y el paso «Pizarra: HOY NO» de las 18:00 */
-  hastaTxt: (x, corta) => `que termine el ${PIZARRA.nombre(x)} del ${corta(x.plan)} (${x.ini}-${x.fin})`,
+  /** «que termine el mini-sim 3/5 del vie 4-dic (16:15-17:15)»: lo dicen igual la línea del primer bloque y el paso «Pizarra: HOY NO» de las 18:00.
+   *  v7.02e: uno HECHO (ESTADO) se nombra por su día de fin REAL, con la misma forma «(HH:MM-HH:MM)» (src/lib/guia.ts › RUNNER_PIZARRA la protege cuando se
+   *  mueve el bloque) · uno PENDIENTE no tiene fecha de fin: «que hagas los tests ciegos pendientes (…)» (PIZARRA.PEND + PIZARRA.pendTxt), sin hora */
+  hastaTxt: (x, corta) => (x.pend ? `${PIZARRA.PEND} (${PIZARRA.pendTxt(x, corta)})` : `que termine el ${PIZARRA.nombre(x)} del ${corta(x.hecho ? x.real : x.plan)} (${x.ini}-${x.fin})`),
   tapa: (x, corta) => `Pizarra tapada entera hasta ${PIZARRA.hastaTxt(x, corta)}.`,
+  /** v7.02e: principio fijo de la línea de un runner PENDIENTE (no cambia cuando cambia la lista: PIZARRA.faltaSQL y PIZARRA.pendSQL lo buscan en el SQL) */
+  PEND: 'que hagas los tests ciegos pendientes',
+  /** v7.02e: «3, del lun 7-dic al vie 11-dic» con TODOS los pendientes de la pizarra (x.pendTodos, de conProgramados) · «solo queda el mini-sim 1/3 del
+   *  vie 11-dic». Fechas de PLAN; sin hora ni punto (RX_LIN de gen_encaps_manana.js: la línea acaba en su primer «.») */
+  pendTxt: (x, corta) => {
+    const ps = x.pendTodos && x.pendTodos.length ? x.pendTodos : [x];
+    if (ps.length === 1) return `solo queda el ${PIZARRA.nombre(ps[0])} del ${corta(ps[0].plan)}`;
+    const ds = ps.map((y) => y.plan).sort(), a = ds[0], b = ds[ds.length - 1];
+    return `${ps.length}, ${a === b ? `del ${corta(a)}` : `del ${corta(a)} al ${corta(b)}`}`;
+  },
   /** número del runner: el de su JSON (_meta.parte/_meta.de: pre-test de arranque 1/2 y 2/2) · el de un mini-sim de F1, su orden entre las filas mini_sim del
    *  SQL de mantenimiento (= «MINI-SIM n/N» de su guía, gen_encaps_guia.js › MS_F1) · null si no tiene */
   parteDe: (j) => {
@@ -438,23 +567,37 @@ const PIZARRA = {
   },
   /** runner de F1 (día real antes de la intensiva) → día real desde el que su pizarra va tapada sin ventana (el primer día de F1) · si no, null (ventana de 2 días) */
   sinVentanaDe: (real, F6, FR) => (real < F6.encaps.intensiva_desde ? FR.ordenRealDe(F6.f1.inicio, F6, 'encaps') : null),
+  /** v7.02e: ¿el runner PENDIENTE `x` (pend, ESTADO) ya pasó su día real y su fin (los del alias) a las `ini` del día real `dia`? → desde ahí no termina nunca */
+  vencido: (x, dia, ini) => !!x.pend && (x.real < dia || (x.real === dia && pzMin(x.fin) <= pzMin(ini))),
   /** runners = [{ plan, real, ini, fin, tipo, parte, sinVentana }] → el último que aún no terminó a las `ini` del día real `dia` y que es de ese día, cae en los
-   *  2 días reales siguientes o es de F1 y `dia` ya está en F1 (sinVentana) */
-  hasta: (runners, dia, ini) => runners.filter((x) => (x.real === dia && pzMin(x.fin) > pzMin(ini)) || (x.real > dia && (x.real <= pzMas(dia, 2) || (!!x.sinVentana && dia >= x.sinVentana))))
-    .sort((a, b) => (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.fin) - pzMin(b.fin))).pop() || null,
+   *  2 días reales siguientes o es de F1 y `dia` ya está en F1 (sinVentana). v7.02e: un PENDIENTE vencido (PIZARRA.vencido) tapa todos los días y va el último
+   *  (es el que se nombra: hasta que se haga, no se destapa); antes de su día cuenta y se nombra como uno con fecha, sin pend (las guías de esos días no cambian) */
+  hasta: (runners, dia, ini) => {
+    const x = runners.filter((y) => PIZARRA.vencido(y, dia, ini) || (y.real === dia && pzMin(y.fin) > pzMin(ini)) || (y.real > dia && (y.real <= pzMas(dia, 2) || (!!y.sinVentana && dia >= y.sinVentana))))
+      .sort((a, b) => (PIZARRA.vencido(a, dia, ini) - PIZARRA.vencido(b, dia, ini)) || (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.fin) - pzMin(b.fin))).pop() || null;
+    if (!x || !x.pend || PIZARRA.vencido(x, dia, ini)) return x;
+    const y = { ...x };
+    delete y.pend; delete y.pendTodos;
+    return y;
+  },
   /** bloques = [{ key, real, ini }] (TODOS los bloques ENCAPS de los días que se miran) → Map key → { tipo: 'tapa' | 'destapa', texto } */
   lineas: (runners, bloques, corta) => {
     const bs = [...bloques].sort((a, b) => (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.ini) - pzMin(b.ini)));
     const out = new Map();
     bs.forEach((b, i) => { const x = i && bs[i - 1].real === b.real ? null : PIZARRA.hasta(runners, b.real, b.ini); if (x) out.set(b.key, { tipo: 'tapa', texto: PIZARRA.tapa(x, corta) }); });
     for (const r of runners) {
+      if (r.pend) continue; // v7.02e: un pendiente no tiene «después» (PIZARRA.hasta ya lo impide; así no se busca)
       const b = bs.find((y) => y.real > r.real || (y.real === r.real && pzMin(y.ini) >= pzMin(r.fin)));
       if (b && !out.has(b.key) && !PIZARRA.hasta(runners, b.real, b.ini)) out.set(b.key, { tipo: 'destapa', texto: PIZARRA.DESTAPA });
     }
     return out;
   },
-  /** días reales que cubre la regla: F1, la transición y la semana 1 de la intensiva hasta el pre-test 2026-II incluido (las mañanas 19-21 del mar 5 al
-   *  jue 7-ene tienen guía local); después mandan los bloques del SQL de la intensiva, que no tienen guía local donde poner la línea */
+  /** días reales que cubre la regla: F1, la transición y la semana 1 de la intensiva hasta el pre-test 2026-II incluido; después mandan los bloques del SQL de
+   *  la intensiva, que no tienen guía local donde poner la línea.
+   *  v7.02e (revisión 2): ojo, del lun 4 al vie 8-ene ya NO hay guía local (las mañanas de encapsManana.ts acaban el jue 31-dic; la de antes, «las mañanas 19-21
+   *  del mar 5 al jue 7-ene», es de una versión vieja): esos días la línea solo puede ir en sus filas del SQL de la intensiva (PIZARRA.pendSQL las avisa mientras
+   *  quede un pendiente; la entrada «sobra» de PIZARRA.faltaSQL nombra fila a fila la que va en la ventana del pre-test 2026-II). La lógica no cambia: queda para
+   *  la decisión D7 (fusión F2 del 4 al 7-ene) */
   cubre: (real, F6) => real < F6.encaps.intensiva_desde || real <= F6.encaps.pretest,
   /** hora de un runner de la intensiva (pre-test 2026-II · SIM 100Q): la de su SIM en la fila del SQL (extra.sim.hora + n × seg_por_q) · null si no hay */
   simSQL: (fecha) => {
@@ -507,17 +650,26 @@ const PIZARRA = {
    *  antes del lun 4-ene): su ventana de 2 días no depende de cuándo se genere. Solo para la pizarra: sin ítems, no aparta filas de cifras */
   conPretest: (runners, F6, FR) => {
     const plan = F6.encaps.pretest;
-    if (runners.some((x) => x.tipo === 'pretest' && x.plan === plan)) return runners;
+    if (runners.some((x) => x.tipo === 'pretest' && x.plan === plan) || (ESTADO.dePlan(plan, ['pretest']) || {}).estado === 'anulado') return runners; // v7.02e: anulado = nada lo programa
     const real = FR.ordenRealDe(plan, F6, 'encaps'), h = PIZARRA.horaDe(plan, real, F6, FR);
     return [...runners, { f: '(pre-test 2026-II, aún sin runner)', plan, real, ini: h.ini, fin: h.fin, items: new Set(), tipo: 'pretest', parte: null, sinVentana: PIZARRA.sinVentanaDe(real, F6, FR) }];
   },
   /** los runners de la pizarra = conPretest + los mini-sims de F1 programados que aún no tienen runner (PIZARRA.f1SinRunner; ronda c44, ítem 41): cuentan
    *  como pendientes desde ya, con su número (n/N del SQL de mantenimiento) y su franja (PIZARRA.horaDe: la de su bloque movido o 16:15-17:15). Solo para la
-   *  pizarra: sin ítems, no apartan filas de cifras. Cuando se genere su JSON, el runner de BANCO_PROPIO ocupa su sitio (mismo plan, número y franja) */
-  conProgramados: (runners, F6, FR) => [...PIZARRA.conPretest(runners, F6, FR), ...PIZARRA.f1SinRunner(runners, F6, FR).map((y) => {
-    const h = PIZARRA.horaDe(y.plan, y.real, F6, FR);
-    return { f: `(mini-sim ${y.parte} de F1, aún sin runner)`, plan: y.plan, real: y.real, ini: h.ini, fin: h.fin, items: new Set(), tipo: 'mini_sim', parte: y.parte, sinVentana: PIZARRA.sinVentanaDe(y.real, F6, FR) };
-  })],
+   *  pizarra: sin ítems, no apartan filas de cifras. Cuando se genere su JSON, el runner de BANCO_PROPIO ocupa su sitio (mismo plan, número y franja).
+   *  v7.02e: con el estado REAL (ESTADO.ajusta: anulados fuera, pendientes con pend, hechos con su fin real) y solo los tipos de la pizarra (PIZARRA_TIPO: un banco
+   *  o una eval no la tapan) y, en cada pendiente, la lista de todos (pendTodos: la línea los cuenta). Es el punto común de gen_encaps_guia.js y
+   *  gen_encaps_manana.js: los dos pasan por aquí aunque su lista de runners aún no mire el estado. f1SinRunner recibe la lista ORIGINAL (un mini-sim con JSON,
+   *  pendiente o anulado, no vuelve como «aún sin runner») */
+  conProgramados: (runners, F6, FR) => {
+    const rs = runners.map(ESTADO.ajusta).filter((x) => x && PIZARRA_TIPO[x.tipo]);
+    const out = [...PIZARRA.conPretest(rs, F6, FR), ...PIZARRA.f1SinRunner(runners, F6, FR).map((y) => {
+      const h = PIZARRA.horaDe(y.plan, y.real, F6, FR);
+      return { f: `(mini-sim ${y.parte} de F1, aún sin runner)`, plan: y.plan, real: y.real, ini: h.ini, fin: h.fin, items: new Set(), tipo: 'mini_sim', parte: y.parte, sinVentana: PIZARRA.sinVentanaDe(y.real, F6, FR) };
+    })];
+    const pend = out.filter((x) => x.pend);
+    return pend.length ? out.map((x) => (x.pend ? { ...x, pendTodos: pend } : x)) : out;
+  },
   /** mini-sims de F1 programados (filas mini_sim del SQL de mantenimiento, día real antes de la intensiva) que aún no tienen runner → [{ plan, real, parte }]
    *  (ronda c44: la pizarra los cuenta como pendientes, PIZARRA.conProgramados; ya no hay aviso por un «ya puedes destaparla» antes de uno: no puede haberlo) */
   f1SinRunner: (runners, F6, FR) => {
@@ -525,7 +677,7 @@ const PIZARRA = {
     const ms = fs.readFileSync(path.join(__dirname, '_encaps_mantenimiento_2027.sql'), 'utf8').split(/\r?\n/)
       .map((l) => /^\('ENCAPS',\d+,'(\d{4}-\d\d-\d\d)','[^']*','mini_sim'/.exec(l)).filter(Boolean).map((m) => m[1]).sort();
     return ms.map((plan, i) => ({ plan, real: FR.ordenRealDe(plan, F6, 'encaps'), parte: `${i + 1}/${ms.length}` }))
-      .filter((y) => y.real < F6.encaps.intensiva_desde && !runners.some((x) => x.plan === y.plan && x.tipo === 'mini_sim'));
+      .filter((y) => y.real < F6.encaps.intensiva_desde && !runners.some((x) => x.plan === y.plan && x.tipo === 'mini_sim') && (ESTADO.dePlan(y.plan, ['mini_sim']) || {}).estado !== 'anulado'); // v7.02e: anulado = nada lo programa
   },
   /** los runners ciegos de BANCO_PROPIO, como RUNNERS_CIEGOS de gen_encaps_manana.js (día real y hora con el alias de ENCAPS: FR = gen_fechas_v6) */
   runners: (dir, F6, FR) => {
@@ -538,7 +690,9 @@ const PIZARRA = {
       }
       if (!j || !['pretest', 'mini_sim', 'simulacro'].includes(j.tipoRonda) || (j._meta && j._meta.sustituido_por) || !/^\d{4}-\d\d-\d\d$/.test(j.fecha || '')) continue;
       const real = FR.ordenRealDe(j.fecha, F6, 'encaps'), h = PIZARRA.horaDe(j.fecha, real, F6, FR);
-      out.push({ f, plan: j.fecha, real, ini: h.ini, fin: h.fin, tipo: j.tipoRonda, parte: PIZARRA.parteDe(j), sinVentana: PIZARRA.sinVentanaDe(real, F6, FR) });
+      // v7.02e: el estado real (ESTADO) manda sobre la fecha: anulado = fuera · pendiente = pend (sin fin) · hecho = su fin real (sinVentana, por el día del alias)
+      const x = ESTADO.ajusta({ f, plan: j.fecha, real, ini: h.ini, fin: h.fin, tipo: j.tipoRonda, parte: PIZARRA.parteDe(j), sinVentana: PIZARRA.sinVentanaDe(real, F6, FR) });
+      if (x) out.push(x);
     }
     return out;
   },
@@ -546,24 +700,72 @@ const PIZARRA = {
    *  texto }]. Runners de F2 (día real después del pre-test 2026-II): cada fila del D-2 al D lleva la línea que pide la regla común ese día (PIZARRA.hasta: la
    *  del ÚLTIMO runner pendiente, una sola por fila aunque dos runners caigan juntos); si un runner no tiene ninguna fila en su ventana, falta el propio D.
    *  DESTAPA (también el del pre-test 2026-II: después de él no hay guía local) va en la primera fila desde el día del runner, salvo que siga pendiente otro.
+   *  v7.02e (revisión): sin ningún runner PENDIENTE, las filas desde F6.encaps.intensiva_desde que aún dicen «Pizarra tapada entera hasta» + PIZARRA.PEND van
+   *  en una entrada más, { x: el último runner hecho, falta: sus días, sobra: los mismos, destapa: true, sig: null, texto: qué va en su lugar }
+   *  (v7.02e revisión 2: + reemplazo = solo lo que va en su lugar; en la ventana del pre-test 2026-II, fila a fila).
    *  Lo que no está en el SQL tampoco puede estar en study_schedule_reshift25_backup. */
   faltaSQL: (runners, F6, FR, corta) => {
-    const fs = require('fs'), path = require('path');
-    const filas = fs.readFileSync(path.join(__dirname, '_encaps_intensivo_2027.sql'), 'utf8').split(/\r?\n/).filter((l) => l.startsWith("('ENCAPS',"))
-      .map((l) => { const m = /^\('ENCAPS',\d+,'(\d{4}-\d\d-\d\d)'/.exec(l); return m ? { real: FR.ordenRealDe(m[1], F6, 'encaps'), l } : null; }).filter(Boolean)
-      .sort((a, b) => (a.real < b.real ? -1 : a.real > b.real ? 1 : 0));
-    const f2 = runners.filter((r) => r.real > F6.encaps.pretest), ven = (x) => [pzMas(x.real, -2), pzMas(x.real, -1), x.real];
+    const filas = pzFilasSQL(F6, FR);
+    // v7.02e (chat ENCAPS): un runner PENDIENTE (ESTADO) no hace fallar esta comprobación: no pide su línea en las filas de la intensiva (las fechas de la
+    //   reposición de F2 aún no están: lo avisa PIZARRA.pendSQL) y, mientras quede uno, nadie pide el destape (PIZARRA.hasta lo da por no terminado). En la
+    //   ventana de un runner de F2 con fecha vale también la línea del pendiente (la que pide la regla común mientras quede uno). Un runner de F1 ya HECHO en F2
+    //   (sinVentana) no pide la línea en su ventana (esas filas ya pasaron); sí el destape tras su fin real
+    const conPend = runners.some((r) => r.pend), vivos = runners.filter((r) => !r.pend);
+    const f2 = vivos.filter((r) => r.real > F6.encaps.pretest && !(r.hecho && r.sinVentana)), ven = (x) => [pzMas(x.real, -2), pzMas(x.real, -1), x.real];
+    const lleva = (l, x) => l.includes(PIZARRA.tapa(x, corta)) || (conPend && l.includes(`Pizarra tapada entera hasta ${PIZARRA.PEND}`));
     const out = new Map(), de = (x) => { if (!out.has(x)) out.set(x, { x, falta: [], destapa: true, sig: null, texto: PIZARRA.tapa(x, corta) }); return out.get(x); };
     for (const y of filas.filter((z) => f2.some((x) => ven(x).includes(z.real)))) {
       const x = PIZARRA.hasta(f2, y.real, '00:00');
-      if (x && !y.l.includes(PIZARRA.tapa(x, corta))) de(x).falta.push(y.real);
+      if (x && !lleva(y.l, x)) de(x).falta.push(y.real);
     }
     for (const x of f2) if (!filas.some((y) => ven(x).includes(y.real))) de(x).falta.push(x.real);
-    for (const x of runners.filter((r) => r.real >= F6.encaps.pretest)) {
+    for (const x of vivos.filter((r) => r.real >= F6.encaps.pretest)) {
       const sig = filas.find((y) => y.real >= x.real);
       if (sig && !PIZARRA.hasta(runners.filter((y) => y !== x), sig.real, sig.real === x.real ? x.fin : '00:00') && !sig.l.includes(PIZARRA.DESTAPA)) Object.assign(de(x), { destapa: false, sig: sig.real });
     }
+    // v7.02e (revisión): sin ningún runner PENDIENTE nadie pide ya la línea «… hasta que hagas los tests ciegos pendientes»: una fila de la intensiva que aún la
+    //   lleve dejaría la pizarra tapada para siempre → falla (falta = esos días: gen_encaps_manana.js sale con código 1; sobra = los mismos: la línea que hay que
+    //   quitar). Va en una entrada aparte (x = el último runner hecho, el que cerró los pendientes); los días que ya faltan arriba no se repiten (su entrada ya
+    //   dice la línea que va). Mientras quede un pendiente (hoy), nada cambia
+    if (!conPend) {
+      const lp = `Pizarra tapada entera hasta ${PIZARRA.PEND}`, ya = new Set([...out.values()].flatMap((r) => r.falta));
+      const ult = vivos.filter((r) => r.hecho).sort((a, b) => (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.fin) - pzMin(b.fin))).pop();
+      // solo DESPUÉS del día de fin del último runner hecho: las filas hasta ese día eran correctas mientras estaba pendiente (son historia: no se reescriben)
+      const sobra = filas.filter((y) => y.real >= F6.encaps.intensiva_desde && (!ult || y.real > ult.real) && y.l.includes(lp) && !ya.has(y.real)).map((y) => y.real);
+      // v7.02e (revisión 2): en la ventana del pre-test 2026-II (F6.encaps.intensiva_desde ≤ día real ≤ F6.encaps.pretest: del lun 4 al vie 8-ene, sin guía local)
+      //   «o ninguna» no vale para todas: cada fila se nombra con la línea que le da la regla común de ese día, la misma que PIZARRA.lineas pondría en su primer
+      //   bloque (PIZARRA.hasta con todos los runners → PIZARRA.tapa: hoy, «… hasta que termine el pre-test del vie 8-ene (07:15-09:15).» en su ventana de 2 días)
+      //   y, en la primera fila desde un runner de la intensiva sin otro que siga tapando, «DESTAPA» (la del día del pre-test lleva las dos). Fuera de esa ventana,
+      //   el texto genérico. `reemplazo` = lo que va en lugar de la línea (gen_encaps_manana.js lo dice tal cual)
+      const enVenPre = (d) => d >= F6.encaps.intensiva_desde && d <= F6.encaps.pretest;
+      const lineasDe = (d) => {
+        const x = PIZARRA.hasta(runners, d, '00:00'), ls = x ? [PIZARRA.tapa(x, corta)] : [];
+        if (vivos.some((r) => r.real >= F6.encaps.intensiva_desde && (filas.find((y) => y.real >= r.real) || {}).real === d && !PIZARRA.hasta(runners.filter((y) => y !== r), d, d === r.real ? r.fin : '00:00'))) ls.push(PIZARRA.DESTAPA);
+        return ls;
+      };
+      const gen = `la línea de la regla común (la tapa de su ventana, «${PIZARRA.DESTAPA}» tras un runner o ninguna)`;
+      const porFila = sobra.filter(enVenPre).map((d) => `${corta(d)}: ${(() => { const ls = lineasDe(d); return ls.length ? ls.map((l) => `«${l}»`).join(' + ') : 'ninguna (la regla común no la tapa ese día)'; })()}`);
+      const reemplazo = porFila.length ? `la línea de la regla común de cada fila de la ventana del pre-test 2026-II (sin guía local): ${porFila.join(' · ')}${porFila.length < sobra.length ? `; en las demás, ${gen}` : ''}` : gen;
+      if (sobra.length) out.set('sobra', { x: ult || { f: '(ningún runner hecho)', plan: sobra[0], real: sobra[0], ini: '00:00', fin: '00:00', tipo: 'pizarra', parte: null }, falta: sobra, sobra, destapa: true, sig: null, reemplazo,
+        texto: `${reemplazo} en lugar de «${lp} (…)»: ya no queda ningún runner pendiente en DATA/ENCAPS/_runners_estado.json` });
+    }
     return [...out.values()].sort((a, b) => (a.x.real < b.x.real ? -1 : a.x.real > b.x.real ? 1 : 0));
+  },
+  /** v7.02e (chat ENCAPS): AVISO, no aborto, mientras quede un runner PENDIENTE: las filas del SQL de la intensiva sin guía local que no llevan su línea
+   *  («Pizarra tapada entera hasta» + PIZARRA.PEND) o que dicen el destape → [texto] para los AVISOS de gen_encaps_manana.js (se arreglan cuando se fijen las
+   *  fechas de la reposición de F2) · [] si no queda ninguno o si todas la llevan. Revisión: sin guía local = todas desde F6.encaps.intensiva_desde (lun 4-ene:
+   *  las guías locales acaban con la transición; antes miraba solo las de después del pre-test 2026-II y las del lun 4 al vie 8-ene quedaban sin mirar), salvo
+   *  los días reales de `diasGuia` (opcional: los que el que llama sabe que tienen guía local con la línea) */
+  pendSQL: (runners, F6, FR, corta, diasGuia) => {
+    const ps = runners.filter((r) => r.pend).sort((a, b) => (a.plan < b.plan ? -1 : a.plan > b.plan ? 1 : 0));
+    if (!ps.length) return [];
+    const conGuia = new Set(diasGuia || []);
+    const fs2 = pzFilasSQL(F6, FR).filter((y) => y.real >= F6.encaps.intensiva_desde && !conGuia.has(y.real));
+    const sin = fs2.filter((y) => !y.l.includes(`Pizarra tapada entera hasta ${PIZARRA.PEND}`)).map((y) => y.real), des = fs2.filter((y) => y.l.includes(PIZARRA.DESTAPA)).map((y) => y.real);
+    const rango = (l) => (l.length === 1 ? `la del ${corta(l[0])}` : `del ${corta(l[0])} al ${corta(l[l.length - 1])}`);
+    const txt = [...(sin.length ? [`${sin.length} sin «Pizarra tapada entera hasta ${PIZARRA.PEND} (…)» (${rango(sin)})`] : []), ...(des.length ? [`${des.length} con «${PIZARRA.DESTAPA}» (${rango(des)})`] : [])];
+    if (!txt.length) return [];
+    return [`pizarra: ${ps.map((x) => `${/^\(/.test(x.f) ? x.f : `BANCO_PROPIO/${x.f}`} (${PIZARRA.nombre(x)} del ${corta(x.plan)})`).join(' · ')} ${ps.length > 1 ? 'siguen PENDIENTES' : 'sigue PENDIENTE'} (DATA/ENCAPS/_runners_estado.json) y la pizarra va tapada sin fecha de fin, pero de las filas de DATA/_scripts/_encaps_intensivo_2027.sql sin guía local (las de la intensiva, desde el ${corta(F6.encaps.intensiva_desde)}) hay ${txt.join(' y ')}: se ponen al fijar las fechas de la reposición de F2 (aviso, no aborto)`];
   },
 };
 
@@ -615,4 +817,4 @@ const FUGA = {
   idsCSV: (texto) => new Set(String(texto || '').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).flatMap((l) => FUGA.itemsRealesDe((l.match(/fuente::\S+/g) || []).join(' ')))),
 };
 
-module.exports = { F, D, OBS_BASE, PROYECTO, AREA, PLAN_B_QX, POSTEST_DRLOPEZ, OBSIDIAN, ALIAS_FICHAS, DRIVE_POR_CODIGO, FICHA_SUBEJE, AVISO_CODIGO, PREVISTO_SEMANA2, PREVISTO_ORIGEN, TECNICA_SIM, RECETA_F1, RESERVA_FECHAS, RESERVA, RESERVA_2026_I, reservaDe, PIZARRA, FUGA };
+module.exports = { F, D, OBS_BASE, PROYECTO, AREA, PLAN_B_QX, POSTEST_DRLOPEZ, OBSIDIAN, ALIAS_FICHAS, DRIVE_POR_CODIGO, FICHA_SUBEJE, AVISO_CODIGO, PREVISTO_SEMANA2, PREVISTO_ORIGEN, TECNICA_SIM, RECETA_F1, RESERVA_FECHAS, RESERVA, RESERVA_2026_I, reservaDe, ESTADO, PIZARRA, FUGA };

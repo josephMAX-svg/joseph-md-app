@@ -134,7 +134,7 @@ import type { DiaBiz } from './businessStudyPlan';
 import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from './usmleStep1Daily';
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
 import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
-import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS } from './encapsGuia'; // v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
+import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS, estadoRunnerEncaps, ENCAPS_GUIA_META } from './encapsGuia'; // v7.02e (revisión 2): + ENCAPS_GUIA_META (su evalDiaHasta: la receta de runners de la revisión S01 pide la entrada eval_dia de las evals que genera) · v7.02e: + estadoRunnerEncaps (estado REAL de los runners ciegos, _runners_estado.json: la métrica 4 ENCAPS de la revisión) · v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
 import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
 
 // ─────────────────────────────────────────── utilidades ───────────────────────────────────────────
@@ -185,28 +185,115 @@ function ventanaRevision(sab: string): [string, string] {
 }
 /** v6.10j: SIM 100Q de la intensiva por orden (#1 = el primero tras el pre-test; = sim.num de _encaps_intensivo_2027.sql, check_rutina_guia lo compara). */
 const SIM100_F2: string[] = ENCAPS_F2_FECHAS.filter((f) => encapsF2De(f)?.tipo === 'sim100').sort();
+/** v7.02e (sáb 12-dic-2026, fuga «hecho por fecha»): ESTADO REAL de la sesión ENCAPS de F1 `s` (pre-test o mini-sim) según sus runners en _runners_estado.json
+ *  (encapsGuia.estadoRunnerEncaps; manda el principal, la eval solo suma su día): null = sin estado (por fecha, lo de siempre) · anulado (el principal) = no se mide
+ *  nunca · dia = el último día de sus runners vivos (hecho = su fin real · pendiente = el día AAAA-MM-DD de su línea de «programados»; null = pendiente SIN FECHA,
+ *  p. ej. «F2 · reposición de F1 (16:15, fecha por fijar)») · hecho = todos sus runners vivos en «hechos» · f2 = su línea de «programados» empieza por «F2».
+ *  v7.02e (revisión 2): con el principal HECHO la sesión se mide en la revisión de SU fin real (dia = su real · hecho = true; antes una eval pendiente sin fecha
+ *  dejaba dia = null y el pre-test terminado salía «pendiente sin fecha», sin medir; con fecha, lo llevaba a la semana de la eval) y su eval viva (pendiente o
+ *  hecha; anulada o sin estado → null) va en `ev` con su propio día (fin real · día de «programados» · null = sin fecha) y su f2: encapsRevDe la junta con el
+ *  principal si cae en la misma ventana y, si no, la mide (o la da por pendiente) APARTE, sin identidad propia en `fechas`. Con el principal pendiente, ev = null y
+ *  todo como antes (la eval solo suma su día). */
+const estRunEncaps = (f: string | null | undefined): ReturnType<typeof estadoRunnerEncaps> => (f && typeof estadoRunnerEncaps === 'function' ? estadoRunnerEncaps(f) : null);
+type RunEstEncaps = NonNullable<ReturnType<typeof estadoRunnerEncaps>>; // v7.02e (revisión 2)
+/** v7.02e (revisión 2): la eval de una sesión de F1 con el principal HECHO (estadoSesEncaps › ev). */
+type EvalSesEncaps = { f: string; n: number; dia: string | null; hecho: boolean; f2: boolean };
+function estadoSesEncaps(s: ReturnType<typeof sesionEncapsDe>): { anulado: boolean; dia: string | null; hecho: boolean; f2: boolean; ev: EvalSesEncaps | null } | null {
+  const ep = estRunEncaps(s?.principal?.f);
+  if (!s || !ep) return null;
+  if (ep.estado === 'anulado') return { anulado: true, dia: null, hecho: false, f2: false, ev: null };
+  const diaDe = (e: RunEstEncaps): string | null => (e.estado === 'hecho' ? e.real ?? null : (/^\d{4}-\d{2}-\d{2}/.exec(e.programado ?? '') || [])[0] ?? null);
+  const f2De = (e: RunEstEncaps): boolean => /^F2\b/.test(e.programado ?? '');
+  const ee = estRunEncaps(s.eval?.f), eV = ee && ee.estado !== 'anulado' ? ee : null;
+  // v7.02e (revisión 2): principal HECHO → manda su fin real; la eval, aparte (encapsRevDe decide si va junto a él)
+  if (ep.estado === 'hecho' && ep.real) return { anulado: false, dia: ep.real, hecho: true, f2: f2De(ep), ev: eV && s.eval ? { f: s.eval.f, n: s.eval.n, dia: diaDe(eV), hecho: eV.estado === 'hecho', f2: f2De(eV) } : null };
+  const vivos = [ep, eV].filter((e): e is RunEstEncaps => !!e);
+  const dias = vivos.map(diaDe);
+  return { anulado: false, dia: dias.every((d) => !!d) ? (dias as string[]).sort().pop() ?? null : null, hecho: vivos.every((e) => e.estado === 'hecho'), f2: f2De(ep), ev: null };
+}
+/** v7.02e: fecha de PLAN de la sesión de CORRECCIÓN de F1 (tipo 'correccion', la 16:15 que corrige los runners ciegos: su corrige[] y su eval) del runner `f`, o null. */
+const corrEncapsDe = (f: string): string | null => {
+  for (let x = FECHAS_V6.f1.inicio; x <= FECHAS_V6.transicion.hasta; x = addDias(x, 1)) { const s = sesionEncapsDe(x); if (s && String(s.tipo) === 'correccion' && [...(s.corrige ?? []), ...(s.eval ? [s.eval] : [])].some((r) => r.f === f)) return x; }
+  return null;
+};
 /** v6.10j (rev. c14: la S07 decía «sin mini-sim ni SIM» con el simulacro de cierre del jue 31-dic; la S16 contaba 1 SIM de 3 y 1 mini-sim de 2; la S05 no
  *  nombraba el simulacro con RANKING del dom 13-dic): TODO lo que la métrica 4 ENCAPS mide en la ventana de la revisión, con su día (fechas de PLAN: la guía las
  *  pinta con su día real) — F1: pre-tests de arranque y mini-sims /25 de las 16:15, el SIMULACRO DE CIERRE DE AÑO (mañana fase «cierre») y los simulacros del
  *  domingo (con o sin RANKING; los opcionales, «si lo hiciste») · F2: el PRE-TEST 100Q, los SIM 100Q #n, el DRESS REHEARSAL, los mini-sims /25 del carril B
- *  (reposición F1) y del carril del sábado · el EXAMEN. `proxima` = mini-sims de la semana de plan que se hacen DESPUÉS de la revisión (alias). */
-export function encapsRevDe(sab: string): { items: string[]; proxima: string[]; proximaFecha: string | null; fechas: string[] } {
+ *  (reposición F1) y del carril del sábado · el EXAMEN. `proxima` = mini-sims de la semana de plan que se hacen DESPUÉS de la revisión (alias).
+ *  v7.02e (sáb 12-dic-2026): un pre-test o mini-sim de F1 con ESTADO REAL (estadoSesEncaps) no se mide por su día de plan/alias: hecho → en la revisión cuya
+ *  ventana contiene su fin real (los pre-tests 1/2 y 2/2 + sus evals, corregidos el lun 14-dic → la del sáb 19) · pendiente con día en «programados» → en la de
+ *  ese día (y la de su día de alias lo dice en `proxima` si cae en la semana siguiente) · pendiente SIN FECHA → `pendientes` («pendiente sin fecha (F2): …»),
+ *  una sola vez, en la revisión de su día de alias · anulado → fuera. Sin estado, todo igual que antes.
+ *  v7.02e (revisión 2): (1) principal HECHO (estadoSesEncaps › ev): su eval va en el mismo ítem si cae en la misma ventana; si no, se mide APARTE en la revisión
+ *  de su día («eval_… (5Q, la eval del pre-test de arranque 2/2 del mar 8-dic), hecha el …») o, sin fecha, va a `pendientes` de la revisión que mide el principal;
+ *  nunca con identidad propia en `fechas` (la de la sesión es la del principal: una sola revisión). Una eval ANULADA ya no se nombra. (2) El mini-sim de F1 con
+ *  estado medido el mismo día que un mini-sim /25 del carril B (reposición F1) o del carril del sábado / domingo es ESA sesión: un solo ítem (el del runner, con
+ *  el carril detrás) y las dos identidades en `fechas` (antes salían dos mini-sims para una sola sentada). */
+export function encapsRevDe(sab: string): { items: string[]; proxima: string[]; proximaFecha: string | null; fechas: string[]; pendientes: string[]; pendF2: boolean } {
   const [a, b] = ventanaRevision(sab);
-  const ev: [string, string][] = [], proxima: string[] = [];
+  type ItemRev = [string, string, (string | null)?]; // v7.02e (revisión 2): null en la identidad = no entra en `fechas` (la eval medida aparte de su principal)
+  const ev: ItemRev[] = [], proxima: string[] = []; // v7.02e: [día real, texto, fecha de identidad para `fechas` (la de su día de alias) si no es el día real]
   let proximaFecha: string | null = null; // v7.00 (corrector): la próxima revisión, si no es la del sábado siguiente (sáb 13-mar PROTEGIDO → la del 20-mar)
   const enV = (real: string): boolean => real >= a && real < b;
   const pre: { p: string; parte: number; de: number; n: number }[] = [];
+  // v7.02e: con estado real · preMov = pre-tests medidos en esta ventana por su día real · preProx = los de esta ventana de alias que se miden en la próxima ·
+  //   pendSin = pendientes sin fecha (texto y fecha de identidad; v7.02e (revisión 2): null = sin identidad, la eval de un principal hecho)
+  const preMov: { p: string; f: string; parte: number; de: number; n: number; dia: string; ev: string | null; evN: number }[] = [];
+  const preProx: { parte: number; de: number; dia: string; hecho: boolean }[] = [], pendSin: [string | null, string][] = [];
+  let pendF2 = true;
   for (let p = addDias(a, -10); p < addDias(b, 4); p = addDias(p, 1)) { // F1: fechas de PLAN (el alias las lleva a su día real)
     const real = fechaRealDe(p), s = sesionEncapsDe(p), m = encapsMananaDe(p);
-    if (!enV(real)) { if (s?.tipo === 'minisim' && p < sab && p > addDias(sab, -7) && real >= b) proxima.push(`el mini-sim del ${fCorta(p)}`); continue; }
-    if (s?.tipo === 'pretest' && s.pretest) pre.push({ p, parte: s.pretest.parte, de: s.pretest.de, n: s.pretest.n });
+    const es = s?.tipo === 'pretest' || s?.tipo === 'minisim' ? estadoSesEncaps(s) : null; // v7.02e
+    if (!enV(real)) { if (!es && s?.tipo === 'minisim' && p < sab && p > addDias(sab, -7) && real >= b) proxima.push(`el mini-sim del ${fCorta(p)}`); continue; }
+    // v7.02e: con estado real, su día manda (lo mide el bucle de abajo); aquí, solo lo que su día de alias deja en ESTA revisión
+    if (es && !es.anulado && !es.dia) { pendSin.push([real, `${s?.tipo === 'pretest' && s.pretest ? `pre-test de arranque ${s.pretest.parte}/${s.pretest.de}` : `mini-sim ${ordenMiniSimF1(p)}`} del ${fCorta(p)}`]); pendF2 = pendF2 && es.f2; }
+    else if (es && es.dia && es.dia >= b && es.dia < addDias(b, 7)) {
+      if (s?.tipo === 'pretest' && s.pretest) preProx.push({ parte: s.pretest.parte, de: s.pretest.de, dia: es.dia, hecho: es.hecho });
+      else proxima.push(`el mini-sim del ${fCorta(p)}, ${es.hecho ? 'hecho el' : 'pendiente →'} ${fCorta(es.dia)}`);
+    }
+    if (!es && s?.tipo === 'pretest' && s.pretest) pre.push({ p, parte: s.pretest.parte, de: s.pretest.de, n: s.pretest.n });
     // v7.00 (corrector): el CHECKPOINT es el mini-sim que la guía titula así (3/3, vie 18-dic), no el dia 23 de la numeración vieja
-    if (s?.tipo === 'minisim') ev.push([real, `mini-sim /25 del ${fCorta(p)} (${ordenMiniSimF1(p)}${/CHECKPOINT/.test(guiaEncapsDe(p)?.titulo ?? '') ? ', CHECKPOINT' : ''})`]);
+    if (!es && s?.tipo === 'minisim') ev.push([real, `mini-sim /25 del ${fCorta(p)} (${ordenMiniSimF1(p)}${/CHECKPOINT/.test(guiaEncapsDe(p)?.titulo ?? '') ? ', CHECKPOINT' : ''})`]);
     // v7.00 (corrector): el COLCHÓN de F1 (jue 24 y jue 31-dic) = simulacro Theomed de 100Q mientras no recupere una mañana perdida
     if (m?.fase === 'colchon') ev.push([real, `SIMULACRO THEOMED 100Q del ${fCorta(p)} (colchón ${m.colchon ?? '?'}/${m.colchones ?? 2}${m.simulacro ? `, ${m.simulacro.label.replace(/^SIMULACRO MEDICINA /, 'Theomed ')}` : ''}; si ese día recuperó una mañana, el del domingo siguiente; nota = aciertos × 0,2)`]);
     if (m?.fase === 'cierre') { const src = /\(([^()]+)\)/.exec(m.banqueo.area)?.[1]; ev.push([real, `SIMULACRO DE CIERRE DE AÑO 100Q del ${fCorta(p)} (${src ? `${src}, ` : ''}nota = aciertos × 0,2)`]); }
   }
   if (pre.length) ev.push([fechaRealDe(pre[0]!.p), `pre-test de arranque ${pre.map((x) => `${x.parte}/${x.de}`).join(' y ')} (${pre[0]!.n}Q${pre.length > 1 ? ' c/u' : ''}) del ${pre.map((x) => fCorta(x.p)).join(' y ')}`]);
+  // v7.02e: lo de F1 con estado real y día (hecho = su fin real · pendiente = su día de «programados») se mide en la revisión cuya ventana contiene ESE día; en
+  //   `fechas` va con su día de alias (su identidad: check_rutina_guia la busca en UNA sola revisión). Los textos nombran el runner y el día real, no la fecha de plan
+  // v7.02e (revisión 2): evSola = la eval de un principal HECHO que no cae en su misma ventana (o sin fecha): con día → ítem en la revisión de ESE día, sin
+  //   identidad · sin fecha → `pendientes` de la revisión que mide el principal, sin identidad · msMed = mini-sims de F1 medidos aquí por su estado, por su día
+  //   (el bucle de F2 de abajo junta con él el mini-sim /25 del carril B o del sábado / domingo de ese día) · fechasJ = identidades de esos carriles juntados
+  const msMed = new Map<string, ItemRev>(), fechasJ: string[] = [];
+  for (let p = FECHAS_V6.f1.inicio; p <= FECHAS_V6.transicion.hasta; p = addDias(p, 1)) {
+    const s = sesionEncapsDe(p);
+    if (!s || (s.tipo !== 'pretest' && s.tipo !== 'minisim')) continue;
+    const es = estadoSesEncaps(s);
+    if (!es || es.anulado || !es.dia) continue;
+    const nomS = s.tipo === 'pretest' && s.pretest ? `pre-test de arranque ${s.pretest.parte}/${s.pretest.de}` : `mini-sim ${ordenMiniSimF1(p)}`;
+    const evSola = es.ev && !(enV(es.dia) && !!es.ev.dia && enV(es.ev.dia)) ? es.ev : null; // v7.02e (revisión 2)
+    if (evSola?.dia && enV(evSola.dia)) ev.push([evSola.dia, `${evSola.f} (${evSola.n}Q, la eval del ${nomS} del ${fCorta(p)}), ${evSola.hecho ? 'hecha el' : 'el'} ${fCorta(evSola.dia)}`, null]);
+    if (!enV(es.dia)) continue;
+    if (evSola && !evSola.dia) { pendSin.push([null, `${evSola.f} (la eval del ${nomS} del ${fCorta(p)})`]); pendF2 = pendF2 && evSola.f2; }
+    const evJ = s.eval && !evSola && estRunEncaps(s.eval.f)?.estado !== 'anulado' ? s.eval : null; // v7.02e (revisión 2): la eval que va en el ítem del principal
+    if (s.tipo === 'pretest' && s.pretest) preMov.push({ p, f: s.principal?.f ?? '', parte: s.pretest.parte, de: s.pretest.de, n: s.pretest.n, dia: es.dia, ev: evJ?.f ?? null, evN: evJ?.n ?? 0 });
+    else if (s.tipo === 'minisim') {
+      const c = s.principal ? corrEncapsDe(s.principal.f) : null;
+      const it: ItemRev = [es.dia, `mini-sim /25 ${s.principal?.f ?? ''} (${ordenMiniSimF1(p)}${/CHECKPOINT/.test(guiaEncapsDe(p)?.titulo ?? '') ? ', CHECKPOINT' : ''}), ${c ? `corregido el ${fCorta(c)}` : `el ${fCorta(es.dia)}`}`, fechaRealDe(p)];
+      ev.push(it);
+      if (!msMed.has(es.dia)) msMed.set(es.dia, it); // v7.02e (revisión 2)
+    }
+  }
+  // v7.02e (revisión 2): el mini-sim /25 de un carril de F2 del día `x` que ya mide un mini-sim de F1 con estado (su reposición) → un solo ítem: el del runner, con
+  //   el carril detrás, y la identidad del día en `fechas` (check_rutina_guia la espera en una sola revisión). false = no había ninguno ese día
+  const juntaMsF1 = (x: string, carril: string): boolean => { const it = msMed.get(x); if (!it) return false; it[1] += ` (${carril})`; fechasJ.push(x); msMed.delete(x); return true; };
+  if (preMov.length) {
+    const evs = preMov.filter((x) => !!x.ev), c = corrEncapsDe(preMov[0]!.f) ?? (preMov[0]!.ev ? corrEncapsDe(preMov[0]!.ev) : null);
+    const dias = [...new Set(preMov.map((x) => x.dia))].sort();
+    ev.push([dias[0]!, `pre-test de arranque ${preMov.map((x) => `${x.parte}/${x.de}`).join(' y ')} (${preMov[0]!.n}Q${preMov.length > 1 ? ' c/u' : ''})${evs.length ? ` + ${evs.map((x) => x.ev as string).join(' y ')} (${evs[0]!.evN}Q${evs.length > 1 ? ' c/u' : ''})` : ''}, ${c ? `corregido${preMov.length + evs.length > 1 ? 's' : ''} el ${fCorta(c)}` : `del ${dias.map(fCorta).join(' y ')}`}`]);
+  }
+  if (preProx.length) { const dias = [...new Set(preProx.map((x) => x.dia))].sort(); proxima.unshift(`${preProx.length > 1 ? 'los pre-tests' : 'el pre-test'} de arranque ${preProx.map((x) => `${x.parte}/${x.de}`).join(' y ')}, ${preProx.every((x) => x.hecho) ? `hecho${preProx.length > 1 ? 's' : ''} el` : `pendiente${preProx.length > 1 ? 's' : ''} →`} ${dias.map(fCorta).join(' y ')}`); }
   for (let x = a; x < b; x = addDias(x, 1)) { // domingos, F2 y el examen: fecha real = fecha de plan
     const d = encapsDomingoDe(x), f2 = encapsF2De(x), sb = encapsSabadoDe(x);
     if (d && /simulacro/.test(d.modo)) { const opc = d.modo === 'simulacro'; ev.push([x, `simulacro 100Q${opc ? ' opcional' : ''}${d.ranking ? ' con RANKING' : ''} del ${fCorta(x)} (${opc ? 'si lo hiciste, ' : ''}nota = aciertos × 0,2)`]); }
@@ -215,8 +302,9 @@ export function encapsRevDe(sab: string): { items: string[]; proxima: string[]; 
     // remate v6.10j (revisión adversarial, verdad #4b): el examen ENCAPS (y su DRESS en D-2) sigue con fecha PROVISIONAL hasta la convocatoria → se dice
     const prov = FECHAS_V6.encaps.provisional ? ', fecha provisional' : '';
     if (f2?.tipo === 'dress_rehearsal') ev.push([x, `DRESS REHEARSAL 100Q del ${fCorta(x)} (/100${prov})`]);
-    if (f2?.carrilB?.pendiente === 'mini_sim') ev.push([x, `mini-sim /25 del ${fCorta(x)} (carril B, reposición F1)`]);
-    if (sb?.tipo === 'mini_sim') ev.push([x, `mini-sim /25 del ${fCorta(x)} (carril del ${sb.carril === 'dom' ? 'domingo' : 'sábado'})`]); // v7.00 (corrector): + el carril DOMINGO
+    // v7.02e (revisión 2): si ese día ya lo mide un mini-sim de F1 con estado (msMed), es su reposición: se junta con él (juntaMsF1), sin un 2.º ítem
+    if (f2?.carrilB?.pendiente === 'mini_sim' && !juntaMsF1(x, 'carril B, reposición F1')) ev.push([x, `mini-sim /25 del ${fCorta(x)} (carril B, reposición F1)`]);
+    if (sb?.tipo === 'mini_sim') { const cr = `carril del ${sb.carril === 'dom' ? 'domingo' : 'sábado'}`; if (!juntaMsF1(x, cr)) ev.push([x, `mini-sim /25 del ${fCorta(x)} (${cr})`]); } // v7.00 (corrector): + el carril DOMINGO
     if (x === FECHAS_V6.encaps.examen) ev.push([x, `EXAMEN ENCAPS del ${fCorta(x)} (${prov ? 'fecha provisional: la de la convocatoria; ' : ''}nota y puesto cuando salgan)`]);
   }
   // v7.00 (corrector): el mini-sim del carril del SÁBADO de la propia revisión (14:00, después de las 07:15) se mide en la revisión siguiente (la del sáb 6-mar,
@@ -224,7 +312,10 @@ export function encapsRevDe(sab: string): { items: string[]; proxima: string[]; 
   { const sbH = encapsSabadoDe(sab); if (sbH?.tipo === 'mini_sim' && sbH.carril === 'sab') { let nx = addDias(sab, 7); for (let i = 0; i < 4 && !huboRevisionEl(nx); i++) nx = addDias(nx, 7); proxima.push('el mini-sim /25 de hoy, carril del sábado'); if (nx !== addDias(sab, 7)) proximaFecha = nx; } }
   ev.sort((u, v) => (u[0] < v[0] ? -1 : u[0] > v[0] ? 1 : 0));
   // fechas REALES de cada cosa medida (los pre-tests de arranque, una a una): check_rutina_guia comprueba que cada una entra en UNA sola revisión
-  return { items: ev.map((e) => e[1]), proxima, proximaFecha, fechas: [...ev.filter((e) => !/^pre-test de arranque/.test(e[1])).map((e) => e[0]), ...pre.map((x) => fechaRealDe(x.p))].sort() };
+  // v7.02e: lo de F1 con estado real, con su día de ALIAS (su identidad): el medido en la ventana de su fin real o de su día programado y el pendiente sin fecha,
+  //   en la revisión que lo nombra (`pendientes`)
+  // v7.02e (revisión 2): sin la eval medida aparte ni la pendiente sin fecha de un principal hecho (identidad null) y con los carriles de F2 juntados (fechasJ)
+  return { items: ev.map((e) => e[1]), proxima, proximaFecha, fechas: [...ev.filter((e) => !/^pre-test de arranque/.test(e[1]) && e[2] !== null).map((e) => e[2] ?? e[0]), ...fechasJ, ...pre.map((x) => fechaRealDe(x.p)), ...preMov.map((x) => fechaRealDe(x.p)), ...pendSin.flatMap((x) => (x[0] ? [x[0]] : []))].sort(), pendientes: pendSin.map((x) => x[1]), pendF2 };
 }
 /** v6.10j: lo que la métrica 1 USMLE mide en la ventana de la revisión, según el plan de esa semana (no la plantilla genérica del tramo 2): F1 en nivel 0-1
  *  (bloques de 5Q en Tutor + gate de 10 consecutivas; sin pre-test /10 ni eval) · F2 con el Step 1 en PAUSA (el STEP 1 VIVO de ese sábado, 04:15) · F3+
@@ -3104,13 +3195,33 @@ export function guiaRevisionDe(iso: string): GuiaBloque | null {
   const lunP = (p: string): string => addDias(p, -((dow(p) + 6) % 7));
   const armada = (l: string): boolean => Array.from({ length: 5 }, (_, k) => sesionEncapsDe(addDias(l, k))).some((x) => !!x && !!x.principal);
   const gruposS2 = [...new Set(pendSes.map((x) => lunP(x.fecha)))];
-  const cadenaS2 = gruposS2.map((l) => (armada(l)
-    ? pendSes.filter((x) => lunP(x.fecha) === l).map((x) => `\`${MINISIM} --eval ${x.fecha}\` → \`${MINISIM} --banco ${x.fecha}\``).join(' → ')
-    : `\`${MINISIM} --semana ${l}\`${pendSes.some((x) => x.fecha === l) ? ` → \`${MINISIM} --eval ${l}\`` : ''}`)).join(' → ');
+  // v7.02e (sáb 12-dic-2026): tras una sesión de CORRECCIÓN (tipo 'correccion': lun 14-dic, la 16:15 que corrige los pre-tests) la eval del día siguiente se ancla a
+  //   sus fallos y gen_encaps_minisim.js la rechaza hasta que esos runners estén en «hechos» con sus rondas en el registro (ANCLA_FALLOS) → esa --eval no va en la
+  //   cadena de esta revisión (solo su --banco) y se dice cuándo generarla · nunca --banco / --eval / --semana de la fecha de una corrección (no es tipo 'banco'; un
+  //   lunes de corrección va por días)
+  const esCorrS2 = (f: string): boolean => String(sesionEncapsDe(f)?.tipo) === 'correccion';
+  const trasCorrS2 = (f: string): string | null => { for (let k = 1; k <= 7; k++) { const d = addDias(f, -k); if (sesionEncapsDe(d)) return esCorrS2(d) ? d : null; } return null; };
+  const cadenaS2 = gruposS2.map((l) => (armada(l) || esCorrS2(l)
+    ? pendSes.filter((x) => lunP(x.fecha) === l).map((x) => `${trasCorrS2(x.fecha) ? '' : `\`${MINISIM} --eval ${x.fecha}\` → `}\`${MINISIM} --banco ${x.fecha}\``).join(' → ')
+    : `\`${MINISIM} --semana ${l}\`${pendSes.some((x) => x.fecha === l && !trasCorrS2(x.fecha)) ? ` → \`${MINISIM} --eval ${l}\`` : ''}`)).join(' → ');
+  const evalTrasCorrS2 = pendSes.map((x) => [x.fecha, trasCorrS2(x.fecha)] as const).filter((x) => !!x[1]).map(([f, c]) => ` eval ${f}: después del registro del ${fCorta(c as string)} (pre-tests en «hechos»).`).join('');
+  // v7.02e (revisión 2, fuga eval_dia): toda eval anclada nueva con día real ≤ ENCAPS_GUIA_META.evalDiaHasta (el «hasta» de _cifras_anexo_f1.json) necesita su
+  //   entrada en eval_dia + gen_encaps_manana.js (si no, las filas de cifras de sus ítems no quedan retenidas y gen_encaps_manana aborta en su próxima corrida) →
+  //   tras el último runner de la cadena y antes del sync. Las evals de la cadena: las de cada --eval y, con --semana, las de su semana (las arma él; la del lunes,
+  //   su --eval); nunca la del día siguiente a una corrección (va aparte: evalTrasCorrS2, la pide su guía). Sin evalDiaHasta (encapsGuia anterior) o sin ninguna
+  //   eval que caiga hasta ese día, la cadena queda como antes
+  const evalDiaHastaS2 = (ENCAPS_GUIA_META as unknown as { evalDiaHasta?: unknown } | undefined)?.evalDiaHasta;
+  const hastaED = typeof evalDiaHastaS2 === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(evalDiaHastaS2) ? evalDiaHastaS2 : '';
+  const evalsCadS2 = pendSes.filter((x) => !trasCorrS2(x.fecha)).map((x) => x.fecha); // (gruposS2 sale de pendSes: todas van en la cadena)
+  const evalsDiaS2 = hastaED ? evalsCadS2.filter((f) => fechaRealDe(f, 'encaps') <= hastaED) : [];
+  // v7.02e (revisión 2): el paso eval_dia va con ≤ 60 caracteres entre dos comandos (así el Calendar protege la cadena entera); si solo algunas evals de la cadena
+  //   lo llevan, cuáles, detrás de «deploy.»
+  const evalDiaS2 = evalsDiaS2.length ? ` → ${evalsDiaS2.length > 1 ? 'sus entradas' : 'su entrada'} eval_dia en _cifras_anexo_f1.json → \`node DATA/_scripts/gen_encaps_manana.js\`` : '';
+  const evalDiaNotaS2 = evalsDiaS2.length && evalsDiaS2.length < evalsCadS2.length ? ` eval_dia: solo ${yTxt(evalsDiaS2.map((f) => `eval_${f}`))} (hasta el ${fCorta(hastaED)}).` : '';
   const noSemana = gruposS2.some(armada);
   const trasTxt = trasMs.length && msS2 ? ` Los del ${yTxt(trasMs.map((x) => fCorta(x.fecha)))}, el ${fCorta(msS2.fecha)}, tras el mini-sim (lo dice su guía).` : '';
   const recetaS2 = pendSes.length
-    ? `Runners ENCAPS del ${yTxt(pendS2)} (eval + banco), los genera esta revisión (si no, antes del ${pendS2[0]}${noSemana ? '; NO gen_encaps_minisim.js --semana: re-sortearía los ya armados' : ''}): ${cadenaS2} → \`node DATA/_scripts/sync_encaps_bp_web.js\` → \`node DATA/_scripts/gen_encaps_guia.js\` → deploy.${trasTxt} · `
+    ? `Runners ENCAPS del ${yTxt(pendS2)} (eval + banco), los genera esta revisión (si no, antes del ${pendS2[0]}${noSemana ? '; NO gen_encaps_minisim.js --semana: re-sortearía los ya armados' : ''}): ${cadenaS2}${evalDiaS2} → \`node DATA/_scripts/sync_encaps_bp_web.js\` → \`node DATA/_scripts/gen_encaps_guia.js\` → deploy.${evalDiaNotaS2}${evalTrasCorrS2}${trasTxt} · `
     : trasTxt ? `${trasTxt.trim()} · ` : '';
   // v6.10x (chat ENCAPS, dom 22-nov): si mañana domingo hay recuperación fija con grabación, se mira hoy si Theomed ya la publicó (si no, mañana va su plan B)
   const recDom = encapsRecuperaDe(addDias(sab, 1));
@@ -3128,7 +3239,7 @@ export function guiaRevisionDe(iso: string): GuiaBloque | null {
   const encR = encapsRevDe(sab), encActivo = ventanaRevision(sab)[1] <= FECHAS_V6.encaps.examen;
   const rot = [...(encActivo ? ['4 ENCAPS'] : []), '1 USMLE', '2 uWorld', '5 MIR', '8 sueño', ...(!encActivo && encR.items.length ? ['4 ENCAPS'] : [])];
   const detRev: Record<string, string> = {
-    '4 ENCAPS': `4 ENCAPS: ${encR.items.join(' + ') || 'sin mini-sim ni SIM esta semana'}${encR.proxima.length ? ` (${encR.proxima.join(' y ')}: en la próxima${encR.proximaFecha ? `, la del ${fCorta(encR.proximaFecha)}` : ''})` : ''}${sabadoTheomed(sab) ? ' + post-tests de Theomed (nota), banqueo de las mañanas (n y % ciego), errores nuevos y repetidos (misma regla)' : ''}`,
+    '4 ENCAPS': `4 ENCAPS: ${encR.items.join(' + ') || 'sin mini-sim ni SIM esta semana'}${encR.proxima.length ? ` (${encR.proxima.join(' y ')}: en la próxima${encR.proximaFecha ? `, la del ${fCorta(encR.proximaFecha)}` : ''})` : ''}${sabadoTheomed(sab) ? ' + post-tests de Theomed (nota), banqueo de las mañanas (n y % ciego), errores nuevos y repetidos (misma regla)' : ''}${encR.pendientes.length ? `; pendiente sin fecha${encR.pendF2 ? ' (F2)' : ''}: ${encR.pendientes.join(' y ')}` : ''}`, // v7.02e: + los pendientes sin fecha (estado real)
     '1 USMLE': `1 USMLE: ${usmleRevDe(sab)}`,
     '2 uWorld': `2 uWorld: % vs mínimo del próximo hito${primera ? ' (aún sin hito, sin juicio: la línea base es el NBME 25; el UWSA1 va en el tramo 2)' : ''}`,
     '5 MIR': '5 MIR: eval D-1',

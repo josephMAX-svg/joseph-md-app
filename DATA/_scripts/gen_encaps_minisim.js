@@ -91,6 +91,15 @@
  *    cadena solo corre por debajo del mínimo) y la regla «un ítem se usa una sola vez» sigue vigente para los sets nuevos: el re-test
  *    es la excepción explícita hasta que Joseph reponga stock (PENDIENTES: V-2 · I-3 · III-5).
  * Sin dependencias externas. No toca Supabase ni el Calendar.
+ * v7.02e (sáb 12-dic-2026, chat ENCAPS: ninguno de los runners del 7 al 11-dic se hizo): el ESTADO REAL de DATA/ENCAPS/_runners_estado.json (encaps_guia_catalogo.js
+ *   › ESTADO) manda sobre la fecha de plan y el alias. pendiente = sus ítems siguen usados y FUTUROS sin fecha (idsDesde: nunca re-test, ni patrón de una G-; --check
+ *   vigila sus expuestos; --sustituir sí vale) · hecho = su fin real sustituye a la fecha de plan (idsDesde · fallosRecientes) · anulado = no se hará: sus ítems
+ *   quedan CONSUMIDOS para siempre (usadosPrevios: nunca vuelven al pool ciego) y FUTUROS sin fecha (idsDesde: nunca re-test), porque sus gemelos de academia
+ *   (encaps_retenidas.js) y sus filas de cifras (gen_encaps_manana.js) sí se liberan; --registrar y --sustituir lo rechazan y --check solo vigila que ninguna
+ *   salida por hacer lleve sus ítems (revisión v7.02e, fuga 0) · sin estado = por fecha. Un runner con estado no se re-sortea (noResortear: --banco · --eval ·
+ *   mini-sim · --pretest-arranque; --realinear lo conserva). Lun 14-dic: sin banco_ ni eval_ (FUERA_DE_FECHA + programados «… 16:15»: el dia 6 II-5 va a la
+ *   reposición de F1 en la F2) · mar 15: la eval (ANCLA_FALLOS) re-testea los fallos de los dos pre-tests y solo se genera con los dos en «hechos» y sus rondas
+ *   en el registro (--registrar … --append) · fila de reposición con «runner» (campo de _pendientes_f1.json) = ya armado: no se arma otro.
  * v6.01 (10-oct-2026, corrimiento RÍGIDO «todo empieza el lunes 12»): D1 = LUN 12-OCT-2026 · F1 = dia 1-57 → mié 30-dic (47 banqueo1h + 10 mini-sims
  *   vie 16-oct … vie 18-dic, el último = CHECKPOINT DEL AÑO) · pre-test de arranque lun 12 + mar 13-oct (= D1 + D2) · INTENSIVA dia 58-107 con las
  *   mismas fechas (lun 4-ene → vie 12-mar). Ficheros BANCO_PROPIO re-fechados POR SESIÓN (sesión k vieja → sesión k nueva; viernes k → viernes k;
@@ -173,6 +182,10 @@ const RONDAS = path.join(ENCAPS, 'TRACKING_ERRORES', 'RONDAS');
 const SQL_MANT = path.join(__dirname, '_encaps_mantenimiento_2027.sql');
 const PRETEST_DEF = require('./gen_fechas_v6').cargarFechasV6().encaps.pretest; // v6.00: vie 8-ene-2027 (antes 2027-02-26)
 const { RECETA_MINISIM, COLA_LARGA, CRITICOS_V3, REBOTE_V3, VECTOR_V3, CICLO, SUB_EJES, areaDe } = require('./_encaps_ciclo_v3');
+// v7.02e (sáb 12-dic-2026): estado REAL de los runners (DATA/ENCAPS/_runners_estado.json; lector único = encaps_guia_catalogo.js › ESTADO):
+//   pendiente(f) · finReal(f) → { real: 'AAAA-MM-DD', fin: 'HH:MM' } | null · anulado(f) · programados()
+const { ESTADO } = require('./encaps_guia_catalogo');
+if (!ESTADO || ['pendiente', 'finReal', 'anulado', 'programados'].some((k) => typeof ESTADO[k] !== 'function')) throw new Error('encaps_guia_catalogo.js no exporta ESTADO (v7.02e): sin el estado real de los runners no se genera nada');
 
 // ── argumentos ──
 const argv = process.argv.slice(2);
@@ -202,6 +215,19 @@ const USADOS_RE = /^(minisim|banco|eval|pretest_arranque)_\d{4}-\d\d-\d\d\.json$
 // una salida SUSTITUIDA (banco_<fecha> reemplazado por el pre-test de arranque) no consume ids: esa sesión no se resuelve
 const estaSustituida = (doc) => !!(doc && doc._meta && doc._meta.sustituido_por);
 const pretestArranqueDe = (fecha) => (fs.existsSync(path.join(OUT_DIR, `pretest_arranque_${fecha}.json`)) ? `pretest_arranque_${fecha}` : null);
+// v7.02e (sáb 12-dic-2026): el ESTADO manda sobre la fecha de plan y el alias. pendiente = no terminado: sus ítems siguen USADOS y FUTUROS (nunca re-test ni
+//   patrón de una G-), sin fecha, hasta pasar a «hechos» · hecho = su fin real sustituye a la fecha de plan · anulado = no se hará: sus ítems quedan CONSUMIDOS
+//   y FUTUROS sin fecha (ni ciegos ni re-test: sus gemelos de academia y sus filas de cifras se liberan; revisión v7.02e, fuga 0) · sin estado = la lógica por fecha de siempre. Un runner con estado no se re-sortea; --sustituir sí vale en un pendiente.
+const estadoDe = (f) => (ESTADO.anulado(f) ? 'anulado' : ESTADO.pendiente(f) ? 'pendiente' : ESTADO.finReal(f) ? 'hecho' : null);
+const noResortear = (base) => { const e = estadoDe(base); if (e) throw new Error(`${base}: está «${e}» en _runners_estado.json; un runner con estado no se re-sortea`); };
+// v7.02e (chat ENCAPS, 12-dic): el lun 14-dic 16:15 = eval_2026-12-08 + corrección de los dos pre-tests → el dia 6 (banco II-5) no va en su fecha (reposición de F1
+//   en la F2, fecha por fijar) y la eval anclada del mar 15 (dia 7) re-testea los fallos de los dos pre-tests, no el «código de ayer» II-5
+const FUERA_DE_FECHA = { '2026-12-14': 'dia 6 (banco II-5) → reposición de F1 en la F2; el lun 14 16:15 es eval_2026-12-08 + corrección de los dos pre-tests' };
+const ANCLA_FALLOS = { '2026-12-15': ['pretest_arranque_2026-12-07', 'pretest_arranque_2026-12-08'] };
+// v7.02e: runners con estado cuyas 16:15 de <fecha> ya están programadas (_runners_estado.json › programados «<fecha> … 16:15») → ese día no se arma otro banco
+const ocupan1615De = (fecha) => Object.entries(ESTADO.programados()).filter(([k, v]) => !k.startsWith('_') && String(v).startsWith(fecha) && /16:15/.test(String(v))).map(([k]) => k).sort();
+// v7.02e: fila de reposición de F1 cuyo runner YA está armado (campo «runner» de su fila de _pendientes_f1.json, que el SQL de la intensiva copia tal cual) → no se arma otro
+const runnerArmadoDe = (fila) => (fila && fila.carril_b && fila.carril_b.runner ? String(fila.carril_b.runner).replace(/\.json$/, '') : null);
 
 // ── registro: fallos previos + lista negra ──
 function leerRegistro() {
@@ -223,8 +249,9 @@ function leerRegistro() {
 function fallosRecientes(reg, fecha) {
   const desde = addDays(fecha, -7); const porCod = new Map(), porSub = new Set();
   for (const r of reg.rondas || []) {
+    const fin = ESTADO.finReal(String(r.id || '').toLowerCase()); // v7.02e: ronda de un runner en «hechos» → su día REAL de fin (el export trae la fecha de PLAN)
     for (const q of r.preguntas || []) {
-      const f = q.fecha || r.fecha; if (!f || f < desde || f >= fecha) continue;
+      const f = fin ? fin.real : (q.fecha || r.fecha); if (!f || f < desde || f >= fecha) continue;
       if (!(q.ok === false || q.acierto_por_suerte === true)) continue;
       const c = poolCode(q.codigo || ''); if (!c || c === 'MIX') continue;
       porCod.set(c, (porCod.get(c) || 0) + 1); if (q.sub_eje) porSub.add(c + ':' + q.sub_eje);
@@ -348,7 +375,7 @@ function cargarPool(pretestHecho, conGeneradas = false) {
 function usadosPrevios(base, ignorar = new Set()) {
   const usados = new Set();
   for (const f of fs.readdirSync(BANCO)) {
-    if (!USADOS_RE.test(f) || f === `${base}.json` || ignorar.has(f)) continue;
+    if (!USADOS_RE.test(f) || f === `${base}.json` || (ignorar.has(f) && !estadoDe(f))) continue; // v7.02e: un runner con estado nunca se «ignora» · revisión v7.02e (fuga 0): un ANULADO no se salta: sus ítems quedan CONSUMIDOS (nunca vuelven al pool ciego), porque encaps_retenidas.js y gen_encaps_manana.js ya liberan sus gemelos de academia y sus filas de cifras
     try { const doc = readJSON(path.join(BANCO, f)); if (estaSustituida(doc)) continue; for (const it of doc.items || []) usados.add(it.id); } catch (e) { /* ignorar */ }
   }
   for (const x of expuestosIds()) usados.add(x); // revisión v7.01k (hallazgo 2)
@@ -359,8 +386,12 @@ function usadosPrevios(base, ignorar = new Set()) {
 function idsDesde(fecha, base, ignorar = new Set()) {
   const fut = new Set();
   for (const f of fs.readdirSync(BANCO)) {
-    if (!USADOS_RE.test(f) || f === `${base}.json` || ignorar.has(f)) continue;
-    const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || fe < fecha) continue;
+    if (!USADOS_RE.test(f) || f === `${base}.json` || (ignorar.has(f) && !estadoDe(f))) continue;
+    const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; const fin = ESTADO.finReal(f);
+    // v7.02e: PENDIENTE = futuro sin fecha (sus ítems nunca se re-testean) · HECHO = cuenta su día real de fin, no su fecha de plan
+    // revisión v7.02e (fuga 0): ANULADO = también futuro sin fecha: sus ítems nunca se vieron y sus gemelos de academia se practicaron con clave, así que ni
+    //   ciegos (usadosPrevios) ni como «re-test de las mismas preguntas reales» (pasos 1-2 de la cadena de fallback, ANCLA_FALLOS, pre-test de ayer)
+    if (!fe || (!ESTADO.pendiente(f) && !ESTADO.anulado(f) && (fin ? fin.real : fe) < fecha)) continue;
     try { const doc = readJSON(path.join(BANCO, f)); if (estaSustituida(doc)) continue; for (const it of doc.items || []) fut.add(it.id); } catch (e) { /* ignorar */ }
   }
   for (const x of expuestosIds()) fut.add(x); // revisión v7.01k (hallazgo 2): tampoco re-test de un expuesto
@@ -396,8 +427,8 @@ function filasRunner() {
     const cb = r.extra.carril_b || null; const p = cb && cb.tipo === 'reposicion' ? cb.pendiente_f1 : null;
     const base = { dia: r.dia, fecha: r.fecha, weekday: r.weekday, origen: '_encaps_intensivo_2027.sql (carril B 16:15)' };
     if (cb && cb.tipo === 'banqueo1h') map.set(r.fecha, { ...base, tipo: 'banqueo1h', codigo: cb.codigo, subtema: cb.subtema, secundarios: cb.temas_secundarios || [], extra: cb.extra || {}, carril_b: { origen: cb.origen, dia_mant: cb.dia_mant } });
-    else if (p && p.tipo === 'mini_sim') map.set(r.fecha, { ...base, tipo: 'mini_sim', codigo: null, subtema: p.subtema, secundarios: p.temas_secundarios || [], extra: p.extra || {}, carril_b: { origen: p.origen, dia_mant: p.dia_mant, pendiente_f1: p.corrimiento } }); // v6.01: mini-sim F1 repuesto
-    else if (p) map.set(r.fecha, { ...base, tipo: 'banqueo1h', codigo: p.codigo, subtema: p.subtema, secundarios: p.temas_secundarios || [], extra: p.extra || {}, carril_b: { origen: p.origen, dia_mant: p.dia_mant, pendiente_f1: p.corrimiento } });
+    else if (p && p.tipo === 'mini_sim') map.set(r.fecha, { ...base, tipo: 'mini_sim', codigo: null, subtema: p.subtema, secundarios: p.temas_secundarios || [], extra: p.extra || {}, carril_b: { origen: p.origen, dia_mant: p.dia_mant, pendiente_f1: p.corrimiento, ...(p.runner ? { runner: p.runner } : {}) } }); // v6.01: mini-sim F1 repuesto
+    else if (p) map.set(r.fecha, { ...base, tipo: 'banqueo1h', codigo: p.codigo, subtema: p.subtema, secundarios: p.temas_secundarios || [], extra: p.extra || {}, carril_b: { origen: p.origen, dia_mant: p.dia_mant, pendiente_f1: p.corrimiento, ...(p.runner ? { runner: p.runner } : {}) } });
     else if (r.extra.minisim_absorbido) { const m = r.extra.minisim_absorbido; map.set(r.fecha, { ...base, tipo: 'mini_sim_absorbido', codigo: null, subtema: m.subtema || '', secundarios: [], extra: m.extra || {} }); }
     else map.set(r.fecha, { ...base, tipo: cb ? 'reposicion' : 'sin_carril_b', codigo: null, subtema: cb ? 'carril B · reposición genérica' : `sin carril B (${r.tipo})`, secundarios: [], extra: {}, regla: cb && typeof cb.regla === 'string' ? cb.regla : null }); // v6.02: + regla (la del SQL, derivada por la intensiva)
     // v6.06: CARRIL SÁBADO — el pendiente F1 del sábado viaja en la fila del viernes host (extra.carril_sabado): el runner lo ve como fila
@@ -405,7 +436,7 @@ function filasRunner() {
     const cs = r.extra.carril_sabado || null; const ps = cs && cs.pendiente_f1 ? cs.pendiente_f1 : null;
     if (ps && cs.fecha && !map.has(cs.fecha)) {
       const baseS = { dia: r.dia, fecha: cs.fecha, weekday: 'Sáb', origen: `_encaps_intensivo_2027.sql (carril SÁBADO ${cs.franja || ''} · fila host ${r.fecha})`, sabado: { franja: cs.franja || null, host: r.fecha, sim_n: cs.sim_n ?? null } };
-      const cbS = { origen: ps.origen, dia_mant: ps.dia_mant, pendiente_f1: ps.corrimiento, carril: `SÁB ${cs.franja || ''}`.trim() };
+      const cbS = { origen: ps.origen, dia_mant: ps.dia_mant, pendiente_f1: ps.corrimiento, ...(ps.runner ? { runner: ps.runner } : {}), carril: `SÁB ${cs.franja || ''}`.trim() };
       if (ps.tipo === 'mini_sim') map.set(cs.fecha, { ...baseS, tipo: 'mini_sim', codigo: null, subtema: ps.subtema, secundarios: ps.temas_secundarios || [], extra: ps.extra || {}, carril_b: cbS });
       else map.set(cs.fecha, { ...baseS, tipo: 'banqueo1h', codigo: ps.codigo, subtema: ps.subtema, secundarios: ps.temas_secundarios || [], extra: ps.extra || {}, carril_b: cbS });
     }
@@ -415,7 +446,7 @@ function filasRunner() {
     const cdm = r.extra.carril_domingo || null; const pdm = cdm && cdm.pendiente_f1 ? cdm.pendiente_f1 : null;
     if (pdm && cdm.fecha && !map.has(cdm.fecha)) {
       const baseD = { dia: r.dia, fecha: cdm.fecha, weekday: 'Dom', origen: `_encaps_intensivo_2027.sql (carril DOMINGO ${cdm.franja || ''} · fila host ${r.fecha})`, domingo: { franja: cdm.franja || null, host: r.fecha, sim_n: cdm.sim_n ?? null } };
-      const cbD = { origen: pdm.origen, dia_mant: pdm.dia_mant, pendiente_f1: pdm.corrimiento, carril: `DOM ${cdm.franja || ''}`.trim() };
+      const cbD = { origen: pdm.origen, dia_mant: pdm.dia_mant, pendiente_f1: pdm.corrimiento, ...(pdm.runner ? { runner: pdm.runner } : {}), carril: `DOM ${cdm.franja || ''}`.trim() };
       if (pdm.tipo === 'mini_sim') map.set(cdm.fecha, { ...baseD, tipo: 'mini_sim', codigo: null, subtema: pdm.subtema, secundarios: pdm.temas_secundarios || [], extra: pdm.extra || {}, carril_b: cbD });
       else map.set(cdm.fecha, { ...baseD, tipo: 'banqueo1h', codigo: pdm.codigo, subtema: pdm.subtema, secundarios: pdm.temas_secundarios || [], extra: pdm.extra || {}, carril_b: cbD });
     }
@@ -519,7 +550,7 @@ const TEST_CIEGO_TXT = { pretest: 'pre-test', mini_sim: 'mini-sim', simulacro: '
 const testCiegoDe = (fecha) => {
   for (const f of fs.readdirSync(OUT_DIR).filter((x) => /^(pretest_|minisim_|sim100_).*\.json$/.test(x)).sort()) {
     let j = null; try { j = readJSON(path.join(OUT_DIR, f)); } catch (e) { continue; }
-    if (j && j.fecha === fecha && TEST_CIEGO_TXT[j.tipoRonda] && !estaSustituida(j)) return TEST_CIEGO_TXT[j.tipoRonda];
+    if (j && j.fecha === fecha && TEST_CIEGO_TXT[j.tipoRonda] && !estaSustituida(j) && !ESTADO.anulado(f)) return TEST_CIEGO_TXT[j.tipoRonda]; // v7.02e: un test ciego anulado no retiene las soluciones de la eval
   }
   return null;
 };
@@ -678,6 +709,7 @@ function cruceConcepto(items, filas) {
 // ── modos ──
 function modoMinisim(fecha) {
   const filaM = filaSQL(fecha);
+  noResortear(`minisim_${fecha}`); if (runnerArmadoDe(filaM)) throw new Error(`${fecha}: es la reposición de F1 de ${runnerArmadoDe(filaM)} (ya armado): no se arma otro mini-sim`); // v7.02e
   const repuesto = !!(filaM && filaM.tipo === 'mini_sim' && filaM.carril_b); // v6.01: mini-sim F1 repuesto en el carril B 16:15 (no es viernes) · v6.06: o en el carril SÁBADO
   if (dowDe(fecha) !== 5 && !repuesto) console.warn(`⚠ ${fecha} no es viernes (${WD[dowDe(fecha)]})`);
   const { fallos, debiles, pretestHecho } = leerRegistro();
@@ -755,6 +787,10 @@ function modoBanco(fecha, ignorar) {
   const fila = filaSQL(fecha);
   if (!fila) throw new Error(`no hay fila para ${fecha} ni en _encaps_mantenimiento_2027.sql (F1) ni en el carril B de _encaps_intensivo_2027.sql (¿fin de semana/feriado o SQL no regenerado?)`);
   if (fila.tipo !== 'banqueo1h') throw new Error(`${fecha} es '${fila.tipo}', no banqueo1h (para viernes usar el mini-sim)`);
+  noResortear(`banco_${fecha}`); // v7.02e
+  if (FUERA_DE_FECHA[fecha]) throw new Error(`${fecha}: ${FUERA_DE_FECHA[fecha]} (v7.02e): banco_${fecha} no se genera`);
+  { const oc = ocupan1615De(fecha); if (oc.length) throw new Error(`banco_${fecha}: las 16:15 de ese día son ${oc.join(' + ')} (_runners_estado.json › programados); el banco de su fila va a la reposición de F1 en la F2 (v7.02e)`); }
+  if (runnerArmadoDe(fila)) throw new Error(`${fecha}: es la reposición de F1 de ${runnerArmadoDe(fila)} (ya armado): no se arma otro banco (v7.02e)`);
   const pa = pretestArranqueDe(fecha);
   if (pa && !has('--forzar')) throw new Error(`${fecha}: el contenido de esta sesión lo ocupa el PRE-TEST DE ARRANQUE (${pa}.html); banco_${fecha} queda sustituido y no se regenera (--forzar para ignorarlo)`);
   const { pretestHecho } = leerRegistro();
@@ -814,10 +850,22 @@ function modoBanco(fecha, ignorar) {
 function modoEval(fecha, ignorar) {
   const fila = filaSQL(fecha);
   if (!fila) throw new Error(`no hay fila para ${fecha} (F1 en _encaps_mantenimiento_2027.sql · carril B en _encaps_intensivo_2027.sql)`);
+  noResortear(`eval_${fecha}`); // v7.02e
+  if (FUERA_DE_FECHA[fecha]) throw new Error(`${fecha}: ${FUERA_DE_FECHA[fecha]} (v7.02e): eval_${fecha} no se genera`);
   let ayer = addDays(fecha, -1), filaAyer = filaSQL(ayer), back = 1;
   while (!filaAyer && back < 6) { back++; ayer = addDays(fecha, -back); filaAyer = filaSQL(ayer); }
   // D1 del régimen: no hay sesión anterior en el SQL → la eval anclada arranca en modo «fallos previos»
   if (!filaAyer) { ayer = null; filaAyer = { fecha: null, tipo: 'inicio_regimen', codigo: null, subtema: null, secundarios: [], extra: {} }; }
+  // v7.02e: sesión anterior REAL = la corrección de esos runners (no la fila del SQL de la víspera) → modo «fallos previos» con su RE-TEST primero. Solo después
+  //   de su corrección: los dos en «hechos» de _runners_estado.json y sus rondas en el registro (--registrar <export.json> --append); antes, no se genera
+  const ancla = ANCLA_FALLOS[fecha] || null;
+  if (ancla) {
+    const sin = ancla.filter((b) => !ESTADO.finReal(b));
+    if (sin.length) throw new Error(`eval ${fecha}: se ancla a los fallos de ${ancla.join(' + ')} y ${sin.join(', ')} aún no está(n) en «hechos» de _runners_estado.json: genérala después de su corrección (--registrar <export.json> --append de cada uno y su fin real en «hechos»)`);
+    ayer = ancla.map((b) => ESTADO.finReal(b).real).sort().pop();
+    if (ayer >= fecha) throw new Error(`eval ${fecha}: el fin real de ${ancla.join(' + ')} (${ayer}, «hechos» de _runners_estado.json) no es anterior a la eval`);
+    filaAyer = { fecha: ayer, tipo: 'fallos_pretest', codigo: null, subtema: null, secundarios: [], extra: {} };
+  }
   const { fallos, debiles, pretestHecho, reg } = leerRegistro();
   const pool = poolBaseCero(cargarPool(pretestHecho).pool, fecha); // v6.10e: solo examen real desde el 18-nov
   const usados = usadosPrevios(`eval_${fecha}`, ignorar);
@@ -837,8 +885,25 @@ function modoEval(fecha, ignorar) {
       : filaAyer.tipo === 'mini_sim' || filaAyer.tipo === 'mini_sim_absorbido' || filaAyer.tipo === 'sin_carril_b'
         ? 'tras el mini-sim: 5Q REALES (examen oficial con clave) de fallos previos del registro, críticos primero'
         : `sin código fijo en la sesión anterior (${filaAyer.tipo}): 5Q REALES (examen oficial con clave) de fallos previos del registro, críticos primero`; // v6.01: reposición genérica del carril B
+    if (ancla) { // v7.02e: primero el RE-TEST (misma pregunta real, sin la clave) de lo fallado o acertado sin seguridad en esos pre-tests, ≤ 2 por código
+      modo = `tras los pre-tests de arranque 1/2 y 2/2 (corregidos el ${fechaVis(ayer)}): 5Q REALES (examen oficial con clave) de fallos previos del registro: primero el RE-TEST de las que fallaste o acertaste sin seguridad en ellos, críticos primero`;
+      const fut = idsDesde(fecha, `eval_${fecha}`, ignorar), exp = expuestosIds(), porC = {};
+      const qs = ancla.flatMap((b) => {
+        const id = b.toUpperCase(), ro = (reg.rondas || []).find((x) => x.id === id);
+        if (!ro || !Array.isArray(ro.preguntas) || !ro.preguntas.length) throw new Error(`eval ${fecha}: falta la ronda ${id} con preguntas[] en _registro_resoluciones.json (node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append)`);
+        return ro.preguntas;
+      });
+      const malas = shuffle(qs.filter((q) => q.ok === false || q.acierto_por_suerte === true), r).sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1));
+      for (const q of malas) {
+        if (items.length >= 5) break;
+        const it0 = pool.find((y) => y.id === q.id), c = it0 ? poolCode(it0.codigo) : null;
+        if (!it0 || exp.has(it0.id) || fut.has(it0.id) || items.some((y) => y.id === it0.id) || (porC[c] || 0) >= 2) continue;
+        const { n: _n, ...it } = it0; void _n;
+        items.push({ ...it, retest: true, motivo_seleccion: 're-test: fallo del pre-test de arranque' }); porC[c] = (porC[c] || 0) + 1; // sin «fallback»: gen_encaps_guia lo contaría como «sin usar del pool»
+      }
+    }
     const fp = cand.filter(esFalloPrevio).sort((a, b) => (CRITICOS_V3.includes(b.codigo) - CRITICOS_V3.includes(a.codigo)));
-    items = fp.slice(0, 5);
+    items = items.concat(fp.filter((x) => !items.some((y) => y.id === x.id)).slice(0, Math.max(0, 5 - items.length))); // v7.02e (antes «items = fp.slice(0, 5)»; sin ancla, idéntico)
     // P2: después de los etiquetados, ítems libres del MISMO código + sub-eje que los fallos recientes, luego del mismo código
     //     (más fallos primero, críticos primero); como mucho 2 por código para que la eval cubra varios focos
     if (items.length < 5 && rec.porCod.size) {
@@ -862,7 +927,8 @@ function modoEval(fecha, ignorar) {
     // v6.10e (dias-1920-1): sesión anterior = pre-test de arranque y sin reales libres del código → las del PRE-TEST de ese código, rehechas en otro orden
     //   (reales, retest) antes que la cadena de fallback
     if (paAyer) {
-      const delPA = shuffle(itemsPA.filter((x) => poolCode(x.codigo) === poolCode(filaAyer.codigo) && !items.some((y) => y.id === x.id)), r);
+      const futPA = idsDesde(fecha, `eval_${fecha}`, ignorar); // v7.02e: un pre-test PENDIENTE no se re-testea (sus ítems siguen retenidos)
+      const delPA = shuffle(itemsPA.filter((x) => poolCode(x.codigo) === poolCode(filaAyer.codigo) && !items.some((y) => y.id === x.id) && !futPA.has(x.id)), r);
       const n0 = items.length;
       if (n0 < 5 && delPA.length) {
         items = items.concat(delPA.slice(0, 5 - n0).map((x) => { const { n, ...it } = pool.find((y) => y.id === x.id) || x; void n; return { ...it, retest: true, fallback: 'pre-test de ayer' }; }));
@@ -885,7 +951,7 @@ function modoEval(fecha, ignorar) {
     tema: `eval anclada · ${modo}`, fuente_preguntas: `BANCO_PROPIO (${[...new Set(items.map((x) => x._file))].join(', ')})`,
     n: items.length, seg_por_q: 72, umbral: 60, alerta: 60, mostrar_codigo: false,
     instrucciones: `${instrEval(modo, paAyer)}, de memoria, sin material; solución al final. Si fallas ≥2 el código queda CALIENTE para ${OVERRIDE_TXT}.`,
-    _meta: { generado: new Date().toISOString().slice(0, 10), sesion_anterior: { fecha: ayer, tipo: paAyer ? 'pretest_arranque' : filaAyer.tipo, ...(paAyer ? { archivo: paAyer, sustituyo: { tipo: filaAyer.tipo, codigo: filaAyer.codigo } } : {}), codigo: filaAyer.codigo, sub_eje: filaAyer.extra.sub_eje || null }, modo, lista_negra_pretest: pretestHecho ? 'levantada' : 'VIGENTE', ...(fallback ? { fallback } : {}) },
+    _meta: { generado: new Date().toISOString().slice(0, 10), sesion_anterior: { fecha: ayer, tipo: paAyer ? 'pretest_arranque' : filaAyer.tipo, ...(ancla ? { anclada_a: ancla } : {}), ...(paAyer ? { archivo: paAyer, sustituyo: { tipo: filaAyer.tipo, codigo: filaAyer.codigo } } : {}), codigo: filaAyer.codigo, sub_eje: filaAyer.extra.sub_eje || null }, modo, lista_negra_pretest: pretestHecho ? 'levantada' : 'VIGENTE', ...(fallback ? { fallback } : {}) },
     items: items.map(({ _file, ...it }) => it),
   };
   console.log(`EVAL ${fecha} · ${modo} · ${items.length}Q (${items.filter(esCifra).length} cifra · ${items.filter((x) => esVineta(x) && !esCifra(x)).length} viñeta · ${items.filter((x) => !esVineta(x) && !esCifra(x)).length} directa)${fallback ? ` · ${fallback.n_fallback}Q por fallback (${items.filter((x) => x.retest).length} re-test)` : ''}`);
@@ -912,18 +978,21 @@ function modoSemana(lunes) {
   for (const i of diasSemana) {
     const f = addDays(lunes, i); const fila = filaSQL(f);
     if (!fila) { console.log(`— ${f}: sin sesión (${motivoSinSesion(f)})`); continue; }
+    if (FUERA_DE_FECHA[f]) { console.log(`— ${f}: ${FUERA_DE_FECHA[f]} (v7.02e): no se genera`); pendientes.delete(`banco_${f}.json`); pendientes.delete(`eval_${f}.json`); continue; }
     if (fila.tipo === 'banqueo1h') { // eval anclada mar-jue (el lunes la pide el protocolo pero hoy NO hay stock del código: ver README); el viernes (mini_sim) no lleva: el mini-sim ocupa las 16:15
       // v6.10i: el SÁBADO (carril SÁBADO, tras el SIM / pre-test del viernes) no lleva runner de eval: su eval es el re-test de 5 preguntas que falló en
       //   ese simulacro, en su runner o en su plataforma (= ENCAPS → Plan D{dia}:s_eval y la guía del sábado); un eval_<sábado> anclado al banco del
       //   CARRIL VIERNES decía otra cosa
       if (i >= 5) console.log(`— ${f}: sin eval_ (${i === 5 ? 'sábado' : 'domingo'}: re-test de los fallos del simulacro del viernes, sin runner propio)`);
       else if (i > 0) { try { modoEval(f, pendientes); } catch (e) { console.warn('⚠ eval', f, e.message); } pendientes.delete(`eval_${f}.json`); }
-      const pa = pretestArranqueDe(f);
+      const pa = pretestArranqueDe(f), ra = runnerArmadoDe(fila), oc = ocupan1615De(f);
       if (pa) console.log(`— ${f}: banco sustituido por ${pa} (pre-test de arranque): no se regenera`);
+      else if (ra) console.log(`— ${f}: reposición de F1 = ${ra} (ya armado; «${estadoDe(ra) || 'sin estado'}» en _runners_estado.json): no se arma otro banco`); // v7.02e
+      else if (oc.length) console.log(`— ${f}: sin banco_ (las 16:15 son ${oc.join(' + ')}: _runners_estado.json › programados)`); // v7.02e
       else { try { modoBanco(f, pendientes); } catch (e) { console.warn('⚠ banco', f, e.message); } }
       pendientes.delete(`banco_${f}.json`);
     }
-    else if (fila.tipo === 'mini_sim') { if (fs.existsSync(path.join(OUT_DIR, `minisim_${f}.json`))) console.log(`— ${f}: minisim ya existe`); else modoMinisim(f); }
+    else if (fila.tipo === 'mini_sim') { const ra = runnerArmadoDe(fila); if (ra) console.log(`— ${f}: reposición de F1 = ${ra} (ya armado; «${estadoDe(ra) || 'sin estado'}» en _runners_estado.json): no se arma otro mini-sim`); else if (fs.existsSync(path.join(OUT_DIR, `minisim_${f}.json`))) console.log(`— ${f}: minisim ya existe`); else modoMinisim(f); } // v7.02e: + reposición ya armada
     // v6.01: días de la intensiva sin banco del carril B (el SIM 100Q absorbe el mini-sim; la reposición genérica depende de los ✓ del día)
     else console.log(`— ${f}: ${fila.tipo === 'mini_sim_absorbido' ? 'mini-sim ABSORBIDO por el SIM 100Q / pre-test (no se genera)' : fila.tipo === 'reposicion' ? `carril B · reposición genérica (${fila.regla || 'filas del carril B sin ✓ en D{dia}:b_* → temas calientes'}): no se pre-genera` : fila.subtema}`); // v6.02: la regla sale del SQL de la intensiva (v6.02: dia 53-84 · v6.01: dia 58-89)
   }
@@ -942,7 +1011,7 @@ function modoRealinear() {
     .map((f) => { const doc = readJSON(path.join(OUT_DIR, f)); return { fecha: f.slice(8, 18), doc, cola: clave(doc._meta && doc._meta.cola_larga && doc._meta.cola_larga.codigos), accion: null, destino: null, motivo: '' }; });
   if (!docs.length) { console.log('sin minisim_*.json en', OUT_DIR); return; }
   const ocupados = new Set();
-  for (const d of docs) { const s = simsSQL.find((x) => x.fecha === d.fecha); if (s && clave(s.cola) === d.cola) { d.accion = 'conservar'; ocupados.add(d.fecha); } }
+  for (const d of docs) { const s = simsSQL.find((x) => x.fecha === d.fecha), e = estadoDe(`minisim_${d.fecha}`); if (e || (s && clave(s.cola) === d.cola)) { d.accion = 'conservar'; if (e) d.motivo = `«${e}» en _runners_estado.json: no se mueve, borra ni regenera`; ocupados.add(d.fecha); } } // v7.02e
   for (const d of docs.filter((x) => !x.accion)) {
     const destino = simsSQL.find((s) => s.fecha >= d.fecha && clave(s.cola) === d.cola && !ocupados.has(s.fecha));
     if (destino) { d.accion = 'mover'; d.destino = destino.fecha; ocupados.add(destino.fecha); continue; }
@@ -1010,6 +1079,9 @@ function modoRegistrar(file, append) {
   const ronda = readJSON(path.resolve(file));
   if (!ronda.id || !ronda.fecha || ronda.n == null) throw new Error('el JSON no parece un export del runner (faltan id/fecha/n)');
   { const g = (ronda.preguntas || []).filter((q) => /^G-/.test(String(q.id || ''))); if (g.length) throw new Error(`el export trae ${g.length} generada(s) dentro de preguntas[] (${g.map((q) => q.id).join(', ')}): contaría en n y en el % ciego; no se registra (v7.01k)`); }
+  { const b = String(ronda.id).toLowerCase(); // v7.02e: --registrar nunca escribe _runners_estado.json (se edita a mano: el export no trae la hora de fin)
+    if (ESTADO.anulado(b)) throw new Error(`${b} está ANULADO en _runners_estado.json: no se registra`);
+    if (ESTADO.pendiente(b)) console.warn(`⚠ ${b} sigue en «pendientes» de _runners_estado.json: tras registrarlo, pásalo a «hechos» con su fin real «AAAA-MM-DD HH:MM» (Lima); hasta entonces sus ítems siguen retenidos`); }
   fs.mkdirSync(RONDAS, { recursive: true });
   const dst = path.join(RONDAS, `${ronda.id}.json`);
   fs.writeFileSync(dst, JSON.stringify(ronda, null, 1) + '\n', 'utf8');
@@ -1126,6 +1198,7 @@ function modoPretestArranque(lunesArg) {
   let martes = addDays(lunes, 1); while (dowDe(martes) === 0 || dowDe(martes) === 6 || !filaSQL(martes) || filaSQL(martes).tipo !== 'banqueo1h') martes = addDays(martes, 1);
   const filas = [filaSQL(lunes), filaSQL(martes)];
   filas.forEach((f, i) => { const fe = i ? martes : lunes; if (!f || f.tipo !== 'banqueo1h') throw new Error(`${fe}: no hay fila banqueo1h en el SQL (${f ? f.tipo : 'sin sesión'}); el pre-test sustituye dos bancos del día consecutivos`); });
+  for (const b of [`pretest_arranque_${lunes}`, `pretest_arranque_${martes}`, `banco_${lunes}`, `banco_${martes}`]) noResortear(b); // v7.02e: los del 7 y 8-dic son pendientes; ni se marca sustituido un banco con estado
   const { pretestHecho } = leerRegistro();
   const { pool, rechazados } = cargarPool(pretestHecho);
   const sustituidos = [`banco_${lunes}.json`, `banco_${martes}.json`];
@@ -1256,9 +1329,12 @@ function modoRefrescar() {
 //   eval anclada cuya sesión anterior fue el pre-test de arranque la declara como banqueo1h. Solo lee.
 function erroresBaseCero() {
   const errs = [];
+  // revisión v7.02e (fuga 0): los ítems de un ANULADO quedan consumidos (sus gemelos de academia y sus filas de cifras ya se liberaron) → ninguna salida por hacer los lleva
+  const deAnulados = new Map();
+  for (const f of fs.readdirSync(OUT_DIR).filter((x) => USADOS_RE.test(x) && ESTADO.anulado(x))) { const d = readJSON(path.join(OUT_DIR, f)); if (!estaSustituida(d)) for (const it of d.items || []) for (const y of FUGA.itemsRealesDe(String(it.id || ''))) deAnulados.set(y, f); }
   for (const f of fs.readdirSync(OUT_DIR).filter((x) => USADOS_RE.test(x)).sort()) {
     const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || fe < BASE_CERO_DESDE) continue;
-    const doc = readJSON(path.join(OUT_DIR, f)); if (estaSustituida(doc)) continue;
+    const doc = readJSON(path.join(OUT_DIR, f)); if (estaSustituida(doc) || ESTADO.anulado(f)) continue; // v7.02e: un anulado no se hará (como una sustituida): sin reglas propias; sus ítems los vigila deAnulados en las demás
     // v7.01k: excepción = el RELLENO generado de --sustituir (fuera_de_n, en _meta.sustituciones y válido); un R- nunca va fuera_de_n
     const susG = new Set((((doc._meta || {}).sustituciones) || []).filter((x) => x.origen === 'generada').map((x) => x.entra));
     const malos = (doc.items || []).filter((it) => !/^R-/.test(String(it.id || '')) && !(it.fuera_de_n && susG.has(it.id) && !erroresGenerada(it).length));
@@ -1271,8 +1347,10 @@ function erroresBaseCero() {
       else if ((doc.items || []).some((it) => it.fuera_de_n) && !ht.includes('preguntas_generadas')) errs.push(`${f}: lleva relleno generado y su HTML no lo separa (re-emitir con --refrescar)`);
     }
     // revisión v7.01k (hallazgo 2): un expuesto (_expuestos.json) en una salida que aún no se hizo → hay que sustituirlo (--sustituir)
-    const hoyL = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), rF = realDeEncaps(fe);
-    if (rF >= hoyL) for (const x of expuestosFichero()) if (rF >= x.desde && (doc.items || []).some((it) => FUGA.itemsRealesDe(String(it.id || '')).some((y) => FUGA.itemsRealesDe(x.id).includes(y)))) errs.push(`${f}: lleva ${x.id}, expuesto desde el ${x.desde} (${x.via}): sustitúyelo con --sustituir antes del runner`);
+    const hoyL = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), rF = realDeEncaps(fe), pendR = ESTADO.pendiente(f);
+    const porHacer = !ESTADO.finReal(f) && (pendR || rF >= hoyL); // v7.02e: pendiente = por hacer, sin fecha · hecho = ya no
+    if (porHacer) for (const x of expuestosFichero()) if ((pendR || rF >= x.desde) && (doc.items || []).some((it) => FUGA.itemsRealesDe(String(it.id || '')).some((y) => FUGA.itemsRealesDe(x.id).includes(y)))) errs.push(`${f}: lleva ${x.id}, expuesto desde el ${x.desde} (${x.via}): sustitúyelo con --sustituir antes del runner`);
+    if (porHacer) for (const it of doc.items || []) { const a = FUGA.itemsRealesDe(String(it.id || '')).map((y) => deAnulados.get(y)).find(Boolean); if (a) errs.push(`${f}: lleva ${it.id}, de ${a} (ANULADO: sus ítems quedan consumidos y sus gemelos de academia ya se liberaron): sustitúyelo con --sustituir antes del runner`); } // revisión v7.02e (fuga 0)
     if (malos.length) errs.push(`${f}: ${malos.length} ítem(s) que no son de examen real (${malos.slice(0, 6).map((x) => x.id).join(', ')}${malos.length > 6 ? '…' : ''})`);
     // v6.10i: ningún texto que ve Joseph (título, tema, instrucciones, avisos, cadena de fallback) con redacción vetada («otro enfoque», «rehechas», …)
     const vis = JSON.stringify([doc.titulo, doc.tema, doc.instrucciones, (doc._meta || {}).modo, (doc._meta || {}).avisos, ((doc._meta || {}).fallback || {}).cadena]);
@@ -1397,7 +1475,9 @@ function modoSustituir(base, pares, dry) {
   const doc = readJSON(fj); if (estaSustituida(doc)) throw new Error(base + ' está sustituida: no se resuelve');
   // revisión v7.01k (hallazgos 4 y 13): nunca en un runner ya hecho o registrado; «hoy» en Lima (UTC-5)
   const hoy = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), real = realDeEncaps(doc.fecha);
-  if (real < hoy) throw new Error(`${base} es del ${real} (día real), antes de hoy ${hoy}: ya se hizo; no se sustituye`);
+  if (ESTADO.anulado(base)) throw new Error(`${base} está ANULADO en _runners_estado.json: no se hará; no se sustituye`); // v7.02e
+  { const finR = ESTADO.finReal(base); if (finR) throw new Error(`${base} ya se hizo (fin real ${finR.real} ${finR.fin}, _runners_estado.json): no se sustituye`); }
+  if (real < hoy && !ESTADO.pendiente(base)) throw new Error(`${base} es del ${real} (día real), antes de hoy ${hoy}: ya se hizo; no se sustituye`); // v7.02e: un pendiente sigue por hacer
   if (fs.existsSync(path.join(RONDAS, `${doc.id}.json`))) throw new Error(`${base}: ya tiene su ronda en TRACKING_ERRORES/RONDAS (${doc.id}.json); no se sustituye`);
   let reg = null; try { reg = readJSON(REG); } catch (e) { reg = null; }
   if (reg && (reg.rondas || []).some((r) => r.id === doc.id)) throw new Error(`${base}: ya está en _registro_resoluciones.json; no se sustituye`);
@@ -1409,7 +1489,7 @@ function modoSustituir(base, pares, dry) {
   const pend = new Set();
   for (const f of fs.readdirSync(BANCO)) {
     if (!USADOS_RE.test(f) || f === `${base}.json`) continue;
-    const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || realDeEncaps(fe) < hoy) continue;
+    const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; if (!fe || ESTADO.anulado(f) || ESTADO.finReal(f) || (realDeEncaps(fe) < hoy && !ESTADO.pendiente(f))) continue; // v7.02e: pendiente = por hacer sin fecha; hecho / anulado = no
     try { const d = readJSON(path.join(BANCO, f)); if (!estaSustituida(d)) for (const it of d.items || []) pend.add(it.id); } catch (e) { /* ignorar */ }
   }
   const cit = doc.tipoRonda === 'mini_sim' ? idsCitadosCifras().ids : new Set();
