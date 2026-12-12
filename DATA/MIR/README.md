@@ -568,7 +568,7 @@ Las 14 asignaturas del plan suman **80,7 %** del peso ProMIR (`MIR_MANT_PESOS`, 
 `MIR_FRANJAS` en `mirDailyPlan.ts`. Tiempo real por pregunta MIR = **77 s** (210Q / 270 min), no 90-100 s.
 > **v6.03b (20-oct-2026) · método RaviMedTest dentro de esta hora:** Anki de dos mazos (APEX::MIR primero, mazo de Ravi «1ºVUELTA 2MIR21»
 > suspendido y reactivado por asignatura, aleatorio) · APEX solo de fallos y nivel 3-4/5 · repaso relacional ANTES (día de inicio de
-> asignatura, 15:30–15:33) y AL TERMINAR (último día, 16:12–16:15), minutos tomados del APEX · técnica de simulacro en D77 y corrección
+> asignatura, 15:30–15:33; hoy 15:35–15:38, tras el cierre y el Anki) y AL TERMINAR (último día, 16:12–16:15), minutos tomados del APEX · técnica de simulacro en D77 y corrección
 > de Ravi en D78 y en el banqueo. Detalle, fuentes y calendario: [`METODO_RAVIMEDTEST.md`](METODO_RAVIMEDTEST.md).
 **17-19 Q/día** (antes 7) con −40 % de lectura. Fuente de preguntas = **test del capítulo ProMIR**
 (verificado, logueado) o cuadernillos oficiales (examenesmir.com). "AMIR Test" no está verificado → no se prescribe.
