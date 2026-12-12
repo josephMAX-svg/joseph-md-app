@@ -180,7 +180,7 @@ import { bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, g
 import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, encapsRecuperasDe, ENCAPS_MANANA_FECHAS, cifrasAmFilasDe } from './encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + clase EN VIVO del sábado + ENCAPS opcional del domingo
 import { mirSesionDe } from './mirDailyPlan'; // v6.05 (fix): F5 solo pinta el MIR si hay sesión
 import { MIR_MANT_DIAS } from './mirMantenimiento'; // v6.06 (fix): F5 — «el banqueo ya cerró» solo sin filas posteriores (repuestas hasta el vie 5-nov-2027)
-import { USMLE_FIJO } from './usmleGuia'; // bloque USMLE a hora fija de un sábado o domingo de F1 (vídeo FSRS + manual de una configuración que no se hizo: corrida_s1.config_anki)
+import { USMLE_FIJO, GUIA_USMLE_META } from './usmleGuia'; // bloque USMLE a hora fija de un sábado o domingo de F1 (vídeo FSRS + manual de una configuración que no se hizo: corrida_s1.config_anki)
 import { encapsSabadoDe, encapsF2De } from './encapsGuia'; // v6.06: carril SÁBADO 09:30 de la intensiva ENCAPS (pendientes F1 que no caben en el carril B lun-jue) · v6.07 (fix): índice F2 (fila sembrada del día)
 import type { EncapsF2Dia } from './encapsGuia';
 import { franjaCorrSimDe, franjaCierreSemanalDe, ultimoHabilDeSemana } from './encapsFranjasF2'; // v6.07 (fix rev. e5fd4bd): corrección de los simulacros y cierre semanal de F2 = Horario = ítems (fuente única)
@@ -305,13 +305,19 @@ function nombreMananaEncaps(am: ReturnType<typeof encapsMananaDe>): string {
   return `ENCAPS · MAÑANA${am ? ` ${am.n}/${am.de}` : ''} ${am?.fase === 'cierre' ? '· SIMULACRO DE CIERRE DE AÑO 100Q + corrección' : '(teoría Theomed → post-test → banqueo → corrección → tarjetas)'}`;
 }
 /** v7.00 · bloque «USMLE · MANTENIMIENTO» de un día con sesión (fechasV6.usmleMantDe: mar · jue 18:00-18:45 en F1 y la transición · sáb 04:15-05:45 en F2 hasta el
- *  sáb 27-feb) o null. HOOK del agente USMLE: el contenido (Mehlman en Tutor, un subtema por semana, ≤ 3 tarjetas; uWorld reservado para marzo) es la guía de
+ *  sáb 27-feb) o null. HOOK del agente USMLE: el contenido (un subtema por semana: Mehlman en Tutor si su System está leído, si no B&B + First Aid; ≤ 3 tarjetas;
+ *  uWorld reservado para marzo) es la guía de
  *  usmleGuia en esa franja (TodayMission › usmle › id 'usmle-mant' → guiaUsmleEnRango); `n` = nº de la sesión (USMLE_MANT_SESIONES). */
 function bloqueUsmleMant(iso: string): BloqueV6 | null {
   const m = usmleMantDe(iso);
   if (!m) return null;
-  return bloque('usmle-mant', m.ini, m.fin, `USMLE · MANTENIMIENTO ${m.n}/${DERIVADOS_V6.sesionesMant} (Mehlman en Tutor, sin reloj · 1 subtema por semana)`, 'usmle', 'usmle-principal',
-    `Step 1 en PAUSA hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: sesión de mantenimiento ${m.n}/${DERIVADOS_V6.sesionesMant} (${m.tramo === 'f1' ? 'F1' : 'intensiva ENCAPS'}) · preguntas REALES con fuente · uWorld reservado para el reinicio · ≤ 3 tarjetas (APEX::USMLE + USMLE::Vocabulario)`);
+  // v7.02b (12-dic): la semana de la sesión (usmleGuia › mantenimientoSemanas). Las semanas «(sin Qs)» (System de Mehlman aún sin leer: S2-S4, S6, S7, S9-S11)
+  //   son B&B + free recall + First Aid: ni «Mehlman» ni «preguntas REALES» en su nombre o detalle. Sin semana conocida, texto neutro (manda la guía).
+  const sem = (GUIA_USMLE_META.mantenimientoSemanas as readonly { s: string; tema: string; conQs: boolean; fechas: readonly string[] }[]).find((w) => w.fechas.includes(iso)) || null;
+  const modo = sem ? (sem.conQs ? 'Mehlman en Tutor, sin reloj · ' : 'B&B + First Aid, sin Qs · ') : '';
+  const que = !sem ? 'el contenido lo da la guía de la sesión' : sem.conQs ? 'preguntas REALES con fuente (Mehlman)' : 'semana SIN preguntas (su System de Mehlman aún no está leído): vídeo B&B + free recall + First Aid';
+  return bloque('usmle-mant', m.ini, m.fin, `USMLE · MANTENIMIENTO ${m.n}/${DERIVADOS_V6.sesionesMant} (${modo}1 subtema por semana)`, 'usmle', 'usmle-principal',
+    `Step 1 en PAUSA hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: sesión de mantenimiento ${m.n}/${DERIVADOS_V6.sesionesMant} (${m.tramo === 'f1' ? 'F1' : 'intensiva ENCAPS'})${sem ? ` · ${sem.s} ${sem.tema}` : ''} · ${que} · uWorld reservado para el reinicio · ≤ 3 tarjetas (APEX::USMLE + USMLE::Vocabulario)`);
 }
 /** v7.00 · ¿mañana de Step 1 este día? Solo dentro de F1 (fechasV6.esDiaStepF1 da true fuera de F1) y antes de step1.pausa_desde: v7.00, nunca. */
 const stepMananaF1 = (iso: string): boolean => iso >= FECHAS_V6.f1.inicio && iso <= FECHAS_V6.f1.fin && esDiaStepF1(iso);
