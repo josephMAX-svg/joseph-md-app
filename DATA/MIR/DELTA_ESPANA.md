@@ -1,5 +1,11 @@
 # DELTA-ESPAÑA · qué cambia en España respecto a Perú/USA (base de conocimiento del MIR)
 
+> **v7.02b (12-dic-2026 · orden ENAM-primero):** los rangos «D#» y los «chip en D#» de las secciones de abajo son del orden v6.03 (histórico). Los
+> 11 capítulos delta siguen todos en el plan y entra un 12.º (cribado de cérvix); sus días vigentes: Bioética D4 · TBC D6 · VIH D7 · Antibacterianos D10 · Neonatología D13 · Vacunación
+> infantil D15 · Control de la gestación D20 · Infecciones y embarazo D23 · Cribado de cérvix (patología preinvasiva/VPH) D25 · Ca de mama D26 · Colon (cribado CCR) D29 · Riesgo CV D41. Rangos:
+> Infecciosas D5-D12 · Pediatría D13-D19 · GO D20-D27 · Gastro D28-D35 · Cardiología D36-D42 · Endocrino D43-D48 · Neumología D49-D53 ·
+> Hematología D54-D58 · Neurología D59-D65 · Nefrología D66-D70 · Psiquiatría D71-D73 · Reumatología D74-D76.
+
 > **Por qué existe (Palmerton v3b, gap 10, 12-sep-2026).** El "delta-España" es el modo de fallo más probable de un
 > médico formado en Perú que rinde el MIR: contestar con el manejo MINSA / USA a una pregunta española
 > (legislación, guías de sociedad, calendario vacunal, cribados, terminología, nombres comerciales). Hasta hoy solo
@@ -13,7 +19,7 @@ ProMIR `https://promir.medicapanamericana.com/capitulo/<capId>`; `—` = capítu
 
 **Regla anti-alucinación:** solo se cita como "fuente oficial" lo verificado con `WebFetch` el 12-sep-2026 (texto
 consolidado del BOE o página institucional viva); lo demás lleva **A VERIFICAR (12-sep)** y no se usa en un APEX
-hasta comprobarlo. La app marca con el chip 🇪🇸 *delta previsible* los 11 días del plan cuyo `capId` está en
+hasta comprobarlo. La app marca con el chip 🇪🇸 *delta previsible* los 12 días del plan (v7.02b; 11 hasta la v7.02) cuyo `capId` está en
 `DELTA_CAPIDS` (`STUDY_HUB/_scrape/gen_mir_daily.js` → `delta:true` en `mirDailyPlan.ts`).
 
 ## Fuentes oficiales verificadas el 12-sep-2026 (texto consolidado, BOE / Ministerio)
@@ -142,7 +148,7 @@ de la tuberculosis en España, IV/V Conferencia Española de Consenso sobre *H. 
 | Ítem | Manejo Perú/USA | Manejo España | Fuente oficial española | capId |
 |---|---|---|---|---|
 | Cribado de cáncer de mama | USPSTF 2024: bienal desde los 40 · Perú: mamografía desde 40-50 según NTS (A VERIFICAR (12-sep)) | **Programa poblacional: mamografía bienal 50-69 años** (cartera común); algunas CCAA amplían 45-74 (**A VERIFICAR (12-sep)**) | RD 1030/2006 (verificado) | 570779c9f4d68bf008dbc73f |
-| Cribado de cáncer de cérvix | USA: citología 21-29 / co-test o VPH 30-65 · Perú: IVAA/VPH según NTS | Cartera común (Orden SCB/480/2019): **25-34 años citología cada 3 años; 35-65 años prueba de VPH cada 5 años** (**A VERIFICAR (12-sep)** el detalle de edades en el anexo) | Orden SCB/480/2019 (verificado) | — |
+| Cribado de cáncer de cérvix | USA: citología 21-29 / co-test o VPH 30-65 · Perú: IVAA/VPH según NTS | Cartera común (Orden SCB/480/2019): **25-34 años citología cada 3 años; 35-65 años prueba de VPH cada 5 años** (**A VERIFICAR (12-sep)** el detalle de edades en el anexo) | Orden SCB/480/2019 (verificado) | 570779c9f4d68bf008dbc79b (v7.02b) |
 | Infecciones y embarazo: cribados | ACOG · Perú: NTS 105-MINSA (A VERIFICAR (12-sep)) | Protocolos **SEGO**: serologías 1º trimestre (VIH, VHB, sífilis, rubéola), **EGB cultivo recto-vaginal 35-37 sem**, toxoplasma según protocolo (**A VERIFICAR (12-sep)**: SEGO no recomienda cribado universal de toxoplasma en todas las versiones), Chagas en gestantes de zona endémica según CCAA | SEGO (verificado) | 570779c9f4d68bf008dbc745 |
 | Control de la gestación: visitas y ecografías | ACOG (≈12-14 visitas) · Perú: ≥6 APN (NTS MINSA) | GPC del SNS de atención en el embarazo y puerperio (2014 — **A VERIFICAR (12-sep)**): 3 ecografías (12, 20, 34-36 sem), cribado combinado del 1º trimestre, O'Sullivan 24-28 sem, EGB 35-37; permiso de maternidad 16 semanas | Ministerio / SEGO — **A VERIFICAR (12-sep)** | 570779c8f4d68bf008dbc6c6 |
 | IVE | ver Bioética | LO 2/2010: 14 semanas a petición / 22 causas médicas | LO 2/2010 (verificado) | 570779c8f4d68bf008dbc66a |

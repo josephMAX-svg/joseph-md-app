@@ -91,9 +91,9 @@ que el manual no deja claro → en el plan es el **Shopping List** del día + el
 
 | Fase | Días · fechas | Pre-test | Lectura | Comentario del quiz (y de la eval) | APEX | Puerta para pasar |
 |---|---|---|---|---|---|---|
-| **1 · BASE · nivel 1** | D1-D32 · **jue 19-nov → sáb 2-ene** (fechas de plan mié 18-nov → sáb 2-ene; alias de corrida_s1) | **línea base**: contesta las 5 aunque adivines; la regla del blanco va en la eval y el quiz | **LECTURA DE BASE** (§4b): las secciones que pregunta el MIR, **cada una entera** (nunca PARCIAL), en el orden del capítulo; ninguna de la lista se salta aunque aciertes su pregunta; el «cómo» declara la cobertura del día y manda el resto a la 2.ª vuelta | nivel 1 + proceso de respuesta de §3 | solo fallos de hoy (conceptos de nivel 1) | el **lun 4-ene (D33)** por calendario, si la media del neto de los 6 cierres de F1 (D4 Epidemiología · D5 Bioética · D12 Cardiología · D17 Neumología · D23 Nefrología · D31 Gastroenterología) es **≥ 55 %**; si no, el quiz sigue en nivel 1 hasta 2 cierres seguidos ≥ 55 % |
-| **2 · CONSOLIDACIÓN · niveles 1-2** | D33-D76 · lun 4-ene → jue 4-mar-2027 (Endocrinología → Psiquiatría) | con la **regla del blanco** | LECTURA DIRIGIDA a las secciones más citadas, en orden y sin saltar ninguna | + 1 línea de permutación · en los fallos, por qué es falsa cada opción | fallos + fallos tontos | el **vie 5-mar-2027 (D77)**: neto del mini-MIR **≥ 50 %** (mínimo on-track del hito); si no, el banqueo sigue en niveles 1-2 hasta 2 semanas seguidas ≥ 50 % |
-| **3 · DISCRIMINATIVA · nivel 3** | D77-D78 (vie 5 y lun 8-mar-2027) + banqueo (mar 9-mar-2027 → Step 1) | — | corrección Whole-Page del apartado | cara B: cada opción incorrecta, también en las acertadas con duda | + conceptos discriminativos de nivel 3-4/5 | 2.ª vuelta (fase principal MIR, tras el handoff del vie 3-dic-2027) por calendario |
+| **1 · BASE · nivel 1** | D1-D32 · **lun 14-dic → jue 28-ene-2027** (v7.02, sin cambio en la v7.02b; v6.10: jue 19-nov → sáb 2-ene) | **línea base**: contesta las 5 aunque adivines; la regla del blanco va en la eval y el quiz | **LECTURA DE BASE** (§4b): las secciones que pregunta el MIR, **cada una entera** (nunca PARCIAL), en el orden del capítulo; ninguna de la lista se salta aunque aciertes su pregunta; el «cómo» declara la cobertura del día y manda el resto a la 2.ª vuelta | nivel 1 + proceso de respuesta de §3 | solo fallos de hoy (conceptos de nivel 1) | el **vie 29-ene (D33)** por calendario, si la media del neto de los 5 cierres de F1 (v7.02b: D4 Epidemiología · D5 Bioética · D13 Enfermedades Infecciosas · D20 Pediatría · D28 Ginecología y Obstetricia) es **≥ 55 %**; si no, el quiz sigue en nivel 1 hasta 2 cierres seguidos ≥ 55 % |
+| **2 · CONSOLIDACIÓN · niveles 1-2** | D33-D76 · vie 29-ene → mar 6-abr-2027 (v7.02b: Gastroenterología D33-D35 → Cardiología → … → Reumatología) | con la **regla del blanco** | LECTURA DIRIGIDA a las secciones más citadas, en orden y sin saltar ninguna | + 1 línea de permutación · en los fallos, por qué es falsa cada opción | fallos + fallos tontos | el **mié 7-abr-2027 (D77; v7.02b)**: neto del mini-MIR **≥ 50 %** (mínimo on-track del hito); si no, el banqueo sigue en niveles 1-2 hasta 2 semanas seguidas ≥ 50 % |
+| **3 · DISCRIMINATIVA · nivel 3** | D77-D78 (mié 7 y jue 8-abr-2027; v7.02b) + banqueo (vie 9-abr-2027 → Step 1) | — | corrección Whole-Page del apartado | cara B: cada opción incorrecta, también en las acertadas con duda | + conceptos discriminativos de nivel 3-4/5 | 2.ª vuelta (fase principal MIR, tras el handoff del mar 21-dic-2027) por calendario |
 
 Por qué así: el paso es **por calendario** (Ravi, §2.4) y la **puerta** se mide con instrumentos que el plan ya registra (cierres y mini-MIR, mismos
 umbrales del log: ≥ 70 % consolidada · 55-69 % intermedia · < 55 % a las anclas D-7; 50 % = hito on-track). Una puerta no cumplida **no mueve
@@ -101,12 +101,15 @@ fechas ni minutos**: solo mantiene el nivel del comentario.
 
 ### 4b. Lectura de base de F1: qué es y qué no (fix del 18-nov, revisión de los frentes)
 
+> **v7.02b (12-dic-2026):** las cifras y la tabla de este apartado son del orden v6.10 (histórico). La lectura de base vigente de cada día
+> (secciones, minutos, cobertura) está en la guía regenerada: `DATA/MIR/guia_lectura_semana1-2.json` → app.
+
 **Qué es:** en 16′ (14′ de secciones a 180 palabras/min + 1′ de recuadro; 14,4-18,1′ a 150, regla fija 0,85-1,15) no cabe un capítulo ProMIR de F1
 (**≈ 71′ de media a 150 palabras/min**; de 15,8′ —Clasificación de los estudios— a 239′ —Hígado—). La lectura de base es una **selección**: las
 secciones **más citadas por el MIR que caben ENTERAS en 14′** (MED; peso = preguntas citadas por recencia, +5 si cae una del pre-test; la que no cabe
 se salta y entra la siguiente entera), leídas en el orden del capítulo. Es el criterio de la academia para la 1.ª vuelta (AST: lo que ha caído 2 o más
 veces) y **no** es «sin saltar ninguno» del capítulo: se leen de media **16,2′ de 71′ (≈ 23 %)** al día, a 150 palabras/min; el resto queda medido y
-nombrado para la 2.ª vuelta (fase principal MIR, tras el handoff del vie 3-dic-2027). No es «las secciones con más preguntas»: en 23 de 31 días queda
+nombrado para la 2.ª vuelta (fase principal MIR, tras el handoff del mar 21-dic-2027). No es «las secciones con más preguntas»: en 23 de 31 días queda
 fuera una sección con más peso que alguna leída porque no cabe entera (D14: §1.1 Derrame pleural, 25 citas, 18′ a 150).
 
 **Qué cambió (antes → después):** la versión anterior leía en 12 días una sección «PARCIAL: solo los párrafos con chip MIR ≥2015» bajo un paso que
@@ -114,7 +117,7 @@ prometía «cada apartado entero», y la reserva iba por peso bajo «sigue en or
 y entra la siguiente entera que quepa; (2) la **reserva** va en el orden del capítulo (los 76 días) y, en F1, **no se lee a medias**: con lo que sobra
 solo entra lo que cabe entero (en los 28 días con reserva no cabe nada: repaso en blanco de lo leído; v6.10e); (3) el «cómo» **empieza** con la
 cobertura del día **a 150 palabras/min** (el mismo número que el «qué») y el destino del resto con su fecha **antes del carácter 100** (el Calendar
-corta el «cómo» a 110): «Hoy lees X′ de Y′ (P %) · resto → 2.ª vuelta MIR (tras el vie 3-dic-2027): Z′ en N secciones (…) [+ W′ de vídeos del
+corta el «cómo» a 110): «Hoy lees X′ de Y′ (P %) · resto → 2.ª vuelta MIR (tras el mar 21-dic-2027): Z′ en N secciones (…) [+ W′ de vídeos del
 capítulo]»; antes «oct-2027», que ya no era la fecha, y la cobertura iba a 180 (v6.10e); (4) el reparto de F1 **se rehace** con la lectura nueva: no es
 el mismo conjunto de preguntas (corregido en la v6.10e: cambiaron ids en 24 días de F1, incluidos los cierres del D23 y del D31) y en la **lectura de
 base las 6 primeras del quiz son de lo leído** (pool oficial o citadas de las secciones de hoy; si faltan, repaso de capítulos ya leídos) y lo del pool
@@ -168,6 +171,10 @@ Esta revisión **no cambia ningún minuto** (comprobado: 0 de 81 bloques con min
 
 ## 6. F1 día a día (lo que ve Joseph del jue 19-nov al sáb 2-ene)
 
+> **v7.02b (12-dic-2026) · tabla HISTÓRICA (orden v6.10).** La F1 vigente: D1 lun 14-dic → D32 jue 28-ene-2027 · Epidemiología D1-D3 ·
+> Bioética D4 · Enfermedades Infecciosas D5-D12 (cierre D13) · Pediatría D13-D19 (cierre D20) · Ginecología y Obstetricia D20-D27
+> (cierre D28) · Gastroenterología D28-D32 (sigue en F2 hasta el D35). El día a día lo dan la app y `mirDailyPlan.ts`.
+
 Hora: **15:15-16:15** (el sáb 2-ene, D32, a hora fija **07:15-08:15**). Todos en **FASE 1 · BASE · nivel 1**.
 
 | D | Fecha de plan | **Día real** | Asignatura — tema | Cómo empieza la hora · relacional | Lectura |
@@ -206,10 +213,10 @@ Hora: **15:15-16:15** (el sáb 2-ene, D32, a hora fija **07:15-08:15**). Todos e
 | D32 | sáb 2-ene | **sáb 2-ene (07:15)** | Endocrinología y Nutrición — Glándula tiroides | eval 4Q | 16′ |
 
 **Progresión dentro de F1** (por qué es base cero y no un nivel avanzado): los 4 primeros días son las dos asignaturas transversales y acumulativas
-(Epidemiología y Bioética, NLM-1 §2.5); desde el D5 cada asignatura empieza por su capítulo **cimiento** (fisiología/semiología: Cardiología básica,
-Fisiología respiratoria, Fisiología renal) antes que la patología (regla CIMIENTO de `gen_mir_daily.js`); cada día se lee la base **antes** de
-comentar sus preguntas; la eval del día siguiente (D-1) y las anclas D-3/D-7 traen de vuelta lo leído (espaciado, CIENCIA); y los 6 cierres de
-asignatura de F1 son la puerta medida para subir de nivel en enero.
+(Epidemiología y Bioética, NLM-1 §2.5); desde el D5 cada asignatura empieza por su capítulo **cimiento** cuando el plan lo tiene (fisiología/semiología: Cardiología básica,
+Fisiología respiratoria, Fisiología renal; v7.02b: Infecciosas no tiene cimiento en sus 8 días y abre por prioridad ENAM —Infecciones tropicales → Tuberculosis → VIH → ITS—; Pediatría abre por Neonatología y GO por Control de la gestación, también prioridad ENAM) antes que la patología (regla CIMIENTO de `gen_mir_daily.js`); cada día se lee la base **antes** de
+comentar sus preguntas; la eval del día siguiente (D-1) y las anclas D-3/D-7 traen de vuelta lo leído (espaciado, CIENCIA); y los 5 cierres de
+asignatura de F1 (v7.02b) son la puerta medida para subir de nivel a fin de enero.
 
 ---
 
@@ -228,6 +235,11 @@ los 78 días del plan y en las 220 sesiones del banqueo.
 ---
 
 ## 8. Rentabilidad por asignatura (peso real en el MIR)
+
+> **v7.02b (12-dic-2026):** las columnas «En la 1.ª vuelta» y «Σ peso cap.» de la tabla son del orden v6.03. Rangos vigentes: Infecciosas
+> D5-D12 · Pediatría D13-D19 · GO D20-D27 · Gastro D28-D35 · Cardiología D36-D42 · Endocrino D43-D48 · Neumología D49-D53 · Hematología
+> D54-D58 · Neurología D59-D65 · Nefrología D66-D70 · Psiquiatría D71-D73 · Reumatología D74-D76; Σ de peso por asignatura en
+> `MIR_COBERTURA` (`src/lib/mirDailyPlan.ts`).
 
 Fuente: POOL, MIR 2022-2026 sin anuladas ni reservas (977 preguntas; ≈ 195/año). «Rent. ProMIR» = color de rentabilidad de ProMIR
 (`mirTemarioData.ts`); «Σ peso cap.» = suma del Peso MIR % de los capítulos elegidos de esa asignatura (`MIR_COBERTURA`).
@@ -256,10 +268,11 @@ Fuente: POOL, MIR 2022-2026 sin anuladas ni reservas (977 preguntas; ≈ 195/añ
 | 20 | Medicina Legal y Bioética | 21 | 2,1 % | 4,2 | amarilla | D4 (1 d) | 39,8 |
 | 21-30 | Urología 18 · Oftalmología 17 · Radiología-Urgencias 17 · Paliativos 15 · Genética 13 · Gestión 12 · Farmacología 9 · Anestesia 7 · Alergología 6 · sin asignatura 20 | 134 | 13,7 % | — | — | — | — |
 
-Lectura: las 14 asignaturas de la 1.ª vuelta suman **655 de 977 preguntas (67 %)** del MIR reciente. Los días por asignatura siguen el peso
-(Cardiología, Gastro e Infecciosas 7-8 días; Bioética 1). **Huecos de rentabilidad** (decisión de Joseph, §10): Traumatología (5,1 %) y Geriatría
-(3,6 %) pesan más que Hematología, Epidemiología o Bioética y no están en la 1.ª vuelta; Psiquiatría (4 %) tiene 3 días frente a los 6 de
-Nefrología (3,8 %).
+Lectura: las 14 asignaturas de la 1.ª vuelta suman **655 de 977 preguntas (67 %)** del MIR reciente. Los días por asignatura siguen
+el peso y, desde la v7.02b, la prioridad ENAM (Infecciosas, GO y Gastro 8 días; Pediatría, Cardiología y Neurología 7; Bioética 1). **Huecos de rentabilidad** (decisión de Joseph, §10): Traumatología (5,1 %) y Geriatría
+(3,6 %) pesan más que Hematología, Epidemiología o Bioética y no están en la 1.ª vuelta; Psiquiatría y Reumatología (4 % cada una) tienen 3 días frente a los 5 de
+Nefrología (3,8 %) (v7.02b; antes Nefrología 6 y Reumatología 6): Reumatología = AR + LES/SAF (prioridad ENAM) + Vasculitis; cristales, espondiloartropatías
+y otras conectivopatías van a la 2.ª vuelta.
 
 ---
 
@@ -267,10 +280,10 @@ Nefrología (3,8 %).
 
 | Tramo | Fase | Ajuste (solo texto; minutos y preguntas iguales) |
 |---|---|---|
-| D33-D76 · lun 4-ene → jue 4-mar | 2 · CONSOLIDACIÓN | aviso de fase · pre-test con la regla del blanco · lectura sin saltar secciones (antes: «las secciones cuyas preguntas acertaste se saltan») · comentario de niveles 1-2 (antes, en los 76 días: «por qué es falsa cada incorrecta + detalles de nivel 3-4/5») · APEX sin nivel 3-4/5 · **fix 18-nov:** reserva en el orden del capítulo; «cada apartado de la lista entero, salvo el marcado PARCIAL» cuando lo hay (antes «cada apartado entero»); evals de **D33, D35, D36 y D39**: las anclas D-1/D-3/D-7 que vienen de D29, D30 y D32 son ahora de lo que se lee ese día (6 preguntas MIR citadas cambian; el resto de 2027, idéntico) |
-| D77 · vie 5-mar (mini-MIR) | puerta 2 → 3 | aviso de fase (el neto ≥ 50 % abre la fase 3) |
-| D78 · lun 8-mar (corrección) | 3 | aviso de fase |
-| banqueo · mar 9-mar → Step 1 (220 sesiones) | 3 · DISCRIMINATIVA | aviso de fase · respaldo de preguntas solo MIR oficial con año-número (antes «test por asignatura ProMIR») · **fix 18-nov:** Anki «0,90 en la fase principal MIR, tras el handoff del vie 3-dic-2027» (antes «oct-2027») |
+| D33-D76 · vie 29-ene → mar 6-abr (v7.02b) | 2 · CONSOLIDACIÓN | aviso de fase · pre-test con la regla del blanco · lectura sin saltar secciones (antes: «las secciones cuyas preguntas acertaste se saltan») · comentario de niveles 1-2 (antes, en los 76 días: «por qué es falsa cada incorrecta + detalles de nivel 3-4/5») · APEX sin nivel 3-4/5 · **fix 18-nov:** reserva en el orden del capítulo; «cada apartado de la lista entero, salvo el marcado PARCIAL» cuando lo hay (antes «cada apartado entero»); evals de **D33, D35, D36 y D39**: las anclas D-1/D-3/D-7 que vienen de D29, D30 y D32 son ahora de lo que se lee ese día (6 preguntas MIR citadas cambian; el resto de 2027, idéntico) |
+| D77 · mié 7-abr (mini-MIR; v7.02b) | puerta 2 → 3 | aviso de fase (el neto ≥ 50 % abre la fase 3) |
+| D78 · jue 8-abr (corrección) | 3 | aviso de fase |
+| banqueo · vie 9-abr → Step 1 (v7.02b: 214 sesiones hasta el mar 21-dic-2027) | 3 · DISCRIMINATIVA | aviso de fase · respaldo de preguntas solo MIR oficial con año-número (antes «test por asignatura ProMIR») · **fix 18-nov:** Anki «0,90 en la fase principal MIR, tras el handoff del mar 21-dic-2027» (antes «oct-2027») |
 
 ---
 
@@ -278,11 +291,12 @@ Nefrología (3,8 %).
 
 - [ ] **Lectura de base de F1 (§4b):** seguir con la selección por preguntas citadas (≈ 22 % del capítulo al día, cada sección entera) o priorizar los
       **fundamentos** (anatomía y fisiología del capítulo cimiento) aunque bajen las citas cubiertas. Sin su decisión no se cambia.
-- [ ] **Puerta F1 → F2** (lun 4-ene): mirar la media del neto de los 6 cierres de F1 en el log; si < 55 %, avisar para que el quiz siga en nivel 1.
+- [ ] **Puerta F1 → F2** (vie 29-ene, v7.02b): mirar la media del neto de los 5 cierres de F1 (D4 · D5 · D13 · D20 · D28) en el log; si < 55 %, avisar para que el quiz siga en nivel 1.
 - [ ] **Traumatología y Geriatría fuera de la 1.ª vuelta** (8,7 % del MIR reciente juntas): ¿entran como Tier C del banqueo o en la 2.ª vuelta? (no se
       tocan fechas sin su decisión).
-- [ ] Ravi pone primero las asignaturas densas (Infecciosas, Hemato, Endocrino, Gine); el plan las tiene en ene-feb-2027 porque cada asignatura MIR
-      precede ~1 semana a su sistema del Step 1. Mantener (recomendado: no mover fechas) o reordenar en la 2.ª vuelta.
+- [x] Ravi pone primero las asignaturas densas (Infecciosas, Hemato, Endocrino, Gine). **Resuelto en parte por la v7.02b (12-dic-2026, orden de
+      Joseph: el MIR es también la vía para el ENAM)**: Infecciosas (D5) y GO (D20) pasan a F1, junto a Pediatría (D13); Endocrino (D43) y
+      Hematología (D54) siguen en F2; el orden ya no sigue al Step 1.
 - [ ] Contar las tarjetas de «1º VUELTA» de cada subtema el día que toca (de momento solo están contadas las 3 de Epidemiología).
 
 ## 11. Verificación (18-nov-2026)

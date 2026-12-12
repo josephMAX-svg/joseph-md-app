@@ -1,0 +1,227 @@
+{
+  "titulo": "14.- Patología benigna y lesiones preinvasivas del cuello del útero. Infección por el virus del papiloma humano",
+  "url": "https://promir.medicapanamericana.com/capitulo/570779c9f4d68bf008dbc79b",
+  "audioTema": true,
+  "secciones": [
+    {
+      "nivel": "H2",
+      "titulo": "14 Patología benigna y lesiones preinvasivas del cuello del útero. Infección por el virus del papiloma humano",
+      "palabras": 62,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "1. Patología benigna",
+      "palabras": 192,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2009-210"
+      ],
+      "figs": 1,
+      "tablas": [],
+      "videos": [
+        {
+          "id": "5e60b49881e382134bfc3f50.mp4",
+          "seg": 1999,
+          "leyenda": "Vídeo 14-1Videoclase: Virus del papiloma humano. Neoplasia intraepitelial cervical"
+        }
+      ],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "2. Infección por el virus del papiloma humano",
+      "palabras": 123,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2015-162"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.1. Clasificación",
+      "palabras": 120,
+      "palabrasTabla": 0,
+      "citasMIR": 4,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2006-177",
+        "2011-147",
+        "2013-038",
+        "2014-159"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.2. Historia natural",
+      "palabras": 157,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.3. Cofactores de adquisición",
+      "palabras": 126,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.4. Cofactores de progresión",
+      "palabras": 56,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "3. Prevención de la infección por el VPH y del cáncer de cérvix",
+      "palabras": 0,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.1. Factores protectores",
+      "palabras": 124,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.2. Prevención primaria. Vacunas profilácticas",
+      "palabras": 368,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2007-219"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.3. Prevención secundaria. Cribado",
+      "palabras": 885,
+      "palabrasTabla": 234,
+      "citasMIR": 5,
+      "citasMIRdesde2015": 5,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2021-077",
+        "2016-170",
+        "2017-100",
+        "2018-163",
+        "2015-160"
+      ],
+      "figs": 0,
+      "tablas": [
+        "Tabla 14-1. Clasificación de las lesiones citológicas Bethesda Alteraciones de células esc",
+        "Tabla 14-2. Clasificación de las lesiones histológicas cervicales LAST Richart OMS 2004 Le",
+        "Tabla 14-3. Clasificación de los hallazgos colposcópicos (2011) Evaluación general Colposc"
+      ],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.4. Tratamiento de las lesiones preinvasivas",
+      "palabras": 1206,
+      "palabrasTabla": 93,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2008-176"
+      ],
+      "figs": 1,
+      "tablas": [
+        "Tabla 14-4. Tratamiento de las lesiones preinvasivas de cáncer de cérvix Lesión histológic"
+      ],
+      "videos": [],
+      "recuerda": 3
+    }
+  ],
+  "nav": [
+    {
+      "t": "Patología maligna de la mama. Cáncer de mama",
+      "href": "570779c9f4d68bf008dbc73f"
+    },
+    {
+      "t": "Avanzar",
+      "href": "#"
+    },
+    {
+      "t": "Cáncer de cuello uterino",
+      "href": "570779c9f4d68bf008dbc7f9"
+    }
+  ],
+  "totPalabras": 3419,
+  "totPalabrasTabla": 327,
+  "totCitas": 13,
+  "totFigs": 3,
+  "totTablas": 4,
+  "totRecuerda": 6,
+  "medido": "2026-12-12 · sesión ProMIR de Joseph (Chrome) · solo lectura · DATA/MIR/guia_lectura/analiza_cap.js · «orientacionMIR» retirado al versionar (texto de ProMIR; repo público)"
+}

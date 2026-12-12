@@ -645,7 +645,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },
@@ -1945,7 +1945,7 @@
     "capId": "570779c9f4d68bf008dbc75f",
     "capitulo": "Patología del aparato respiratorio",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "PED.4.a"
   },
@@ -2075,7 +2075,7 @@
     "capId": "570779c9f4d68bf008dbc851",
     "capitulo": "Patología nefrourológica infantil",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "media",
     "etiqueta": "PED.7.m"
   },
@@ -2101,7 +2101,7 @@
     "capId": "570779c9f4d68bf008dbc851",
     "capitulo": "Patología nefrourológica infantil",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "PED.7.a"
   },
@@ -2803,7 +2803,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },
@@ -2829,7 +2829,7 @@
     "capId": "570779c9f4d68bf008dbc83f",
     "capitulo": "Espondiloartropatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.5.a"
   },
@@ -4441,7 +4441,7 @@
     "capId": "570779c9f4d68bf008dbc7bf",
     "capitulo": "Infecciones de transmisión sexual",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "INF.9.a"
   },
@@ -4493,7 +4493,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },

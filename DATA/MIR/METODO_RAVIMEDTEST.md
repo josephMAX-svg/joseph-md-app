@@ -171,24 +171,26 @@ trae). **Cuotas = adaptación propia** (Ravi no da nuevas/día): con 5′ de Ank
 `DATA/_scripts/anki_telemetria.js --query "deck:APEX::MIR*"`: guarda por fecha en `DATA/USMLE/_anki_telemetria.json` y **pisaría la
 entrada USMLE de ese día** (necesita un fichero por mazo o un `--no-guardar`; pendiente fuera de este ámbito).
 
-### Calendario de reactivación y repasos relacionales (1.ª vuelta, plan v6.03)
+### Calendario de reactivación y repasos relacionales (1.ª vuelta, plan v7.02b · ENAM-primero, 12-dic-2026)
 
 | Asignatura | Empieza (relacional ANTES + reactivar mazo Ravi) | Termina (relacional AL TERMINAR) | Cierre 10Q | Fichas de Ravi en el Drive |
 |---|---|---|---|---|
-| Epidemiología | D1 mié 21-oct (solo reactivar: sin relacional «antes») | D3 vie 23-oct | D4 lun 26-oct | no hay carpeta |
-| Medicina Legal y Bioética | D4 lun 26-oct (2′) | D4 lun 26-oct (2′) | D5 mar 27-oct | no hay carpeta |
-| Cardiología | D5 mar 27-oct | D11 mié 4-nov | D12 jue 5-nov | CARDIOLOGÍA |
-| Neumología | D12 jue 5-nov | D16 mié 11-nov | D17 jue 12-nov | NEUMOLOGÍA |
-| Nefrología | D17 jue 12-nov | D22 jue 19-nov | D23 vie 20-nov | no hay carpeta |
-| Gastroenterología | D23 vie 20-nov | D30 mar 1-dic | D31 mié 2-dic | DIGESTIVO + CIRUGÍA |
-| Endocrinología y Nutrición | D31 mié 2-dic | D36 mié 9-dic | D37 jue 10-dic | no hay carpeta |
-| Neurología | D37 jue 10-dic | D43 vie 18-dic | D44 lun 21-dic | NEUROLOGÍA (+ «NEUROLO» propia) |
-| Hematología | D44 lun 21-dic | D48 lun 28-dic | D49 mar 29-dic | HEMATOLOGÍA |
-| Enfermedades Infecciosas | D49 mar 29-dic | D56 lun 11-ene | D57 mar 12-ene | INFECCIOSAS |
-| Ginecología y Obstetricia | D57 mar 12-ene | D62 mar 19-ene | D63 mié 20-ene | GINECOLOGÍA (+ «GINECO» propia) |
-| Reumatología | D63 mié 20-ene | D68 mié 27-ene | D69 jue 28-ene | no hay carpeta |
-| Pediatría | D69 jue 28-ene | D73 mié 3-feb | D74 jue 4-feb | PEDIATRÍA (+ «PEDIA» propia) |
-| Psiquiatría | D74 jue 4-feb | D76 lun 8-feb | (mini-MIR D77) | no hay carpeta |
+| Epidemiología | D1 lun 14-dic (solo reactivar: sin relacional «antes») | D3 mié 16-dic | D4 jue 17-dic | no hay carpeta |
+| Medicina Legal y Bioética | D4 jue 17-dic (2′) | D4 jue 17-dic (2′) | D5 vie 18-dic | no hay carpeta |
+| Enfermedades Infecciosas | D5 vie 18-dic | D12 mié 30-dic | D13 jue 31-dic | INFECCIOSAS |
+| Pediatría | D13 jue 31-dic | D19 lun 11-ene | D20 mar 12-ene | PEDIATRÍA (+ «PEDIA» propia) |
+| Ginecología y Obstetricia | D20 mar 12-ene | D27 jue 21-ene | D28 vie 22-ene | GINECOLOGÍA (+ «GINECO» propia) |
+| Gastroenterología | D28 vie 22-ene | D35 mar 2-feb | D36 mié 3-feb | DIGESTIVO + CIRUGÍA |
+| Cardiología | D36 mié 3-feb | D42 jue 11-feb | D43 vie 12-feb | CARDIOLOGÍA |
+| Endocrinología y Nutrición | D43 vie 12-feb | D48 vie 19-feb | D49 lun 22-feb | no hay carpeta |
+| Neumología | D49 lun 22-feb | D53 vie 26-feb | D54 lun 1-mar | NEUMOLOGÍA |
+| Hematología | D54 lun 1-mar | D58 vie 5-mar | D59 lun 8-mar | HEMATOLOGÍA |
+| Neurología | D59 lun 8-mar | D65 jue 18-mar | D66 vie 19-mar | NEUROLOGÍA (+ «NEUROLO» propia) |
+| Nefrología | D66 vie 19-mar | D70 lun 29-mar | D71 mar 30-mar | no hay carpeta |
+| Psiquiatría | D71 mar 30-mar | D73 jue 1-abr | D74 vie 2-abr | no hay carpeta |
+| Reumatología | D74 vie 2-abr | D76 mar 6-abr | (mini-MIR D77) | no hay carpeta |
+
+*(Hasta la v7.02 el orden era Cardiología D5 → Neumología → Nefrología → Gastro → Endocrino → Neurología → Hematología → Infecciosas → GO → Reumatología → Pediatría → Psiquiatría D74-D76, con las fechas de la v6.03; la v7.02b lo cambia a ENAM-primero, orden de Joseph del 12-dic.)*
 
 13 pasadas «antes» + 14 «al terminar» = **27 repasos relacionales** en la guía (lo cuenta `gen_mir_guia.js --check`). Las fechas salen
 de `mirDailyPlan.mirBloques()`: si el plan se corre, la guía se mueve sola.
@@ -274,11 +276,11 @@ El registro mide la técnica: `blancosAcertables`, `fallosEntreDos`, `cambiadas`
 | Paso Anki (días con eval) | «Anki APEX::MIR::<asignatura>» · deuda a cero | «Anki · ① APEX::MIR (todas las asignaturas mezcladas) → ② mazo Ravi (lo reactivado)» · aleatorio · el personal primero y a cero; el de Ravi hasta el final del paso; regla de 60 vencidas |
 | Paso APEX (todos) | ≤4 APEX desde el Shopping List, creados directamente en Anki | criterio Ravi (solo fallos y nivel 3-4/5, pregunta → respuesta breve, no duplicar el mazo de Ravi) + envío APEX 1-TAP (directo en Anki hasta verificar n8n) |
 | Quiz 8-10Q (todos) | Rule-In → Rule-Out, registro | + exprimir cada fallo (por qué es falsa cada incorrecta) y apuntar solo fallos tontos/nivel 3-4/5 |
-| D1 mié 21-oct · arranque 5′ | crear `APEX::MIR::epidemiologia` | + importar «1ºVUELTA 2MIR21» todo suspendido y reactivar Epidemiología (preset RAVI-1V, ≤3 nuevas/día) |
-| 13 días de inicio de asignatura (D4, D5, D12, D17, D23, D31, D37, D44, D49, D57, D63, D69, D74) | cierre 15 · pre-test 15:30 · lectura 15:38 · quiz 15:53 · APEX 16:05 (10′, ≤4) | cierre 15 · **REPASO RELACIONAL ANTES 15:30–15:33** · pre-test 15:33 · lectura 15:41 · quiz 15:56–16:08 · APEX 16:08 (7′, ≤3) — en D4: 2′ + 2′ y APEX 6′ |
-| 14 días de fin de asignatura (D3, D4, D11, D16, D22, D30, D36, D43, D48, D56, D62, D68, D73, D76) | … APEX 16:05–16:15 (10′) | … APEX 16:05–16:12 (7′, ≤3) · **REPASO RELACIONAL AL TERMINAR 16:12–16:15** |
-| D77 mar 9-feb · mini-MIR | 51′ de test + 9′ de plantilla y neto | 47′ de pasada con reloj cada 10Q + **4′ de revisión formal** + 9′ de plantilla, neto y táctica −1/3 |
-| D78 mié 10-feb · corrección | 40′ Whole-Page + 20′ tabla de neto | 25′ falladas · 10′ blancos y aciertos dudosos · 10′ ≤8 APEX + flechas · 15′ tabla de neto + 3 errores |
+| D1 lun 14-dic · arranque 5′ | crear `APEX::MIR::epidemiologia` | + importar «1ºVUELTA 2MIR21» todo suspendido y reactivar Epidemiología (preset RAVI-1V, ≤3 nuevas/día) |
+| 13 días de inicio de asignatura (v7.02b: D4, D5, D13, D20, D28, D36, D43, D49, D54, D59, D66, D71, D74) | cierre 15 · pre-test 15:30 · lectura 15:38 · quiz 15:53 · APEX 16:05 (10′, ≤4) | cierre 15 · **REPASO RELACIONAL ANTES 15:30–15:33** · pre-test 15:33 · lectura 15:41 · quiz 15:56–16:08 · APEX 16:08 (7′, ≤3) — en D4: 2′ + 2′ y APEX 6′ |
+| 14 días de fin de asignatura (v7.02b: D3, D4, D12, D19, D27, D35, D42, D48, D53, D58, D65, D70, D73, D76) | … APEX 16:05–16:15 (10′) | … APEX 16:05–16:12 (7′, ≤3) · **REPASO RELACIONAL AL TERMINAR 16:12–16:15** |
+| D77 mié 7-abr · mini-MIR | 51′ de test + 9′ de plantilla y neto | 47′ de pasada con reloj cada 10Q + **4′ de revisión formal** + 9′ de plantilla, neto y táctica −1/3 |
+| D78 jue 8-abr · corrección | 40′ Whole-Page + 20′ tabla de neto | 25′ falladas · 10′ blancos y aciertos dudosos · 10′ ≤8 APEX + flechas · 15′ tabla de neto + 3 errores |
 | Banqueo · Anki | «Anki APEX::MIR (todas las asignaturas)» | dos mazos, aleatorio, ≤10 nuevas/día del de Ravi |
 | Banqueo · bloque ≥20Q | 77 s/Q, en blanco si no descartas 2 | + reloj cada 10Q con la hora del turno y 2-3′ de revisión formal |
 | Banqueo · corrección | Whole-Page de cada fallo + log | orden de Ravi (falladas → blancos → dudosas) + tarjeta solo de fallos tontos/nivel 3-4/5 |
@@ -287,6 +289,6 @@ El registro mide la técnica: `blancosAcertables`, `fallosEntreDos`, `cambiadas`
 
 - [ ] Importar «1ºVUELTA 2MIR21.apkg» (Anki escritorio), suspender todo, reactivar Epidemiología, preset RAVI-1V (D1 o esa noche).
 - [ ] Comprobar si el `.apkg` trae subdecks o etiquetas por asignatura (decide cómo se reactiva cada asignatura).
-- [ ] Crear la sección «🔗 Relacional» en la nota madre de cada asignatura cuando toque (la primera, Epidemiología, el vie 23-oct).
-- [ ] Abrir las carpetas de relacionales de Ravi de Cardiología y Neumología antes del 27-oct / 5-nov (la API no lista todo su contenido).
+- [ ] Crear la sección «🔗 Relacional» en la nota madre de cada asignatura cuando toque (la primera, Epidemiología, el mié 16-dic).
+- [ ] Abrir las carpetas de relacionales de Ravi antes de su repaso «antes» (v7.02b): INFECCIOSAS antes del vie 18-dic (D5) · PEDIATRÍA (+ «PEDIA») antes del jue 31-dic (D13) · GINECOLOGÍA (+ «GINECO») antes del mar 12-ene (D20) · DIGESTIVO + CIRUGÍA antes del vie 22-ene (D28) (la API no lista todo su contenido).
 - [ ] Decidir la tensión 2 de §9 (lectura dirigida frente a amplitud) para la 2.ª vuelta.

@@ -411,7 +411,7 @@
     "capId": "570779c9f4d68bf008dbc7bf",
     "capitulo": "Infecciones de transmisión sexual",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "INF.9.a"
   },
@@ -671,7 +671,7 @@
     "capId": "570779c8f4d68bf008dbc654",
     "capitulo": "Síndromes clínicos en nefrología",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "baja",
     "etiqueta": "NEF.2.b"
   },
@@ -1815,7 +1815,7 @@
     "capId": "570779c9f4d68bf008dbc7ff",
     "capitulo": "Parto",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "GIN.31.a"
   },
@@ -2205,7 +2205,7 @@
     "capId": "570779c9f4d68bf008dbc75f",
     "capitulo": "Patología del aparato respiratorio",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "PED.4.a"
   },
@@ -2985,7 +2985,7 @@
     "capId": "570779c9f4d68bf008dbc83f",
     "capitulo": "Espondiloartropatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.5.a"
   },
@@ -3011,7 +3011,7 @@
     "capId": "570779c9f4d68bf008dbc89b",
     "capitulo": "Artropatías inducidas por cristales",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.2.a"
   },
@@ -4311,7 +4311,7 @@
     "capId": "570779c9f4d68bf008dbc7bf",
     "capitulo": "Infecciones de transmisión sexual",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "INF.9.a"
   },
@@ -4467,7 +4467,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },
@@ -4545,7 +4545,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },
@@ -4571,7 +4571,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },
@@ -4597,7 +4597,7 @@
     "capId": "570779c9f4d68bf008dbc89d",
     "capitulo": "Otras conectivopatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.7.a"
   },
@@ -5325,7 +5325,7 @@
     "capId": "570779c9f4d68bf008dbc83f",
     "capitulo": "Espondiloartropatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.5.a"
   },

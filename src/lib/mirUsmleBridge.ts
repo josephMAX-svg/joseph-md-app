@@ -1,13 +1,14 @@
 /**
  * mirUsmleBridge.ts — puente de SOLO LECTURA entre el bloque MIR (15:15) y el Step 1 (mañana).
  *
- * El plan MIR v3 está permutado para que cada asignatura PRECEDA ~1 semana a su sistema Step 1
- * (clínica en español como prime → mecanismo en inglés 7 días después = re-exposición espaciada).
+ * v7.02b (12-dic-2026): el orden MIR es ENAM-primero (Infecciosas → Pediatría → GO → Gastro → Cardio …) y ya NO se alinea con el
+ * Step 1: este puente solo informa del homólogo. (Hasta la v7.02 el plan MIR v3 estaba permutado para que cada asignatura
+ * PRECEDIERA ~1 semana a su sistema Step 1: clínica en español como prime → mecanismo en inglés 7 días después.)
  * Este módulo hace explícito ese puente para que Joseph no lo tenga que recordar de memoria a las
  * 15:15 tras 6 h de Step 1:
  *  · mirUsmleBridge(fecha) → qué sistema(s) Step 1 tocan ESA semana (DIAS reales de usmleStep1Daily)
  *    + el rango completo del sistema homólogo de la asignatura MIR del día.
- *  · usmleMirParalelo(fecha) → para la UI USMLE: "MIR en paralelo: Cardiología (D5-D11)".
+ *  · usmleMirParalelo(fecha) → para la UI USMLE: "MIR en paralelo: Enfermedades Infecciosas (D5-D12)".
  * No escribe nada. Otro agente lo integra en UsmleTodayPlan.
  * v6.00 (6-oct-2026 · V6_ESPEC §F r2 · I12): lee los 2 tramos (DIAS → DIAS_TODOS: D1-D60 + T1-T158); los rangos del tramo 2 se
  *   etiquetan «T<n>» (d = 100 + t) y los hitos se detectan con esHito (en el tramo 2 hay hitos con system 'Sprint final').
@@ -38,7 +39,7 @@ export interface MirUsmleBridge {
   texto: string;
   /** "Homólogo Step 1 de Cardiología: Cardiovascular D6-D16 (9-nov→23-nov)" (v6.06; v6.05: 2-nov→16-nov · v6.03: 28-oct→11-nov · v6.02: 26-oct→9-nov · v6.01: 19-oct→2-nov · v6.00 y v5.20: 14-oct→28-oct · v5.19: 13-oct→27-oct · v5.18: 12-oct→26-oct) */
   textoHomologo: string;
-  /** para UsmleTodayPlan: "MIR en paralelo: Cardiología (D5-D11)" */
+  /** para UsmleTodayPlan: "MIR en paralelo: Enfermedades Infecciosas (D5-D12)" (v7.02b; antes «Cardiología (D5-D11)») */
   textoUsmle: string;
 }
 

@@ -1,0 +1,441 @@
+{
+  "titulo": "31.- Parto",
+  "url": "https://promir.medicapanamericana.com/capitulo/570779c9f4d68bf008dbc7ff",
+  "audioTema": true,
+  "secciones": [
+    {
+      "nivel": "H2",
+      "titulo": "31 Parto",
+      "palabras": 19,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "1. Factores",
+      "palabras": 18,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "1.1. Canal del parto",
+      "palabras": 356,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 3,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "1.2. Feto",
+      "palabras": 290,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "1.3. Motor",
+      "palabras": 40,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "2. Períodos",
+      "palabras": 101,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2019-062"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "3. Patología del alumbramiento",
+      "palabras": 16,
+      "palabrasTabla": 78,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [
+        "Tabla 31-1. Estática fetal Definición Lo más frecuente Otras Situación Relación entre eje "
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.1. Retención placentaria",
+      "palabras": 77,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.2. Inversión uterina",
+      "palabras": 89,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "4. Distocias",
+      "palabras": 138,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2017-103"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.1. Distocia de hombros",
+      "palabras": 496,
+      "palabrasTabla": 118,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [
+        "Tabla 31-2. Factores de riesgo de la distocia de hombros Anteparto Intraparto Antecedente ",
+        "Tabla 31-3. Complicaciones de la distocia de hombros Complicaciones maternas Complicacione"
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "5. Pruebas de bienestar fetal intraparto",
+      "palabras": 19,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "5.1. Registro cardiotocográfico fetal",
+      "palabras": 91,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "5.2. pH de calota",
+      "palabras": 91,
+      "palabrasTabla": 0,
+      "citasMIR": 3,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2003-167",
+        "2008-170",
+        "2013-181"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "5.3. Pulsioximetría",
+      "palabras": 19,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "6. Amnioinfusión intraparto",
+      "palabras": 70,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "7. Parto instrumental",
+      "palabras": 277,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2022-070"
+      ],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H3",
+      "titulo": "8. Parto en presentación pélvica",
+      "palabras": 95,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "8.1. Clasificación según la actitud fetal",
+      "palabras": 73,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "8.2. Versión cefálica externa",
+      "palabras": 66,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "8.3. Vía del parto",
+      "palabras": 70,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2021-072"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "8.4. Distocias mecánicas",
+      "palabras": 86,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2003-168"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "9. Patología del parto",
+      "palabras": 23,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "9.1. Desgarros del canal blando",
+      "palabras": 54,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "9.2. Embolia de líquido amniótico",
+      "palabras": 113,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "10. Cesárea",
+      "palabras": 115,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "10.1. Tipos e indicaciones",
+      "palabras": 375,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2015-164"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "10.2. Profilaxis antibiótica",
+      "palabras": 71,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    }
+  ],
+  "nav": [
+    {
+      "t": "Patología materna y gestación",
+      "href": "570779c9f4d68bf008dbc7a1"
+    },
+    {
+      "t": "Avanzar",
+      "href": "#"
+    },
+    {
+      "t": "Parto postérmino / Embarazo cronológicamente prolongado",
+      "href": "570779c8f4d68bf008dbc66e"
+    }
+  ],
+  "totPalabras": 3348,
+  "totPalabrasTabla": 196,
+  "totCitas": 9,
+  "totFigs": 8,
+  "totTablas": 3,
+  "totRecuerda": 3,
+  "medido": "2026-12-12 · sesión ProMIR de Joseph (Chrome) · solo lectura · DATA/MIR/guia_lectura/analiza_cap.js · «orientacionMIR» retirado al versionar (texto de ProMIR; repo público)"
+}

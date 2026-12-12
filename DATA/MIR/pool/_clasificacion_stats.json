@@ -1,5 +1,5 @@
 {
-  "generado": "2026-09-13T06:26:06.165Z",
+  "generado": "2026-12-12T17:51:49.859Z",
   "metodo": "Pase LLM (Claude, 13-sep-2026) sobre enunciado + 4 opciones de cada pregunta → una asignatura de mirTemarioData.ts (30 de ProMIR; 'OTR' si no hay asignatura ProMIR) y, cuando el enunciado lo permite, el capítulo real (capId). Etiquetas en DATA/MIR/pool/_clasificacion_llm/AAAA.json ('ASIG.cap.confianza'); confianza alta = capítulo evidente · media = asignatura clara, capítulo por mejor ajuste · baja = asignatura discutible · pendiente = sin clasificar. fueraDePlan = la asignatura no está entre las 14 del plan; enPlan = el capId es uno de los 76 del plan.",
   "anios": {
     "2022": {
@@ -11,7 +11,7 @@
         "baja": 7,
         "pendiente": 0
       },
-      "enPlanCapId": 99,
+      "enPlanCapId": 102,
       "fueraDePlanAsignatura": 69,
       "sinCapitulo": 6,
       "porAsignatura": {
@@ -47,7 +47,7 @@
         "Urología": 1
       },
       "contrasteCTO": null,
-      "clasificado": "2026-09-13T06:26:06.140Z"
+      "clasificado": "2026-12-12T17:51:49.742Z"
     },
     "2023": {
       "preguntas": 210,
@@ -58,7 +58,7 @@
         "baja": 9,
         "pendiente": 0
       },
-      "enPlanCapId": 99,
+      "enPlanCapId": 95,
       "fueraDePlanAsignatura": 61,
       "sinCapitulo": 2,
       "porAsignatura": {
@@ -94,7 +94,7 @@
         "Anestesiología y Reanimación": 1
       },
       "contrasteCTO": null,
-      "clasificado": "2026-09-13T06:26:06.145Z"
+      "clasificado": "2026-12-12T17:51:49.777Z"
     },
     "2024": {
       "preguntas": 210,
@@ -140,7 +140,7 @@
         "Medicina Legal y Bioética": 2
       },
       "contrasteCTO": null,
-      "clasificado": "2026-09-13T06:26:06.149Z"
+      "clasificado": "2026-12-12T17:51:49.812Z"
     },
     "2025": {
       "preguntas": 210,
@@ -151,7 +151,7 @@
         "baja": 7,
         "pendiente": 0
       },
-      "enPlanCapId": 91,
+      "enPlanCapId": 86,
       "fueraDePlanAsignatura": 70,
       "sinCapitulo": 4,
       "porAsignatura": {
@@ -420,7 +420,7 @@
           }
         ]
       },
-      "clasificado": "2026-09-13T06:26:06.153Z"
+      "clasificado": "2026-12-12T17:51:49.830Z"
     },
     "2026": {
       "preguntas": 210,
@@ -431,7 +431,7 @@
         "baja": 8,
         "pendiente": 0
       },
-      "enPlanCapId": 101,
+      "enPlanCapId": 99,
       "fueraDePlanAsignatura": 65,
       "sinCapitulo": 7,
       "porAsignatura": {
@@ -694,7 +694,7 @@
           }
         ]
       },
-      "clasificado": "2026-09-13T06:26:06.156Z"
+      "clasificado": "2026-12-12T17:51:49.850Z"
     }
   },
   "verificacion": {

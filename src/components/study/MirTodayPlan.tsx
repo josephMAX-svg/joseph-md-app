@@ -479,7 +479,7 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, onPick, hoyISO, bump, sy
   }, [dia.d, dia.fecha, dia.capId, entries.length, poolOK, esTema, cierre, din]);
   const qIdsQuiz = pool.quiz;
   // v6.09b · lote 1-ter: minutos del pre-test y de la lectura y hora de fin del pre-test = los de la guía del día (en F1, D2-D32: 7′ y 16′, fin 15:37;
-  //   desde el 4-ene-2027 siguen 8′ y 15′, fin 15:38)
+  //   desde el D33 —fase 2; v7.02b: vie 29-ene-2027— siguen 8′ y 15′, fin 15:38)
   const gDia = useMemo(() => mirGuiaPlan(dia), [dia.d, dia.fecha]);
   const pasoDe = (re: RegExp) => gDia.pasos.find((p) => re.test(p.que.replace(/^\d{2}:\d{2}–\d{2}:\d{2} · /, '')));
   const minPre = pasoDe(/^PRE-TEST/)?.min ?? 8;
@@ -493,7 +493,10 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, onPick, hoyISO, bump, sy
   const finQuiz = /^\d{2}:\d{2}–(\d{2}:\d{2})/.exec(pQuiz?.que ?? '')?.[1] ?? '16:05';
   const fase = mirFaseDe(dia.d); // v6.10 · base cero (18-nov-2026): fase de la 1.ª vuelta (nivel del comentario + puerta de avance)
   const lecBase = fase?.n === 1;
-  const finPre = (dia.fecha <= '2027-01-03' ? /^\d{2}:\d{2}–(\d{2}:\d{2})/.exec(pasoDe(/^PRE-TEST/)?.que ?? '')?.[1] : undefined) ?? '15:38';
+  // v7.02b (12-dic-2026): la hora de fin del pre-test sale SIEMPRE de la guía del día (antes solo hasta el '2027-01-03', fin de la F1 de la v6.10: con la
+  //   v7.02 la F1 llega al jue 28-ene, y los días de inicio de bloque —cierre + repaso relacional— acaban el pre-test a las 15:44-15:46, no a las 15:38,
+  //   también en F2). '15:38' queda solo de respaldo para los días sin paso PRE-TEST (D77-D78, que no pintan el formulario del pre-test).
+  const finPre = /^\d{2}:\d{2}–(\d{2}:\d{2})/.exec(pasoDe(/^PRE-TEST/)?.que ?? '')?.[1] ?? '15:38';
   return (
     <View>
       <FadeUp>

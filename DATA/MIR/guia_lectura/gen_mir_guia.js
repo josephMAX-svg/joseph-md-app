@@ -179,7 +179,7 @@ const fmtF = (iso) => `${_WD[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${+iso.s
 const dMed = Object.keys(medida).map(Number).sort((a, b) => a - b);
 const rangoMedido = `D${dMed[0]}-D${dMed[dMed.length - 1]} medidos (${fmtF(medida[dMed[0]].fecha)} → ${fmtF(medida[dMed[dMed.length - 1]].fecha)})`;
 const meta = {
-  version: J._meta.version, generado: J._meta.generado, fuente: 'DATA/MIR/guia_lectura_semana1-2.json (E2 · medición ProMIR 18-oct + 20-oct-2026, los 76 capítulos del plan) + mirDailyPlan + mirPreguntasOficiales',
+  version: J._meta.version, generado: J._meta.generado, fuente: 'DATA/MIR/guia_lectura_semana1-2.json (E2 · medición ProMIR 18-oct + 20-oct-2026 + 12-dic-2026 —5 de la v7.02b—, los 76 capítulos del plan) + mirDailyPlan + mirPreguntasOficiales',
   medidos: Object.keys(medida).map(Number), ritmo: J._meta.metodo.ritmo, lectura15: J._meta.metodo.lectura15, preguntas: J._meta.metodo.preguntas,
   noVerificado: J._meta.metodo.noVerificado,
 };
@@ -187,7 +187,7 @@ const out = `/**
  * mirGuiaDatos.ts — DATOS de la guía MIR «qué · cuánto · cómo» (la lógica, la regla de los días sin medir y el banqueo están en src/lib/mirGuia.ts).
  * GENERADO por DATA/MIR/guia_lectura/gen_mir_guia.js — NO editar a mano:
  *   node DATA/MIR/guia_lectura/gen_mir_guia.js            (escribe) · --check (compara + valida todos los días)
- * Fuente: DATA/MIR/guia_lectura_semana1-2.json (E2, medición real de cada capítulo ProMIR el 18-oct y el 20-oct-2026: palabras deduplicadas, secciones,
+ * Fuente: DATA/MIR/guia_lectura_semana1-2.json (E2, medición real de cada capítulo ProMIR el 18-oct, el 20-oct y el 12-dic-2026 (5 de la v7.02b): palabras deduplicadas, secciones,
  * figuras, clips y preguntas MIR citadas) · nº de preguntas del pool oficial por capítulo/asignatura (mirPreguntasOficiales).
  * ${rangoMedido}. Las ids de pregunta son las de ProMIR (/pregunta/MIR/AAAA-NNN = «MIR AAAA-AAAA+1, Pnnn»);
  * \`pool\` = id del pool de la app (año del examen = ProMIR + 1) cuando la pregunta viene de ahí (manda la lista del pool de la app si difiere).
@@ -264,7 +264,7 @@ function validarTodo(tsDatos) {
     const g = MG.mirGuiaDe(d.fecha);
     if (!g) { errores.push(`D${d.d} ${d.fecha}: sin guía`); continue; }
     const e = GG.validarGuia(g); if (e.length) errores.push(`D${d.d} ${d.fecha}: ${e.join(' · ')}`);
-    if (d.d <= MDD.MIR_TEMAS_TOTAL && !MG.mirGuiaMedido(d.d)) errores.push(`D${d.d}: debería estar medido (v6.03: los 76 capítulos del plan tienen medición)`);
+    if (d.d <= MDD.MIR_TEMAS_TOTAL && !MG.mirGuiaMedido(d.d)) errores.push(`D${d.d}: debería estar medido (v6.03 · v7.02b: los 76 capítulos del plan tienen medición; capítulo nuevo → analiza_cap.js → medicion_promir_*/)`);
     n++;
   }
   for (const m of MM.MIR_MANT_DIAS) {
@@ -276,7 +276,8 @@ function validarTodo(tsDatos) {
     if (!MG.mirGuiaDe(m.fecha)) errores.push(`M${m.d} ${m.fecha}: mirGuiaDe sin guía`);
   }
   // un día medido desplazado a otro turno también cuadra
-  for (const d of [1, 4, 10, 23, 31, 76]) { const g = MG.mirGuiaPlan(MDD.mirDiaN(d), '16:00'); const e = GG.validarGuia(g); if (e.length) errores.push(`D${d}@16:00: ${e.join(' · ')}`); }
+  // v7.02b: D1 · los 5 cierres de F1 (D4 · D5 · D13 · D20 · D28) · D36 (cierre de Gastro, ya en F2) · D76 (antes [1, 4, 10, 23, 31, 76], del orden v6.03)
+  for (const d of [1, 4, 5, 13, 20, 28, 36, 76]) { const g = MG.mirGuiaPlan(MDD.mirDiaN(d), '16:00'); const e = GG.validarGuia(g); if (e.length) errores.push(`D${d}@16:00: ${e.join(' · ')}`); }
   // v6.03b: el método RaviMedTest está DENTRO de la guía real de cada día (no solo en el .md)
   const sinH = (q) => q.replace(/^\d{2}:\d{2}–\d{2}:\d{2} · /, '');
   const tiene = (g, re) => g.pasos.some((p) => re.test(sinH(p.que)));

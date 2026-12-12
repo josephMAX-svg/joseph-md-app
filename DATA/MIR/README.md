@@ -355,6 +355,24 @@ cobertura por bloque ≥ 90 % del óptimo top-N · todo `peso` a ±0,05 de MIR_D
 temas) · capIds reales de `mirTemarioData` · fechas L-V · D1-D4 = Epi×3 + Bioética×1 · (v3b) los capIds
 de `DELTA_CAPIDS` existen y sus filas llevan `delta:true`.
 
+> ⚡ **v7.02b (sáb 12-dic-2026 · VIGENTE · orden de Joseph vía el chat de plan: el MIR es también la vía para el ENAM).** D1 lun 14-dic →
+> D78 jue 8-abr-2027, mismos 78 días. Orden **ENAM-primero**: Epidemiología D1-D3 · Bioética D4 · **Infecciosas D5-D12** (8) · **Pediatría D13-D19**
+> (7, Neonatología primero) · **GO D20-D27** (8, obstetricia primero) · Gastro D28-D35 (8) · Cardiología D36-D42 (7) · Endocrino D43-D48 (6) ·
+> Neumología D49-D53 (5) · Hematología D54-D58 (5) · Neurología D59-D65 (7) · Nefrología D66-D70 (5) · Psiquiatría D71-D73 (3) · Reumatología D74-D76 (3).
+> Regla nueva en `gen_mir_daily.js`: `prioridad` por bloque (capítulos ENAM que abren el bloque en ese orden; sustituyen al de menor peso que no sea
+> núcleo ni prioridad ni `protegidos`; el assert de cobertura ≥ 90 % sigue). Prioridades: **Infecciosas** = tropicales → TBC → VIH → ITS · **Pediatría** =
+> Neonatología → Desarrollo y nutrición → Vacunación → respiratorio → digestivo → infecciosa · **GO** = Control de la gestación → Complicaciones
+> maternas → Parto → Infecciones y embarazo → Hemorragia → patología preinvasiva de cérvix/VPH · **Reumatología** = AR → LES/SAF. Frente a la v7.02 entran 5
+> capítulos (medidos el 12-dic): Infecciosas «ITS» (sustituye a hongos; Sepsis va en `protegidos` por ENAM Emergencias/SERUMS y se queda en el D12), Ped «Patología del aparato respiratorio» y
+> «Patología nefrourológica infantil», GO «Parto» (en el hueco que el top-8 por peso daba a SOP) y «Patología benigna y lesiones
+> preinvasivas del cuello del útero. VPH» (por el tamizaje, ENCAPS + ENAM: es el capítulo de ProMIR con el cribado —§3.3—, las vacunas y la CIN; el 15
+> «Cáncer de cuello uterino» es el invasor; todo lo no obstétrico del top-8 de GO es núcleo, así que desplaza al núcleo de menor peso, endometrio:
+> `prioridadDesplazaNucleo`; chip 🇪🇸 nuevo en el D25). Salen 5:
+> Infecciosas hongos, Nefro «Síndromes clínicos», Reuma cristales, espondiloartropatías y otras conectivopatías. Reumatología = AR + LES/SAF +
+> Vasculitis: con cristales de 3.º la cobertura caía al 68 % (< 90 %), así que va «AR + LES + el de más peso». GO vulva sigue fuera (regla ±0,5).
+> Cobertura 942,81 / 948,73 (99,4 %; Infecciosas 98,8 %, GO 97,1 %, Reumatología 90,8 %). Campo nuevo `protegidos` (capítulos que ninguna prioridad desplaza).
+> Tests de cierre de F1: D4 · D5 · D13 · D20 · D28. **Ya no hay alineación con el Step 1**: lo que sigue (orden v3 y notas v6.0x) es HISTÓRICO.
+
 **Orden de bloques = cada asignatura PRECEDE ~1 semana a su sistema Step 1** (clínica en español
 como prime → mecanismo en inglés 7 días después = re-exposición espaciada del mismo sistema).
 
@@ -443,7 +461,7 @@ leídos del array `DIAS` — no estimados.
 | — | Repaso integral | D77 | 26-ene-2027 | **mini-MIR 40Q mixto cronometrado (51 min · 77 s/Q · en blanco permitido) · mínimo on-track ≥ 50 % neto** (mismo día que el UWSA2 del Step 1, D77) | — | — | — |
 | — | Repaso integral | D78 | 27-ene-2027 | **corrección Whole-Page + Shopping List + tabla de neto por asignatura = baseline abr-2027** (⚠ **cobertura medida ≈80 %** del peso ProMIR: solo las 14 asignaturas del plan, `MIR_MANT_PESOS` suma 80,7 %; las 16 restantes entran por Tier C en el mantenimiento + Derma 13:30 — tabla al final de §1) | — | — | — |
 
-🇪🇸 = día con **delta-España previsible** (`delta:true`, 11 días; base de conocimiento en `DELTA_ESPANA.md`, §4).
+🇪🇸 = día con **delta-España previsible** (`delta:true`, 12 días desde la v7.02b; base de conocimiento en `DELTA_ESPANA.md`, §4).
 
 > **Nota v5.20 — Cardiología sigue en +1 (prime el mar 13-oct, mecanismo el mié 14-oct) y Psiquiatría en +1; Hemato baja a +9; Reuma sube a +12, Infecto a +14 y Gine a +18.** MIR mantiene 78
 > días y Step 1 mantiene 95: en v5.20 **no se fusionó ni se recortó nada** (corrimiento RÍGIDO DEFINITIVO), el día perdido (mar 6-oct) se absorbió
@@ -492,7 +510,7 @@ generalidades 3,2 · Ca endometrio 4,1 · Ca cérvix 2,5 · Ca vulva 0,6 · Reum
 En Reuma el núcleo LES (8,41) sustituye a Enf. metabólica ósea (8,77) → 99,5 % del óptimo.
 
 Cada fila `DiaMIR`: `d, fecha, asignatura, num, rent, tema, capId (deep-link ProMIR), peso (Peso MIR
-% real), vuelta, resumenVid, usmleSystem, sub ('epi'|'bio'|null), delta? (true solo en los 11 días 🇪🇸)`.
+% real), vuelta, resumenVid, usmleSystem, sub ('epi'|'bio'|null), delta? (true solo en los 12 días 🇪🇸)`.
 **`resumenVid` es la duración del vídeo RESUMEN DE LA ASIGNATURA completa (Cardio 2:27 h, Gastro 3:21 h…), no del
 capítulo: no se ve entero en el bloque.** `MIR_COBERTURA` guarda cobertura/óptimo por bloque.
 
@@ -631,10 +649,11 @@ ocupa cada ancla** (`mirTemaEstado`, `mirEstadosTemas`, `mirAnclasDinamicas`, `M
 - Base de conocimiento **pre-sembrada por asignatura (14 + Derma + transversal)** con formato ítem · manejo Perú/USA · manejo España ·
   **fuente oficial española** · capId. 17 textos consolidados del BOE + Ministerio/GeSIDA/SEGO/SEC/SEPAR verificados con WebFetch el
   12-sep; lo no verificable (AEP, PAPPS/semFYC, Orden SSI/445/2015, GesEPOC/GEMA, PEAHC, consenso *H. pylori*…) va **A VERIFICAR (12-sep)**.
-- **11 días con delta previsible** (`DELTA_CAPIDS` en `gen_mir_daily.js` → `delta:true`): D4 Bioética · D10 Riesgo CV · D24 Colon ·
-  D50 VIH · D51 TBC · D53 Antibacterianos · D57 Ca mama · D60 Infecciones y embarazo · D61 Control gestación · D70 Neonatología ·
-  D73 Vacunación. Chip **🇪🇸 delta previsible** en HOY/7 días/Temario + aviso de leer la fila antes del pre-test. D49 Tropicales NO se marca
-  (ahí Perú es ventaja, no delta).
+- **12 días con delta previsible** (v7.02b · `DELTA_CAPIDS` en `gen_mir_daily.js` → `delta:true`): D4 Bioética · D6 TBC · D7 VIH ·
+  D10 Antibacterianos · D13 Neonatología · D15 Vacunación · D20 Control gestación · D23 Infecciones y embarazo · D25 Cribado de cérvix
+  (patología preinvasiva/VPH, nuevo en la v7.02b) · D26 Ca mama · D29 Colon · D41 Riesgo CV. Chip **🇪🇸 delta previsible** en HOY/7 días/Temario
+  + aviso de leer la fila antes del pre-test. D5 Tropicales NO se marca (ahí Perú es ventaja, no delta). (v3/v6.03: 11 días, D4 · D10 · D24 · D50 ·
+  D51 · D53 · D57 · D60 · D61 · D70 · D73.)
 - **`DATA/_scripts/gen_delta_espana.js [export.json] [--write]`**: vuelca las entradas `delta_es:true` del export JSON del log (botón ⤓ de
   HOY → `DATA/MIR/mir_eval_log_export.json`) como filas "por completar" entre los marcadores `DELTA_LOG` del `.md` (idempotente por id) y
   avisa de **delta repetido** por capId. Objetivo: 0 fallos delta repetidos en el mantenimiento (la tabla baseline de D78 cuenta `deltaEs`).

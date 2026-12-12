@@ -4,9 +4,10 @@
  *
  *  · D1-D76 (v6.08: lun 16-nov-2026 → jue 4-mar-2027; v6.07: lun 9-nov → jue 25-feb; v6.06: lun 2-nov → jue 18-feb; v6.05: lun 26-oct → jue 11-feb; v6.03: mié 21-oct → lun 8-feb; v6.02c: solo D1-D10) = MEDIDOS: el bloque sale tal cual de
  *    DATA/MIR/guia_lectura_semana1-2.json (nombre histórico; E2: medición real de cada capítulo ProMIR — palabras deduplicadas, secciones,
- *    figuras, clips, preguntas MIR citadas; 10 capítulos el 18-oct + 66 el 20-oct) vía src/lib/mirGuiaDatos.ts (GENERADO por
+ *    figuras, clips, preguntas MIR citadas; 10 capítulos el 18-oct + 66 el 20-oct + 5 el 12-dic-2026, los que entran con la v7.02b —Infecciosas ITS,
+ *    Pediatría respiratorio y nefrourológica, GO Parto y patología preinvasiva de cérvix/VPH—) vía src/lib/mirGuiaDatos.ts (GENERADO por
  *    DATA/MIR/guia_lectura/gen_mir_guia.js). Las preguntas exactas de cada paso: `mirGuiaPreguntas(d)`.
- *  · POR REGLA solo si un día-tema no tuviera medición (desde v6.03 no ocurre con el plan vigente; queda para cambios de plan): misma
+ *  · POR REGLA solo si un día-tema no tuviera medición (desde v6.03 no ocurre con el plan vigente —v7.02b incluida: los 76 medidos—; queda para cambios de plan): misma
  *    estructura de 7 pasos, marcada «sin medir»: anclas fijas de
  *    mirDailyPlan.mirAnclas (D-1 2Q · D-3 1Q · D-7 1Q; la app puede cambiar un slot por un tema 🔥 caliente: manda la app) o TEST DE
  *    CIERRE el 1.er día de bloque · pre-test 5Q (pool oficial de la app → completar con preguntas MIR citadas ≥2015 del capítulo) ·
@@ -19,6 +20,8 @@
  *  Regla de oro (guia.ts): Σ pasos = minutos de la franja. Lo comprueba `gen_mir_guia.js --check` en TODOS los días (plan + banqueo).
  * v6.02c (18-oct-2026, E3): nuevo.
  * v6.03 (20-oct-2026): D1 = mié 21-oct; los 76 capítulos del plan medidos (D1-D76 medidos) + dato medido en el banqueo.
+ * v7.02b (12-dic-2026): orden ENAM-primero (gen_mir_daily.js) → 5 capítulos nuevos medidos el 12-dic (Infecciosas ITS, Ped respiratorio y
+ *   nefrourológica, GO Parto y patología preinvasiva de cérvix/VPH); D1 lun 14-dic → D78 jue 8-abr-2027; la guía sale del JSON regenerado (sin cambios de lógica).
  * v6.08 (14-nov-2026): D1 = lun 16-nov (+5 hábiles; mismos 76 capítulos medidos, misma guía: solo cambian las fechas, que salen de mirDailyPlan).
  * v6.07 (8-nov-2026): D1 = lun 9-nov (+5 hábiles; mismos 76 capítulos medidos, misma guía: solo cambian las fechas, que salen de mirDailyPlan).
  * v6.06 (31-oct-2026): D1 = lun 2-nov (+5 hábiles; mismos 76 capítulos medidos, misma guía: solo cambian las fechas, que salen de mirDailyPlan).
@@ -72,7 +75,7 @@ export { MIR_GUIA_DATOS_META, MIR_CAP_MEDIDO, MIR_METODO };
 
 /**
  * v6.10 · base cero (18-nov-2026 · Joseph: «todos estamos partiendo de CERO»): fase de la 1.ª vuelta del día `d` del plan (D1-D78; el banqueo = la última,
- * `banqueo: true`). F1 BASE (nivel 1, D1-D32 = F1 del calendario) · F2 CONSOLIDACIÓN (niveles 1-2, D33-D76) · F3 DISCRIMINATIVA (nivel 3, D77-D78 + banqueo).
+ * `banqueo: true`). F1 BASE (nivel 1, D1-D32; v7.02b: lun 14-dic → jue 28-ene-2027, ya no coincide con la F1 del calendario de fechasV6) · F2 CONSOLIDACIÓN (niveles 1-2, D33-D76) · F3 DISCRIMINATIVA (nivel 3, D77-D78 + banqueo).
  * Datos: DATA/MIR/metodo_ravimedtest.json › fases (síntesis y fuentes: DATA/MIR/METODO_BASE_CERO.md).
  */
 export function mirFaseDe(d: number | 'banqueo'): MirFase | undefined {
@@ -350,7 +353,7 @@ function guiaPorRegla(dia: DiaMIR, ini: string): GuiaBloque {
     // v6.10r (chat MIR, hallazgo 9): las MISMAS preguntas de hoy, como la guía medida (gen_guia_lectura.planBMir); antes «pre-test y quiz con el pool oficial
     //   de la app» (el pool de la asignatura son los pre-tests, quizzes y cierres de otros días) y la nota madre (vacía hasta que se escribe)
     planB: planBPorRegla(dia, !!cierre),
-    aviso: `Capítulo sin medir (la medición cubre los 76 capítulos del plan v6.03; este día no está en ella): las secciones de la lectura se eligen por regla. Para fijarlas: DATA/MIR/guia_lectura/analiza_cap.js (DevTools) → medicion_promir_*/ → gen_guia_lectura.js → gen_mir_guia.js.`,
+    aviso: `Capítulo sin medir (la medición cubre los 76 capítulos del plan vigente —v7.02b—; este día no está en ella): las secciones de la lectura se eligen por regla. Para fijarlas: DATA/MIR/guia_lectura/analiza_cap.js (DevTools) → medicion_promir_*/ → gen_guia_lectura.js → gen_mir_guia.js.`,
   };
 }
 

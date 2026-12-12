@@ -1035,7 +1035,7 @@
     "capId": "570779c9f4d68bf008dbc81f",
     "capitulo": "Infecciones por hongos. Antifúngicos",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "INF.15.a"
   },
@@ -1165,7 +1165,7 @@
     "capId": "570779c9f4d68bf008dbc851",
     "capitulo": "Patología nefrourológica infantil",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "PED.7.a"
   },
@@ -1243,7 +1243,7 @@
     "capId": "570779c9f4d68bf008dbc75f",
     "capitulo": "Patología del aparato respiratorio",
     "fueraDePlan": false,
-    "enPlan": false,
+    "enPlan": true,
     "confianza": "alta",
     "etiqueta": "PED.4.a"
   },
@@ -4649,7 +4649,7 @@
     "capId": "570779c9f4d68bf008dbc83f",
     "capitulo": "Espondiloartropatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.5.a"
   },
@@ -4701,7 +4701,7 @@
     "capId": "570779c9f4d68bf008dbc89b",
     "capitulo": "Artropatías inducidas por cristales",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.2.a"
   },
@@ -4753,7 +4753,7 @@
     "capId": "570779c9f4d68bf008dbc83f",
     "capitulo": "Espondiloartropatías",
     "fueraDePlan": false,
-    "enPlan": true,
+    "enPlan": false,
     "confianza": "alta",
     "etiqueta": "REU.5.a"
   },

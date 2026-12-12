@@ -1,0 +1,280 @@
+{
+  "titulo": "9.- Infecciones de transmisión sexual",
+  "url": "https://promir.medicapanamericana.com/capitulo/570779c9f4d68bf008dbc7bf",
+  "audioTema": true,
+  "secciones": [
+    {
+      "nivel": "H2",
+      "titulo": "9 Infecciones de transmisión sexual",
+      "palabras": 17,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "1. Introducción",
+      "palabras": 42,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "2. Infecciones de transmisión sexual con úlceras",
+      "palabras": 16,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.1. Sífilis",
+      "palabras": 1364,
+      "palabrasTabla": 112,
+      "citasMIR": 7,
+      "citasMIRdesde2015": 3,
+      "citasMIRdesde2020": 2,
+      "citas": [
+        "2003-121",
+        "2024-025",
+        "2009-120",
+        "2023-171",
+        "2018-105",
+        "2007-128",
+        "2013-110"
+      ],
+      "figs": 4,
+      "tablas": [
+        "Tabla 9-1. Causas infecciosas y no infecciosas de úlceras genitales Causas infecciosas Cau"
+      ],
+      "videos": [
+        {
+          "id": "673edcca89c7920a7cd2e3de.mp4",
+          "seg": 1153,
+          "leyenda": "Vídeo 9-1Imperdible: Infecciones de transmisión sexual."
+        }
+      ],
+      "recuerda": 3
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.2. Diagnóstico diferencial de las infecciones de transmisión sexual con úlcera genital",
+      "palabras": 6,
+      "palabrasTabla": 106,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [
+        "Tabla 9-2. Monitorización de la sífilis después del tratamiento Sífilis precoz Examen clín"
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "3. Infecciones de transmisión sexual con secreción",
+      "palabras": 33,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.1. Uretritis gonocócica y no gonocócica",
+      "palabras": 8,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2017-114"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.2. Infección gonocócica en otras localizaciones",
+      "palabras": 121,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.3. Gonococia diseminada",
+      "palabras": 95,
+      "palabrasTabla": 180,
+      "citasMIR": 3,
+      "citasMIRdesde2015": 2,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2005-134",
+        "2017-229",
+        "2022-166"
+      ],
+      "figs": 0,
+      "tablas": [
+        "Tabla 9-3. Diagnóstico diferencial de las infecciones de transmisión sexual con úlcera gen"
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.4. Infecciones causadas por Chlamydia trachomatis",
+      "palabras": 135,
+      "palabrasTabla": 0,
+      "citasMIR": 2,
+      "citasMIRdesde2015": 2,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2017-229",
+        "2022-166"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.5. Vulvitis y vaginitis",
+      "palabras": 8,
+      "palabrasTabla": 123,
+      "citasMIR": 2,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2004-134",
+        "2017-114"
+      ],
+      "figs": 0,
+      "tablas": [
+        "Tabla 9-4. Uretritis infecciosa Uretritis gonocócica (MIR 2004-2005, P134) Uretritis no go"
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.6. Balanitis candidiásica",
+      "palabras": 78,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2013-216"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "4. Otras infecciones de transmisión sexual de importancia",
+      "palabras": 16,
+      "palabrasTabla": 83,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2005-134"
+      ],
+      "figs": 0,
+      "tablas": [
+        "Tabla 9-5. Infecciones causadas por Chlamydia trachomatis Serotipo Enfermedad (MIR 2005-20"
+      ],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.1. Infección por virus de papiloma humano",
+      "palabras": 509,
+      "palabrasTabla": 128,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 3,
+      "tablas": [
+        "Tabla 9-6. Vulvitis y vaginitis Gardnerella (vaginosis) Candida Trichomonas Frecuencia 50 "
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.2. Ectoparásitos",
+      "palabras": 103,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    }
+  ],
+  "nav": [
+    {
+      "t": "Tuberculosis",
+      "href": "570779c9f4d68bf008dbc765"
+    },
+    {
+      "t": "Avanzar",
+      "href": "#"
+    },
+    {
+      "t": "Brucelosis, nocardiosis y actinomicosis",
+      "href": "570779c9f4d68bf008dbc81d"
+    }
+  ],
+  "totPalabras": 2551,
+  "totPalabrasTabla": 732,
+  "totCitas": 17,
+  "totFigs": 7,
+  "totTablas": 6,
+  "totRecuerda": 4,
+  "medido": "2026-12-12 · sesión ProMIR de Joseph (Chrome) · solo lectura · DATA/MIR/guia_lectura/analiza_cap.js · «orientacionMIR» retirado al versionar (texto de ProMIR; repo público)"
+}

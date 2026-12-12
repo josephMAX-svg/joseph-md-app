@@ -1,0 +1,326 @@
+{
+  "titulo": "4.- Patología del aparato respiratorio",
+  "url": "https://promir.medicapanamericana.com/capitulo/570779c9f4d68bf008dbc75f",
+  "audioTema": true,
+  "secciones": [
+    {
+      "nivel": "H2",
+      "titulo": "4 Patología del aparato respiratorio",
+      "palabras": 307,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "1. Obstrucción de la vía aérea superior",
+      "palabras": 132,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "1.1. Epiglotitis aguda",
+      "palabras": 405,
+      "palabrasTabla": 57,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [
+        "Tabla 4-1. Etiología de la obstrucción de vía aérea superior Infecciosas No infecciosas Su"
+      ],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "1.2. Crup laríngeo (laringitis viral)",
+      "palabras": 354,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H4",
+      "titulo": "1.3. Crup espasmódico",
+      "palabras": 41,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H3",
+      "titulo": "2. Vía aérea inferior",
+      "palabras": 20,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.1. Traqueítis bacteriana",
+      "palabras": 95,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "2.2. Bronquiolitis aguda",
+      "palabras": 1337,
+      "palabrasTabla": 0,
+      "citasMIR": 5,
+      "citasMIRdesde2015": 2,
+      "citasMIRdesde2020": 2,
+      "citas": [
+        "2023-075",
+        "2014-225",
+        "2008-186",
+        "2005-186",
+        "2021-080"
+      ],
+      "figs": 2,
+      "tablas": [],
+      "videos": [
+        {
+          "id": "58616996fd308e2d004c423c.mp4",
+          "seg": 8,
+          "leyenda": "Vídeo 4-1Taquipnea, tiraje subcostal e intercostal, signos típicos de trabajo respiratorio en la bronquiolitis aguda."
+        }
+      ],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H3",
+      "titulo": "3. Tos ferina",
+      "palabras": 114,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2008-183"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.1. Epidemiología",
+      "palabras": 77,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.2. Manifestaciones clínicas",
+      "palabras": 168,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.3. Diagnóstico",
+      "palabras": 6,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.4. Tratamiento",
+      "palabras": 67,
+      "palabrasTabla": 86,
+      "citasMIR": 2,
+      "citasMIRdesde2015": 1,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2023-073",
+        "2009-173"
+      ],
+      "figs": 0,
+      "tablas": [
+        "Tabla 4-2. Diagnóstico de la tos ferina Criterios clínicos Tos de más de 2 semanas de dura"
+      ],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "3.5. Profilaxis",
+      "palabras": 334,
+      "palabrasTabla": 0,
+      "citasMIR": 2,
+      "citasMIRdesde2015": 2,
+      "citasMIRdesde2020": 1,
+      "citas": [
+        "2024-069",
+        "2015-235"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 1
+    },
+    {
+      "nivel": "H3",
+      "titulo": "4. Fibrosis quística",
+      "palabras": 15,
+      "palabrasTabla": 0,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.1. Definición, epidemiología y etiopatogenia",
+      "palabras": 244,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2013-052"
+      ],
+      "figs": 0,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.2. Manifestaciones clínicas",
+      "palabras": 549,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2012-161"
+      ],
+      "figs": 2,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 2
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.3. Diagnóstico",
+      "palabras": 163,
+      "palabrasTabla": 0,
+      "citasMIR": 1,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [
+        "2006-190"
+      ],
+      "figs": 1,
+      "tablas": [],
+      "videos": [],
+      "recuerda": 0
+    },
+    {
+      "nivel": "H4",
+      "titulo": "4.4. Tratamiento",
+      "palabras": 1041,
+      "palabrasTabla": 110,
+      "citasMIR": 0,
+      "citasMIRdesde2015": 0,
+      "citasMIRdesde2020": 0,
+      "citas": [],
+      "figs": 1,
+      "tablas": [
+        "Tabla 4-3. Fármacos moduladores de CFTR aprobados en edad pediátrica Fármaco Indicaciones "
+      ],
+      "videos": [],
+      "recuerda": 0
+    }
+  ],
+  "nav": [
+    {
+      "t": "Patología aparato digestivo",
+      "href": "570779c8f4d68bf008dbc6e2"
+    },
+    {
+      "t": "Avanzar",
+      "href": "#"
+    },
+    {
+      "t": "Patología infecciosa",
+      "href": "570779c9f4d68bf008dbc7b9"
+    }
+  ],
+  "totPalabras": 5469,
+  "totPalabrasTabla": 253,
+  "totCitas": 13,
+  "totFigs": 10,
+  "totTablas": 3,
+  "totRecuerda": 6,
+  "medido": "2026-12-12 · sesión ProMIR de Joseph (Chrome) · solo lectura · DATA/MIR/guia_lectura/analiza_cap.js · «orientacionMIR» retirado al versionar (texto de ProMIR; repo público)"
+}
