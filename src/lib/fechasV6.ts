@@ -20,7 +20,7 @@
  * v7.00 (sáb 28-nov-2026): examen Step 1 lun 6-dic-2027 → lun 20-dic-2027 (decisión de Joseph; step1.cambios).
  * v7.01 (sáb 5-dic-2026): corrimiento rígido del D1 lun 30-nov-2026 → lun 7-dic-2026 (perdidos: lun 30-nov · mar 1-dic · mié 2-dic · jue 3-dic · vie 4-dic).
  * v7.01n (lun 7-dic-2026): semana 1 corrida SOLO en la consulta (corridaS1De / fechaPlanDe) — sin sesión lun 19-oct → lun 7-dic · mar 8-dic = plan del lun 7-dic · mié 9-dic = plan del mar 8-dic · jue 10-dic = plan del mié 9-dic · vie 11-dic = plan del jue 10-dic; ningún plan cambia de fecha.
- * lun 7-dic-2026 · alias propio de «vibecoding» (manda sobre el global en su consulta): dom 13-dic = el plan del vie 11-dic dentro del SHIP.
+ * v7.02 (sáb 12-dic-2026): los frentes de tarde (vibecoding · synapse · business · derma · aurum · mir · liviano) re-arrancan su D1 el lun 14-dic-2026 (frentes.inicio; perdidos: lun 7-dic · mar 8-dic · mié 9-dic · jue 10-dic · vie 11-dic · sáb 12-dic); ENCAPS y el USMLE siguen por fecha (f1.inicio lun 7-dic-2026).
  * Versión vigente del JSON: v7.01 (decidida el sáb 5-dic-2026).
  * Step 1 en PAUSA desde el lun 7-dic-2026 (step1.pausa_desde; 0 mañanas de Step en F1) hasta el reinicio · mantenimiento: 16 sesiones USMLE (mar · jue 18:00-18:45 de F1 y la transición · sáb 04:15-05:45 de la intensiva hasta el sáb 27-feb).
  * Módulo HOJA: no importa nada de src/ (r2 · I7: corta el ciclo usmleStep1Daily ↔ homeBriefing; STEP1_SEMANAS, semanaStep1 y
@@ -95,6 +95,8 @@ export interface FechasV6 {
     /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
+  /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[] };
 }
 export const FECHAS_V6: FechasV6 = {
   "version": "v7.01",
@@ -409,7 +411,7 @@ export const FECHAS_V6: FechasV6 = {
   "corrida_s1": {
     "decidido": "2026-12-07",
     "version": "v7.01n",
-    "motivo": "v7.01 (sáb 5-dic-2026, orden de Joseph: «no hemos avanzado nada; todo empieza desde cero el lunes 7 de diciembre»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 7-dic (f1.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 6-dic. Sin alias, sin reparto, sin días extra, sin recortes, sin huecos ni alias por frente: la semana corrida de la v7.00a-f (lun 30-nov → dom 6-dic) se retira (su historia queda en git y en la bitácora corrimientos). · v7.01n (lun 7-dic-2026 ≈11:20, orden de Joseph): «hoy no avanzaremos; lo de hoy pasa para mañana, lo de mañana para el miércoles, lo del miércoles para el jueves, lo del jueves para el viernes y lo del viernes para el sábado; quita la creación de vídeo de YouTube y el Theomed en vivo del sábado (la clase se ve después en grabación); es solo correr las fechas». Semana corrida por ALIAS (patrón v7.00a; nada se re-fecha: Supabase, runners y guías conservan su fecha de plan): lun 7 sin sesión · mar 8 = plan del lun 7 · mié 9 = plan del mar 8 · jue 10 = plan del mié 9 · vie 11 = plan del jue 10 · sáb 12 = SÁBADO HÁBIL (sin gimnasio, decisión de Joseph; el baile de las 20:00 sigue) con el plan del vie 11 a sus horas de L-V + la revisión semanal y el tracker de Business al final de la tarde. El paso 5/5 del vibecoding (plan del vie 11) entra en el SHIP S1 del dom 13; la L de AURUM del sábado se recorta. Desde el dom 13, todo en su fecha.",
+    "motivo": "v7.01 (sáb 5-dic-2026, orden de Joseph: «no hemos avanzado nada; todo empieza desde cero el lunes 7 de diciembre»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 7-dic (f1.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 6-dic. Sin alias, sin reparto, sin días extra, sin recortes, sin huecos ni alias por frente: la semana corrida de la v7.00a-f (lun 30-nov → dom 6-dic) se retira (su historia queda en git y en la bitácora corrimientos). · v7.01n (lun 7-dic-2026 ≈11:20, orden de Joseph): «hoy no avanzaremos; lo de hoy pasa para mañana, lo de mañana para el miércoles, lo del miércoles para el jueves, lo del jueves para el viernes y lo del viernes para el sábado; quita la creación de vídeo de YouTube y el Theomed en vivo del sábado (la clase se ve después en grabación); es solo correr las fechas». Semana corrida por ALIAS (patrón v7.00a; nada se re-fecha: Supabase, runners y guías conservan su fecha de plan): lun 7 sin sesión · mar 8 = plan del lun 7 · mié 9 = plan del mar 8 · jue 10 = plan del mié 9 · vie 11 = plan del jue 10 · sáb 12 = SÁBADO HÁBIL (sin gimnasio, decisión de Joseph; el baile de las 20:00 sigue) con el plan del vie 11 a sus horas de L-V + la revisión semanal y el tracker de Business al final de la tarde. El paso 5/5 del vibecoding (plan del vie 11) entra en el SHIP S1 del dom 13; la L de AURUM del sábado se recorta. Desde el dom 13, todo en su fecha. · v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): la semana corrida tampoco se hizo en los frentes de tarde → re-arrancan su D1 el lun 14-dic (_fechas_v6.json › frentes); el alias y el sábado hábil quedan solo para ENCAPS (que no se re-fecha) y el SHIP S1 del vibecoding pasa al dom 20-dic (se retira alias_frente.vibecoding, que metía el paso 5/5 en el SHIP del dom 13).",
     "sin_sesion": [
       "2026-10-19",
       "2026-10-20",
@@ -469,22 +471,37 @@ export const FECHAS_V6: FechasV6 = {
       "2026-12-11": "2026-12-10"
     },
     "reparto": {},
-    "resumen": "SEMANA CORRIDA v7.01n (orden del lun 7-dic): el lun 7 no se estudió → mar 8 = plan del lun 7 · mié 9 = plan del mar 8 · jue 10 = plan del mié 9 · vie 11 = plan del jue 10 · sáb 12 = sábado HÁBIL (sin gimnasio) con el plan del vie 11 a sus horas de L-V; sin Theomed en vivo (Ética 3/3, en grabación más adelante) ni vídeo de YouTube. El paso 5/5 del vibecoding va dentro del SHIP del dom 13. Desde el dom 13 todo en su fecha.",
+    "resumen": "SEMANA CORRIDA v7.01n (orden del lun 7-dic): el lun 7 no se estudió → mar 8 = plan del lun 7 · mié 9 = plan del mar 8 · jue 10 = plan del mié 9 · vie 11 = plan del jue 10 · sáb 12 = sábado HÁBIL (sin gimnasio) con el plan del vie 11 a sus horas de L-V; sin Theomed en vivo (Ética 3/3, en grabación más adelante) ni vídeo de YouTube. Desde el dom 13, todo en su fecha. · v7.02 (sáb 12-dic, «todo inicia el 14»): esta semana corrida queda solo para ENCAPS; los frentes de tarde (IA, SYNAPSE, Business, Derma, AURUM, MIR y LIVIANO) arrancan su D1 el lun 14-dic y el SHIP S1 del vibecoding va el dom 20-dic.",
     "sabado_habil": [
       "2026-12-12"
+    ]
+  },
+  "frentes": {
+    "decidido": "2026-12-12",
+    "version": "v7.02",
+    "motivo": "Orden de Joseph (sáb 12-dic-2026): «todo inicia el 14». Del lun 7 al sáb 12-dic no se avanzó en los frentes de tarde (la semana corrida de la v7.01n tampoco se hizo) → REBASE NATIVO de los frentes con D1 = lun 14-dic (vibecoding 04:15 con S1 lun 14 → vie 18 y SHIP S1 el dom 20-dic · SYNAPSE · Business · Derma —Research sigue EN SUSPENSO— · AURUM · MIR y su mantenimiento tras el D78 · LIVIANO): corren, no se comprimen; sus finales van una semana más tarde, como de la v7.00 a la v7.01. ENCAPS NO se re-fecha (f1.inicio sigue en el lun 7-dic: F1, transición, F2, filas de Supabase, runners, anki_ciegos y guías por fecha) y el USMLE tampoco (sesiones de mantenimiento, Anki y fechas del Step 1 por fecha). La v7.01n (corrida_s1: alias del mar 8 al vie 11, sábado hábil del sáb 12) queda solo para ENCAPS y sin efecto desde el dom 13-dic; el paso 5/5 del vibecoding ya no va dentro de un SHIP del dom 13.",
+    "inicio": "2026-12-14",
+    "perdidos": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12"
     ],
-    "alias_frente": {
-      "vibecoding": {
-        "decidido": "2026-12-07",
-        "motivo": "v7.01n (lun 7-dic): con la semana corrida el vibecoding S1 hace mar 8 = paso 1/5 (plan del lun 7) … vie 11 = paso 4/5 (plan del jue 10); el paso 5/5 (plan del vie 11: doc + commit + preparar el SHIP) no va al sábado hábil y lo absorbe el SHIP S1 del dom 13, primero y en sus mismos 75′ (como en la v7.00a).",
-        "alias": {},
-        "en_ship": {
-          "2026-12-13": "2026-12-11"
-        }
-      }
-    }
+    "frentes": [
+      "vibecoding",
+      "synapse",
+      "business",
+      "derma",
+      "aurum",
+      "mir",
+      "liviano"
+    ]
   }
 };
+/** v7.02: D1 de los frentes de tarde (FECHAS_V6.frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo FECHAS_V6.f1.inicio. */
+export const FRENTES_INICIO: string = FECHAS_V6.frentes?.inicio ?? FECHAS_V6.f1.inicio;
 
 /** Valores derivados por gen_fechas_v6.js (los mismos que dan las funciones de abajo con FECHAS_V6). */
 export const DERIVADOS_V6 = {

@@ -173,6 +173,11 @@ const SAB1 = addDias(D1, (6 - dow(D1) + 7) % 7);           // 1.er sábado desde
 // v6.09: 1.er sábado CON sesión desde el D1 (sáb 21-nov es viaje → sáb 28-nov); el fichero S01 sigue siendo el del SAB1
 const sabConSesion = (s) => { let x = s; for (let i = 0; i < 8 && RG.sabadoLibre(x); i++) x = addDias(x, 7); return x; };
 const SAB1R = sabConSesion(SAB1);
+// v7.02 (sáb 12-dic-2026, «todo inicia el 14»): los frentes de tarde tienen su propio D1 (_fechas_v6.json › frentes.inicio = lun 14-dic) y ENCAPS sigue en
+//   f1.inicio (lun 7-dic) → las expectativas de los frentes (Business · AURUM · LIVIANO · IA del D1, SYNAPSE del 1.er sábado y SHIP del 1.er domingo) salen de
+//   D1F; la revisión semanal (global, numerada desde f1.inicio) sigue en SAB1R
+const D1F = FV.FRENTES_INICIO || D1;
+const SAB1FR = sabConSesion(addDias(D1F, (6 - dow(D1F) + 7) % 7));
 const HITOS_F1 = U.DIAS.filter((x) => U.esHito(x));
 const UWSA1 = (HITOS_F1.find((x) => /Self-Assessment 1|UWSA1/.test(x.uw)) || {}).fecha;
 const NBMES = HITOS_F1.filter((x) => !/Self-Assessment|UWSA/.test(x.uw) && /NBME/.test(x.uw)).map((x) => x.fecha);
@@ -211,7 +216,7 @@ const SAB_F2_ABC = (S.SYN_DIAS.find((d) => dow(d.fecha) === 6 && FV.faseV6(d.fec
 const enRealDe = (n, fr) => { const r = FV.fechaRealDe(n); return dow(r) >= 1 && dow(r) <= 5 ? FV.fechaPlanDe(r, fr) : n; };
 const esperado = [
   ...(UWSA1 ? [[UWSA1, RG.guiaSynapseDe, '07:25–07:55'], [habilSig(UWSA1), RG.guiaSynapseDe, '12:30–13:00']] : U.DIAS.length ? [[U.DIAS[0].fecha, RG.guiaSynapseDe, '12:30–13:00']] : []), ...NBMES.map((n) => [enRealDe(n, 'synapse'), RG.guiaSynapseDe, '13:00–13:30']),
-  [D1, RG.guiaBusinessDe, '13:00–13:25'], [OUT1, RG.guiaBusinessDe, RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(OUT1) ? '13:00–13:40' : '13:00–13:25'] /* v6.11 (mar 24-nov): el OUTPUT S1 va ENTERO el dom 29-nov */,
+  [D1F, RG.guiaBusinessDe, '13:00–13:25'], [OUT1, RG.guiaBusinessDe, RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(OUT1) ? '13:00–13:40' : '13:00–13:25'] /* v6.11 (mar 24-nov): el OUTPUT S1 va ENTERO el dom 29-nov */,
   // v6.09 (rev. joseph 5): el cierre del 1.er OUTPUT va el sábado de SU semana (el OUTPUT S1 va el lun 23 → sáb 28); si el sábado anterior fue sin sesión y su
   //   semana no tuvo OUTPUT, ese sábado lleva además la fila del tracker de esa semana (10′ + 15′ = 25′ → 07:45-08:10, antes del gimnasio)
   // v6.11 (lun 23-nov): el cierre va el sábado siguiente a su día REAL (alias: el OUTPUT S1 del mar 24 de plan se hace el lun 30 → sáb 5-dic, 14:30-14:45); el
@@ -220,7 +225,7 @@ const esperado = [
     if (sb === sp) return [[sb, RG.guiaBusinessDe, RG.sabadoLibre(addDias(sb, -7)) ? '07:45–08:10' : bizSab(sb, false)]];
     return [...(RG.sabadoLibre(addDias(sp, -7)) ? [[sp, RG.guiaBusinessDe, RG.sabadoTheomed(sp) ? '14:30–14:40' : '07:45–07:55']] : []), [sb, RG.guiaBusinessDe, bizSab(sb, false)]]; })(),
   // v6.09: el domingo del 1.er sábado con sesión (dom 29-nov) trae además el A/B/C del SYNAPSE (30′) → SHIP de ejemplo 14:15-16:45 y Feynman 14:05-14:15
-  ...(() => { const dom = addDias(SAB1R, 1), ex = ((S.synDiaDe(dom) || {}).bloques || []).filter((b) => /^[ABC]$/.test(b.tag)).reduce((a, b) => a + b.min, 0), hmx = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; // v7.00 (28-nov): si el ENCAPS del domingo ocupa la tarde (dom 6-dic: 11:10-16:45 con su pausa), el ejemplo va por la mañana, al terminar su bloque ENCAPS fijo (07:15-08:30) + 10′ de Feynman
+  ...(() => { const dom = addDias(SAB1FR, 1), ex = ((S.synDiaDe(dom) || {}).bloques || []).filter((b) => /^[ABC]$/.test(b.tag)).reduce((a, b) => a + b.min, 0), hmx = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; // v7.00 (28-nov): si el ENCAPS del domingo ocupa la tarde (dom 6-dic: 11:10-16:45 con su pausa), el ejemplo va por la mañana, al terminar su bloque ENCAPS fijo (07:15-08:30) + 10′ de Feynman
     const EMs = cargarModuloTS(path.join('src', 'lib', 'encapsManana.ts'), cache), gE = EMs.guiaEncapsDomingoDe(dom), mE = gE && /^(\d\d):(\d\d)–(\d\d):(\d\d)$/.exec(gE.franja);
     // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[dom].ship_hora: dom 6-dic 14:45-16:45, decisión del chat de
     //   plan por la semana corrida) no tiene franja de ejemplo: el SHIP va a esa hora y el Feynman, al empezarlo (o justo antes, según feynmanAlEmpezarShip)
@@ -236,10 +241,10 @@ const esperado = [
     const dFe = RG.feynmanDentroShipDe ? RG.feynmanDentroShipDe(dom) : null;
     if (hPm && hPm.fijo) { const i0 = +hPm.tarde[1].slice(0, 2) * 60 + +hPm.tarde[1].slice(3); return [[dom, RG.guiaShipDe, `${hPm.tarde[1]}–16:45`], [dom, RG.guiaFeynmanDe, dFe ? `${dFe.ini}–${dFe.fin}` : `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
-    return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1R, RG.guiaSynapseDe, '07:15–07:45'] /* v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
+    return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1FR, RG.guiaSynapseDe, '07:15–07:45'] /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
-  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1, RG.guiaAurumDe, '14:15–15:15'], [D1, RG.guiaLivianoDe, '17:15–18:00'],
-  [D1, RG.guiaVibeDe, '04:15–05:00'],
+  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1F, RG.guiaAurumDe, '14:15–15:15'], [D1F, RG.guiaLivianoDe, '17:15–18:00'],
+  [D1F, RG.guiaVibeDe, '04:15–05:00'],
 ];
 // Business en día de NBME (F1): lectura → audio 12:30-12:55 en el almuerzo · OUTPUT → entero el sábado 07:45-08:25 (v6.02: vie 30-oct)
 for (const n0 of NBMES) {
@@ -1865,7 +1870,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
 }
 
 // ── v7.00 · FRENTES DE TARDE (D5, sáb 28-nov-2026 · «todo arranca el lun 30-nov»): controles PERMANENTES de la reorganización final ──
-//   (f1) cada frente arranca el f1.inicio (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO) · (f2) SYNAPSE base cero: la 1.ª A es «Introduction to AI
+//   (f1) cada frente arranca el D1 de los frentes (v7.02: _fechas_v6.json › frentes.inicio, lun 14-dic; hasta la v7.01, el f1.inicio) (vibecoding · SYNAPSE ·
+//   Business · Derma · AURUM · MIR · LIVIANO) · (f2) SYNAPSE base cero: la 1.ª A es «Introduction to AI
 //   Fluency», la auditoría F0 abre la 2.ª sesión (3′ + 12′), los sábados de F2 sin A/B/C y el último día del plan = SYN_PLAN_META.fin · (f3) MIR: el mantenimiento
 //   arranca el 1.er día MIR tras el D78 y ninguna fila MIR cae en un día protegido · (f4) Research en suspenso: ningún bloque de día-Research con átomo desde
 //   RESEARCH_SUSPENSO.desde (hueco libre) · (f5) fin de semana: ningún bloque con hora de un frente de tarde termina después de las 20:30 ni pisa la rutina
@@ -1873,7 +1879,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
 {
   const fErr = [];
   const F7 = cargarModuloTS(path.join('src', 'lib', 'fechasV6.ts'), cache);
-  const D1F = F7.FECHAS_V6.f1.inicio;
+  const D1F = F7.FRENTES_INICIO || F7.FECHAS_V6.f1.inicio; // v7.02: el D1 de los frentes (ENCAPS sigue en f1.inicio)
   const MD7 = cargarModuloTS(path.join('src', 'lib', 'mirDailyPlan.ts'), cache);
   const MM7 = cargarModuloTS(path.join('src', 'lib', 'mirMantenimiento.ts'), cache);
   const DD7 = cargarModuloTS(path.join('src', 'lib', 'dermaDailyPlan.ts'), cache);
@@ -1894,9 +1900,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const PL7 = cargar7(path.join(__dirname, '..', '..', 'src', 'lib', 'plantillasV6.ts'));
   const primeraTrabajo = B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO');
   const d1s = { vibecoding: V.VIBE_DIAS[0].fecha, SYNAPSE: S.SYN_DIAS[0].fecha, Business: primeraTrabajo && primeraTrabajo.fecha, Derma: DD7.DERMA_DIAS[0].fecha, AURUM: A.AURUM_DIAS[0].fecha, MIR: MD7.MIR_DIAS[0].fecha, LIVIANO: L.LIV_DIAS[0].fecha };
-  // v7.01: Derma alterna con Research (en suspenso) por paridad: con D1 = lun 7-dic (día-Research) su d1 es el hábil siguiente (mar 8-dic)
+  // v7.01: Derma alterna con Research (en suspenso) por paridad: con D1 = lun 7-dic (día-Research) su d1 es el hábil siguiente (mar 8-dic) · v7.02: el lun 14-dic es
+  //   día-Derma → su d1 es el propio D1
   const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };
-  for (const [k, f] of Object.entries(d1s)) if (f !== D1F && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ f1.inicio ${D1F})`);
+  for (const [k, f] of Object.entries(d1s)) if (f !== D1F && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ frentes.inicio ${D1F})`);
   const conA = S.SYN_DIAS.filter((x) => x.bloques.some((b) => b.tag === 'A'));
   const a1 = conA[0] && conA[0].bloques.find((b) => b.tag === 'A');
   if (!a1 || !/Introduction to AI Fluency/.test(a1.leccion)) fErr.push(`(v700-f2) SYNAPSE: la 1.ª A no es «Introduction to AI Fluency» (${a1 ? a1.leccion.slice(0, 60) : '—'})`);
@@ -1911,7 +1918,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   let nSusp = 0, nFin = 0;
   const hmx = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + b; };
   const TARDE = new Set(['vibecoding', 'synapse', 'business', 'research-derma', 'aurum', 'mir', 'liviano']);
-  for (let iso = D1F; iso <= '2027-04-30'; iso = addDias(iso, 1)) {
+  const HASTA_F5 = S.SYN_PLAN_META.fin > '2027-04-30' ? S.SYN_PLAN_META.fin : '2027-04-30'; // v7.02: hasta el fin del SYNAPSE (vie 7-may), el último frente con fines de semana
+  for (let iso = D1F; iso <= HASTA_F5; iso = addDias(iso, 1)) {
     const pd = PL7.plantillaDelDia(iso, null);
     const w = dow(iso);
     for (const b of pd.bloques) {

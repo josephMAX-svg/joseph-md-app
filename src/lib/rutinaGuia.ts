@@ -381,7 +381,9 @@ function vibeS1(k: number): GuiaPaso[] | undefined {
   //   de PLAN del vibecoding de ese día real (corridaTexto la pinta con su día real en esta guía)
   //   c47 (mar 24-nov): si ese día real no tiene vibecoding (alias_frente.vibecoding.sin_sesion: el mar 24), ninguna fecha de plan del vibecoding se pinta con él
   //   (la del mié 18 saldría «mié 25-nov») → sin fecha: «la configuración del Anki USMLE, que va antes de este paso»
-  const confAnki = ((): string => { const r = fechaRealDe(FECHAS_V6.f1.inicio, 'usmle'), pv = fechaPlanDe(r, 'vibecoding'); return fechaRealDe(pv, 'vibecoding') === r ? `del Anki del ${fCorta(pv)}` : 'del Anki USMLE, que va antes de este paso'; })();
+  // v7.02 (sáb 12-dic-2026): con el vibecoding re-arrancado el lun 14-dic (frentes.inicio) y el Step 1 en su fecha, la configuración del Anki USMLE ya se hizo
+  //   ANTES de que empezara S1 (semana corrida de la v7.01n) → sin fecha (su fecha de plan, «lun 7-dic», ya no es la de ningún día de S1)
+  const confAnki = ((): string => { const r = fechaRealDe(FECHAS_V6.f1.inicio, 'usmle'), pv = fechaPlanDe(r, 'vibecoding'); if (VIBE_DIAS.length && r < VIBE_DIAS[0].fecha) return 'del Anki USMLE, hecha antes de que arrancara S1'; return fechaRealDe(pv, 'vibecoding') === r ? `del Anki del ${fCorta(pv)}` : 'del Anki USMLE, que va antes de este paso'; })();
   const p1 = vibeProyectoDe(1);
   const ship = p1 ? `el SHIP del ${fCorta(p1.ship)}` : 'el SHIP del domingo'; // v6.07a: el SHIP es el domingo desde la v6.07 (antes «del sáb dom 15-nov»)
   switch (k) {

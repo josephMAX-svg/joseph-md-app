@@ -32,8 +32,8 @@
  "mir": [
   {
    "d": 1,
-   "fecha": "2026-12-07",
-   "dia": "lun 7-dic",
+   "fecha": "2026-12-14",
+   "dia": "lun 14-dic",
    "asignatura": "Epidemiología",
    "tema": "Estudios experimentales: Ensayo clínico",
    "capId": "570779c9f4d68bf008dbc7b1",
@@ -545,7 +545,7 @@
       "min": 13,
       "hora": "15:47–16:00",
       "que": "6-8Q comentadas (máx. 10) — objetivo 7 — de la lista de 10 · preguntas MIR citadas en las secciones que acabas de leer",
-      "como": "Desde aquí, en blanco si no descartas 2; con 2, marca · tapa las opciones · Rule-In → Rule-Out · 7Q ≈ 12,5′ (77 s/Q + 30 s de comentario = 107 s/Q) · las 2 primeras que no entren abren la eval de mañana (mar 8-dic 15:15) · 6Q ≈ 10,7′ y 8Q ≈ 14,3′; la 9.ª y la 10.ª solo si vas rápido · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · orden: el de la lista; a las 16:00 paras donde estés: las de la lista que no entren siguen en la cola del capítulo (y abren la eval de la próxima sesión). Pool oficial de la app para este capítulo: 5Q (todas en el pre-test) → el quiz sale de las 97 preguntas MIR citadas en el capítulo. Lista, en orden: 2017-210 · 2017-209 · 2017-025 · 2016-119 · 2016-117 · 2015-190 · 2015-038 · 2015-029 · 2014-208 · 2014-196 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
+      "como": "Desde aquí, en blanco si no descartas 2; con 2, marca · tapa las opciones · Rule-In → Rule-Out · 7Q ≈ 12,5′ (77 s/Q + 30 s de comentario = 107 s/Q) · las 2 primeras que no entren abren la eval de mañana (mar 15-dic 15:15) · 6Q ≈ 10,7′ y 8Q ≈ 14,3′; la 9.ª y la 10.ª solo si vas rápido · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · orden: el de la lista; a las 16:00 paras donde estés: las de la lista que no entren siguen en la cola del capítulo (y abren la eval de la próxima sesión). Pool oficial de la app para este capítulo: 5Q (todas en el pre-test) → el quiz sale de las 97 preguntas MIR citadas en el capítulo. Lista, en orden: 2017-210 · 2017-209 · 2017-025 · 2016-119 · 2016-117 · 2015-190 · 2015-038 · 2015-029 · 2014-208 · 2014-196 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
      },
      {
       "min": 7,
@@ -1004,8 +1004,8 @@
   },
   {
    "d": 2,
-   "fecha": "2026-12-08",
-   "dia": "mar 8-dic",
+   "fecha": "2026-12-15",
+   "dia": "mar 15-dic",
    "asignatura": "Epidemiología",
    "tema": "Clasificación de los estudios de investigación (Tipos de estudios epidemiológicos)",
    "capId": "570779c9f4d68bf008dbc80d",
@@ -1217,7 +1217,7 @@
       "min": 12,
       "hora": "15:53–16:05",
       "que": "6Q comentadas (máx. 8) de la lista de 10 · todas, de lo que acabas de leer (10 citadas en esas secciones)",
-      "como": "Tapa las opciones · Rule-In → Rule-Out · 6Q ≈ 10,7′ (77 s/Q + 30 s de comentario = 107 s/Q) · las 2 primeras que no entren abren la eval de mañana (mié 9-dic 15:15) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la 7.ª y la 8.ª, solo si vas rápido · orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final); a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: 5Q (todas en el pre-test) → el quiz sale de las 63 preguntas MIR citadas en el capítulo. Lista, en orden: 2020-045 · 2019-030 · 2018-121 · 2018-120 · 2017-224 · 2017-213 · 2017-212 · 2017-211 · 2016-133 · 2016-132 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
+      "como": "Tapa las opciones · Rule-In → Rule-Out · 6Q ≈ 10,7′ (77 s/Q + 30 s de comentario = 107 s/Q) · las 2 primeras que no entren abren la eval de mañana (mié 16-dic 15:15) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la 7.ª y la 8.ª, solo si vas rápido · orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final); a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: 5Q (todas en el pre-test) → el quiz sale de las 63 preguntas MIR citadas en el capítulo. Lista, en orden: 2020-045 · 2019-030 · 2018-121 · 2018-120 · 2017-224 · 2017-213 · 2017-212 · 2017-211 · 2016-133 · 2016-132 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
      },
      {
       "min": 10,
@@ -1549,8 +1549,8 @@
   },
   {
    "d": 3,
-   "fecha": "2026-12-09",
-   "dia": "mié 9-dic",
+   "fecha": "2026-12-16",
+   "dia": "mié 16-dic",
    "asignatura": "Epidemiología",
    "tema": "Evaluación de pruebas diagnósticas",
    "capId": "570779c9f4d68bf008dbc80f",
@@ -2077,8 +2077,8 @@
   },
   {
    "d": 4,
-   "fecha": "2026-12-10",
-   "dia": "jue 10-dic",
+   "fecha": "2026-12-17",
+   "dia": "jue 17-dic",
    "asignatura": "Medicina Legal y Bioética",
    "tema": "Principios de bioética y relación médico-paciente",
    "capId": "64a3be863f62ec1dbb3e665b",
@@ -2582,8 +2582,8 @@
   },
   {
    "d": 5,
-   "fecha": "2026-12-11",
-   "dia": "vie 11-dic",
+   "fecha": "2026-12-18",
+   "dia": "vie 18-dic",
    "asignatura": "Cardiología",
    "tema": "Cardiología básica",
    "capId": "570779c9f4d68bf008dbc7e9",
@@ -2971,7 +2971,7 @@
       "min": 7,
       "hora": "15:58–16:05",
       "que": "4Q comentadas (máx. 5) de la lista de 10 · todas, de lo que acabas de leer (10 citadas en esas secciones)",
-      "como": "La primera que no entre abre la eval de mañana (lun 14-dic 15:15) · tapa las opciones · Rule-In → Rule-Out · 4Q ≈ 7,1′ (77 s/Q + 30 s de comentario = 107 s/Q) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la 5.ª, solo si vas rápido · orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final); a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: 4Q (todas en el pre-test) → el quiz sale de las 68 preguntas MIR citadas en el capítulo. Lista, en orden: 2019-156 · 2019-093 · 2018-071 · 2018-070 · 2014-134 · 2013-073 · 2008-224 · 2006-140 · 2006-023 · 2005-248 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
+      "como": "La primera que no entre abre la eval de mañana (lun 21-dic 15:15) · tapa las opciones · Rule-In → Rule-Out · 4Q ≈ 7,1′ (77 s/Q + 30 s de comentario = 107 s/Q) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la 5.ª, solo si vas rápido · orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final); a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: 4Q (todas en el pre-test) → el quiz sale de las 68 preguntas MIR citadas en el capítulo. Lista, en orden: 2019-156 · 2019-093 · 2018-071 · 2018-070 · 2014-134 · 2013-073 · 2008-224 · 2006-140 · 2006-023 · 2005-248 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
      },
      {
       "min": 10,
@@ -3307,8 +3307,8 @@
   },
   {
    "d": 6,
-   "fecha": "2026-12-14",
-   "dia": "lun 14-dic",
+   "fecha": "2026-12-21",
+   "dia": "lun 21-dic",
    "asignatura": "Cardiología",
    "tema": "Trastornos del ritmo",
    "capId": "570779c9f4d68bf008dbc78d",
@@ -3752,7 +3752,7 @@
       "min": 12,
       "hora": "15:53–16:05",
       "que": "6Q comentadas (máx. 8) de la lista de 12 · las 6 primeras, de lo que acabas de leer (1 del pool oficial + 5 citadas en esas secciones) · las 6 últimas, de secciones que hoy no lees",
-      "como": "La primera que no entre abre la eval de mañana (mar 15-dic 15:15) · tapa las opciones · Rule-In → Rule-Out · 6Q ≈ 10,7′ (77 s/Q + 30 s de comentario = 107 s/Q) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la 7.ª y la 8.ª, solo si vas rápido · orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final); a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: 12Q → 5 en el pre-test y 7 en esta lista (en la app; 1 de lo que lees hoy, delante, y 6 de secciones que hoy no lees, al final); el resto, preguntas MIR citadas en el capítulo (45). Lista, en orden: 2025-116 · 2019-095 · 2018-064 · 2018-006 · 2011-006 · 2009-202 · 2023-118 · 2024-012 · 2024-013 · 2025-011 · 2025-025 · 2025-117 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
+      "como": "La primera que no entre abre la eval de mañana (mar 22-dic 15:15) · tapa las opciones · Rule-In → Rule-Out · 6Q ≈ 10,7′ (77 s/Q + 30 s de comentario = 107 s/Q) · registra en la app (kind quiz): <60 % = tema caliente en la próxima sesión · la 7.ª y la 8.ª, solo si vas rápido · orden: el de la lista (primero lo que acabas de leer: pool de la app, citadas —más recientes primero— y repaso; las de secciones que hoy no lees, al final); a las 16:05 paras donde estés: las de la lista que no entren no se pierden, siguen en la cola del capítulo (esta lista, en este orden) para la 2.ª vuelta y como reserva de su EVAL anclada D-3/D-7. Pool oficial de la app para este capítulo: 12Q → 5 en el pre-test y 7 en esta lista (en la app; 1 de lo que lees hoy, delante, y 6 de secciones que hoy no lees, al final); el resto, preguntas MIR citadas en el capítulo (45). Lista, en orden: 2025-116 · 2019-095 · 2018-064 · 2018-006 · 2011-006 · 2009-202 · 2023-118 · 2024-012 · 2024-013 · 2025-011 · 2025-025 · 2025-117 (enlaces en Estudio › 🇪🇸 España › Cola de hoy)."
      },
      {
       "min": 10,
@@ -4164,8 +4164,8 @@
   },
   {
    "d": 7,
-   "fecha": "2026-12-15",
-   "dia": "mar 15-dic",
+   "fecha": "2026-12-22",
+   "dia": "mar 22-dic",
    "asignatura": "Cardiología",
    "tema": "Cardiopatía isquémica",
    "capId": "570779c9f4d68bf008dbc731",
@@ -4802,8 +4802,8 @@
   },
   {
    "d": 8,
-   "fecha": "2026-12-16",
-   "dia": "mié 16-dic",
+   "fecha": "2026-12-23",
+   "dia": "mié 23-dic",
    "asignatura": "Cardiología",
    "tema": "Insuficiencia cardíaca",
    "capId": "64588d5ef704295c924d9289",
@@ -5598,8 +5598,8 @@
   },
   {
    "d": 9,
-   "fecha": "2026-12-17",
-   "dia": "jue 17-dic",
+   "fecha": "2026-12-24",
+   "dia": "jue 24-dic",
    "asignatura": "Cardiología",
    "tema": "Valvulopatías",
    "capId": "570779c8f4d68bf008dbc65a",
@@ -6762,8 +6762,8 @@
   },
   {
    "d": 10,
-   "fecha": "2026-12-18",
-   "dia": "vie 18-dic",
+   "fecha": "2026-12-28",
+   "dia": "lun 28-dic",
    "asignatura": "Cardiología",
    "tema": "Riesgo cardiovascular. Prevención de las ECVA a través del control de los FRCV",
    "capId": "570779c8f4d68bf008dbc658",
@@ -7493,8 +7493,8 @@
   },
   {
    "d": 11,
-   "fecha": "2026-12-21",
-   "dia": "lun 21-dic",
+   "fecha": "2026-12-29",
+   "dia": "mar 29-dic",
    "asignatura": "Cardiología",
    "tema": "Enfermedades del miocardio",
    "capId": "570779c8f4d68bf008dbc6b6",
@@ -8485,8 +8485,8 @@
   },
   {
    "d": 12,
-   "fecha": "2026-12-22",
-   "dia": "mar 22-dic",
+   "fecha": "2026-12-30",
+   "dia": "mié 30-dic",
    "asignatura": "Neumología",
    "tema": "Fisiología y fisiopatología del aparato respiratorio",
    "capId": "570779c9f4d68bf008dbc825",
@@ -8951,8 +8951,8 @@
   },
   {
    "d": 13,
-   "fecha": "2026-12-23",
-   "dia": "mié 23-dic",
+   "fecha": "2026-12-31",
+   "dia": "jue 31-dic",
    "asignatura": "Neumología",
    "tema": "Cáncer de pulmón",
    "capId": "570779c9f4d68bf008dbc861",
@@ -9621,8 +9621,8 @@
   },
   {
    "d": 14,
-   "fecha": "2026-12-24",
-   "dia": "jue 24-dic",
+   "fecha": "2027-01-04",
+   "dia": "lun 4-ene",
    "asignatura": "Neumología",
    "tema": "Enfermedades de la pleura, mediastino y diafragma",
    "capId": "570779c9f4d68bf008dbc773",
@@ -10188,8 +10188,8 @@
   },
   {
    "d": 15,
-   "fecha": "2026-12-28",
-   "dia": "lun 28-dic",
+   "fecha": "2027-01-05",
+   "dia": "mar 5-ene",
    "asignatura": "Neumología",
    "tema": "EPOC",
    "capId": "570779c9f4d68bf008dbc883",
@@ -11059,8 +11059,8 @@
   },
   {
    "d": 16,
-   "fecha": "2026-12-29",
-   "dia": "mar 29-dic",
+   "fecha": "2027-01-06",
+   "dia": "mié 6-ene",
    "asignatura": "Neumología",
    "tema": "Enfermedades intersticiales",
    "capId": "570779c9f4d68bf008dbc7cd",
@@ -11646,8 +11646,8 @@
   },
   {
    "d": 17,
-   "fecha": "2026-12-30",
-   "dia": "mié 30-dic",
+   "fecha": "2027-01-07",
+   "dia": "jue 7-ene",
    "asignatura": "Nefrología",
    "tema": "Fisiología renal: función renal, alteraciones hidroelectrolíticas y equilibrio ácido-base",
    "capId": "570779c8f4d68bf008dbc608",
@@ -12416,8 +12416,8 @@
   },
   {
    "d": 18,
-   "fecha": "2026-12-31",
-   "dia": "jue 31-dic",
+   "fecha": "2027-01-08",
+   "dia": "vie 8-ene",
    "asignatura": "Nefrología",
    "tema": "Fracaso renal agudo",
    "capId": "570779c8f4d68bf008dbc6b0",
@@ -13133,8 +13133,8 @@
   },
   {
    "d": 19,
-   "fecha": "2027-01-04",
-   "dia": "lun 4-ene",
+   "fecha": "2027-01-11",
+   "dia": "lun 11-ene",
    "asignatura": "Nefrología",
    "tema": "Glomerulonefritis primarias",
    "capId": "570779c9f4d68bf008dbc789",
@@ -13679,8 +13679,8 @@
   },
   {
    "d": 20,
-   "fecha": "2027-01-05",
-   "dia": "mar 5-ene",
+   "fecha": "2027-01-12",
+   "dia": "mar 12-ene",
    "asignatura": "Nefrología",
    "tema": "Riñón y enfermedades sistémicas",
    "capId": "570779c8f4d68bf008dbc60a",
@@ -14347,8 +14347,8 @@
   },
   {
    "d": 21,
-   "fecha": "2027-01-06",
-   "dia": "mié 6-ene",
+   "fecha": "2027-01-13",
+   "dia": "mié 13-ene",
    "asignatura": "Nefrología",
    "tema": "Insuficiencia renal crónica",
    "capId": "570779c9f4d68bf008dbc72d",
@@ -14847,8 +14847,8 @@
   },
   {
    "d": 22,
-   "fecha": "2027-01-07",
-   "dia": "jue 7-ene",
+   "fecha": "2027-01-14",
+   "dia": "jue 14-ene",
    "asignatura": "Nefrología",
    "tema": "Síndromes clínicos en nefrología",
    "capId": "570779c8f4d68bf008dbc654",
@@ -15547,8 +15547,8 @@
   },
   {
    "d": 23,
-   "fecha": "2027-01-08",
-   "dia": "vie 8-ene",
+   "fecha": "2027-01-15",
+   "dia": "vie 15-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades del hígado",
    "capId": "570779c9f4d68bf008dbc723",
@@ -16659,8 +16659,8 @@
   },
   {
    "d": 24,
-   "fecha": "2027-01-11",
-   "dia": "lun 11-ene",
+   "fecha": "2027-01-18",
+   "dia": "lun 18-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades del colon",
    "capId": "570779c8f4d68bf008dbc64c",
@@ -17408,8 +17408,8 @@
   },
   {
    "d": 25,
-   "fecha": "2027-01-12",
-   "dia": "mar 12-ene",
+   "fecha": "2027-01-19",
+   "dia": "mar 19-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades del intestino delgado",
    "capId": "570779c8f4d68bf008dbc6a6",
@@ -18187,8 +18187,8 @@
   },
   {
    "d": 26,
-   "fecha": "2027-01-13",
-   "dia": "mié 13-ene",
+   "fecha": "2027-01-20",
+   "dia": "mié 20-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades del estómago",
    "capId": "570779c8f4d68bf008dbc64a",
@@ -19037,8 +19037,8 @@
   },
   {
    "d": 27,
-   "fecha": "2027-01-14",
-   "dia": "jue 14-ene",
+   "fecha": "2027-01-21",
+   "dia": "jue 21-ene",
    "asignatura": "Gastroenterología",
    "tema": "Miscelánea de temas quirúrgicos",
    "capId": "570779c8f4d68bf008dbc6a8",
@@ -19644,8 +19644,8 @@
   },
   {
    "d": 28,
-   "fecha": "2027-01-15",
-   "dia": "vie 15-ene",
+   "fecha": "2027-01-22",
+   "dia": "vie 22-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades del páncreas",
    "capId": "570779c8f4d68bf008dbc600",
@@ -20254,8 +20254,8 @@
   },
   {
    "d": 29,
-   "fecha": "2027-01-18",
-   "dia": "lun 18-ene",
+   "fecha": "2027-01-25",
+   "dia": "lun 25-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades del esófago",
    "capId": "570779c8f4d68bf008dbc5fe",
@@ -20830,8 +20830,8 @@
   },
   {
    "d": 30,
-   "fecha": "2027-01-19",
-   "dia": "mar 19-ene",
+   "fecha": "2027-01-26",
+   "dia": "mar 26-ene",
    "asignatura": "Gastroenterología",
    "tema": "Enfermedades de la vía biliar",
    "capId": "570779c9f4d68bf008dbc77f",
@@ -21408,8 +21408,8 @@
   },
   {
    "d": 31,
-   "fecha": "2027-01-20",
-   "dia": "mié 20-ene",
+   "fecha": "2027-01-27",
+   "dia": "mié 27-ene",
    "asignatura": "Endocrinología y Nutrición",
    "tema": "Diabetes mellitus",
    "capId": "570779c9f4d68bf008dbc737",
@@ -22292,8 +22292,8 @@
   },
   {
    "d": 32,
-   "fecha": "2027-01-21",
-   "dia": "jue 21-ene",
+   "fecha": "2027-01-28",
+   "dia": "jue 28-ene",
    "asignatura": "Endocrinología y Nutrición",
    "tema": "Glándula tiroides",
    "capId": "570779c8f4d68bf008dbc65e",
@@ -23311,8 +23311,8 @@
   },
   {
    "d": 33,
-   "fecha": "2027-01-22",
-   "dia": "vie 22-ene",
+   "fecha": "2027-01-29",
+   "dia": "vie 29-ene",
    "asignatura": "Endocrinología y Nutrición",
    "tema": "Hipotálamo e hipófisis",
    "capId": "570779c9f4d68bf008dbc7ef",
@@ -24367,8 +24367,8 @@
   },
   {
    "d": 34,
-   "fecha": "2027-01-25",
-   "dia": "lun 25-ene",
+   "fecha": "2027-02-01",
+   "dia": "lun 1-feb",
    "asignatura": "Endocrinología y Nutrición",
    "tema": "Glándulas suprarrenales",
    "capId": "570779c8f4d68bf008dbc6ba",
@@ -25318,8 +25318,8 @@
   },
   {
    "d": 35,
-   "fecha": "2027-01-26",
-   "dia": "mar 26-ene",
+   "fecha": "2027-02-02",
+   "dia": "mar 2-feb",
    "asignatura": "Endocrinología y Nutrición",
    "tema": "Nutrición y obesidad",
    "capId": "570779c9f4d68bf008dbc793",
@@ -25923,8 +25923,8 @@
   },
   {
    "d": 36,
-   "fecha": "2027-01-27",
-   "dia": "mié 27-ene",
+   "fecha": "2027-02-03",
+   "dia": "mié 3-feb",
    "asignatura": "Endocrinología y Nutrición",
    "tema": "Alteraciones del metabolismo lipídico",
    "capId": "570779c9f4d68bf008dbc7f1",
@@ -26549,8 +26549,8 @@
   },
   {
    "d": 37,
-   "fecha": "2027-01-28",
-   "dia": "jue 28-ene",
+   "fecha": "2027-02-04",
+   "dia": "jue 4-feb",
    "asignatura": "Neurología",
    "tema": "Semiología",
    "capId": "570779c9f4d68bf008dbc871",
@@ -27295,8 +27295,8 @@
   },
   {
    "d": 38,
-   "fecha": "2027-01-29",
-   "dia": "vie 29-ene",
+   "fecha": "2027-02-05",
+   "dia": "vie 5-feb",
    "asignatura": "Neurología",
    "tema": "Neurocirugía",
    "capId": "570779c9f4d68bf008dbc895",
@@ -28141,8 +28141,8 @@
   },
   {
    "d": 39,
-   "fecha": "2027-02-01",
-   "dia": "lun 1-feb",
+   "fecha": "2027-02-08",
+   "dia": "lun 8-feb",
    "asignatura": "Neurología",
    "tema": "Enfermedades cerebrovasculares",
    "capId": "570779c9f4d68bf008dbc8a9",
@@ -28786,8 +28786,8 @@
   },
   {
    "d": 40,
-   "fecha": "2027-02-02",
-   "dia": "mar 2-feb",
+   "fecha": "2027-02-09",
+   "dia": "mar 9-feb",
    "asignatura": "Neurología",
    "tema": "Trastornos del movimiento",
    "capId": "570779c9f4d68bf008dbc873",
@@ -29320,8 +29320,8 @@
   },
   {
    "d": 41,
-   "fecha": "2027-02-03",
-   "dia": "mié 3-feb",
+   "fecha": "2027-02-10",
+   "dia": "mié 10-feb",
    "asignatura": "Neurología",
    "tema": "Epilepsia",
    "capId": "570779c9f4d68bf008dbc7dd",
@@ -29943,8 +29943,8 @@
   },
   {
    "d": 42,
-   "fecha": "2027-02-04",
-   "dia": "jue 4-feb",
+   "fecha": "2027-02-11",
+   "dia": "jue 11-feb",
    "asignatura": "Neurología",
    "tema": "Demencias",
    "capId": "570779c9f4d68bf008dbc897",
@@ -30646,8 +30646,8 @@
   },
   {
    "d": 43,
-   "fecha": "2027-02-05",
-   "dia": "vie 5-feb",
+   "fecha": "2027-02-12",
+   "dia": "vie 12-feb",
    "asignatura": "Neurología",
    "tema": "Cefaleas",
    "capId": "570779c9f4d68bf008dbc8ab",
@@ -31155,8 +31155,8 @@
   },
   {
    "d": 44,
-   "fecha": "2027-02-08",
-   "dia": "lun 8-feb",
+   "fecha": "2027-02-15",
+   "dia": "lun 15-feb",
    "asignatura": "Hematología",
    "tema": "Alteraciones de la coagulación sanguínea",
    "capId": "57ed1550e68c512d007426d1",
@@ -31744,8 +31744,8 @@
   },
   {
    "d": 45,
-   "fecha": "2027-02-09",
-   "dia": "mar 9-feb",
+   "fecha": "2027-02-16",
+   "dia": "mar 16-feb",
    "asignatura": "Hematología",
    "tema": "Linfomas",
    "capId": "570779c8f4d68bf008dbc6e0",
@@ -32337,8 +32337,8 @@
   },
   {
    "d": 46,
-   "fecha": "2027-02-10",
-   "dia": "mié 10-feb",
+   "fecha": "2027-02-17",
+   "dia": "mié 17-feb",
    "asignatura": "Hematología",
    "tema": "Anemias hemolíticas",
    "capId": "570779c9f4d68bf008dbc7b3",
@@ -32810,8 +32810,8 @@
   },
   {
    "d": 47,
-   "fecha": "2027-02-11",
-   "dia": "jue 11-feb",
+   "fecha": "2027-02-18",
+   "dia": "jue 18-feb",
    "asignatura": "Hematología",
    "tema": "Anemias carenciales",
    "capId": "570779c9f4d68bf008dbc759",
@@ -33301,8 +33301,8 @@
   },
   {
    "d": 48,
-   "fecha": "2027-02-12",
-   "dia": "vie 12-feb",
+   "fecha": "2027-02-19",
+   "dia": "vie 19-feb",
    "asignatura": "Hematología",
    "tema": "Neoplasias mieloproliferativas crónicas",
    "capId": "570779c9f4d68bf008dbc7b5",
@@ -34018,8 +34018,8 @@
   },
   {
    "d": 49,
-   "fecha": "2027-02-15",
-   "dia": "lun 15-feb",
+   "fecha": "2027-02-22",
+   "dia": "lun 22-feb",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Infecciones tropicales",
    "capId": "570779c8f4d68bf008dbc6ec",
@@ -34797,8 +34797,8 @@
   },
   {
    "d": 50,
-   "fecha": "2027-02-16",
-   "dia": "mar 16-feb",
+   "fecha": "2027-02-23",
+   "dia": "mar 23-feb",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Infección por el virus de la inmunodeficiencia humana (VIH)",
    "capId": "570779c9f4d68bf008dbc7c1",
@@ -35502,8 +35502,8 @@
   },
   {
    "d": 51,
-   "fecha": "2027-02-17",
-   "dia": "mié 17-feb",
+   "fecha": "2027-02-24",
+   "dia": "mié 24-feb",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Tuberculosis",
    "capId": "570779c9f4d68bf008dbc765",
@@ -36412,8 +36412,8 @@
   },
   {
    "d": 52,
-   "fecha": "2027-02-18",
-   "dia": "jue 18-feb",
+   "fecha": "2027-02-25",
+   "dia": "jue 25-feb",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Infecciones del tracto respiratorio inferior. Neumonía aguda",
    "capId": "570779c8f4d68bf008dbc6e8",
@@ -37163,8 +37163,8 @@
   },
   {
    "d": 53,
-   "fecha": "2027-02-19",
-   "dia": "vie 19-feb",
+   "fecha": "2027-02-26",
+   "dia": "vie 26-feb",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Antibacterianos",
    "capId": "570779c8f4d68bf008dbc6e6",
@@ -37830,8 +37830,8 @@
   },
   {
    "d": 54,
-   "fecha": "2027-02-22",
-   "dia": "lun 22-feb",
+   "fecha": "2027-03-01",
+   "dia": "lun 1-mar",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Infecciones del sistema nervioso central. Meningitis",
    "capId": "570779c9f4d68bf008dbc81b",
@@ -38585,8 +38585,8 @@
   },
   {
    "d": 55,
-   "fecha": "2027-02-23",
-   "dia": "mar 23-feb",
+   "fecha": "2027-03-02",
+   "dia": "mar 2-mar",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Infecciones por hongos. Antifúngicos",
    "capId": "570779c9f4d68bf008dbc81f",
@@ -39095,8 +39095,8 @@
   },
   {
    "d": 56,
-   "fecha": "2027-02-24",
-   "dia": "mié 24-feb",
+   "fecha": "2027-03-03",
+   "dia": "mié 3-mar",
    "asignatura": "Enfermedades Infecciosas",
    "tema": "Sepsis. Infecciones nosocomiales",
    "capId": "570779c9f4d68bf008dbc763",
@@ -39694,8 +39694,8 @@
   },
   {
    "d": 57,
-   "fecha": "2027-02-25",
-   "dia": "jue 25-feb",
+   "fecha": "2027-03-04",
+   "dia": "jue 4-mar",
    "asignatura": "Ginecología y Obstetricia",
    "tema": "Patología maligna de la mama. Cáncer de mama",
    "capId": "570779c9f4d68bf008dbc73f",
@@ -40470,8 +40470,8 @@
   },
   {
    "d": 58,
-   "fecha": "2027-02-26",
-   "dia": "vie 26-feb",
+   "fecha": "2027-03-05",
+   "dia": "vie 5-mar",
    "asignatura": "Ginecología y Obstetricia",
    "tema": "Hemorragia en la gestación",
    "capId": "570779c8f4d68bf008dbc66a",
@@ -40967,8 +40967,8 @@
   },
   {
    "d": 59,
-   "fecha": "2027-03-01",
-   "dia": "lun 1-mar",
+   "fecha": "2027-03-08",
+   "dia": "lun 8-mar",
    "asignatura": "Ginecología y Obstetricia",
    "tema": "Complicaciones maternas de la gestación",
    "capId": "570779c9f4d68bf008dbc743",
@@ -41708,8 +41708,8 @@
   },
   {
    "d": 60,
-   "fecha": "2027-03-02",
-   "dia": "mar 2-mar",
+   "fecha": "2027-03-09",
+   "dia": "mar 9-mar",
    "asignatura": "Ginecología y Obstetricia",
    "tema": "Infecciones y embarazo",
    "capId": "570779c9f4d68bf008dbc745",
@@ -42445,8 +42445,8 @@
   },
   {
    "d": 61,
-   "fecha": "2027-03-03",
-   "dia": "mié 3-mar",
+   "fecha": "2027-03-10",
+   "dia": "mié 10-mar",
    "asignatura": "Ginecología y Obstetricia",
    "tema": "Control de la gestación",
    "capId": "570779c8f4d68bf008dbc6c6",
@@ -42907,8 +42907,8 @@
   },
   {
    "d": 62,
-   "fecha": "2027-03-04",
-   "dia": "jue 4-mar",
+   "fecha": "2027-03-11",
+   "dia": "jue 11-mar",
    "asignatura": "Ginecología y Obstetricia",
    "tema": "Masas anexiales. Patología maligna del ovario",
    "capId": "570779c9f4d68bf008dbc741",
@@ -43462,8 +43462,8 @@
   },
   {
    "d": 63,
-   "fecha": "2027-03-05",
-   "dia": "vie 5-mar",
+   "fecha": "2027-03-16",
+   "dia": "mar 16-mar",
    "asignatura": "Reumatología",
    "tema": "Vasculitis",
    "capId": "570779c9f4d68bf008dbc8af",
@@ -44083,8 +44083,8 @@
   },
   {
    "d": 64,
-   "fecha": "2027-03-08",
-   "dia": "lun 8-mar",
+   "fecha": "2027-03-17",
+   "dia": "mié 17-mar",
    "asignatura": "Reumatología",
    "tema": "Espondiloartropatías",
    "capId": "570779c9f4d68bf008dbc83f",
@@ -44634,8 +44634,8 @@
   },
   {
    "d": 65,
-   "fecha": "2027-03-09",
-   "dia": "mar 9-mar",
+   "fecha": "2027-03-18",
+   "dia": "jue 18-mar",
    "asignatura": "Reumatología",
    "tema": "Otras conectivopatías",
    "capId": "570779c9f4d68bf008dbc89d",
@@ -45102,8 +45102,8 @@
   },
   {
    "d": 66,
-   "fecha": "2027-03-10",
-   "dia": "mié 10-mar",
+   "fecha": "2027-03-19",
+   "dia": "vie 19-mar",
    "asignatura": "Reumatología",
    "tema": "Artritis reumatoide",
    "capId": "570779c9f4d68bf008dbc7e3",
@@ -45773,8 +45773,8 @@
   },
   {
    "d": 67,
-   "fecha": "2027-03-11",
-   "dia": "jue 11-mar",
+   "fecha": "2027-03-22",
+   "dia": "lun 22-mar",
    "asignatura": "Reumatología",
    "tema": "Artropatias inducidas por cristales",
    "capId": "570779c9f4d68bf008dbc89b",
@@ -46291,8 +46291,8 @@
   },
   {
    "d": 68,
-   "fecha": "2027-03-16",
-   "dia": "mar 16-mar",
+   "fecha": "2027-03-23",
+   "dia": "mar 23-mar",
    "asignatura": "Reumatología",
    "tema": "Lupus eritematoso sistémico. Síndrome antifosfolípido",
    "capId": "570779c9f4d68bf008dbc879",
@@ -46814,8 +46814,8 @@
   },
   {
    "d": 69,
-   "fecha": "2027-03-17",
-   "dia": "mié 17-mar",
+   "fecha": "2027-03-24",
+   "dia": "mié 24-mar",
    "asignatura": "Pediatría",
    "tema": "Patología aparato digestivo",
    "capId": "570779c8f4d68bf008dbc6e2",
@@ -47487,8 +47487,8 @@
   },
   {
    "d": 70,
-   "fecha": "2027-03-18",
-   "dia": "jue 18-mar",
+   "fecha": "2027-03-29",
+   "dia": "lun 29-mar",
    "asignatura": "Pediatría",
    "tema": "Neonatología",
    "capId": "570779c9f4d68bf008dbc815",
@@ -48780,8 +48780,8 @@
   },
   {
    "d": 71,
-   "fecha": "2027-03-19",
-   "dia": "vie 19-mar",
+   "fecha": "2027-03-30",
+   "dia": "mar 30-mar",
    "asignatura": "Pediatría",
    "tema": "Desarrollo y nutrición",
    "capId": "570779c9f4d68bf008dbc84f",
@@ -49334,8 +49334,8 @@
   },
   {
    "d": 72,
-   "fecha": "2027-03-22",
-   "dia": "lun 22-mar",
+   "fecha": "2027-03-31",
+   "dia": "mié 31-mar",
    "asignatura": "Pediatría",
    "tema": "Patología infecciosa",
    "capId": "570779c9f4d68bf008dbc7b9",
@@ -50003,8 +50003,8 @@
   },
   {
    "d": 73,
-   "fecha": "2027-03-23",
-   "dia": "mar 23-mar",
+   "fecha": "2027-04-01",
+   "dia": "jue 1-abr",
    "asignatura": "Pediatría",
    "tema": "Vacunación infantil",
    "capId": "570779c9f4d68bf008dbc817",
@@ -50470,8 +50470,8 @@
   },
   {
    "d": 74,
-   "fecha": "2027-03-24",
-   "dia": "mié 24-mar",
+   "fecha": "2027-04-02",
+   "dia": "vie 2-abr",
    "asignatura": "Psiquiatría",
    "tema": "Trastornos del estado de ánimo",
    "capId": "570779c9f4d68bf008dbc889",
@@ -51109,8 +51109,8 @@
   },
   {
    "d": 75,
-   "fecha": "2027-03-29",
-   "dia": "lun 29-mar",
+   "fecha": "2027-04-05",
+   "dia": "lun 5-abr",
    "asignatura": "Psiquiatría",
    "tema": "Actualización de los trastornos neuróticos",
    "capId": "570779c9f4d68bf008dbc865",
@@ -51925,8 +51925,8 @@
   },
   {
    "d": 76,
-   "fecha": "2027-03-30",
-   "dia": "mar 30-mar",
+   "fecha": "2027-04-06",
+   "dia": "mar 6-abr",
    "asignatura": "Psiquiatría",
    "tema": "Trastornos psicóticos",
    "capId": "570779c9f4d68bf008dbc777",
@@ -52669,8 +52669,8 @@
  "derma": [
   {
    "d": 1,
-   "fecha": "2026-12-08",
-   "dia": "mar 8-dic",
+   "fecha": "2026-12-14",
+   "dia": "lun 14-dic",
    "sub": "Lesiones elementales 1ª/2ª: el vocabulario del paso ① (describir ANTES de diagnosticar)",
    "franja": "13:30–14:15",
    "lectura10": {
@@ -52696,8 +52696,8 @@
   },
   {
    "d": 2,
-   "fecha": "2026-12-10",
-   "dia": "jue 10-dic",
+   "fecha": "2026-12-16",
+   "dia": "mié 16-dic",
    "sub": "Color, distribución y configuración (anular, herpetiforme, lineal/Blaschko) — completa la descripción estándar",
    "franja": "13:30–14:15",
    "lectura10": {
@@ -52720,8 +52720,8 @@
   },
   {
    "d": 3,
-   "fecha": "2026-12-14",
-   "dia": "lun 14-dic",
+   "fecha": "2026-12-18",
+   "dia": "vie 18-dic",
    "sub": "Estructura de la piel: epidermis → BMZ → dermis → anejos (la base de toda tarjeta de MECANISMO)",
    "franja": "13:30–14:15",
    "lectura10": {
@@ -52816,8 +52816,8 @@
   },
   {
    "d": 4,
-   "fecha": "2026-12-16",
-   "dia": "mié 16-dic",
+   "fecha": "2026-12-22",
+   "dia": "mar 22-dic",
    "sub": "Fototipos I–VI + piel de color: cómo cambian los signos (eje Perú · conecta con L4/L5 de research)",
    "franja": "13:30–14:15",
    "lectura10": {
@@ -52832,8 +52832,8 @@
   },
   {
    "d": 5,
-   "fecha": "2026-12-18",
-   "dia": "vie 18-dic",
+   "fecha": "2026-12-24",
+   "dia": "jue 24-dic",
    "sub": "Anatomía facial + DANGER ZONES: a. facial/angular/supratroclear · glabela y nariz = máximo riesgo de oclusión (sin esto nada de estética es seguro)",
    "franja": "13:30–14:15",
    "lectura10": {

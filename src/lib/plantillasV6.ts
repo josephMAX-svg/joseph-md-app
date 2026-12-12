@@ -160,7 +160,7 @@
  *  el nombre («tramo k/n (qué lleva)»); (2) un día con lo SUYO más PIEZAS SUELTAS (reparto[r].de = r, partes con resto: sáb 12 y dom 13) = su plantilla nativa
  *  (título, notas y bloques) + esas piezas, con la nota de corrida_s1 arriba.
  */
-import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
+import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
 import { fechasRealesEnTexto, relativosReales } from './corridaTexto'; // v6.10d: títulos, notas y nombres de bloque con fechas de PLAN → su día real (como las guías)
 import { FRANJAS_F4, FRANJA_F3_REENTRADA, estadoUSMLE, esHito, esFilaT2, DIAS_TODOS } from './usmleStep1Daily'; // v6.09b: sin diaPorD (el domingo de llegada ya no lleva Anki) · v6.10b: + DIAS_TODOS (nombres de los bloques de Step del nivel 0-1)
@@ -1313,9 +1313,21 @@ const NOTA_CORRIDA = _C1.resumen ? _C1.resumen : _C1_ALIAS.length || _C1_REPARTO
  */
 export function plantillaDelDia(iso: string, turno?: Turno): PlantillaDia {
   // v6.07a ronda 4 (mar 10-nov: «hoy empiezo a las 11»): notas del día de corrida_s1.notas, arriba de las demás
-  const p = plantillaDelDiaCorrida(iso, turno);
+  const p = sinFrentesAntesDelD1(iso, plantillaDelDiaCorrida(iso, turno));
   const extra = FECHAS_V6.corrida_s1.notas?.[iso];
   return extra?.length ? { ...p, notas: [...extra, ...p.notas] } : p;
+}
+/** v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): los frentes de tarde (_fechas_v6.json › frentes: IA/vibecoding, SYNAPSE, Business, Derma,
+ *  AURUM, MIR y LIVIANO) re-arrancan su D1 el FRENTES_INICIO (lun 14-dic) y ENCAPS sigue en f1.inicio (lun 7-dic). Del f1.inicio a la víspera del D1 de los
+ *  frentes (la semana corrida de la v7.01n, que queda solo para ENCAPS) sus planes ya no tienen fila → sus bloques no se pintan (antes salían vacíos); el hueco
+ *  libre del Research en suspenso, ENCAPS, USMLE, Anki y la revisión semanal siguen igual. Desde el D1 de los frentes, idéntica. */
+const FRENTES_V702 = new Set<string>(['vibecoding', 'synapse', 'business', 'aurum', 'mir', 'liviano']);
+function sinFrentesAntesDelD1(iso: string, p: PlantillaDia): PlantillaDia {
+  if (iso >= FRENTES_INICIO || iso < FECHAS_V6.f1.inicio) return p;
+  const fuera = (b: BloqueV6): boolean => (!!b.frente && FRENTES_V702.has(b.frente)) || (b.frente === 'research-derma' && !/hueco libre/i.test(b.nombre));
+  if (!p.bloques.some(fuera)) return p;
+  return { ...p, bloques: p.bloques.filter((b) => !fuera(b)),
+    notas: [...p.notas, `v7.02 («todo inicia el 14»): IA, SYNAPSE, Business, Derma, AURUM, MIR y LIVIANO arrancan su D1 el ${fCorta(FRENTES_INICIO)}; hasta entonces, sin sus bloques (ENCAPS y lo demás, sin cambios).`] };
 }
 /**
  * v6.10d (18-nov-2026): título, notas y nombres/detalle de bloque de una plantilla de día (escritos con fechas de PLAN) con las fechas de la corrida
@@ -1337,7 +1349,7 @@ function plantillaDelDiaCorrida(iso: string, turno?: Turno): PlantillaDia {
   const c = corridaS1De(iso);
   // v6.10d: solo hasta el examen ENCAPS (las notas del SERUMS de 2027 escriben «mar 29» de su propio mes y no son fechas de la corrida)
   // v6.12: un SÁBADO HÁBIL (corrida_s1.sabado_habil) lleva arriba la nota que lo explica (en días REALES: no pasa por conFechasReales) y la de la corrida
-  if (!c && planSabadoHabilDe(iso)) { const pH = conFechasReales(plantillaBase(iso, turno)); const nH = notaSabadoHabil(iso, pH.bloques); return { ...pH, notas: [...(nH ? [nH] : []), NOTA_CORRIDA, ...pH.notas] }; }
+  if (!c && planSabadoHabilDe(iso)) { const pH = sinFrentesAntesDelD1(iso, conFechasReales(plantillaBase(iso, turno))); /* v7.02: la nota nombra solo lo que queda */ const nH = notaSabadoHabil(iso, pH.bloques); return { ...pH, notas: [...(nH ? [nH] : []), NOTA_CORRIDA, ...pH.notas] }; }
   if (!c) return iso <= FECHAS_V6.encaps.examen ? conFechasReales(plantillaBase(iso, turno)) : plantillaBase(iso, turno);
   const base = plantillaBase(iso, turno);
   // v6.06e (vie 6-nov): semana de domingo a viernes → los sábados de la corrida son LIBRES: ni plan ni revisión (lo suyo va los domingos)

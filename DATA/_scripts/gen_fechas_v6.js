@@ -256,7 +256,7 @@ function reservaCalculo(encaps, ctx) {
 
 // ── carga, derivación y validación del JSON ──
 const CLAVES = {
-  '': ['version', 'decidido', 'f1', 'transicion', 'encaps', 'step1', 'serums', 'skip', 'protegidos', 'feriados', 'corrimientos', 'corrida_s1'], // v6.01: + corrimientos (bitácora) · v6.02d: + corrida_s1 (semana 1 corrida)
+  '': ['version', 'decidido', 'f1', 'transicion', 'encaps', 'step1', 'serums', 'skip', 'protegidos', 'feriados', 'corrimientos', 'corrida_s1', 'frentes'], // v6.01: + corrimientos (bitácora) · v6.02d: + corrida_s1 (semana 1 corrida) · v7.02: + frentes (D1 propio de los frentes de tarde)
   f1: ['inicio', 'fin', 'dias'],
   transicion: ['desde', 'hasta'],
   encaps: ['examen', 'provisional', 'intensiva_desde', 'pretest', 'nucleo_hasta', 'convocatoria_tope', 'escenarios'],
@@ -296,8 +296,28 @@ function comprobarForma(F) {
   if (!(F.step1.pausa_desde >= F.f1.inicio && F.step1.pausa_desde <= add(F.f1.fin, 1))) err.push(`«step1.pausa_desde» (${F.step1.pausa_desde}) debe ir de f1.inicio (${F.f1.inicio}) al día siguiente a f1.fin (${add(F.f1.fin, 1)})`);
   err.push(...comprobarMantenimiento(F));
   err.push(...comprobarCorridaS1(F.corrida_s1, F));
+  err.push(...comprobarFrentes(F));
   return err;
 }
+/** v7.02 (sáb 12-dic-2026, orden de Joseph «todo inicia el 14»): `frentes` = { decidido, version, motivo, inicio, perdidos[], frentes[] } → D1 PROPIO de los
+ *  frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO), re-fechados de forma nativa por sus generadores con START = inicio.
+ *  ENCAPS y el USMLE siguen en f1.inicio (no se re-fechan). No entra en `corrimientos` a propósito: los generadores de ENCAPS cuentan los hábiles perdidos de
+ *  esa bitácora (gen_encaps_intensivo_2027 / gen_encaps_mantenimiento_2027) y toman de su último elemento la versión de su META (gen_encaps_guia). */
+function comprobarFrentes(F) {
+  const err = [], x = F.frentes, q = '«frentes»';
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return [`${q} debe ser un objeto { decidido, version, motivo, inicio, perdidos[], frentes[] }`];
+  const ks = ['decidido', 'version', 'motivo', 'inicio', 'perdidos', 'frentes'];
+  for (const k of ks) if (!(k in x)) err.push(`falta «frentes.${k}»`);
+  for (const k of Object.keys(x)) if (!ks.includes(k)) err.push(`${q}: clave no prevista «${k}»`);
+  if (!esISO(x.decidido) || typeof x.version !== 'string' || typeof x.motivo !== 'string') err.push(`${q}: decidido (fecha), version y motivo (texto)`);
+  if (!esISO(x.inicio) || wd(x.inicio) !== 1) err.push(`${q}.inicio (${x.inicio}) debe ser un lunes AAAA-MM-DD`);
+  else if (!(x.inicio >= F.f1.inicio && x.inicio <= F.f1.fin)) err.push(`${q}.inicio (${x.inicio}) debe caer dentro de F1 (${F.f1.inicio} → ${F.f1.fin})`);
+  if (!Array.isArray(x.perdidos) || !x.perdidos.every(esISO) || x.perdidos.some((d) => !(d >= F.f1.inicio && d < x.inicio))) err.push(`${q}.perdidos: fechas de f1.inicio (${F.f1.inicio}) al día anterior a frentes.inicio`);
+  if (!Array.isArray(x.frentes) || !x.frentes.length || !x.frentes.every((s) => typeof s === 'string' && s)) err.push(`${q}.frentes: lista no vacía de frentes`);
+  return err;
+}
+/** v7.02: D1 de los frentes de tarde (frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo f1.inicio. */
+const frentesInicioDe = (F = fechasPorDefecto()) => (F.frentes && F.frentes.inicio) || F.f1.inicio;
 /** v7.00 · `step1.mantenimiento` = { f1: { dias_semana, hora }, f2: { dias_semana, hora, hasta } }: sesiones USMLE de mantenimiento durante la pausa del Step 1. */
 function comprobarMantenimiento(F) {
   const err = [], m = F.step1.mantenimiento, q = '«step1.mantenimiento»';
@@ -1108,6 +1128,7 @@ function emitirTS(F, d) {
     ...Object.entries(F.corrida_s1.alias_frente || {}).map(([fr, a]) => ` * ${fy(a.decidido)} · alias propio de «${fr}» (manda sobre el global en su consulta): ` +
       [...(a.sin_sesion || []).map((r) => `${f(r)} sin sesión`), ...Object.entries(a.alias).map(([r, de]) => `${f(r)} = plan del ${f(de)}`),
         ...Object.entries(a.en_ship || {}).map(([r, v]) => `${f(r)} = ${enShipLista(v).map((de) => `el plan del ${f(de)}`).join(' y ')} dentro del SHIP`)].join(' · ') + '.'),
+    ...(F.frentes ? [` * ${F.frentes.version} (${fy(F.frentes.decidido)}): los frentes de tarde (${F.frentes.frentes.join(' · ')}) re-arrancan su D1 el ${fy(F.frentes.inicio)} (frentes.inicio; perdidos: ${F.frentes.perdidos.map(f).join(' · ')}); ENCAPS y el USMLE siguen por fecha (f1.inicio ${fy(F.f1.inicio)}).`] : []), // v7.02
     ` * Versión vigente del JSON: ${F.version} (decidida el ${fy(F.decidido)}).`,
     // v7.00: sin mañanas de Step en F1 (step1.pausa_desde) y sesiones USMLE de mantenimiento (step1.mantenimiento)
     ` * Step 1 en PAUSA desde el ${fy(F.step1.pausa_desde)} (step1.pausa_desde; ${d.diasStepF1} mañanas de Step en F1) hasta el reinicio · mantenimiento: ${d.sesionesMant} sesiones USMLE (${diasSemanaTxt(F.step1.mantenimiento.f1.dias_semana)} ${F.step1.mantenimiento.f1.hora} de F1 y la transición · ${diasSemanaTxt(F.step1.mantenimiento.f2.dias_semana)} ${F.step1.mantenimiento.f2.hora} de la intensiva hasta el ${f(F.step1.mantenimiento.f2.hasta)}).`,
@@ -1178,8 +1199,12 @@ export interface FechasV6 {
     /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
+  /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[] };
 }
 export const FECHAS_V6: FechasV6 = ${JSON.stringify(F, null, 2)};
+/** v7.02: D1 de los frentes de tarde (FECHAS_V6.frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo FECHAS_V6.f1.inicio. */
+export const FRENTES_INICIO: string = FECHAS_V6.frentes?.inicio ?? FECHAS_V6.f1.inicio;
 
 /** Valores derivados por gen_fechas_v6.js (los mismos que dan las funciones de abajo con FECHAS_V6). */
 export const DERIVADOS_V6 = {
@@ -1746,6 +1771,8 @@ module.exports = {
   fasesV6, faseV6, esProtegido, enPausaStep1, esDiaPlan, semanaStep1, extraListaDe, extraNorm, extraHabilesDe, // v6.10w: + extraListaDe, extraNorm, extraHabilesDe
   // v6.02d: semana 1 corrida (alias en la consulta)
   comprobarCorridaS1, corridaS1De, fechaPlanDe, fechaRealDe, BLOQUES_POR_FRENTE,
+  // v7.02: D1 propio de los frentes de tarde (frentes.inicio)
+  comprobarFrentes, frentesInicioDe,
   // v7.00d: tramos de un bloque repartido · piezas sueltas (resto) · día propio con piezas
   comprobarTramos, tramosRepartoDe,
   // v6.12: el plan que hace un sábado hábil (corrida_s1.sabado_habil)

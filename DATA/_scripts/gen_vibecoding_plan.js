@@ -133,7 +133,7 @@ const ROOT = path.join(__dirname, '..', '..');
 //   sin escribir (exit 1 si alguno no está al día; mismo contrato que gen_aurum_plan.js --check). Antes «--check» se leía como START y abortaba.
 const ARGS = process.argv.slice(2);
 const CHECK = ARGS.includes('--check');
-const START = ARGS.find((a) => !a.startsWith('--')) || '2026-12-07'; // v7.01 (5-dic-2026): S1 lun 7-dic · // v7.00 (28-nov-2026 · reorganización final: del mar 24 al dom 29-nov no se estudió; TODO arranca el lun 30-nov; corrida_s1 vacía): S1 lun 30-nov → vie 4-dic (W49), SHIP dom 6-dic · taper hasta el lun 19-abr-2027 · v6.10c: '2026-11-18' // v6.10c (17-nov-2026: el mar 17 tampoco se estudió; hábil extra el sáb 2-ene → desde el lun 4-ene igual que la v6.09; v6.10: sáb 28-nov) · v6.09: 2026-11-17 (16-nov-2026: el lun 16 no se estudió; el jue 31-dic deja de ser SKIP → desde el lun 4-ene igual que la v6.08) · v6.08: 2026-11-16 (v6.07: 2026-11-09 · v6.06: 2026-11-02 · v6.05: 2026-10-26 · v6.03: 2026-10-21 · v6.02: 2026-10-19 · v6.01: 2026-10-12 · v6.00 = v5.20: 2026-10-07 · v5.19: 2026-10-06 · v5.18: 2026-10-05 · v5.17: 2026-10-01)
+const START = ARGS.find((a) => !a.startsWith('--')) || '2026-12-14'; // v7.02 (12-dic-2026, «todo inicia el 14»; _fechas_v6.json › frentes.inicio): S1 lun 14 → vie 18-dic, SHIP S1 dom 20-dic · v7.01 (5-dic-2026): S1 lun 7-dic · // v7.00 (28-nov-2026 · reorganización final: del mar 24 al dom 29-nov no se estudió; TODO arranca el lun 30-nov; corrida_s1 vacía): S1 lun 30-nov → vie 4-dic (W49), SHIP dom 6-dic · taper hasta el lun 19-abr-2027 · v6.10c: '2026-11-18' // v6.10c (17-nov-2026: el mar 17 tampoco se estudió; hábil extra el sáb 2-ene → desde el lun 4-ene igual que la v6.09; v6.10: sáb 28-nov) · v6.09: 2026-11-17 (16-nov-2026: el lun 16 no se estudió; el jue 31-dic deja de ser SKIP → desde el lun 4-ene igual que la v6.08) · v6.08: 2026-11-16 (v6.07: 2026-11-09 · v6.06: 2026-11-02 · v6.05: 2026-10-26 · v6.03: 2026-10-21 · v6.02: 2026-10-19 · v6.01: 2026-10-12 · v6.00 = v5.20: 2026-10-07 · v5.19: 2026-10-06 · v5.18: 2026-10-05 · v5.17: 2026-10-01)
 if (!/^20\d\d-\d\d-\d\d$/.test(START)) throw new Error('START inválido (YYYY-MM-DD): ' + START);
 // v6.00: último día del taper = 95.º hábil desde START (v6.06: vie 19-mar-2027 con START=2026-11-02, sin los PROTEGIDOS vie 12 / lun 15-mar · v6.05: mié 10-mar-2027 con START=2026-10-26 · v6.03: vie 5-mar-2027 con START=2026-10-21 · v6.02: mié 3-mar-2027 con START=2026-10-19 · v6.01: mié 24-feb-2027 con START=2026-10-12 · v6.00: vie 19-feb-2027 con START=2026-10-07); hasta v5.20 era el D95 del Step 1 (vie 19-feb-2027 con START=2026-10-07 · v5.19: jue 18-feb con START=2026-10-06 · v5.18: mié 17-feb con START=2026-10-05; v5.17: lun 15-feb con START=2026-10-01). Se calcula, no se fija a mano:
 // 95 días hábiles desde START con la misma regla de feriados.
@@ -291,6 +291,10 @@ const semanas = P.map((p) => {
   const ds = dias.filter((x) => x.semana === p.s);
   return { s: p.s, id: p.id, ini: ds[0].fecha, fin: ds[ds.length - 1].fecha, ship: sabadoShip(ds[ds.length - 1].fecha) };
 });
+// v7.02 (sáb 12-dic-2026 · frentes D1 = lun 14-dic): S12 cierra el mar 9-mar y su domingo, 14-mar, es el examen ENCAPS (PROTEGIDO) → su SHIP va el PRIMER
+//   domingo no protegido (dom 21-mar, F3), la misma regla que el PC desplazado del taper (v6.08); el taper que cierra ese domingo (S13) desplaza su PC al
+//   siguiente (regla de abajo: «cierra la misma semana que S12»). Sin un domingo protegido el resultado es idéntico al de antes.
+semanas.forEach((w) => { for (let i = 0; i < 4 && PROT_HAB.has(w.ship); i++) w.ship = addDays(w.ship, 7); });
 
 // v6.10 · BASE CERO: fases PRIMM del catálogo (_meta.fases_base_cero) con sus fechas (1.er hábil del primer proyecto → SHIP del último)
 const FASES_BC = ((CAT._meta.fases_base_cero || {}).fases || []).map((f) => {
