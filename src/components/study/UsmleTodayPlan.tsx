@@ -123,8 +123,9 @@ function addDiasISO(iso: string, n: number): string {
 }
 
 /**
- * Puente MIR → Step 1 (gaps v3b mir #9): el plan MIR v3 precede ~1 semana a su sistema Step 1 (prime en español 7 días
- * antes). Para el repaso anclado de las 07:15: la asignatura MIR de la SEMANA PASADA + el homólogo MIR del sistema de hoy.
+ * Puente MIR → Step 1 (gaps v3b mir #9). v7.02b (12-dic-2026): el MIR ya no va ~1 semana por delante de su sistema Step 1 (reordenado: Infecciosas →
+ * Pediatría → GO → Gastro → Cardio, y el Step en pausa hasta el reinicio), así que no se anuncia como «prime en español»: solo el dato real, la asignatura
+ * MIR de la semana pasada y el homólogo MIR del sistema de hoy (con su D#), para el repaso anclado de las 07:15.
  */
 function mirPrecedio(dia: DiaUSMLE): { texto: string; tag: string } | null {
   const prev = usmleMirParalelo(addDiasISO(dia.fecha, -7)) || usmleMirParalelo(dia.fecha);
@@ -132,7 +133,7 @@ function mirPrecedio(dia: DiaUSMLE): { texto: string; tag: string } | null {
   try { homologo = mirBloques().find((b) => b.usmleSystem === dia.system) || null; } catch { homologo = null; }
   if (!prev && !homologo) return null;
   const partes: string[] = [];
-  if (prev) partes.push(`MIR precedió esta semana: ${prev.asignatura} (D${prev.dIni}-D${prev.dFin})`);
+  if (prev) partes.push(`MIR de la semana pasada: ${prev.asignatura} (D${prev.dIni}-D${prev.dFin})`);
   if (homologo && (!prev || homologo.asignatura !== prev.asignatura)) partes.push(`homólogo MIR de ${dia.system}: ${homologo.asignatura} (D${homologo.dIni}-D${homologo.dFin})`);
   return { texto: partes.join(' · '), tag: sysTag(dia.system) };
 }
@@ -458,7 +459,7 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, done, onPick, hoy }: { d
             {bc
               ? <Text style={st.anchorSub}>{rv ? '5Q NUEVAS en Tutor (sin tiempo por pregunta) del subtema anterior · con las 5 de su validación = 10 consecutivas: ≥8/10 → subtema VALIDADO · <8/10 → sigue en su nivel y se revalida en la próxima sesión. Banco, filtros y pasos: esta franja en la 🧭 Guía del día.' : 'Hoy la guía no trae revalidación: lee la shopping list de abajo antes de la primera pregunta.'}</Text>
               : <Text style={st.anchorSub}>{derma ? `HOY: ${DERMA_STEP1_QUERY} + fallos del ledger derma (cuenta doble) antes de las 5Q del subtema de ayer · ` : ''}Anki FSRS deck USMLE + 5Q uWorld TIMED del subtema de ayer (1ª mitad del gate de 10Q; la 2ª mitad va en la consolidación) · si free recall &lt;60% → re-encolar</Text>}
-            {mirPrev && <Text style={[st.anchorSub, { color: Colors.gold }]}>🇪🇸 {mirPrev.texto} · Anki: tag compartido {mirPrev.tag} (APEX::MIR + APEX::USMLE) para el D-7 en español</Text>}
+            {mirPrev && <Text style={[st.anchorSub, { color: Colors.gold }]}>🇪🇸 {mirPrev.texto} · Anki: tag compartido {mirPrev.tag} (APEX::MIR + APEX::USMLE)</Text>}
             {/* #28 · shopping list arrastrada (§3.5.B / §6.5): las notas de ayer se leen ANTES de las 5Q de validación */}
             <View style={st.shopBox}>
               {/* v6.02d: fecha real visible (semana corrida) */}
@@ -703,6 +704,8 @@ function Temporizador({ presets: pr, nota, fin }: { presets?: [number, string][]
 function HorarioView({ dia }: { dia: DiaUSMLEPlan }) {
   const prev = diaPrevio(dia); // #6: último día de contenido (salta hitos)
   const t2 = esFilaT2(dia) ? dia : null;
+  // v7.02b (12-dic): REENTRADA CIEGA (sistema con vídeos del mantenimiento aún en la cola del reinicio): sin gate, el % se registra como «ciego»
+  const reentCiega = (GUIA_USMLE_META.reentradasCiegas as readonly { fecha: string; sis: string; fin: string; validaEl: string }[]).find((x) => x.fecha === dia.fecha) || null;
   // v6.00 · F4 (SERUMS): el horario es la plantilla del turno del día (plantillasV6 · §B4.1), no las franjas fijas de F1/F3
   if (t2 && t2.fase === 'F4') {
     const pl = plantillaDelDia(dia.fecha);
@@ -782,7 +785,7 @@ function HorarioView({ dia }: { dia: DiaUSMLEPlan }) {
           <View style={{ flex: 1 }}>
             <Text style={st.franjaFase}>{FRANJA_F3_REENTRADA.fase}</Text>
             {dia.franjaNota ? <Text style={st.franjaDet}>↳ HOY: {fechasRealesEnTexto(dia.franjaNota, 'usmle')}</Text> : null}
-            <Text style={st.franjaNivel}>🎚️ nivel UW {FRANJA_F3_REENTRADA.nivel} · gate: {FRANJA_F3_REENTRADA.gate}</Text>
+            <Text style={st.franjaNivel}>🎚️ nivel UW {FRANJA_F3_REENTRADA.nivel} · gate: {reentCiega ? `CIEGA, sin gate: el % se registra como «ciego» (${reentCiega.fin > dia.fecha ? `sus vídeos del reinicio acaban el ${fmtFecha(reentCiega.fin)}` : 'su último vídeo del reinicio fue esta mañana'})${reentCiega.validaEl ? `; la valida la REENTRADA del ${fmtFecha(reentCiega.validaEl)}` : ''}` : FRANJA_F3_REENTRADA.gate}</Text>
           </View>
         </View>
       )}
@@ -903,6 +906,10 @@ export default function UsmleTodayPlan() {
   const iso = fechaPlanDe(hoyReal, 'usmle'); // v6.02d: semana 1 corrida → fila de la fecha de plan
   // v6.00: PAUSA (jue 31-dic → lun 15-mar) → sin «hoy» (planHoyD mostraría T1); si no, planHoyD sobre los 2 tramos.
   const pausa = enPausaStep1(iso);
+  // v7.02b: semana del mantenimiento (S1-S12) que toca esta semana (lun-dom de hoy; si no hay, la próxima) + el bloque MIR de la semana
+  const lunIso = addDiasISO(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7)), domIso = addDiasISO(lunIso, 6);
+  const mantSem = pausa ? (GUIA_USMLE_META.mantenimientoSemanas.find((w) => w.fechas.some((f) => f >= lunIso && f <= domIso)) || GUIA_USMLE_META.mantenimientoSemanas.find((w) => w.fechas.some((f) => f > iso)) || null) : null;
+  const mirSem = pausa ? usmleMirParalelo(iso) : null;
   const hoyD = pausa ? -1 : planHoyD(DIAS_TODOS, iso);
   // F4: la fila de hoy es la del reorden de la semana (ordenSemana con los turnos marcados)
   const filaF4 = !pausa && iso >= FECHAS_V6.serums.inicio ? filaT2DelDia(iso) : undefined;
@@ -951,7 +958,8 @@ export default function UsmleTodayPlan() {
       {pausa && (
         <View style={[st.anchor, { borderLeftColor: Colors.gold, marginBottom: Spacing.sm }]}>
           <Text style={[st.anchorLbl, { color: Colors.gold }]}>⏸ Step 1 en PAUSA · {fmtFecha(DAILY_META.pausa.desde)} → {fmtFecha(DAILY_META.pausa.hasta)} · {DAILY_META.pausa.motivo}</Text>
-          <Text style={st.anchorSub}>{`Mantenimiento (${faseV6(iso)}): Anki USMLE 05:00-05:10 L-V solo si hay vencidas o nuevas (Good / Again, FSRS 90 %; los mar · jue con sesión, 05:10-05:13 y ≤3′: su 05:00 es de las cifras ENCAPS) + sesión USMLE en Mehlman (Tutor, sin reloj; uWorld reservado para el reinicio), 1 subtema por semana: ${MANT_F1.length ? `mar · jue 18:00-18:45 del ${fmtFecha(MANT_F1[0]!.fecha)} al ${fmtFecha(MANT_F1[MANT_F1.length - 1]!.fecha)}` : ''}${MANT_F2.length ? ` · sáb 04:15-05:45 del ${fmtFecha(MANT_F2[0]!.fecha)} al ${fmtFecha(MANT_F2[MANT_F2.length - 1]!.fecha)}` : ''}. Sin NBME/UWSA.`}</Text>
+          <Text style={st.anchorSub}>{`Mantenimiento (${faseV6(iso)}): Anki USMLE 05:00-05:10 L-V solo si hay vencidas o nuevas (Good / Again, FSRS 90 %; los mar · jue con sesión, 05:10-05:13 y ≤3′: su 05:00 es de las cifras ENCAPS) + sesión USMLE, 1 subtema por semana elegido por su solape con ENAM · ENCAPS y el bloque MIR de esas fechas (Mehlman en Tutor y sin reloj si su System ya está leído; si no, B&B + First Aid sin Qs; uWorld reservado para el reinicio): ${MANT_F1.length ? `mar · jue 18:00-18:45 del ${fmtFecha(MANT_F1[0]!.fecha)} al ${fmtFecha(MANT_F1[MANT_F1.length - 1]!.fecha)}` : ''}${MANT_F2.length ? ` · sáb 04:15-05:45 del ${fmtFecha(MANT_F2[0]!.fecha)} al ${fmtFecha(MANT_F2[MANT_F2.length - 1]!.fecha)}` : ''}. Sin NBME/UWSA.`}</Text>
+          {mantSem && <Text style={[st.anchorSub, { color: Colors.gold }]}>{`Esta semana: USMLE MANT ${mantSem.s} · ${mantSem.tema}${mantSem.conQs ? '' : ' (sin Qs)'} (${mantSem.fechas.map(fmtFecha).join(' · ')})${mirSem ? ` · 🇪🇸 MIR: ${mirSem.asignatura} (D${mirSem.dIni}-D${mirSem.dFin})` : ''}`}</Text>}
           <Text style={st.anchorSub}>Reinicio: {fmtFecha(FECHAS_V6.step1.reinicio)} (T1, partiendo de cero) · línea base = NBME 25{NBME25_T2 ? ` (T${NBME25_T2.t}, ${fmtFecha(NBME25_T2.fecha)})` : ''} · FSRS a 90 % todo el tiempo. Abajo puedes navegar el plan; ninguna fila es «hoy» durante la pausa.</Text>
         </View>
       )}

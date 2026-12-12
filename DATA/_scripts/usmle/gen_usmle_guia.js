@@ -10,7 +10,7 @@
  *   intensiva (USMLE solo si hay vencidas o nuevas; el lun 30-nov, el PRESET «APEX USMLE» desde el ⚙ de la fila APEX::USMLE, una vez) · los domingos de F1,
  *   el Anki opcional 16:45 · (2) las 18 sesiones USMLE de step1.mantenimiento (fechasV6.USMLE_MANT_SESIONES: mar · jue 18:00-18:45 del 1 al 31-dic · sáb
  *   04:15-05:45 del 9-ene al 27-feb) con el protocolo del chat USMLE (scratchpad propuesta_usmle_mantenimiento.md): Mehlman en Tutor (uWorld reservado para
- *   el reinicio), 1 subtema por semana (MANT_SEMANAS: D2-D4 v5.20 = lesión celular → muerte celular → inflamación → neoplasia → inmunidad), mar = 1Q a fondo
+ *   el reinicio), 1 subtema por semana (MANT_SEMANAS; v7.01: D2-D4 v5.20 · v7.02b, desde la S2: por solape con ENAM · ENCAPS · MIR), mar = 1Q a fondo
  *   + B&B · jue = 2Q de validación + First Aid · sáb = las dos partes · ≤3 tarjetas por sesión (dictadas al chat USMLE mientras el vibecoding no confirme
  *   APEX) + USMLE::Vocabulario. Los vídeos de MÉTODO («Anki Almost Broke Me…» y «The ONLY Video…») van al reinicio (T1 →, en la cola de vídeo). El tramo 2
  *   (desde el mar 16-mar-2027, partiendo de cero) lleva la guía de siempre por franja en F3; T1 abre con el free recall del mantenimiento.
@@ -773,26 +773,48 @@ colaPalm.push(...PALM_RETENIDO);
 //   (y la 2.ª parte del sábado) = 1′ armar 2Q · 24′ 2Q a 12′ (SAQ + CCSN antes de las opciones, explicación entera) · 10′ First Aid 2026 solo la página de
 //   cada fallo/duda (si el B&B del martes quedó a medias, primero su resto: «si dura más, sigue el jueves») · 7′ 1-3 tarjetas + vocabulario · 3′ bitácora +
 //   % de la semana. Sin gates (solo % para la tendencia), salvo el CHECK del sáb 27-feb: D2-D4 cerrados o plan B (examen lun 27-dic).
-// Filtros REALES (DATA/USMLE/qbankly_mehlman_step1_sistemas.tsv, 18-oct) y vídeos REALES (qbankly_bb_step1_videos.tsv) por subtema, del catálogo de D2-D4
-//   (guia_catalogo_f1.js MAPA[2-4]); First Aid solo por sección (sin páginas). Ninguna pregunta inventada: todas salen de Mehlman con Status Unused.
+// Filtros REALES (DATA/USMLE/qbankly_mehlman_step1_sistemas.tsv, 18-oct) y vídeos REALES (qbankly_bb_step1_videos.tsv) por subtema; First Aid solo por
+//   sección (sin páginas). Ninguna pregunta inventada: todas salen de Mehlman con Status Unused.
+// v7.02b (sáb 12-dic-2026 · orden de Joseph vía el chat de plan: «los temas de las MANT que quedan se eligen por su solape con el ENAM y el ENCAPS, sin dejar
+//   de ser alto rendimiento de Step 1»; rejilla S1-S12 y opción (a) aprobadas por el chat de plan el sáb 12): desde la S2 (mar 15-dic) los subtemas acompañan al
+//   bloque MIR de esas fechas (Infecciosas 18-30 dic → Pediatría → GO → Gastro) y al ENCAPS (área II: TB · VIH/ITS/sífilis · AIEPI/EDA · inmunoprevenibles),
+//   en vez de D2-D4 (v7.01: muerte celular → inflamación → neoplasia → inmunidad). Mismas fechas y minutos. Opción (a), SIN re-fechar: los B&B de inmunología
+//   básica (D4) que no caben en la S5 y los de Fundamentos (D2-D3) que el mantenimiento ya no ve (MANT_FUND_BB) van a la cola de vídeo del reinicio (MANT_PEND
+//   → 07:15 del tramo 2); Fundamentos lo valida la 1.ª REENTRADA de Fundamentos después de su último vídeo en cola (las de antes, desde el T1, son CIEGAS; su respaldo de Mehlman = los Systems de D2-D3); el CHECK del sáb 27-feb = mantenimiento hecho + % de las validaciones. Los B&B
+//   de las semanas nuevas (d ≥ 5) que no caben NO van a la cola: los ve la propia fila del tramo 2 de ese subtema (MANT_T2, con su fecha en el aviso). Semana
+//   cuyo System de Mehlman aún no está en el catálogo (mh: []): sin preguntas (B&B + First Aid + tarjetas), decisión del chat de plan: nada de filtros
+//   inventados; se añaden cuando se lea el catálogo de Mehlman en vivo.
 const MANT = V6.sesionesUsmleMant(FV6);
-/** 12 semanas (v7.01; v7.00: 13) = 4 de F1 (mar · jue) + 8 sábados de la intensiva · d = D# v5.20 (SUBTEMA APEX) · mh = Systems de Mehlman · bb = B&B del subtema (en orden) */
+/** 12 semanas (v7.01; v7.00: 13) = 4 de F1 (mar · jue) + 8 sábados de la intensiva · d = D# v5.20 del SUBTEMA APEX (D2-D4: catálogo MAPA, sis a mano ·
+ *  d ≥ 5: la fila del tramo 2 con ese dOrig, de la que salen sis y la ESPECIALIDAD) · slug = SUBTEMA APEX (sin él, el del 1.er System de Mehlman) · fr = nombre
+ *  corto (free recall del T1) · mh = Systems de Mehlman ([] = semana sin preguntas) · bb = B&B en orden de prioridad (S11: pruebas diagnósticas primero, lo
+ *  más preguntado en ENAM/ENCAPS) · fa = sección de First Aid 2026 · vid2 / fa2 (S5): tope de vídeo de la 2.ª parte y First Aid fijo con lo que sobra */
 const MANT_SEMANAS = [
-  { tema: 'Lesión celular: reversible → irreversible', sis: 'Fundamentos', d: 2, mh: [48], bb: [81, 80], fa: 'Pathology › Cellular injury' },
-  { tema: 'Muerte celular: necrosis y apoptosis', sis: 'Fundamentos', d: 2, mh: [48], bb: [84, 83], fa: 'Pathology › Cellular injury' },
-  { tema: 'Inflamación: principios, aguda y crónica', sis: 'Fundamentos', d: 2, mh: [204], bb: [85, 86], fa: 'Pathology › Inflammation' },
-  { tema: 'Inflamación granulomatosa, reparación y calcificación', sis: 'Fundamentos', d: 2, mh: [204], bb: [87, 88, 89], fa: 'Pathology › Inflammation' },
-  { tema: 'Neoplasia: principios y carcinogénesis', sis: 'Fundamentos', d: 3, mh: [46], bb: [90], fa: 'Pathology › Neoplasia' },
-  { tema: 'Principios de oncología y marcadores tumorales', sis: 'Fundamentos', d: 3, mh: [79, 333], bb: [], fa: 'Pathology › Neoplasia' },
-  { tema: 'Inmunidad innata', sis: 'Immunology', d: 4, mh: [60], bb: [269], fa: 'Immunology › Immune responses' },
-  { tema: 'Linfocitos T y MHC', sis: 'Immunology', d: 4, mh: [66], bb: [270], fa: 'Immunology › Cellular components' },
-  { tema: 'Linfocitos B y anticuerpos', sis: 'Immunology', d: 4, mh: [65], bb: [271], fa: 'Immunology › Cellular components' },
-  { tema: 'Complemento y citocinas', sis: 'Immunology', d: 4, mh: [63], bb: [272], fa: 'Immunology › Immune responses' },
-  { tema: 'Órganos linfoides: ganglio y bazo', sis: 'Immunology', d: 4, mh: [191], bb: [273], fa: 'Immunology › Lymphoid structures' },
-  // v7.01 (5-dic-2026): con el D1 en el lun 7-dic hay 12 semanas (4 de F1 + 8 sábados): las dos revalidaciones van juntas el último sábado (sáb 27-feb)
-  { tema: 'Revalidación de Fundamentos e Inmunología + CHECK de D2-D4', sis: 'Fundamentos', d: 2, mh: [48, 204, 46, 60, 66, 65], bb: [], fa: 'Pathology + Immunology', reval: true, check: true },
+  { tema: 'Lesión celular: reversible → irreversible', fr: 'lesión celular', sis: 'Fundamentos', d: 2, mh: [48], bb: [81, 80], fa: 'Pathology › Cellular injury' },
+  // v7.02b: S2-S12 por solape con ENAM · ENCAPS · bloque MIR (rejilla aprobada por el chat de plan el sáb 12-dic)
+  { tema: 'TB y micobacterias + antituberculosos', fr: 'TB', d: 61, slug: 'mycobacteria', mh: [], bb: [244], fa: 'Microbiology › Clinical bacteriology (Mycobacteria) + Antimicrobials (antimycobacterial therapy)' },
+  { tema: 'VIH + antirretrovirales', fr: 'VIH', d: 63, slug: 'hiv', mh: [], bb: [262, 263], fa: 'Microbiology › Virology (HIV) + Antimicrobials (HIV therapy)' },
+  { tema: 'Sífilis e ITS: espiroquetas, Neisseria, Chlamydia', fr: 'sífilis e ITS', d: 61, slug: 'spirochetes_sti', mh: [], bb: [242, 241], fa: 'Microbiology › Clinical bacteriology (Spirochetes · Neisseria · Chlamydiae) + Systems (sexually transmitted infections)' },
+  { tema: 'Inmunidad innata y adaptativa + vacunas', fr: 'inmunidad + vacunas', sis: 'Immunology', d: 4, slug: 'basic_immunology_vaccines', mh: [60, 66, 65], bb: [269, 270, 271, 272, 273], fa: 'Immunology › Cellular components + Immune responses', vid2: 5, fa2: 'Immunology › Immune responses (vaccination)' },
+  { tema: 'Gestación: placenta, embriología y TORCH', fr: 'gestación y TORCH', d: 67, slug: 'pregnancy_torch', mh: [], bb: [448, 446, 453], fa: 'Reproductive › Embryology + Physiology (pregnancy) + Microbiology › Systems (TORCH infections)' },
+  { tema: 'EDA y cólera: Gram− entéricos', fr: 'EDA y cólera', d: 60, slug: 'enteric_gram_negative_rods', mh: [], bb: [240], fa: 'Microbiology › Clinical bacteriology (Gram-negative enteric rods: Vibrio · Shigella · Salmonella · E. coli) + Systems (diarrhea)' },
+  { tema: 'Hepatitis virales', fr: 'hepatitis virales', d: 62, slug: 'viral_hepatitis', mh: [92], bb: [261], fa: 'Microbiology › Virology (hepatitis viruses) + Gastrointestinal › Pathology (viral hepatitis serologic markers)' },
+  { tema: 'Malaria, leishmania, dengue y parásitos', fr: 'malaria, leishmania y dengue', d: 64, slug: 'protozoa_helminths', mh: [], bb: [254, 255, 256], fa: 'Microbiology › Parasitology (protozoa · helminths) + Virology (flaviviruses: dengue)' },
+  { tema: 'Antimicrobianos: betalactámicos y otros', fr: 'antimicrobianos', d: 64, slug: 'antibacterials', mh: [], bb: [245, 246, 247, 248, 249], fa: 'Microbiology › Antimicrobials (antibacterial therapy)' },
+  { tema: 'Bioestadística y epidemiología', fr: 'bioestadística', d: 79, slug: 'biostatistics_epidemiology', mh: [], bb: [219, 220, 217, 218], fa: 'Public Health Sciences › Epidemiology and biostatistics' },
+  // v7.01 (5-dic-2026): con el D1 en el lun 7-dic hay 12 semanas (4 de F1 + 8 sábados); v7.02b: el último sábado (sáb 27-feb) lleva su subtema + el CHECK
+  // v7.02b: con las 3Q de RBC disorders solo caben 28′ de vídeo → Microcytic Anemias (su resto, a D51); la genética (Down) la ve su fila del tramo 2 (D81 · Genetics)
+  { tema: 'Anemia ferropénica y microcíticas + CHECK', fr: 'anemia ferropénica', d: 51, slug: 'microcytic_anemia', mh: [54], bb: [381], fa: 'Hematology and Oncology › Pathology (microcytic anemias)', check: true },
 ];
-const MANT_SUBTEMAS_TXT = 'lesión y muerte celular · inflamación · neoplasia · inmunidad innata y adaptativa';
+/** v7.02b: B&B de Fundamentos (D2-D3) que las S2-S6 de la v7.01 veían y la rejilla nueva ya no → cola de vídeo del reinicio (opción (a) del chat de plan) */
+const MANT_FUND_BB = [82, 84, 83, 85, 86, 87, 88, 89, 90];
+/** lo que de Fundamentos (D2-D3) no ve el mantenimiento (textos del T1, del CHECK y de la cola) */
+const MANT_FUND_TXT = 'adaptaciones celulares, radicales libres, necrosis y apoptosis, inflamación, reparación, calcificación y neoplasia';
+/** fila del tramo 2 (1.ª de contenido) con ese D# v5.20: de ella salen el sis y la ESPECIALIDAD de las semanas nuevas (d ≥ 5) y la fecha de sus B&B pendientes */
+const T2_DORIG = (d) => U.DIAS_T2.find((x) => x.dOrig === d && x.tipo === 'contenido');
+/** ESPECIALIDAD APEX de la semana: D2-D4 = Pathology / Immunology (v7.00) · d ≥ 5 = la de su fila del tramo 2 (espApex), así sus tarjetas caen en el mismo mazo */
+const espMant = (w) => (w.d <= 4 ? (w.sis === 'Immunology' ? 'Immunology' : 'Pathology') : espApex(T2_DORIG(w.d)));
+const MANT_SUBTEMAS_TXT = MANT_SEMANAS.map((w) => w.fr).join(' · ');
 /** semana de cada sesión: las de F1 por su lunes (mar + jue = una semana) · cada sábado de la intensiva, una semana */
 const lunesDeIso = (iso) => { const t = new Date(iso + 'T12:00:00Z'); const w = t.getUTCDay(); return new Date(t.getTime() - ((w + 6) % 7) * 864e5).toISOString().slice(0, 10); };
 const MANT_SEM = (() => {
@@ -803,15 +825,26 @@ const MANT_SEM = (() => {
 if (CERO) for (const w of MANT_SEMANAS) {
   for (const id of w.mh) if (!MH.has(id)) aborta(`MANT_SEMANAS «${w.tema}»: System Mehlman ${id} no está en qbankly_mehlman_step1_sistemas.tsv`);
   for (const id of w.bb) if (!BB.has(id)) aborta(`MANT_SEMANAS «${w.tema}»: vídeo B&B ${id} no está en el catálogo`);
-  if (![2, 3, 4].includes(w.d) || !MAPA[w.d]) aborta(`MANT_SEMANAS «${w.tema}»: D${w.d} no es una fila de D2-D4 del catálogo`);
+  // v7.02b: D2-D4 (catálogo MAPA, sis a mano) o un D# con fila de contenido en el tramo 2 (sis = el system de esa fila)
+  if (w.d >= 2 && w.d <= 4) { if (!MAPA[w.d] || !['Fundamentos', 'Immunology'].includes(w.sis)) aborta(`MANT_SEMANAS «${w.tema}»: D${w.d} sin fila MAPA o sis «${w.sis}» no es Fundamentos/Immunology`); }
+  else { const r = T2_DORIG(w.d); if (!r) aborta(`MANT_SEMANAS «${w.tema}»: D${w.d} no es una fila de contenido del tramo 2`); if (w.sis && w.sis !== r.system) aborta(`MANT_SEMANAS «${w.tema}»: sis «${w.sis}» ≠ «${r.system}» de su fila del tramo 2`); w.sis = r.system; }
+  if (!w.slug && !w.mh.length) aborta(`MANT_SEMANAS «${w.tema}»: sin slug ni System de Mehlman para el SUBTEMA APEX`);
+  if (!APEX_USMLE_TAGS.includes(espMant(w))) aborta(`MANT_SEMANAS «${w.tema}»: ESPECIALIDAD «${espMant(w)}» no es uno de los 44 tags del parser APEX`);
+  if (!w.fa || !w.fr) aborta(`MANT_SEMANAS «${w.tema}»: falta fa o fr`);
+  if (!w.mh.length && !w.bb.length) aborta(`MANT_SEMANAS «${w.tema}»: semana sin Qs y sin B&B propio (no tendría ni preguntas ni vídeo)`);
 }
+for (const id of MANT_FUND_BB) if (!BB.has(id) || !MAPA[2].bb.concat(MAPA[3].bb).includes(id)) aborta(`MANT_FUND_BB: ${id} no es un B&B de D2-D3 del catálogo`);
 /** reparto de vídeo del mantenimiento: parte 1 = 18′ (vídeos de la semana, en orden, partidos por minutos) · parte 2 = el resto del vídeo que quedó a medias
- *  (≤10′, antes del First Aid) · lo que la semana no ve pasa a PENDIENTES, que llenan las semanas sin vídeo propio (oncología, revalidaciones); lo que quede
- *  al final, a la REACTIVACIÓN de su sistema en el tramo 2 (nada se recorta). Minutos reales = duración × 1,2 a 1,0× (pausas para anotar). */
+ *  (≤10′, antes del First Aid) · lo que la semana no ve pasa a PENDIENTES, que llenan las semanas sin vídeo propio; lo que quede al final, a la cola de vídeo
+ *  del reinicio (nada se recorta). v7.02b: solo lo de D2-D4 (que el tramo 2 no tiene) + MANT_FUND_BB; lo de las semanas d ≥ 5 → MANT_T2 (su fila del tramo 2).
+ *  Semana sin preguntas (mh: []), con los 16′ / 25′ de las preguntas: parte 1 = ≤29′ de vídeo + 5′ de free recall + First Aid · parte 2 = 5′ de free recall de
+ *  la parte 1 + ≤30′ de vídeo (vídeos enteros también) + First Aid. Minutos reales = duración × 1,2 a 1,0×. */
 const VEL_MANT = { v: 1.0, f: 1.2, txt: '1,0× con subtítulos en inglés (CC)' };
 const minMant = (seg) => realMinV(seg, 1, VEL_MANT);
 const MANT_V = {}; // fecha|parte → [{ id, ini, fin, min }]
 const MANT_PEND = [];
+const MANT_T2 = []; // v7.02b: { id, ini, fin, k } B&B de semanas d ≥ 5 que no caben → los ve su fila del tramo 2 (T2_DORIG)
+const VID_MANT = (w, pt) => (w.mh.length ? (pt === 1 ? 18 : 10) : pt === 1 ? 29 : 30); // v7.02b: tope de vídeo de cada parte (sin preguntas: 29′ + 5′ de free recall / 5′ de free recall + 30′)
 function tomarMant(cola, cap, soloParcial) {
   const out = []; let libre = cap;
   while (cola.length && libre > 0) {
@@ -826,16 +859,25 @@ function tomarMant(cola, cap, soloParcial) {
 }
 if (CERO) {
   let k0 = -1, colaSem = [];
+  const pendK = []; // v7.02b: lo que no ven las semanas de D2-D4 (va a la cola del reinicio); lo de las semanas d ≥ 5, a MANT_T2
+  const suelta = () => { for (const it of colaSem) (MANT_SEMANAS[it.k].d <= 4 ? pendK : MANT_T2).push(it); }; // por la semana de ORIGEN de cada vídeo
   for (const x of MANT_SEM) {
-    if (x.k !== k0) { MANT_PEND.push(...colaSem); k0 = x.k; colaSem = x.w.bb.map((id) => ({ id, ini: 0, fin: BB.get(id).s, k: x.k })); if (!x.w.bb.length) { colaSem = MANT_PEND.splice(0); } }
+    if (x.k !== k0) { suelta(); k0 = x.k; colaSem = x.w.bb.map((id) => ({ id, ini: 0, fin: BB.get(id).s, k: x.k })); if (!x.w.bb.length) { colaSem = pendK.splice(0); } }
     const partes = x.tramo === 'f2' ? [1, 2] : [new Date(x.fecha + 'T12:00:00Z').getUTCDay() === 2 ? 1 : 2];
-    for (const pt of partes) MANT_V[x.fecha + '|' + pt] = pt === 1 ? tomarMant(colaSem, 18, false) : tomarMant(colaSem, 10, true);
+    for (const pt of partes) MANT_V[x.fecha + '|' + pt] = tomarMant(colaSem, pt === 2 && x.w.vid2 != null ? x.w.vid2 : VID_MANT(x.w, pt), pt === 2 && x.w.mh.length > 0);
   }
-  MANT_PEND.push(...colaSem);
+  suelta();
+  // v7.02b (opción (a)): orden de la cola del reinicio = D4 (el resto de la S5: el tramo 2 abre con inmunología, D5) → D2-D3 (el resto de la S1 + MANT_FUND_BB)
+  const fund = MANT_FUND_BB.filter((id) => !MANT_SEMANAS.some((w) => w.bb.includes(id))).map((id) => ({ id, ini: 0, fin: BB.get(id).s, k: null, fund: true }));
+  MANT_PEND.push(...pendK.filter((it) => MANT_SEMANAS[it.k].d === 4), ...pendK.filter((it) => MANT_SEMANAS[it.k].d <= 3), ...fund);
+  // guarda: ningún B&B de D2-D4 se queda sin día (lo ve una semana o va a la cola)
+  const visto = new Set([...Object.values(MANT_V).flat(), ...MANT_PEND].map((it) => it.id));
+  for (const d of [2, 3, 4]) for (const id of MAPA[d].bb) if (!visto.has(id)) aborta(`v7.02b: el B&B ${id} del D${d} no lo ve ninguna semana del mantenimiento ni va a la cola del reinicio`);
 }
 // v7.00 (fix): lo que el mantenimiento no ve (MANT_PEND) entra en la cola de vídeo del reinicio, DETRÁS de los vídeos de MÉTODO (colaMetodo) y con origen
 //   T1 (d 101, como ellos): el reparto del tramo 2 le da fecha y franja (07:15 «vídeo pendiente» · hueco del deep prime) y su paso dice de qué semana viene
-if (CERO) colaBB.push(...MANT_PEND.map((it) => ({ tipo: 'bb', id: it.id, ini: it.ini, fin: it.fin, dOrig: 101, mant: it.k })));
+//   (v7.02b: o que es de Fundamentos D2-D3, que el mantenimiento ya no ve)
+if (CERO) colaBB.push(...MANT_PEND.map((it) => ({ tipo: 'bb', id: it.id, ini: it.ini, fin: it.fin, dOrig: 101, mant: it.k, ...(it.fund ? { fund: true } : {}) })));
 /** Cola de vídeo al cierre de F1 (META.colaAlCierreF1): v6.05 → se ve en el tramo 2 (abajo); su destino exacto sale de DONDE. */
 const COLA_F1 = { bb: colaBB.map((it) => ({ ...it })), palm: [...colaMetodo, ...colaPalm].map((it) => ({ ...it })) };
 // v6.05 (24-oct, verificación adversarial): la cola NO se queda sin día. Sigue, en orden y partida por minutos, en las desplazadas del tramo 2
@@ -875,6 +917,20 @@ const SLOT_TXT = { s0500: '05:00', s0715: '07:15', s0900: '09:00', s1100: '11:00
 const slotHora = (d, slot) => (slot === 'spc' ? PC_INI[d] : SLOT_TXT[slot]);
 /** fecha de un d con reparto (F1, desplazada o día de cola del tramo 2) */
 const FECHA_D = (d) => (filaD(d) || U.DIAS_T2.find((x) => x.d === d)).fecha;
+// v7.02b (12-dic, chat de plan): la 16:15 REENTRADA de un sistema cuyos vídeos del mantenimiento siguen en la cola del reinicio es CIEGA (pre-test
+//   Palmerton: el % se registra como «ciego», sin gate); la validación real es la 1.ª REENTRADA de ese sistema DESPUÉS del día de su último vídeo en cola
+//   (Fundamentos: T11 jue 1-abr → vie 2-abr). PEND_SIS: sistema → fechas del 1.er y del último tramo de sus vídeos en la cola (DONDE, dOrig 101).
+const sisPend = (it) => (it.fund ? 'Fundamentos' : it.mant != null ? MANT_SEMANAS[it.mant].sis : null);
+const PEND_SIS = {};
+if (CERO) for (const x of DONDE) if (x.it.dOrig === 101) { const sp = sisPend(x.it); if (!sp) continue; const f = FECHA_D(x.d); const q = PEND_SIS[sp] || (PEND_SIS[sp] = { ini: f, fin: f }); if (f < q.ini) q.ini = f; if (f > q.fin) q.fin = f; }
+const sisReent = (r) => (/16:15 REENTRADA: 20Q timed de (.+?) \+ revisión/.exec(r.franjaNota || '') || [])[1];
+//   Solo cuenta si el sistema aún no tuvo día de contenido en el tramo 2 (Immunology tiene el T1: su REENTRADA re-testea lo de ese día, no es ciega).
+const conContenido = (sp, fecha) => U.DIAS_T2.some((x) => x.tipo === 'contenido' && x.system === sp && x.fecha <= fecha);
+const reentCiega = (r) => { const sp = sisReent(r), q = sp && PEND_SIS[sp]; return q && r.fecha <= q.fin && !conContenido(sp, r.fecha) ? q : null; };
+const reentValida = (sp) => { const q = PEND_SIS[sp]; const r = q && TG.find((x) => sisReent(x) === sp && x.fecha > q.fin); return r ? r.fecha : null; };
+/** «la REENTRADA de X del vie 2-abr (16:15), la 1.ª después de su último vídeo en cola (jue 1-abr)» */
+const SIS_CIEGOS = CERO ? [...new Set(TG.filter((r) => reentCiega(r)).map(sisReent))] : []; // sistemas con alguna REENTRADA ciega
+const valTxt = (sp) => { const v = reentValida(sp), q = PEND_SIS[sp]; return v ? `la REENTRADA de ${sp} del ${fd(v)} (16:15), la 1.ª después de su último vídeo en cola (${fd(q.fin)})` : `la 1.ª REENTRADA de ${sp} después de su último vídeo en cola`; };
 function destinoDe(it) {
   const xs = DONDE.filter((x) => x.it.tipo === it.tipo && x.it.id === it.id && x.it.dOrig === it.dOrig && x.it.fin > it.ini && x.it.ini < it.fin);
   // v6.05: con la cola vaciada en el tramo 2 todo tramo tiene franja; si no, es un error del reparto (antes: «→ TRAMO 2 (…)» sin día)
@@ -998,7 +1054,7 @@ function pasosVideo(d, arr) {
     if (it.tipo === 'bb') {
       const v = BB.get(it.id); const entero = it.ini === 0 && it.fin === v.s;
       const tramo = entero ? `(${mmss(v.s)})` : `de ${mmss(it.ini)} a ${mmss(it.fin)} (dura ${mmss(v.s)}; Qbankly guarda el minuto)`;
-      const mantTxt = it.mant != null ? ` (vídeo del MANTENIMIENTO S${it.mant + 1}: ${corto(MANT_SEMANAS[it.mant].tema, 40)})` : ''; // v7.00
+      const mantTxt = it.mant != null ? ` (vídeo del MANTENIMIENTO S${it.mant + 1}: ${corto(MANT_SEMANAS[it.mant].tema, 40)})` : it.fund ? ` (vídeo de FUNDAMENTOS D2-D3 que el mantenimiento no vio: lo valida la REENTRADA de Fundamentos del ${reentValida('Fundamentos') ? fd(reentValida('Fundamentos')) : 'primer día tras su último vídeo'})` : ''; // v7.00 · v7.02b
       return P(it.min, `${bbRuta(it.id)} ${tramo}`, `${vv.txt}${it.dOrig !== d ? ` · PENDIENTE del ${etqD(it.dOrig)}${mantTxt}` : mantTxt ? ` ·${mantTxt.slice(1)}` : ''} · pausa y anota cada idea en 1 línea (patogenia → presentación)${anclaColaTxt(it)}`, { t: 'Video Library (B&B Step 1)', url: QBV });
     }
     const p = PALM[it.id];
@@ -1067,12 +1123,14 @@ function repaso0715(r) {
   const d = r.d; const f = r.fecha; const prev = contAtras(r, 1); const rep = REP[d]; const d3 = contAtras(r, 3); const d7 = contAtras(r, 7);
   const vids = pasosVideo(d, rep.s0715); const V = vids.reduce((a, p) => a + p.min, 0);
   // v7.00 (CERO): la 1.ª fila de contenido del tramo 2 (T1, reinicio partiendo de cero) no tiene sesión previa en el plan: abre con el free recall del
-  //   MANTENIMIENTO (D2-D4, Mehlman) y los vídeos de MÉTODO del reinicio (cola); sin validación de 5Q (su primera validación es la de mañana)
+  //   MANTENIMIENTO (Mehlman; v7.02b: subtemas por solape con ENAM · ENCAPS · MIR, ya no D2-D4) y los vídeos de MÉTODO del reinicio (cola); sin validación de
+  //   5Q (su primera validación es la de mañana); de Fundamentos (D2-D3) el mantenimiento solo ve la lesión celular (S1): sus REENTRADAS son CIEGAS hasta su último vídeo en cola y lo valida la siguiente
   if (!prev && CERO) {
-    const pasos0 = [P(10, `Free recall del MANTENIMIENTO (dic → feb): ${MANT_SUBTEMAS_TXT}`, 'Sin mirar, en 1 hoja: la cadena causal de cada subtema en 90 s (patogenia → presentación); lo que no salga, a la shopping list de hoy. Después repasa la bitácora del mantenimiento (% por semana).'), ...vids];
+    const nS = MANT_SEMANAS.length, segS = Math.floor((9 * 60) / nS), conQs = MANT_SEMANAS.map((w, k) => (w.mh.length ? `S${k + 1}` : '')).filter(Boolean);
+    const pasos0 = [P(10, `Free recall del MANTENIMIENTO (dic → feb): ${MANT_SUBTEMAS_TXT}`, `Sin mirar, en 1 hoja: ≈${segS} s por subtema (${nS}): la idea central de cada uno y cómo lo preguntan; lo que no salga, a la shopping list de hoy. Último minuto: el % de las semanas con Mehlman (${conQs.join(' · ')}) en la bitácora del mantenimiento.`), ...vids];
     const resto0 = 60 - 10 - V;
     if (resto0 > 0) pasos0.push(P(resto0, 'Anki restante + shopping list del reinicio', 'Si quedaron vencidas a las 05:00, termínalas aquí; después ordena la shopping list del mantenimiento (palabras y dudas) para el pre-test de las 08:15.'));
-    return B(f, '07:15–08:15', `REINICIO · free recall del mantenimiento${V ? ' + vídeos de MÉTODO (Palmerton)' : ''}`, pasos0, [...recVideo(rep.s0715)], `free recall del mantenimiento hecho${V ? ' y los vídeos de método vistos y anotados' : ''}`, { aviso: `Reinicio del Step 1 partiendo de cero (sin REENTRADA): hoy no hay validación de 5Q porque el subtema anterior es el del mantenimiento (Mehlman, D2-D4). FSRS a ${AK.ret} desde el ${fd(FV6.step1.pausa_desde)}: no se toca.` });
+    return B(f, '07:15–08:15', `REINICIO · free recall del mantenimiento${V ? ' + vídeos de MÉTODO (Palmerton)' : ''}`, pasos0, [...recVideo(rep.s0715)], `free recall del mantenimiento hecho${V ? ' y los vídeos de método vistos y anotados' : ''}`, { aviso: `Reinicio del Step 1 partiendo de cero: a las 07:15 no hay validación de 5Q porque el subtema anterior es el del mantenimiento (dic → feb), no un día del Step. De Fundamentos (D2-D3) el mantenimiento solo vio la lesión celular (S1); el resto (${MANT_FUND_TXT}) va en la cola de vídeo de los próximos días${PEND_SIS.Fundamentos ? ` (hasta el ${fd(PEND_SIS.Fundamentos.fin)})` : ''}${SIS_CIEGOS.includes('Fundamentos') ? `: hasta entonces sus REENTRADAS de las 16:15${(() => { const h = TG.find((x) => x.fecha === f); return h && sisReent(h) === 'Fundamentos' && reentCiega(h) ? ' (la de hoy incluida)' : ''; })()} son CIEGAS —sin gate: no validan— y lo valida ${reentValida('Fundamentos') ? `la del ${fd(reentValida('Fundamentos'))}` : 'la 1.ª REENTRADA después de su último vídeo'}` : ''}${SIS_CIEGOS.filter((sp) => sp !== 'Fundamentos').map((sp) => `. ${sp}: sus REENTRADAS hasta el ${fd(PEND_SIS[sp].fin)} son CIEGAS y la valida la del ${reentValida(sp) ? fd(reentValida(sp)) : 'primer día tras su último vídeo'}`).join('')}. FSRS a ${AK.ret} desde el ${fd(FV6.step1.pausa_desde)}: no se toca.` });
   }
   // v6.05: en el tramo 2, «ayer» solo si la última sesión de contenido fue el día natural anterior (p. ej. Semana Santa: T7 mié 24 → T8 lun 29-mar)
   // v6.07: también en F1 (Step solo mar · jue: la sesión anterior es de hace 2 o 5 días)
@@ -1102,7 +1160,8 @@ function repaso0715(r) {
     for (let t = txt(); t.length > 150 && Math.max(...n) > 25; t = txt()) { const L = dd.map((x, k) => sub(x, k).length); n[L.indexOf(Math.max(...L))] -= 5; }
     return txt();
   };
-  if (resto > 0 && v5 && resto <= 5) pasos.push(P(resto, recallQue(''), 'Sin mirar: 3 ideas de cada uno (≈1′ por subtema); lo que salga < 60 % → busca sus tarjetas y márcalas Again. Hoy no hay «Anki restante»: si quedaron vencidas a las 05:00, van primero en el próximo Anki AM (antes que las nuevas).'));
+  if (resto > 0 && v5 && resto <= 5 && dd.length) pasos.push(P(resto, recallQue(''), 'Sin mirar: 3 ideas de cada uno (≈1′ por subtema); lo que salga < 60 % → busca sus tarjetas y márcalas Again. Hoy no hay «Anki restante»: si quedaron vencidas a las 05:00, van primero en el próximo Anki AM (antes que las nuevas).'));
+  else if (resto > 0 && !dd.length) pasos.push(P(resto, 'Anki restante + free recall de los vídeos de hoy', 'Si quedaron vencidas a las 05:00, termínalas aquí; después, sin mirar, 3 ideas de cada vídeo de hoy: lo que no salga, a la shopping list.'));
   else if (resto > 0) pasos.push(P(resto, recallQue(' + Anki restante'), 'Sin mirar: 3 ideas de cada uno; lo que salga < 60 % → busca sus tarjetas y márcalas Again. Si quedaron vencidas a las 05:00, termínalas aquí.'));
   return B(f, '07:15–08:15', `REPASO ANCLADO · validación del ${etq(prev)}${v5 ? ` + 5Q de la consolidación del ${etq(v5)}` : ''}${V ? ' + vídeo pendiente' : ''}`, pasos, [R_UW, ...recVideo(rep.s0715)], `${v5 ? '5Q de validación + las 5Q de la consolidación hechas' : '5Q hechas'} (≥4/5 → subtema ${delPrevTxt(prev, f)} validado; <4/5 → 5Q más de ese System en la consolidación) y el free recall escrito`, { planB: respaldo(prev.d, 5) });
 }
@@ -1335,14 +1394,21 @@ function reentrada1615(r) {
   const org = m && ORGANO_ROT[m[1]]; const ids = org ? [...UWY.keys()].filter((id) => organoDe(id) === org) : [];
   if (!ids.length) { ERR.push(`${etq(r)} ${r.fecha}: 16:15 REENTRADA sin sistema de la rotación reconocible («${r.franjaNota || ''}»)`); return null; }
   // v7.00 (fix): sistema hecho en el MANTENIMIENTO (Mehlman) → sin incorrectas de uWorld: primero las de Mehlman de sus Systems (+ Unused), después AMBOSS
-  const mhMant = CERO ? [...new Set(MANT_SEMANAS.filter((w) => w.sis === m[1]).flatMap((w) => w.mh))] : [];
-  const mantTxt = mhMant.length ? ` · ${m[1]} se hizo en el MANTENIMIENTO con Mehlman (dic → feb): si uWorld no da 20 incorrectas, Mehlman - Step 1 QBank - 2026 → ${mhMant.map(mhNom).join(' + ')} · Status Incorrect + Unused, mismo modo` : '';
-  return B(r.fecha, U.FRANJA_F3_REENTRADA.hora, `16:15 REENTRADA · 20Q de ${m[1]} (timed solo con gate; rotación de F3)`, [
+  // v7.02b: Fundamentos suma los Systems de D2-D3 del catálogo (inflamación y neoplasia ya no se ven en el mantenimiento: van a la cola de vídeo)
+  const dCat = m[1] === 'Fundamentos' ? [2, 3] : m[1] === 'Immunology' ? [4] : []; // D2-D4 del catálogo: lo que el mantenimiento ya no cierra entero
+  const mhMant = CERO ? [...new Set([...MANT_SEMANAS.filter((w) => w.sis === m[1]).flatMap((w) => w.mh), ...dCat.flatMap((d) => MAPA[d].mh)])] : [];
+  // v7.02b: el mantenimiento ya no cierra sistemas enteros (S1 lesión celular · S5 inmunidad · S12 anemia ferropénica…): el texto nombra sus semanas
+  const semMant = CERO ? MANT_SEMANAS.filter((w) => w.sis === m[1] && w.mh.length).map((w) => w.fr) : [];
+  const mantTxt = mhMant.length ? ` · ${m[1]} tuvo ${semMant.length === 1 ? '1 semana' : `${semMant.length} semanas`} de MANTENIMIENTO con Mehlman (dic → feb: ${semMant.join(', ')})${m[1] === 'Fundamentos' ? `; el resto de D2-D3 (${MANT_FUND_TXT}) no entró en el mantenimiento (sus B&B, en la cola de vídeo del reinicio)` : ''}: si uWorld no da 20 incorrectas, Mehlman - Step 1 QBank - 2026 → ${mhMant.map(mhNom).join(' + ')} · Status Incorrect + Unused, mismo modo` : '';
+  const pc = CERO ? reentCiega(r) : null, vFecha = pc ? reentValida(m[1]) : null; // v7.02b: ciega = sus vídeos del reinicio aún en la cola
+  const pasoFin = pc ? P(3, 'Registro CIEGO en 📏 Medición (sin gate)', `Marca el % como CIEGO, no como validación: ${pc.ini > r.fecha ? `es pre-test (Palmerton): sus vídeos del reinicio van del ${fd(pc.ini)} al ${fd(pc.fin)}` : pc.fin === r.fecha ? 'su último vídeo del reinicio es de esta mañana: lo de hoy es memoria inmediata, no validación' : `sus vídeos del reinicio van a medias (el último, el ${fd(pc.fin)})`}. No decide nada (ni «vivo» ni COLCHÓN); los fallos → shopping list. La validación real de ${m[1]} es la REENTRADA del ${vFecha ? fd(vFecha) : 'primer día después de su último vídeo'}.`)
+    : P(3, 'Gate de la reentrada (marca ✓/✗ en 📏 Medición)', U.FRANJA_F3_REENTRADA.gate);
+  return B(r.fecha, U.FRANJA_F3_REENTRADA.hora, `16:15 REENTRADA${pc ? ' CIEGA' : ''} · 20Q de ${m[1]} (timed solo con gate; rotación de F3)`, [
     P(2, `Armar: los ${ids.length} Systems de «${org}»`, `${QB_UW} → ${QB_NT} → Systems: TODOS los de «${org}» (${ids.length}) · Subjects todos · Status Incorrect (NO Unused: el uWorld fresco se reserva para el contenido) · 20 · Timed si el sistema ya tiene 3-5 subtemas al 80 % sin reloj (📏 Medición); si no, Tutor → BEGIN TEST${mantTxt} · si salen < 20, completa con AMBOSS (bloque del mismo sistema, mismo modo)`, L_UW),
     P(30, '20Q del sistema — TIMED solo con gate (90 s/Q · tope 2 min)', 'Sin saber el subtema: cover-the-options · flag y sigue · cuenta las respuestas cambiadas. ' + AJ('reentrada1615') + ' Rama Tutor (sin gate): en este paso, las primeras 13Q (13 × 2,35′ ≈ 31′); las 7 restantes, al empezar el paso de revisión.'),
     P(25, 'Revisión: Educational Objective + log de errores (0 tarjetas nuevas: el tope del día ya lo reparten deep prime, consolidación y eval)', 'Cada fallo: knowledge / transfer / proceso → 📏 Medición; lo que merecería tarjeta va a la shopping list. Timed: 20 × 0,85′ ≈ 17′ de Educational Objective + ≈8′ de log. Rama Tutor: primero las 7Q que faltan (≈16′, su explicación ya es la revisión) y en los ≈9′ que quedan, el log de las 20.'),
-    P(3, 'Gate de la reentrada (marca ✓/✗ en 📏 Medición)', U.FRANJA_F3_REENTRADA.gate),
-  ], [R_UW], '20Q timed del sistema de la rotación, % en 📏 Medición y el gate marcado', { planB: mhMant.length ? `Sin incorrectas suficientes en uWorld: Mehlman de los Systems del mantenimiento (${mhMant.join(', ')}) · Incorrect + Unused; después AMBOSS (bloque del mismo sistema); nunca uWorld Unused (fresco).` : 'Sin incorrectas suficientes en uWorld: AMBOSS (bloque timed del mismo sistema); nunca uWorld Unused (fresco).' });
+    pasoFin,
+  ], [R_UW], pc ? '20Q del sistema de la rotación y su % en 📏 Medición marcado como CIEGO (sin gate)' : '20Q timed del sistema de la rotación, % en 📏 Medición y el gate marcado', { planB: mhMant.length ? `Sin incorrectas suficientes en uWorld: Mehlman de ${dCat.length ? `los Systems de D${dCat.join('-D')}` : 'los Systems del mantenimiento'} (${mhMant.join(', ')}) · Incorrect + Unused; después AMBOSS (bloque del mismo sistema); nunca uWorld Unused (fresco).` : 'Sin incorrectas suficientes en uWorld: AMBOSS (bloque timed del mismo sistema); nunca uWorld Unused (fresco).' });
 }
 /** remate v6.10l (revisión adversarial · verdad): el free recall de vídeo dice los segundos que le tocan a cada vídeo con los minutos REALES del paso (antes
  *  «90 s por vídeo» fijo: 2 vídeos en un paso de 2′ no daban 90 s cada uno; mié 2, vie 4 y mié 9-dic a las 07:15) */
@@ -1743,50 +1809,88 @@ const MANT_PEND_TXT = MANT_PEND.map((it) => `${bbRuta(it.id)} ${it.ini ? `desde 
 const MANT_PEND_DEST = MANT_PEND.map((it) => destinoDe({ tipo: 'bb', id: it.id, ini: it.ini, fin: it.fin, dOrig: 101 }));
 const MANT_PEND_MIN = MANT_PEND.reduce((a, it) => a + minMant(it.fin - it.ini), 0);
 const slugMH = (id) => ((/\(([^()]*)\)\s*$/.exec(MH.get(id).nombre) || [])[1] || MH.get(id).nombre).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40).replace(/_+$/, '');
-const espMant = (w) => (w.sis === 'Immunology' ? 'Immunology' : 'Pathology');
-const cabMant = (w) => cabApex(espMant(w), `${nn(w.d)}_${slugMH(w.mh[0])}`, 'mix_examen_usmle', 'estudio');
+// v7.02b: espMant vive arriba, con MANT_SEMANAS (d ≥ 5 → la ESPECIALIDAD de su fila del tramo 2); SUBTEMA = el slug de la semana o el de su 1.er System
+const cabMant = (w) => cabApex(espMant(w), `${nn(w.d)}_${w.slug || slugMH(w.mh[0])}`, 'mix_examen_usmle', 'estudio');
+/** v7.02b: semana sin preguntas (su System de Mehlman aún no está en el catálogo leído) */
+const SINQ_AVISO = 'Semana SIN preguntas: el System de Mehlman de este subtema aún no está en el catálogo leído de Qbankly (no se inventan filtros) → los mismos 45′ con vídeo B&B, free recall, First Aid y tarjetas (lo que quepa de cada uno); uWorld sigue reservado para el reinicio.';
+/** v7.02b: First Aid de la sección del subtema (semana sin preguntas: no hay fallos que acotar) */
+const faSeccion = (min, fa, destino) => P(min, `First Aid 2026 › ${fa}: la sección del subtema, Whole Page Rule (acotado a ${min}′)`, `Lee la página entera de cada tema del subtema (Whole Page Rule), en inglés y en voz baja: cada línea que no entiendas → shopping list · marca dónde paras; lo que no llegue → ${destino}.`);
+/** v7.02b: aviso de los B&B de una semana d ≥ 5 que no caben → su fila del tramo 2 (nada se recorta) */
+const t2Fila = (it) => { const d = MANT_SEMANAS[it.k].d, rs = U.DIAS_T2.filter((x) => x.dOrig === d && x.tipo === 'contenido'), r0 = rs[0], rN = rs[rs.length - 1];
+  return rs.length > 1 ? `D${d} del tramo 2: T${r0.t}-T${rN.t}, ${fd(r0.fecha)} → ${fd(rN.fecha)}` : `D${d} del tramo 2: T${r0.t}, ${fd(r0.fecha)}`; };
+const t2Txt = (k) => { const xs = MANT_T2.filter((it) => it.k === k); if (!xs.length) return '';
+  return `Lo que no cabe de los B&B de esta semana no se recorta: lo ve el día de ese subtema en el tramo 2 (${xs.map((it) => `${bbRuta(it.id)} ${it.ini ? `desde ${mmss(it.ini)}` : 'entero'} → ${t2Fila(it)}`).join(' · ')}).`; };
 const R_MH = { t: `Qbankly › ${QBK.menu} › Mehlman - Step 1 QBank - 2026 (Select → ${QBK.boton})`, url: QBQ };
 const DICTA_MANT = 'díctalas al chat USMLE, que las escribe en Anki (AnkiConnect → APEX::USMLE) y en Obsidian, mientras el vibecoding no confirme APEX; cuando lo confirme: copia el BLOQUE APEX → Ctrl+Shift+A y confírmala con «anki-ok» en n8n › Executions (no por el toast)';
 const pasoBB = (it, kAct) => { const v = BB.get(it.id); const entero = it.ini === 0 && it.fin === v.s;
   const pend = it.k != null && it.k !== kAct ? ` · PENDIENTE de la S${it.k + 1} (${MANT_SEMANAS[it.k].tema})` : '';
-  return P(it.min, `${bbRuta(it.id)} ${entero ? `(${mmss(v.s)})` : `de ${mmss(it.ini)} a ${mmss(it.fin)} (dura ${mmss(v.s)}; Qbankly guarda el minuto)`}`, `${VEL_MANT.txt}${pend} · pausa y anota cada idea en 1 línea (patogenia → presentación) · ${it.min}′ = ${Math.round((it.fin - it.ini) / 60)} min de vídeo × 1,2 por las pausas`, { t: 'Video Library (B&B Step 1)', url: QBV }); };
-const pasoTarjetas = (w, min, n0) => P(min, `1-3 tarjetas de mecanismo / PC + ≤3 palabras (USMLE::Vocabulario)${n0 ? ' · hoy nace el mazo USMLE::Vocabulario' : ''}`,
-  `Solo de lo que fallaste o dudaste. ${mayus(R_FRENTE)}; cabecera APEX: ${cabMant(w)} · ${DICTA_MANT}. Vocabulario: palabra en inglés → significado + 1 frase de la viñeta (mazo propio, fuera de APEX). Tope ≤3 tarjetas por sesión y ≤6 por semana.`);
-/** parte 1 (martes · 1.ª mitad del sábado): 1Q a fondo + B&B */
-function mantParte1(x, franja) {
-  const w = x.w, vids = MANT_V[x.fecha + '|1'] || [], V = vids.reduce((a, it) => a + it.min, 0), n0 = x.n === 1;
-  const pasos = [
-    P(1, `Armar 1Q NUEVA de Mehlman · ${w.mh.map(mhNom).join(' + ')}`, tcMH1(w.mh, 1), L_UW),
-    P(15, '1 pregunta A FONDO (nivel 0, Tutor, sin reloj)', 'Lee la viñeta UNA vez con las opciones TAPADAS · CCSN (contexto · cronología · severidad · ruido) · SAQ: tu pregunta y tu respuesta en 1 línea · destapa, elige y anota tu seguridad (seguro / dudo / adivino) · Educational Objective + auditoría de la viñeta (qué hace cada frase). Inglés: marca sin traducir las palabras que no entiendes → shopping list.'),
-    ...vids.map((it) => pasoBB(it, x.k)),
-    ...(18 - V > 0 ? [V ? P(18 - V, 'Free recall del vídeo (sin mirar) + shopping list', frVideoTxt(18 - V, vids.map((it) => pasoBB(it, x.k)))) : faAcotado(18, w.fa, 'la sección del subtema (Whole Page Rule)', 'la parte 2 (First Aid de los fallos)')] : []),
-    pasoTarjetas(w, 8, n0),
-    P(3, 'Bitácora en 📏 Medición', 'Minutos de la pregunta · relecturas · seguridad · tipo de error (knowledge / transfer / unforced) · palabras nuevas.'),
-  ];
-  return B(x.fecha, franja, `USMLE MANT ${x.n}/${MANT.length} · S${x.k + 1} ${corto(w.tema, 46)} · 1Q a fondo + B&B`, pasos, [R_MH, ...vids.map((it) => ({ t: bbRuta(it.id), url: QBV, min: Math.round(BB.get(it.id).s / 60) })), R_ANKI],
-    '1Q de Mehlman a fondo, el vídeo del día visto y anotado, ≤3 tarjetas (dictadas) y la bitácora',
-    { planB: `Si Mehlman no muestra Unused en ${w.mh.map(mhNom).join(' + ')}: Status Incorrect del mismo System, o el System hermano de su sección; nunca uWorld (reservado para el reinicio del ${fd(FV6.step1.reinicio)}).`,
-      ...(n0 ? { aviso: `1.ª sesión del mantenimiento: nacen las primeras tarjetas USMLE (APEX::USMLE ya tiene el preset desde el ${fd(FV6.step1.pausa_desde)}) y el mazo USMLE::Vocabulario. Step 1 en PAUSA hasta el ${fd(FV6.step1.reinicio)}: Mehlman, 1 subtema por semana, sin gates.` } : {}) });
+  return P(it.min, `${bbRuta(it.id)} ${entero ? `(${mmss(v.s)})` : `de ${mmss(it.ini)} a ${mmss(it.fin)} (dura ${mmss(v.s)}; Qbankly guarda el minuto)`}`, `${VEL_MANT.txt}${pend} · pausa y anota cada idea en 1 línea (mecanismo → cómo se presenta o se aplica) · ${it.min}′ = ${Math.round((it.fin - it.ini) / 60)} min de vídeo × 1,2 por las pausas`, { t: 'Video Library (B&B Step 1)', url: QBV }); };
+const pasoTarjetas = (w, min, n0, conFA) => { const esp = espMant(w), nace = APEX_USMLE_SUBMAZOS.includes(esp) ? '' : ` · si es la 1.ª tarjeta de APEX::USMLE::${esp} (submazo nuevo): al cerrar, Deck Options de APEX::USMLE › Save to All Subdecks (le pone el preset «APEX USMLE»)`;
+  return P(min, `1-3 tarjetas de mecanismo / PC + ≤3 palabras (USMLE::Vocabulario)${n0 ? ' · hoy nace el mazo USMLE::Vocabulario' : ''}`,
+    `${w.mh.length ? 'Solo de lo que fallaste o dudaste' : `Solo de lo que no salió en el free recall${conFA ? ' o te costó en First Aid' : ''}`}. ${mayus(R_FRENTE)}; cabecera APEX: ${cabMant(w)} · ${DICTA_MANT}${nace}. Vocabulario: palabra en inglés → significado + 1 frase ${w.mh.length ? 'de la viñeta' : conFA ? 'del vídeo o de First Aid' : 'del vídeo'} (mazo propio, fuera de APEX). Tope ≤3 tarjetas por sesión y ≤6 por semana.`); };
+/** «a, b y c» */
+const lista = (xs) => { const v = xs.filter(Boolean); return v.length > 1 ? `${v.slice(0, -1).join(', ')} y ${v[v.length - 1]}` : v.join(''); };
+/** v7.02b: minutos de la parte 1 de una semana (vídeo V, free recall fr, First Aid faMin) · con Qs (v7.01): el resto de los 18′ es free recall, o First Aid si no hay
+ *  vídeo · sin Qs: 5′ de free recall tras el vídeo y First Aid hasta 34′ (un resto < 5′ de First Aid va al free recall: no hay «Whole Page Rule» de 1′) */
+function reparto1(w, vids) {
+  const V = vids.reduce((a, it) => a + it.min, 0), conQ = w.mh.length > 0, VID = VID_MANT(w, 1);
+  if (conQ) return { V, fr: V ? VID - V : 0, faMin: V ? 0 : VID };
+  if (!V) return { V, fr: 0, faMin: VID + 5 };
+  const resto = VID - V; return resto >= 5 ? { V, fr: 5, faMin: resto } : { V, fr: 5 + resto, faMin: 0 };
 }
-/** parte 2 (jueves · 2.ª mitad del sábado): 2Q de validación + First Aid */
-function mantParte2(x, franja) {
-  const w = x.w, vids = MANT_V[x.fecha + '|2'] || [], V = vids.reduce((a, it) => a + it.min, 0), fa = 10 - V;
-  const ult = x.n === MANT.length;
+/** v7.02b: la parte 1 de la semana de x (martes en F1; el mismo sábado en la intensiva) */
+const parte1De = (x) => MANT_SEM.find((y) => y.k === x.k && (y.tramo === 'f2' || new Date(y.fecha + 'T12:00:00Z').getUTCDay() === 2));
+const recVids = (vids) => vids.map((it) => ({ t: bbRuta(it.id), url: QBV, min: Math.round(BB.get(it.id).s / 60) }));
+/** parte 1 (martes · 1.ª mitad del sábado): 1Q a fondo + B&B · v7.02b: semana sin preguntas (mh: []) = ≤29′ de B&B + free recall + First Aid */
+function mantParte1(x, franja) {
+  const w = x.w, vids = MANT_V[x.fecha + '|1'] || [], n0 = x.n === 1, conQ = w.mh.length > 0;
+  const { V, fr, faMin } = reparto1(w, vids);
   const pasos = [
-    P(1, `Armar 2Q NUEVAS de Mehlman · ${w.mh.map(mhNom).join(' + ')}`, tcMH1(w.mh, 2), L_UW),
-    P(24, '2 preguntas de VALIDACIÓN a 12′ cada una (Tutor)', 'SAQ + CCSN ANTES de mirar las opciones · elige y anota tu seguridad · lee la explicación ENTERA (también la de los distractores) · cada fallo y cada acierto con duda → shopping list.'),
+    ...(conQ ? [P(1, `Armar 1Q NUEVA de Mehlman · ${w.mh.map(mhNom).join(' + ')}`, tcMH1(w.mh, 1), L_UW),
+      P(15, '1 pregunta A FONDO (nivel 0, Tutor, sin reloj)', 'Lee la viñeta UNA vez con las opciones TAPADAS · CCSN (contexto · cronología · severidad · ruido) · SAQ: tu pregunta y tu respuesta en 1 línea · destapa, elige y anota tu seguridad (seguro / dudo / adivino) · Educational Objective + auditoría de la viñeta (qué hace cada frase). Inglés: marca sin traducir las palabras que no entiendes → shopping list.')] : []),
     ...vids.map((it) => pasoBB(it, x.k)),
-    ...(fa > 0 ? [faAcotado(fa, w.fa, 'solo la página de cada fallo o duda de hoy', 'la shopping list de la próxima sesión')] : []),
-    pasoTarjetas(w, 7, false),
-    P(3, ult ? 'Bitácora + % de la semana + CHECK de D2-D4' : 'Bitácora + % de la semana', ult
-      ? `📏 Medición: % de las 3Q de hoy y de las 6 semanas de revalidación/inmunidad. CHECK (${fd(x.fecha)}): D2-D4 cerrados = las ${MANT_SEMANAS.length} semanas hechas y ≥ 80 % en las validaciones de las 3 últimas → examen el ${fd(FV6.step1.examen)}; si no → plan B el ${fdA(FV6.step1.planB)} (díselo al chat de plan: D2-D4 vuelven a la cola del tramo 2).`
-      : '📏 Medición: % de la semana (3Q: la de a fondo + las 2 de validación) → tendencia, sin gate · palabras nuevas · minutos por pregunta.'),
+    ...(fr > 0 ? [P(fr, 'Free recall del vídeo (sin mirar) + shopping list', conQ ? frVideoTxt(fr, vids.map((it) => pasoBB(it, x.k)))
+      : `Sin mirar, en 1 hoja (${fr}′): la cadena causal ${vids.length > 1 ? 'de cada vídeo' : 'del vídeo'} en 3 ideas y después todo lo que recuerdes; compáralo con tus notas: lo que faltó → shopping list y candidato a tarjeta.`)] : []),
+    ...(faMin > 0 ? [conQ ? faAcotado(faMin, w.fa, 'la sección del subtema (Whole Page Rule)', 'la parte 2 (First Aid de los fallos)') : faSeccion(faMin, w.fa, 'la shopping list de la próxima sesión')] : []),
+    pasoTarjetas(w, 8, n0, faMin > 0),
+    P(3, 'Bitácora en 📏 Medición', conQ ? 'Minutos de la pregunta · relecturas · seguridad · tipo de error (knowledge / transfer / unforced) · palabras nuevas.' : `Sin preguntas esta semana: ${lista([V ? 'minutos de vídeo' : '', faMin ? 'de First Aid' : '']) ? `${lista([V ? 'minutos de vídeo' : '', faMin ? (V ? 'de First Aid' : 'minutos de First Aid') : ''])} · ` : ''}ideas del free recall · palabras nuevas.`),
   ];
-  return B(x.fecha, franja, `USMLE MANT ${x.n}/${MANT.length} · S${x.k + 1} ${corto(w.tema, 46)} · 2Q de validación + First Aid`, pasos, [R_MH, ...vids.map((it) => ({ t: bbRuta(it.id), url: QBV, min: Math.round(BB.get(it.id).s / 60) })), R_ANKI],
-    ult ? '2Q de validación, First Aid de los fallos, ≤3 tarjetas y el CHECK de D2-D4 anotado' : '2Q de validación, First Aid de los fallos, ≤3 tarjetas (dictadas) y el % de la semana',
-    { planB: `Si Mehlman no muestra Unused en ${w.mh.map(mhNom).join(' + ')}: Status Incorrect del mismo System; nunca uWorld (reservado para el reinicio).`,
-      ...(V ? { aviso: 'El B&B de la 1.ª parte quedó a medias: su resto va primero («si dura más, sigue el jueves») y el First Aid se queda con los minutos que sobran.' } : {}),
-      ...(ult ? { aviso: `Última sesión del mantenimiento. Desde el lun 1-mar, solo el Anki de las 05:00 hasta el reinicio del ${fd(FV6.step1.reinicio)}.${MANT_PEND.length ? ` Los B&B de D2-D4 que no cupieron (${MANT_PEND.length} tramos, ≈${MANT_PEND_MIN}′) no se recortan: van a la cola de vídeo del reinicio (desde el T1, tras los vídeos de método).` : ''}` } : {}) });
+  const que = conQ ? `1Q a fondo + ${V ? 'B&B' : 'First Aid'}` : `${lista([V ? 'B&B' : '', fr ? 'free recall' : '', faMin ? 'First Aid' : '']).replace(/, | y /g, ' + ')} (sin Qs)`;
+  const avisos = [n0 ? `1.ª sesión del mantenimiento: nacen las primeras tarjetas USMLE (APEX::USMLE ya tiene el preset desde el ${fd(FV6.step1.pausa_desde)}) y el mazo USMLE::Vocabulario. Step 1 en PAUSA hasta el ${fd(FV6.step1.reinicio)}: Mehlman, 1 subtema por semana, sin gates.` : '', conQ ? '' : SINQ_AVISO].filter(Boolean);
+  return B(x.fecha, franja, `USMLE MANT ${x.n}/${MANT.length} · S${x.k + 1} ${corto(w.tema, 46)} · ${que}`, pasos, [...(conQ ? [R_MH] : []), ...recVids(vids), R_ANKI],
+    lista([conQ ? '1Q de Mehlman a fondo' : '', V ? 'el vídeo del día visto y anotado' : '', !conQ && fr ? 'el free recall' : '', faMin ? 'First Aid de la sección' : '', '≤3 tarjetas (dictadas)', 'la bitácora']),
+    { planB: conQ ? `Si Mehlman no muestra Unused en ${w.mh.map(mhNom).join(' + ')}: Status Incorrect del mismo System, o el System hermano de su sección; nunca uWorld (reservado para el reinicio del ${fd(FV6.step1.reinicio)}).`
+      : `Si Qbankly no abre el vídeo: First Aid 2026 › ${w.fa} con todos los minutos; nunca uWorld (reservado para el reinicio del ${fd(FV6.step1.reinicio)}).`,
+      ...(avisos.length ? { aviso: avisos.join(' ') } : {}) });
+}
+/** parte 2 (jueves · 2.ª mitad del sábado): 2Q de validación + First Aid · v7.02b: semana sin preguntas = 5′ de free recall de la parte 1 + ≤30′ de B&B + First Aid */
+function mantParte2(x, franja) {
+  const w = x.w, vids = MANT_V[x.fecha + '|2'] || [], V = vids.reduce((a, it) => a + it.min, 0), conQ = w.mh.length > 0;
+  const x1 = parte1De(x); if (!x1) aborta(`MANT ${x.n}/${MANT.length} ${x.fecha}: su semana (S${x.k + 1}) no tiene parte 1`);
+  const p1 = x.tramo === 'f1' ? 'del martes' : 'de la 1.ª parte', r1 = reparto1(w, MANT_V[x1.fecha + '|1'] || []);
+  const resto = (conQ ? 10 : 30) - V, blur = !conQ && resto > 0 && resto < 5 ? 5 + resto : 5, fa = conQ || resto >= 5 ? resto : 0;
+  const ult = x.n === MANT.length, sigue = V && vids[0].ini > 0, conQs = MANT_SEMANAS.map((s, k) => (s.mh.length ? `S${k + 1}` : '')).filter(Boolean);
+  const queP1 = lista([r1.V ? 'del vídeo' : '', r1.faMin ? 'del First Aid' : '']) || 'de lo visto';
+  const pasos = [
+    ...(conQ ? [P(1, `Armar 2Q NUEVAS de Mehlman · ${w.mh.map(mhNom).join(' + ')}`, tcMH1(w.mh, 2), L_UW),
+      P(24, '2 preguntas de VALIDACIÓN a 12′ cada una (Tutor)', 'SAQ + CCSN ANTES de mirar las opciones · elige y anota tu seguridad · lee la explicación ENTERA (también la de los distractores) · cada fallo y cada acierto con duda → shopping list.')]
+      : [P(blur, `Free recall ${p1} sin mirar (blurting)`, `En 1 hoja, sin notas: lo que recuerdas ${queP1} ${p1} (idea central → mecanismo → cómo lo preguntan); después compáralo con tus notas: lo que faltó → shopping list y candidato a tarjeta.`)]),
+    ...vids.map((it) => pasoBB(it, x.k)),
+    ...(fa > 0 ? [conQ ? (w.fa2 ? P(fa, `First Aid 2026 › ${w.fa2}: la página entera (Whole Page Rule)`, `Tipos de vacuna (viva atenuada · inactivada · subunidad, toxoide y conjugada · ARNm) y qué respuesta inmune da cada una; cada línea que no entiendas → shopping list. Los fallos de las 2Q de hoy → shopping list (su página de First Aid, en el próximo hueco libre).`) : faAcotado(fa, w.fa, 'solo la página de cada fallo o duda de hoy', 'la shopping list de la próxima sesión')) : faSeccion(fa, w.fa, 'la shopping list de la próxima sesión')] : []),
+    pasoTarjetas(w, 7, false, fa > 0 || r1.faMin > 0),
+    P(3, ult ? 'Bitácora + % de la semana + CHECK del mantenimiento' : conQ ? 'Bitácora + % de la semana' : 'Bitácora (sin preguntas esta semana)', ult
+      ? `📏 Medición: % de las 3Q de hoy y de las validaciones de todo el mantenimiento (semanas con Mehlman: ${conQs.join(' · ')}). CHECK (${fd(x.fecha)}): mantenimiento hecho = las ${MANT_SEMANAS.length} semanas (o cuáles faltan) + % de las validaciones de Mehlman (tendencia) → díselo al chat de plan, que decide si el examen del ${fd(FV6.step1.examen)} sigue o pasa al plan B del ${fdA(FV6.step1.planB)}. De Fundamentos (D2-D3) solo entra aquí la lesión celular (S1): el resto lo valida ${valTxt('Fundamentos')}${SIS_CIEGOS.includes('Fundamentos') ? `; las de antes (desde el ${fd(FV6.step1.reinicio)}) son CIEGAS: sus vídeos van en la cola del reinicio` : ''}.`
+      : conQ ? '📏 Medición: % de la semana (3Q: la de a fondo + las 2 de validación) → tendencia, sin gate · palabras nuevas · minutos por pregunta.' : `Sin preguntas esta semana: ${lista([V ? 'minutos de vídeo' : '', fa ? (V ? 'de First Aid' : 'minutos de First Aid') : ''])}${V || fa ? ' · ' : ''}palabras nuevas · lo que pasa a la shopping list.`),
+  ];
+  const que = conQ ? ['2Q de validación', V ? 'B&B' : '', fa > 0 ? 'First Aid' : ''].filter(Boolean).join(' + ') : `${lista(['free recall', V ? 'B&B' : '', fa ? 'First Aid' : '']).replace(/, | y /g, ' + ')} (sin Qs)`;
+  const avisos = [conQ && sigue ? `El B&B de la 1.ª parte quedó a medias: su resto va primero («si dura más, sigue ${x.tramo === 'f1' ? 'el jueves' : 'en la 2.ª parte'}»)${fa > 0 ? ' y el First Aid se queda con los minutos que sobran.' : `. Hoy no quedan minutos de First Aid: cada fallo va a la shopping list ${ult ? 'del reinicio' : '(su página de First Aid, en el próximo hueco libre)'}.`}` : '', conQ ? '' : SINQ_AVISO, t2Txt(x.k),
+    ult ? `Última sesión del mantenimiento. Desde el lun 1-mar, solo el Anki de las 05:00 hasta el reinicio del ${fd(FV6.step1.reinicio)}.${MANT_PEND.length ? ` Los B&B de inmunología básica (D4) y de Fundamentos (D2-D3: ${MANT_FUND_TXT}) que el mantenimiento no ve (${MANT_PEND.length} tramos, ≈${MANT_PEND_MIN}′) no se recortan: van a la cola de vídeo del reinicio (desde el T1, tras los vídeos de método).` : ''}` : ''].filter(Boolean);
+  return B(x.fecha, franja, `USMLE MANT ${x.n}/${MANT.length} · S${x.k + 1} ${corto(w.tema, 46)} · ${que}`, pasos, [...(conQ ? [R_MH] : []), ...recVids(vids), R_ANKI],
+    lista([conQ ? '2Q de validación' : `el free recall ${p1}`, V ? (sigue ? (vids.length > 1 ? 'el resto del vídeo y el siguiente' : 'el resto del vídeo') : 'los vídeos de hoy') : '', fa > 0 ? (conQ && !w.fa2 ? 'First Aid de los fallos' : 'First Aid de la sección') : '', '≤3 tarjetas (dictadas)', ult ? 'el CHECK del mantenimiento anotado' : conQ ? 'el % de la semana' : 'la bitácora']),
+    { planB: conQ ? `Si Mehlman no muestra Unused en ${w.mh.map(mhNom).join(' + ')}: Status Incorrect del mismo System; nunca uWorld (reservado para el reinicio).`
+      : V ? `Si Qbankly no abre el vídeo: First Aid 2026 › ${w.fa} con todos los minutos; nunca uWorld (reservado para el reinicio).`
+        : `Sin First Aid a mano: vuelve a ${bbRuta(w.bb[0])} a 1,25× con pausas de free recall; nunca uWorld (reservado para el reinicio).`,
+      ...(avisos.length ? { aviso: avisos.join(' ') } : {}) });
 }
 /** v7.00 (fix, 28-nov): el vocabulario del Anki 05:00 de la pausa (desde el día siguiente a la 1.ª sesión de mantenimiento) */
 const VOCAB_AM = 'Vocabulario: USMLE::Vocabulario › Study Now si tiene vencidas o nuevas (las palabras de la última sesión, ≤3; es un mazo aparte y el Study Now de APEX::USMLE no las trae)';
@@ -1850,7 +1954,7 @@ function guiaMant() {
   }
   return out;
 }
-const MANT_REGLA = `v7.00 · Step 1 en PAUSA desde el ${fd(FV6.step1.pausa_desde)} (F1 sin mañanas de Step): MANTENIMIENTO = Anki 05:00-05:10 L-V (USMLE solo si hay vencidas o nuevas; el ${fd(FV6.step1.pausa_desde)}, el preset «APEX USMLE»; los mar · jue con sesión a las 18:00, 05:10-05:13, ≤3′: su 05:00-05:10 es de las cifras ENCAPS) +${MANT.length} sesiones USMLE en Mehlman (Tutor, sin reloj; uWorld reservado para el reinicio): ${MANT.filter((x) => x.tramo === 'f1').length} mar · jue 18:00-18:45 y ${MANT.filter((x) => x.tramo === 'f2').length} sáb 04:15-05:45, 1 subtema por semana (D2-D4 v5.20: ${MANT_SUBTEMAS_TXT}); mar = 1Q a fondo + B&B · jue = 2Q de validación + First Aid · ≤3 tarjetas por sesión; CHECK de D2-D4 el ${MANT.length ? fd(MANT[MANT.length - 1].fecha) : '—'} (si no están cerrados → plan B ${fd(FV6.step1.planB)}).`;
+const MANT_REGLA = `v7.00 · Step 1 en PAUSA desde el ${fd(FV6.step1.pausa_desde)} (F1 sin mañanas de Step): MANTENIMIENTO = Anki 05:00-05:10 L-V (USMLE solo si hay vencidas o nuevas; el ${fd(FV6.step1.pausa_desde)}, el preset «APEX USMLE»; los mar · jue con sesión a las 18:00, 05:10-05:13, ≤3′: su 05:00-05:10 es de las cifras ENCAPS) +${MANT.length} sesiones USMLE (${MANT_SEM.filter((x) => x.w.mh.length).length} con Mehlman, Tutor y sin reloj: ${MANT_SEMANAS.map((w, k) => (w.mh.length ? `S${k + 1}` : '')).filter(Boolean).join(' · ')}; las demás sin Qs hasta leer su System; uWorld reservado para el reinicio): ${MANT.filter((x) => x.tramo === 'f1').length} mar · jue 18:00-18:45 y ${MANT.filter((x) => x.tramo === 'f2').length} sáb 04:15-05:45, 1 subtema por semana (v7.02b: por solape con ENAM · ENCAPS · bloque MIR: ${MANT_SUBTEMAS_TXT}); mar = 1Q a fondo + B&B · jue = 2Q de validación + First Aid (semana cuyo System de Mehlman aún no está leído: B&B + free recall + First Aid, sin Qs) · ≤3 tarjetas por sesión; CHECK del mantenimiento el ${MANT.length ? fd(MANT[MANT.length - 1].fecha) : '—'} (semanas hechas + % de las validaciones → el chat de plan decide examen o plan B ${fd(FV6.step1.planB)}); los B&B de inmunología básica y de Fundamentos (D2-D3) que no caben → cola de vídeo del reinicio, y Fundamentos (salvo la lesión celular de la S1) lo valida ${valTxt('Fundamentos')} (las REENTRADAS de un sistema sin día de contenido en el tramo 2 y con vídeos del MANTENIMIENTO aún en la cola del reinicio son CIEGAS: sin gate, no validan).`;
 
 // ── 4) ENSAMBLADO ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const GUIA = {};
@@ -2003,7 +2107,7 @@ const META = {
   velocidad: 'D2 1,0× con subtítulos EN · desde el D3 1,25× si el free recall del último vídeo recoge ≥3 ideas (si no, 1,0×) · desde S4 (D16) 1,5× con la misma condición (si no, 1,25×) · minutos reales = duración ÷ velocidad × 1,2 (D2, la configuración y los Palmerton de MÉTODO, siempre a 1,0×) / 1,15 (desde el D3) · F1: un vídeo no se parte si el resto sería < 3′ (se termina el mismo día)',
   reglaPreguntasS1: CERO ? MANT_REGLA : `F1 ${VER} en NIVEL 0-1 hasta el gate del 80 % (decisión de Joseph del 17-nov · DATA/USMLE/PALMERTON_NIVEL0_ARRANQUE.md §3 y §8.2 A1-A6): todo en Tutor y sin reloj. D2 (${fd(D2.fecha)}): 3 preguntas uWorld a fondo (una por hora, ≤45′ cada una con sus tarjetas) + validación con 5Q NUEVAS de Mehlman · D3-D4: 4 a fondo (45′) + validación (otro banco) + revalidación del subtema anterior · D5-D13: 2 bloques de 5Q del subtema (pre-test ciego y tras el deep prime) + validación de la misma sesión (Mehlman) + revalidación de 48 h / 5 días (uWorld) del anterior; gate = 80 % en 10 consecutivas (validación + revalidación). Sin eval cronometrada a las 18:00 (A4); N2 cronometrado solo en subtemas ya al 80 %. El NBME 25 (D8) es la primera línea base completa (con su Day-After) y el UWSA1 pasó al tramo 2 (T82, prueba de resistencia).`,
   reglaRespaldo: 'System con menos preguntas de las pedidas → (1) todas las Unused del System, (2) los Systems hermanos del catálogo, (3) el mismo subtema en «Mehlman - Step 1 QBank - 2026»; nunca preguntas fuera del tema.',
-  reglaVideo: CERO ? `v7.00 · mantenimiento: B&B del subtema a 1,0× con CC en la 1.ª parte (18′ reales; minutos = duración × 1,2 por las pausas), partido por minutos; el resto de un vídeo a medias, al principio de la 2.ª parte («si dura más, sigue el jueves», ≤10′); lo que la semana no ve pasa a las semanas sin vídeo propio (oncología, revalidaciones) y, si sobra, a la REACTIVACIÓN de su sistema en el tramo 2. Los vídeos de MÉTODO de Palmerton van al reinicio (${T2_DESPL.length ? etq(T2_DESPL[0]) + ' ' + fd(T2_DESPL[0].fecha) : 'tramo 2'} →, cola de vídeo). En el tramo 2, la regla de siempre: el vídeo del tema nuevo tras las preguntas ciegas (deep prime ≤70′) y la cola en el «vídeo pendiente» de las 07:15 (≤30′).` : 'El vídeo del tema nuevo solo después de las preguntas ciegas (nivel 0: la página completa de las 10:15-10:45, ≤34′ reales; nivel 1: el deep prime, ≤70′ reales); lo que no cabe pasa a la cola y se ve, en orden y partido por minutos, en el «vídeo pendiente» de las 07:15 (≤28′), en la validación de 60′ del D2 (≤22′) o a las 18:00 (≤15′; no el D2 ni con Day-After); la cola no va al Anki de las 05:00. Palmerton de MÉTODO, a 1,0× con CC: ' + (CONF_MOV ? '«Anki Almost Broke Me…» (Anki + FSRS) entero con el manual FSRS el ' + fd(CONF_MOV.fecha) + ' ' + CONF_MOV.ini + '-' + CONF_MOV.fin + ' (el preset «APEX USMLE», delante en el Anki del D2, ' + fd(D2.fecha) + ' 05:00, porque la configuración del ' + fd(CONF_DIA) + ' no se hizo)' : '«Anki Almost Broke Me…» (Anki + FSRS) en la configuración (' + fd(CONF_DIA) + ', de 0:00 a ' + hms(CONF_REP[0].fin) + ') y su resto en el Anki del D2 (' + fd(D2.fecha) + ' 05:00; el FAQ, opcional)') + '; «The ONLY Video…» en el Anki del D2 (de 0:00 a ' + hms(PALM.BOtQJeFE_rc.corteD2) + ') y su resto en la cola; Palmerton High Yield entra a la cola detrás de los B&B; ' + colaF1Txt + ': nada se queda sin día.',
+  reglaVideo: CERO ? `v7.02b · mantenimiento: B&B del subtema a 1,0× con CC (minutos = duración × 1,2 por las pausas), partido por minutos. Semanas con Mehlman: 18′ en la 1.ª parte y el resto del vídeo a medias al principio de la 2.ª (≤10′; «si dura más, sigue el jueves»). Semanas sin Qs: ≤29′ + free recall en la 1.ª parte y free recall + ≤30′ en la 2.ª (también vídeos enteros); First Aid con los minutos que sobran. Lo que no cabe no se recorta: inmunología básica (D4) y Fundamentos (D2-D3) → cola de vídeo del reinicio (desde el T1, tras los vídeos de método); las semanas nuevas → el día de su subtema en el tramo 2. Los vídeos de MÉTODO de Palmerton van al reinicio (${T2_DESPL.length ? etq(T2_DESPL[0]) + ' ' + fd(T2_DESPL[0].fecha) : 'tramo 2'} →, cola de vídeo). En el tramo 2, la regla de siempre: el vídeo del tema nuevo tras las preguntas ciegas (deep prime ≤70′) y la cola en el «vídeo pendiente» de las 07:15 (≤30′).` : 'El vídeo del tema nuevo solo después de las preguntas ciegas (nivel 0: la página completa de las 10:15-10:45, ≤34′ reales; nivel 1: el deep prime, ≤70′ reales); lo que no cabe pasa a la cola y se ve, en orden y partido por minutos, en el «vídeo pendiente» de las 07:15 (≤28′), en la validación de 60′ del D2 (≤22′) o a las 18:00 (≤15′; no el D2 ni con Day-After); la cola no va al Anki de las 05:00. Palmerton de MÉTODO, a 1,0× con CC: ' + (CONF_MOV ? '«Anki Almost Broke Me…» (Anki + FSRS) entero con el manual FSRS el ' + fd(CONF_MOV.fecha) + ' ' + CONF_MOV.ini + '-' + CONF_MOV.fin + ' (el preset «APEX USMLE», delante en el Anki del D2, ' + fd(D2.fecha) + ' 05:00, porque la configuración del ' + fd(CONF_DIA) + ' no se hizo)' : '«Anki Almost Broke Me…» (Anki + FSRS) en la configuración (' + fd(CONF_DIA) + ', de 0:00 a ' + hms(CONF_REP[0].fin) + ') y su resto en el Anki del D2 (' + fd(D2.fecha) + ' 05:00; el FAQ, opcional)') + '; «The ONLY Video…» en el Anki del D2 (de 0:00 a ' + hms(PALM.BOtQJeFE_rc.corteD2) + ') y su resto en la cola; Palmerton High Yield entra a la cola detrás de los B&B; ' + colaF1Txt + ': nada se queda sin día.',
   reglaAnki: `Anki (método Palmerton + flujo APEX, ${METODO_MD}): preset «APEX USMLE» en APEX::USMLE y en todos sus submazos — FSRS ${AK.ret} · ${AK.nuevasDia} nuevas/día · ${AK.maxRev} repasos/día · repasos antes que nuevas · learning steps por defecto · día nuevo a las 4 h; Good ≈90 % / Again ≈10 %, sin Hard/Easy; tope de CREACIÓN ${AK.topeDia} tarjetas/día (deep prime ≤${AK.deepPrime} + errores de la consolidación y de la eval, o PC cards del Day-After) por APEX (Ctrl+Shift+A), frente «Subject - question» en inglés, «Summary:» con el porqué, sin cloze; ALARMA G (backlog > 100 o retención < 85 %) → 0 nuevas + 200 repasos/día hasta backlog < 20; ${OPT_EN_T2 ? `1.er «Optimize» FSRS del preset el ${fdA(OPT_FSRS)}, en el Anki AM (⚙ de la fila APEX::USMLE › FSRS › Optimize): 4 semanas de repasos desde el reinicio del ${fdA(FV6.step1.reinicio)}; en la pausa, ≤3 tarjetas por sesión no dan historial que optimizar y el preset usa los parámetros por defecto de FSRS` : `«Optimize» FSRS del preset el ${fd(OPT_FSRS)}`}${CERO ? '; USMLE::Vocabulario es un mazo aparte (fuera de APEX::USMLE): su propio Study Now en cada Anki AM, detrás de APEX::USMLE' : ''}.`,
   tarjetasPorDia: Object.fromEntries([...F1, ...TG].filter((r) => !esHito(r)).map((r) => { const b = presupuesto(r); return [etq(r), !r.t ? `${b.total} (a fondo ${b.aFondo} · validación ${b.val} · revalidación ${b.reval} · Day-After ${b.b0715 + b.da18} · deep prime ${b.dp} · bloque 2 ${b.con} · eval ${b.ev}; + vocabulario, en su mazo)` : `${b.total} (Day-After ${b.b0715 + b.da18} · deep prime ${b.dp} · consolidación ${b.con} · eval ${b.ev})`]; })),
   colaAlCierreF1: [...finalBB, ...finalPalm],
@@ -2024,8 +2128,14 @@ const META = {
   /** v6.08: trozos del Day-After de un hito de F3 que caen en una fila de F4 (sin franja de 18:00): sin guía → DECISIÓN DE JOSEPH (avisado en el
    *  hito y en el último trozo con franja). verificar_v6.js comprueba que cada trozo tiene franja o está aquí. */
   /** v7.00: sesiones del mantenimiento (fecha · semana · subtema · Mehlman · B&B) y vídeos de D2-D4 que no cupieron (→ reactivación del tramo 2) */
-  mantenimiento: MANT_SEM.map((x) => `${x.n}/${MANT.length} ${fd(x.fecha)} ${x.ini} · S${x.k + 1} ${x.w.tema} · Mehlman ${x.w.mh.join('+')}${[1, 2].map((pt) => (MANT_V[x.fecha + '|' + pt] || []).map((it) => ` · B&B ${it.id} ${mmss(it.ini)}→${mmss(it.fin)}`).join('')).join('')}`),
+  mantenimiento: MANT_SEM.map((x) => `${x.n}/${MANT.length} ${fd(x.fecha)} ${x.ini} · S${x.k + 1} ${x.w.tema} · ${x.w.mh.length ? `Mehlman ${x.w.mh.join('+')}` : 'sin Qs (System de Mehlman sin leer)'}${[1, 2].map((pt) => (MANT_V[x.fecha + '|' + pt] || []).map((it) => ` · B&B ${it.id} ${mmss(it.ini)}→${mmss(it.fin)}`).join('')).join('')}`),
   mantenimientoPendientes: MANT_PEND_TXT.map((t, i) => `${t} → ${MANT_PEND_DEST[i]}`), // v7.00 (fix): con fecha y franja (cola del reinicio)
+  /** v7.02b (12-dic, chat de plan): REENTRADAS CIEGAS (sistema con vídeos del mantenimiento aún en la cola del reinicio): sin gate; validaEl = la 1.ª después de su último vídeo */
+  reentradasCiegas: CERO ? TG.filter((r) => reentCiega(r)).map((r) => ({ fecha: r.fecha, sis: sisReent(r), fin: reentCiega(r).fin, validaEl: reentValida(sisReent(r)) || '' })) : [],
+  /** v7.02b: las semanas del mantenimiento (S1-S12) con sus fechas, para la tarjeta de la PAUSA de la app (UsmleTodayPlan: «esta semana: MANT S# + MIR») */
+  mantenimientoSemanas: CERO ? MANT_SEMANAS.map((w, k) => ({ s: `S${k + 1}`, tema: w.tema, conQs: w.mh.length > 0, fechas: MANT_SEM.filter((x) => x.k === k).map((x) => x.fecha) })) : [],
+  /** v7.02b: B&B de las semanas nuevas (d ≥ 5) que no caben → su fila del tramo 2 (no van a la cola del reinicio) */
+  mantenimientoTramo2: MANT_T2.map((it) => `S${it.k + 1} ${bbRuta(it.id)} ${it.ini ? `desde ${mmss(it.ini)}` : 'entero'} → ${t2Fila(it)}`),
   dayAfterSinFranja: TG.filter(esHito).flatMap((h) => daEnF4(h).map((o) => `${nomHito(h)} ${o.partes.split(' (')[0]} → ${etq(o.x)} ${fd(o.x.fecha)} (F4)`)),
 };
 if (ERR.length) aborta('destinos de vídeo que no cuadran:\n  ' + ERR.join('\n  ')); // v6.05: destinoDe() de colaAlCierreF1Destino

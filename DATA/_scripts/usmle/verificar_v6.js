@@ -862,6 +862,17 @@ if (CERO) {
     }
     const SES = FV.USMLE_MANT_SESIONES;
     const semanas = new Set();
+    // v7.02b (12-dic, chat de plan): lista INDEPENDIENTE del generador (rejilla S1-S12 aprobada) de las semanas que DEBEN llevar Mehlman y sus Systems del TSV.
+    //   Si el generador o el catálogo pierden un System, esas semanas no pueden pasar a «(sin Qs)» en silencio. Cuando se lean en Qbankly los Systems de
+    //   Micro/ID, Pharm, Biostat y Repro, las semanas que ganen Qs se AÑADEN aquí (las que no están en la lista pueden ir con o sin Qs).
+    const MANT_CON_MEHLMAN = {
+      1: ['Pathology (General Principles) (Cellular pathology)'],
+      5: ['Immunology (General Cell function)', 'Immunology (Cell-mediated immunity and disorders)', 'Immunology (Humoral immunity and disorders)'],
+      8: ['Gastroenterology (Hepatic disorders)'],
+      12: ['Hematology & Oncology (Disorders of RBCs and hemoglobin)'],
+    };
+    const conMh = new Set();
+    for (const [k, ns] of Object.entries(MANT_CON_MEHLMAN)) for (const n of ns) if (!MHN.has(n)) malM.push(`S${k}: el System «${n}» ya no está en el catálogo (qbankly_mehlman_step1_sistemas.tsv)`);
     for (const x of SES) {
       const gs = G.guiaUsmleDe(x.fecha).filter((g) => /^USMLE MANT /.test(g.titulo)); nS++;
       const fuera = gs.filter((g) => { const m = /^(\d\d:\d\d)–(\d\d:\d\d)$/.exec(g.franja); return !m || m[1] < x.ini || m[2] > x.fin; });
@@ -872,14 +883,19 @@ if (CERO) {
         const sem = (/· S(\d+) /.exec(g.titulo) || [])[1]; if (sem) semanas.add(sem);
         const arm = g.pasos.find((q) => /^Armar \d+Q NUEVAS? de Mehlman/.test(q.que));
         const sys = arm ? [...arm.como.matchAll(/«([^»]+)» \(\d+\)/g)].map((m) => m[1]) : [];
-        if (!arm || !arm.como.includes('Mehlman - Step 1 QBank - 2026') || !arm.como.includes('Status: Unused') || !sys.length || sys.some((n) => !MHN.has(n))) malM.push(`${x.fecha} ${g.franja}: armar sin System real de Mehlman (Status Unused)`);
+        // v7.02b: semana cuyo System de Mehlman aún no está leído → «(sin Qs)»: ni un paso de Mehlman y con su aviso; las demás, Mehlman real y Unused
+        if (/ \(sin Qs\)$/.test(g.titulo)) { if (arm || g.pasos.some((q) => /Mehlman - Step 1 QBank/.test(`${q.que} ${q.como}`)) || !String(g.aviso || '').includes('Semana SIN preguntas')) malM.push(`${x.fecha} ${g.franja}: semana sin Qs con pasos de Mehlman o sin su aviso`); }
+        else if (!arm || !arm.como.includes('Mehlman - Step 1 QBank - 2026') || !arm.como.includes('Status: Unused') || !sys.length || sys.some((n) => !MHN.has(n))) malM.push(`${x.fecha} ${g.franja}: armar sin System real de Mehlman (Status Unused)`);
+        const exp = sem && MANT_CON_MEHLMAN[Number(sem)];
+        if (exp) { conMh.add(String(Number(sem))); if (/ \(sin Qs\)$/.test(g.titulo) || exp.some((n) => !sys.includes(n))) malM.push(`${x.fecha} ${g.franja}: S${sem} debe llevar Mehlman (${exp.join(' + ')}) y no lo arma`); }
         if (g.pasos.some((q) => /uWorld - USMLE Step 1/.test(`${q.que} ${q.como}`))) malM.push(`${x.fecha} ${g.franja}: usa uWorld (reservado para el reinicio)`);
         if (!g.pasos.some((q) => /^1-3 tarjetas/.test(q.que))) malM.push(`${x.fecha} ${g.franja}: sin el paso de ≤3 tarjetas`);
       }
     }
+    for (const k of Object.keys(MANT_CON_MEHLMAN)) if (!conMh.has(k)) malM.push(`S${k}: ninguna sesión de esa semana (debía llevar Mehlman)`);
     const domF1 = V6.rango(F.f1.inicio, F.f1.fin).filter((iso) => new Date(iso + 'T12:00:00Z').getUTCDay() === 0 && SES[0] && iso > SES[0].fecha);
     const sinDom = domF1.filter((iso) => !G.guiaUsmleDe(iso).some((g) => g.franja === '16:45–17:00'));
-    ok(malM.length === 0 && sinDom.length === 0 && semanas.size === (F.version === 'v7.01' ? 12 : 13), 'guía USMLE (v7.00) · mantenimiento: Anki 05:00-05:10 L-V de la pausa (el D1 = preset; los mar · jue con sesión, 05:10-05:13), sin vídeo · las sesiones de step1.mantenimiento dentro de su franja, solo Mehlman (System real, Unused; nunca uWorld), ≤3 tarjetas · 13 semanas (v7.01: 12) · domingos de F1 con Anki opcional',
+    ok(malM.length === 0 && sinDom.length === 0 && semanas.size === (F.version === 'v7.01' ? 12 : 13), 'guía USMLE (v7.00) · mantenimiento: Anki 05:00-05:10 L-V de la pausa (el D1 = preset; los mar · jue con sesión, 05:10-05:13), sin vídeo · las sesiones de step1.mantenimiento dentro de su franja, solo Mehlman (System real, Unused; nunca uWorld; v7.02b: «(sin Qs)» sin Mehlman y con su aviso; S1 · S5 · S8 · S12 con sus Systems de la lista independiente), ≤3 tarjetas · 13 semanas (v7.01: 12) · domingos de F1 con Anki opcional',
       [...malM, ...sinDom.map((d) => `domingo ${d} sin Anki opcional`)].slice(0, 8).join(' · ') || `${nA} Anki AM · ${nS} sesiones · ${semanas.size} semanas · ${domF1.length} domingos`);
     // v7.00 (fix, 28-nov) · (1) USMLE::Vocabulario es un mazo APARTE (el Study Now de APEX::USMLE no lo trae): cada Anki AM desde el día siguiente a la 1.ª sesión de
     //   mantenimiento le da su propio Study Now (pausa 05:00-05:10: vencidas o nuevas; tramo 2 05:00-05:45: vencidas) · (2) el 1.er «Optimize» FSRS de reglaAnki es
@@ -1266,6 +1282,7 @@ if (CERO) {
       else if (iMet <= iResp) malT.push(`${r.fecha} ${g.franja.slice(0, 5)}: el método al responder va ANTES de responder (paso ${iMet + 1} ≤ ${iResp + 1})`);
     }
   }
+  let nC = 0; // v7.02b: REENTRADAS ciegas comprobadas
   const AJ_EVAL = FP.AJUSTES_PALMERTON.eval18F3;
   for (const r of DIAS_T2.filter((x) => x.fase === 'F3')) {
     const fp = FP.fasePalmertonDe(r.d); const tiene = !!(fp && fp.ajustes.includes('eval18F3'));
@@ -1277,10 +1294,55 @@ if (CERO) {
     const g16 = gs.find((g) => g.franja === U.FRANJA_F3_REENTRADA.hora);
     const armaTutor = (g) => g.pasos.some((p) => /^Armar/.test(p.que) && /si no, Tutor/.test(p.como || ''));
     if (g16) { nR++; if (!/timed solo con gate/.test(g16.titulo) || !armaTutor(g16)) malR.push(`T${r.t} ${r.fecha} 16:15: sin la rama Tutor en el título o en el paso de armar`); }
+    // v7.02b (12-dic): REENTRADA CIEGA ⇔ META.reentradasCiegas: título «CIEGA», paso «Registro CIEGO» y sin gate; su validaEl es una REENTRADA NO ciega del mismo sistema
+    if (g16) { const rc = (G11.GUIA_USMLE_META.reentradasCiegas || []).find((x) => x.fecha === r.fecha); const tieneGate = g16.pasos.some((p) => /^Gate de la reentrada/.test(p.que)); const tieneReg = g16.pasos.some((p) => /^Registro CIEGO/.test(p.que));
+      if (!!rc !== /REENTRADA CIEGA/.test(g16.titulo) || (rc ? (tieneGate || !tieneReg) : (!tieneGate || tieneReg))) malR.push(`T${r.t} ${r.fecha} 16:15: ciega ${rc ? 'sí' : 'no'} en META pero título/paso no cuadran`);
+      if (rc) { nC++; const gv = rc.validaEl && G11.guiaUsmleDe(rc.validaEl).find((g) => g.franja === U.FRANJA_F3_REENTRADA.hora); if (!gv || /CIEGA/.test(gv.titulo) || !gv.titulo.includes(`20Q de ${rc.sis} `)) malR.push(`T${r.t} ${r.fecha} 16:15: su validación (${rc.validaEl || '—'}) no es una REENTRADA no ciega de ${rc.sis}`); } }
     if (esEval) { nR++; if (!armaTutor(g18)) malR.push(`T${r.t} ${r.fecha} 18:00: sin la rama Tutor en el paso de armar`); }
   }
-  ok(malT.length === 0 && malE.length === 0 && malR.length === 0, 'v6.10 (fix revisión 18-nov) · el método al responder del día DESPUÉS de responder (nivel 0 y pre-test) · eval18F3 de la capa = las 18:00 de F3 que son evaluación, con su texto · rama Tutor en el paso de armar de la 16:15 y de la eval de F3',
-    [...malT, ...malE, ...malR].slice(0, 8).join(' · ') || `${nT} bloques de responder · ${nE} filas de F3 con guía (eval18F3 en ${Object.values(FP.FASE_FILA).filter((x) => x.ajustes.includes('eval18F3')).length}) · ${nR} pasos de armar`);
+  // v7.02b (12-dic, revisión adversarial): el conjunto de REENTRADAS CIEGAS se deriva de los DATOS, no del META (que sale del mismo código del generador):
+  //   último vídeo del mantenimiento en la cola del reinicio por sistema (pasos «(vídeo de FUNDAMENTOS D2-D3» / «(vídeo del MANTENIMIENTO S#:»; B&B › Pathology →
+  //   Fundamentos · › Immunology → Immunology) + días de contenido del tramo 2 (un sistema ya enseñado no tiene REENTRADA ciega) → ciegas, su validación y las fechas que citan los textos
+  const malQ = [], ultQ = {};
+  for (const r of DIAS_T2) for (const g of G11.guiaUsmleDe(r.fecha)) for (const p of g.pasos) {
+    if (!/\(vídeo de FUNDAMENTOS D2-D3|\(vídeo del MANTENIMIENTO S\d+:/.test(`${p.que} ${p.como || ''}`)) continue;
+    const sp = /› Pathology ›/.test(p.que) ? 'Fundamentos' : /› Immunology ›/.test(p.que) ? 'Immunology' : null;
+    if (!sp) { malQ.push(`${r.fecha}: vídeo del mantenimiento en cola sin sistema reconocible («${p.que.slice(0, 50)}»)`); continue; }
+    if (!ultQ[sp] || r.fecha > ultQ[sp]) ultQ[sp] = r.fecha;
+  }
+  const reentDe = (r) => (/16:15 REENTRADA: 20Q timed de (.+?) \+ revisión/.exec(r.franjaNota || '') || [])[1];
+  const reents = DIAS_T2.filter((r) => r.fase === 'F3' && reentDe(r) && G11.guiaUsmleDe(r.fecha).some((g) => g.franja === U.FRANJA_F3_REENTRADA.hora));
+  const contAntes = (sp, f) => DIAS_T2.some((x) => x.tipo === 'contenido' && x.system === sp && x.fecha <= f);
+  const esperadas = reents.filter((r) => ultQ[reentDe(r)] && r.fecha <= ultQ[reentDe(r)] && !contAntes(reentDe(r), r.fecha));
+  const META_C = G11.GUIA_USMLE_META.reentradasCiegas || [];
+  const fechasDe = (xs) => xs.map((x) => x.fecha).join(',');
+  if (fechasDe(esperadas) !== fechasDe(META_C)) malQ.push(`ciegas por los datos ${fechasDe(esperadas) || '—'} ≠ META ${fechasDe(META_C) || '—'}`);
+  if (nC !== esperadas.length) malQ.push(`${nC} bloques 16:15 ciegos ≠ ${esperadas.length} esperados`);
+  if (ultQ.Fundamentos && !esperadas.length) malQ.push('hay vídeos de Fundamentos en la cola del reinicio y ninguna REENTRADA ciega');
+  for (const x of META_C) {
+    const r = reents.find((y) => y.fecha === x.fecha), sp = r && reentDe(r);
+    if (!r || sp !== x.sis) { malQ.push(`${x.fecha}: META dice ${x.sis}, la fila dice ${sp || 'sin REENTRADA'}`); continue; }
+    const g16 = G11.guiaUsmleDe(x.fecha).find((g) => g.franja === U.FRANJA_F3_REENTRADA.hora);
+    if (!g16.titulo.includes(`20Q de ${sp} `)) malQ.push(`${x.fecha}: el título no es de ${sp}`);
+    const val = reents.find((y) => reentDe(y) === sp && y.fecha > ultQ[sp]);
+    if ((val ? val.fecha : '') !== x.validaEl) malQ.push(`${x.fecha}: validaEl ${x.validaEl || '—'} ≠ 1.ª REENTRADA de ${sp} tras su último vídeo (${ultQ[sp]}) = ${val ? val.fecha : '—'}`);
+    if (x.fin !== ultQ[sp]) malQ.push(`${x.fecha}: fin ${x.fin} ≠ último vídeo en cola ${ultQ[sp]}`);
+  }
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const dm = (iso) => `${Number(iso.slice(8, 10))}-${MES[Number(iso.slice(5, 7)) - 1]}`;
+  const valF = META_C.find((x) => x.sis === 'Fundamentos');
+  if (valF && valF.validaEl) {
+    const citas = new Map();
+    for (const f of G11.GUIA_USMLE_FECHAS) for (const g of G11.guiaUsmleDe(f)) for (const t of [g.aviso || '', ...g.pasos.map((p) => `${p.que} ${p.como || ''}`)])
+      for (const m of t.matchAll(/(?:lo valida la (?:REENTRADA de Fundamentos )?del|La validación real de Fundamentos es la REENTRADA del) \S+ (\d{1,2}-[a-z]{3})/g)) citas.set(m[1], f);
+    const malas = [...citas].filter(([dmx]) => dmx !== dm(valF.validaEl));
+    if (!citas.size) malQ.push('ningún texto cita la validación de Fundamentos');
+    if (malas.length) malQ.push(`textos que citan otra validación de Fundamentos: ${malas.map(([dmx, f]) => `${dmx} (${f})`).join(' · ')} ≠ ${dm(valF.validaEl)}`);
+  }
+  ok(malQ.length === 0, 'v7.02b (12-dic) · REENTRADAS CIEGAS derivadas de los datos (último vídeo del mantenimiento en cola por sistema, sin día de contenido) = META · su validación = la 1.ª REENTRADA tras ese vídeo · los textos citan esa fecha',
+    malQ.slice(0, 6).join(' · ') || `${esperadas.length} ciegas (${Object.entries(ultQ).map(([k, v]) => `${k} hasta ${v}`).join(' · ')}) · validación ${META_C.map((x) => `${x.sis} ${x.validaEl}`).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}`);
+  ok(malT.length === 0 && malE.length === 0 && malR.length === 0, 'v6.10 (fix revisión 18-nov) · el método al responder del día DESPUÉS de responder (nivel 0 y pre-test) · eval18F3 de la capa = las 18:00 de F3 que son evaluación, con su texto · rama Tutor en el paso de armar de la 16:15 y de la eval de F3 · v7.02b: REENTRADA CIEGA ⇔ META (sin gate, con su validación)',
+    [...malT, ...malE, ...malR].slice(0, 8).join(' · ') || `${nT} bloques de responder · ${nE} filas de F3 con guía (eval18F3 en ${Object.values(FP.FASE_FILA).filter((x) => x.ajustes.includes('eval18F3')).length}) · ${nR} pasos de armar · ${nC} REENTRADAS ciegas`);
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });
