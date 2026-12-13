@@ -1275,6 +1275,20 @@ for (const dia of J.mananas) {
       hechoTeoria(dia), { aviso: avisoT, planB: /^Hoja de reglas/.test((dia.teoria[0] || {}).item || '') ? `Si no tienes el registro a mano: la hoja de reglas de tus notas de Obsidian (las ★ y las de los 8 críticos); las 10Q, de los post-tests de DR LOPEZ (${RUTA.drLopezPT}), preguntas reales con su clave, con la misma regla de los que se saltan que el banqueo de las 09:45. Lo que no veas hoy va a las 18:00.` : `Si el campus no carga: la misma sesión en ${RUTA.theoDrive}, o el Theoesencial del tema. Lo que no veas hoy ${dia.fecha >= F6.encaps.intensiva_desde ? `va ${esDomPlan(dia.fecha) ? `a las cifras, normas y flashcards de hoy (${pmDomCuando(dia.fecha)})` : 'a las 18:00'}` : `→ ${destPBDom(J.domingos.map((x) => x.fecha).find((x) => x > realDe(dia.fecha) && domConEncaps(x)))}`}.` }));
     // 09:15 post-test
     const pts = rep.manana.filter((u) => u.postTest).map((u) => u.postTest);
+    // v7.02f (revisión de la v7.02e, punto 1 · ciego): el plan B del post-test manda a los PosTest de DR LOPEZ del área de ESOS post-tests (sus códigos, «CI S1» → CI;
+    //   «SP 5/11 · CI 3/8» → SP + CI) → lleva su «sáltate sin leerlas» (RETM.drlRetDe, el mismo de las 09:45) por el día real; antes solo lo llevaba el banqueo
+    const planBPostTest = (ptsX, fecha) => {
+      const areas = [...new Set(ptsX.map((x) => (/^(CI|SP|GES|ET|INV)\b/.exec(String(x)) || [])[1]).filter(Boolean))];
+      if (!areas.length) aborta(`${fecha}: post-test «${ptsX.join(' · ')}» sin código de área (CI · SP · GES · ET · INV): su plan B no sabría qué DR LOPEZ saltar`);
+      const drl = RETM.drlRetDe(areas.join(' + '), realDe(fecha));
+      // v7.02f (revisión): + las fuentes ya hechas (RETM.yaVistosDe, como el banqueo): sin ella, el plan B del dom 20 y del lun 21 (INV) mandaba «a ciegas» a los
+      //   PosTest 1-2 de DR LOPEZ INV, hechos el lun 7-dic, y su nota entraba en el registro como primer intento ciego
+      const yv = RETM.yaVistosDe(areas.join(' + '), realDe(fecha));
+      // v7.02f (revisión 3): con fuentes de DR LOPEZ ya hechas, la alternativa CIEGA es el Qx F2 del área (con su «sáltate»), si no está suspendido; si no, REPASO
+      const aJ = areas.join(' + '), qxOk = !!yv && !RETM.qxSuspendido(aJ, realDe(fecha));
+      const alt = !yv ? '' : qxOk ? ` Si ya no te queda ninguno sin hacer: 10Q del Qx banqueo F2 de ${aJ} (${RUTA.qxBanqueo}) que no hayas visto nunca (tampoco hoy, en otro bloque), a ciegas y en la versión SIN claves.${RETM.qxRetSolo(aJ, realDe(fecha))}` : ' Si no queda ninguno sin hacer, la nota va al registro como REPASO, no como primer intento.';
+      return `Si el post-test no abre: 10Q del post-test de DR LOPEZ de ${aJ} (${RUTA.drLopezPT}), también a ciegas.${yv}${drl}${alt}`;
+    };
     gs.push(guia(fr('09:15', '09:30'), pts.length ? `${tag} · POST-TEST de Theomed · ${pts.join(' · ')}` : `${tag} · RECALL de cifras y definiciones de hoy`, pts.length
       // v6.09b lote 1-ter (pendiente a1-18 de G): el nº de preguntas de cada post-test no se conoce (el campus no lo muestra sin abrir el intento) → el paso se
       //   ACOTA a lo que cabe en 15′ (12 preguntas a 72 s) y lo que quede tiene franja (el banqueo de las 09:45, que lo cuenta); Joseph anota N para medirlo
@@ -1282,7 +1296,7 @@ for (const dia of J.mananas) {
       // v7.01 (sáb 5-dic, chat ENCAPS): PT_ENVIO → ninguno se envía hasta 5′ antes de la CORRECCIÓN de esta mañana (su hora real, CORR_PROT)
       ? [P(15, `Post-test${pts.length > 1 ? 's' : ''} de ${pts.join(', ')} · 15′ = hasta 12 preguntas a 72 s/Q`, `${PT_ENVIO} ${pts.length > 1 ? 'Los post-tests en orden; lo' : 'Si trae más, lo'} que quede abre el banqueo de las 09:45 (cuenta como banqueo del tema) · anota cuántas preguntas trae ${pts.length > 1 ? 'cada post-test' : 'el post-test'}. Primer intento CIEGO, sin apuntes: es la medición. La nota va al registro. Ruta: el post-test está en la misma sección de la sesión.`, L99)]
       : [P(15, '10 cifras o definiciones de lo de hoy, de memoria', 'Tapa, di, comprueba. Las que fallen → tarjeta a las 11:40.')],
-    [R99], pts.length ? 'nota del primer intento en el registro' : '10 cifras dichas; las falladas, anotadas', { planB: pts.length ? `Si el post-test no abre: 10Q del post-test de DR LOPEZ del área (${RUTA.drLopezPT}), también a ciegas.` : undefined }));
+    [R99], pts.length ? 'nota del primer intento en el registro' : '10 cifras dichas; las falladas, anotadas', { planB: pts.length ? planBPostTest(pts, dia.fecha) : undefined }));
     // 09:30 pausa
     gs.push(guia(fr('09:30', '09:45'), 'Pausa', [P(15, 'Pausa', 'De pie, agua, sin pantalla.')], [], 'pausa hecha sin pantalla'));
     // 09:45 banqueo
@@ -1924,6 +1938,14 @@ const CR = (() => {
   //   como historia y no se valida)
   const estDe = (f) => { const h = ESTADO.finReal(f); return ESTADO.pendiente(f) ? 'PENDIENTE en _runners_estado.json' : h ? `hecho el ${h.real} ${h.fin} (_runners_estado.json)` : null; };
   const avisaSiEstado = (f, m) => { const est = estDe(f); if (!est) return aborta(m); AVISOS.push(`${m} — v7.02e: ${est}, aviso (no aborto)`); };
+  // v7.02f (revisión de la v7.02e, punto 2 · ciego): una entrada de eval_dia se COTEJA con los ítems ACTUALES de su eval: toda fila de CIFRAS_CRITICAS cuya
+  //   Fuente es uno de sus ítems tiene que estar en sus «filas» (las de más, por concepto, valen). Una eval re-sorteada (p. ej. un --semana sobre una semana ya
+  //   armada) con la entrada vieja dejaba pasar el --check y volvía la fuga de cifras → ABORTA con las filas que faltan. (Las «retenidas» de un pre-test ·
+  //   mini-sim · simulacro no: sus filas por Fuente ya salen solas de sus ítems actuales, CIF_CIEGAS; su lista es la de más, por concepto)
+  const faltanPorFuente = (f, its, filas, de) => {
+    const faltan = CIF.filter((row) => row.items.some((i) => its.has(i))).map((row) => row.n).filter((n) => !filas.includes(n));
+    if (faltan.length) aborta(`_cifras_anexo_f1.json › ${de}: le faltan las filas #${faltan.join(', #')} (su Fuente es un ítem actual de ${f}): ¿se re-sorteó o se sustituyó un ítem después de escribir su entrada, o se añadió a CIFRAS_CRITICAS una fila con esa Fuente? Añádelas (o regenera la entrada) antes de seguir`);
+  };
   for (const r of j.retenidas) {
     if (ESTADO.anulado(r.runner)) continue; // v7.02e: runner anulado → sus filas se liberan
     const x = RUNNERS_CIEGOS.find((y) => y.f === r.runner);
@@ -1932,7 +1954,7 @@ const CR = (() => {
     if (x.ini !== '16:15') avisaSiEstado(x.f, `_cifras_anexo_f1.json: el ${r.nombre} (${r.runner}) no va en la sesión de las 16:15 (va ${x.ini}-${x.fin}): la regla es «hasta que termine la sesión de las 16:15 de su runner»`);
     if (x.real > j.hasta) avisaSiEstado(x.f, `_cifras_anexo_f1.json: el ${r.nombre} (día real ${x.real}) va después de «hasta» (${j.hasta})`);
     if (!Array.isArray(r.filas) || !r.filas.length) aborta(`_cifras_anexo_f1.json: el ${r.nombre} sin filas`);
-    for (const n of r.filas) { filaOk(n, r.nombre); ret.push({ n, real: x.real, fin: x.fin, eval: false, nombre: r.nombre, f: x.f, pend: !!x.pend, finReal: x.finReal || null }); }
+    for (const n of r.filas) { filaOk(n, r.nombre); ret.push({ n, real: x.real, fin: x.fin, eval: false, nombre: r.nombre, f: x.f, pend: !!x.pend, hh: !!x.hh, finReal: x.finReal || null }); } // v7.02f: + hh
   }
   for (const r of j.eval_dia) {
     if (ESTADO.anulado(r.eval)) continue; // v7.02e: eval anulada (eval_2026-12-09 · eval_2026-12-10): sus filas se liberan y nada la programa
@@ -1943,7 +1965,10 @@ const CR = (() => {
     const real = finE ? finE.real : require('./gen_fechas_v6').ordenRealDe(e.fecha, F6, 'encaps');
     if (real > j.hasta) avisaSiEstado(r.eval, `_cifras_anexo_f1.json: la eval ${r.eval} (día real ${real}) va después de «hasta» (${j.hasta})`);
     if (!Array.isArray(r.filas) || !r.filas.length) aborta(`_cifras_anexo_f1.json: la eval ${r.eval} sin filas`);
-    for (const n of r.filas) { filaOk(n, `eval del ${corta(e.fecha)}`, true); ret.push({ n, real, fin: null, eval: true, nombre: `eval del ${corta(e.fecha)}`, f: r.eval, pend: ESTADO.pendiente(r.eval), finReal: finE || null }); }
+    for (const n of r.filas) { filaOk(n, `eval del ${corta(e.fecha)}`, true); ret.push({ n, real, fin: null, eval: true, nombre: `eval del ${corta(e.fecha)}`, f: r.eval, hh: ESTADO.hastaHecho(r.eval) /* v7.02f (revisión 4) */, pend: ESTADO.retiene(r.eval), finReal: finE || null }); } // v7.02f: retiene (pendiente o hasta_hecho)
+    if (!Array.isArray(e.items)) aborta(`_cifras_anexo_f1.json: la eval ${r.eval} no tiene items: no se puede cotejar su entrada de eval_dia`);
+    // v7.02f (revisión): una eval ya HECHA no se coteja (su retención ya no tiene efecto: una fila nueva con la Fuente de uno de sus ítems no debe parar las mañanas)
+    if (!finE) faltanPorFuente(r.eval, new Set(e.items.flatMap((it) => itemsRealesDe(it.id))), r.filas, `eval_dia › ${r.eval}`);
   }
   // v7.02e (revisión fuga/robustez · la eval ANCLA del mar 15-dic, eval_2026-12-15, la genera gen_encaps_minisim --eval tras el lun 14 y nada le ponía su entrada):
   //   toda eval anclada vigente de BANCO_PROPIO desde el 7-dic (no sustituida, no anulada) con día real hasta «hasta» necesita su entrada en eval_dia, o ABORTA
@@ -2090,9 +2115,14 @@ const HOY_NO = [];
     const sA = [...fuera, ...retHoy].sort((a, b) => a - b), sR = [...saltRel, ...retRel].sort((a, b) => a - b);
     const nT = sA.length + sR.length;
     // v7.02e: + la eval anclada PENDIENTE (retenida desde el día de su alias): ya no se llama «la eval anclada de hoy»
-    const evR = (n) => CR.ret.filter((r) => r.n === n && r.eval && (r.pend ? realDe(x.f) >= r.real : r.real === realDe(x.f)));
-    const conEval = [...retHoy, ...retRel].some((n) => evR(n).length), evPend = [...retHoy, ...retRel].some((n) => evR(n).some((r) => r.pend));
-    const pendDe = (n) => (CIF_CIEGAS.get(n) || []).some((y) => y.pend) || CR.ret.some((r) => r.n === n && r.pend); // v7.02e: la aparta o la retiene un runner PENDIENTE
+    // v7.02f (revisión 4): una eval de «hasta_hecho» va por su fecha hasta su día inclusive (pendR); pasado sin «hechos», como pendiente
+    const pendR = (r) => r.pend && (!r.hh || realDe(x.f) > r.real);
+    const evR = (n) => CR.ret.filter((r) => r.n === n && r.eval && (pendR(r) ? realDe(x.f) >= r.real : r.real === realDe(x.f)));
+    const conEval = [...retHoy, ...retRel].some((n) => evR(n).length), evPend = [...retHoy, ...retRel].some((n) => evR(n).some(pendR));
+    // v7.02f: un «hasta_hecho» (hh) aún no vencido ese día (antes de su día, o su día antes de su fin) va POR SU FECHA: «vuelven en un paso posterior», como antes
+    // v7.02f (revisión 6): una eval_dia de «hasta_hecho» no tiene fin (fin: null): en su día va por su fecha (antes, aMin(null) lanzaba un TypeError)
+    const pendY = (y) => y.pend && (!y.hh || y.real < realDe(x.f) || (y.real === realDe(x.f) && !!y.fin && aMin(y.fin) <= aMin(x.ini)));
+    const pendDe = (n) => (CIF_CIEGAS.get(n) || []).some(pendY) || CR.ret.some((r) => r.n === n && pendY(r)); // v7.02e: la aparta o la retiene un runner PENDIENTE
     const retRelD = retRel.filter(retR), relNo = sR.filter((n) => !retRelD.includes(n)); // del relleno: las que vuelven las primeras (apartadas) y las que no
     const vuelven = !retRelD.length
       ? (sA.length ? ` (${sA.length === 1 ? 'la de estos códigos vuelve en un paso posterior, la primera' : 'las de estos códigos vuelven en un paso posterior, las primeras'})` : '')
@@ -2115,12 +2145,12 @@ const HOY_NO = [];
   const noLeidas = [...RET_SALTO].filter(([n, s0]) => !(RET_LEIDA.get(n) || []).some((k) => k > s0.k));
   const noLeidasF = noLeidas.filter(([n]) => !porEstado(n)), noLeidasE = noLeidas.filter(([n]) => porEstado(n));
   if (noLeidasF.length) aborta(`cifras de F1 (v7.01d): ${noLeidasF.length} filas retenidas no se vuelven a leer después de su test (${noLeidasF.map(([n, s0]) => `#${n}, saltada por última vez el ${s0.f}`).join(' · ')})`);
-  if (noLeidasE.length) AVISOS.push(`cifras de F1 (v7.02e): ${noLeidasE.length} filas retenidas por un runner PENDIENTE (o hecho tras el último paso de cifras de F1) no vuelven en F1 (${noLeidasE.map(([n, s0]) => `#${n}, saltada por última vez el ${s0.f}`).join(' · ')}): siguen retenidas hasta que su runner pase a «hechos»`);
+  if (noLeidasE.length) AVISOS.push(`cifras de F1 (v7.02e): ${noLeidasE.length} filas retenidas por un runner PENDIENTE o de «hasta_hecho» (o hecho tras el último paso de cifras de F1) no vuelven en F1 (${noLeidasE.map(([n, s0]) => `#${n}, saltada por última vez el ${s0.f}`).join(' · ')}): siguen retenidas hasta que su runner pase a «hechos»`);
   // (v7.02e: sin paso posterior que la lea, «leida» = null; antes, pasos[undefined].f)
   CIFRAS_RET_RES.push(...[...RET_SALTO].map(([n, s0]) => { const k1 = (RET_LEIDA.get(n) || []).find((k) => k > s0.k); return { n, salto: s0.f, leida: k1 == null ? null : pasos[k1].f }; }));
   const aplazF = aplaz.filter((r) => !porEstado(r.n)), aplazE = aplaz.filter((r) => porEstado(r.n));
   if (aplazF.length) aborta(`cifras de F1: ${aplazF.length} filas apartadas por un test ciego o retenidas (v7.01d: _cifras_anexo_f1.json) (${aplazF.map((r) => `#${r.n}`).join(', ')}) no tienen un paso de cifras posterior a su runner en F1`);
-  if (aplazE.length) AVISOS.push(`cifras de F1 (v7.02e): ${aplazE.length} filas apartadas por un runner PENDIENTE (o hecho tras el último paso de cifras de F1) sin paso de cifras posterior en F1 (${aplazE.map((r) => `#${r.n}`).join(', ')}): siguen fuera de las cifras hasta que su runner pase a «hechos»`);
+  if (aplazE.length) AVISOS.push(`cifras de F1 (v7.02e): ${aplazE.length} filas apartadas por un runner PENDIENTE o de «hasta_hecho» (o hecho tras el último paso de cifras de F1) sin paso de cifras posterior en F1 (${aplazE.map((r) => `#${r.n}`).join(', ')}): siguen fuera de las cifras hasta que su runner pase a «hechos»`);
 }
 // v6.11 (ítem 28, lun 23-nov, chat ENCAPS · FUGA POR LA PIZARRA): la pizarra del mes tiene temas de los tests ciegos (la dosis de hierro responde 2 ítems del
 //   pre-test 2/2). (a) La pizarra que recibe las cifras de otro día («Pizarra del mes · hoy con las cifras y plazos del X») ya pasa por el filtro de fuga de
@@ -3504,8 +3534,10 @@ const META = {
   version: J._meta.version, decidido: J._meta.decidido, fechas: F6.version, fuente: J._meta.fuente, mananas: NM,
   // ronda c40 (remate): los runners ciegos con los que se generó (filtro de cifras, «HOY NO» y líneas de la pizarra): gen_encaps_guia.js avisa si cambian
   runnersCiegos: RUNNERS_CIEGOS.map((x) => x.f).sort(),
+  // v7.02f (revisión 7): huella de _qx_f2_retenidas.json con la que se generaron las listas «sáltate» y los ⛔ (gen_encaps_guia.js avisa si cambió)
+  retenidasHuella: RETM.huella,
   // v7.02e: con qué estado REAL se generó (_runners_estado.json; gen_encaps_guia.js puede compararlo como compara runnersCiegos)
-  runnersEstado: RUNNERS_CIEGOS.map((x) => `${x.f}: ${x.pend ? 'pendiente' : x.finReal ? `hecho ${x.finReal.real} ${x.finReal.fin}` : 'por fecha'}`).sort(),
+  runnersEstado: RUNNERS_CIEGOS.map((x) => `${x.f}: ${x.hh ? 'hasta «hecho» (en su fecha)' : x.pend ? 'pendiente' : x.finReal ? `hecho ${x.finReal.real} ${x.finReal.fin}` : 'por fecha'}`).sort(), // v7.02f: + hasta_hecho
   primera: J.mananas[0].fecha, ultima: J.mananas[NM - 1].fecha, ultimaF1: J.mananas.filter((d) => !EXTRA.has(d.fecha)).at(-1).fecha, extra: [...EXTRA.keys()], domingosPlan: [...DOM_PLAN.keys()], protocolo: J._meta.protocolo_manana, campus: CAMPUS,
   reglas: `vídeo ÷ 1,75 (÷ 2 si la mañana dice «2×») × ${String(PAUSA).replace('.', ',')} (pausas) · texto primero = PPT ${PPT_MIN}′ + Theoesencial de la sesión a ${THEO_P}′/p + norma a ${PDF_P}′/p con lo que sobre (minutos de partida: vídeo ÷ ${VEL_TEXTO}; nunca < (PPT + Theoesencial) ÷ 1,15) · revisión normativa = vídeo ÷ ${VEL_TEXTO} + PDF a ${PDF_P}′/p · tramo 17:00-17:30 de una clase vista en vivo = ${TRAMO_MIN}′ (${pct100(VIVO_FRAC)} a ${vel(VIVO_VEL)}) · cifras = 40 filas a 15 s (v7.01d: las retenidas por un test ciego conservan su hueco y no se leen; fuente: el ANEXO de GoodNotes del bloque) · banqueo grabado activo ÷ ${String(VEL_ACTIVO).replace('.', ',')} × ${String(PAUSA).replace('.', ',')} · Theoesencial = páginas × ${THEO_P}′ · PPT de clase en vivo = ${PPT_MIN}′ · normas / hoja de reglas = su duración · clase en diferido = ${pct100(VIVO_FRAC)} de la clase a ${vel(VIVO_VEL)} (si la mañana no da, lo que falta en audio, explícito) · corrección = ${String(CORR_Q).replace('.', ',')}′ por pregunta · lo que no cabe en 07:30-09:15 → 18:00 del mismo día (v6.09b)`,
 };

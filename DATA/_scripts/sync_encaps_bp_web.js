@@ -76,7 +76,8 @@ function validar(f) {
 }
 
 // v7.02e (sáb 12-dic-2026): un runner ANULADO en DATA/ENCAPS/_runners_estado.json (lector único: encaps_guia_catalogo.js › ESTADO) no se publica: no se hará y sus
-//   ítems volvieron al pool como ciegos; su .json/.html se quedan en BANCO_PROPIO como registro y su copia en public/encaps/bp se borra abajo
+//   ítems quedan CONSUMIDOS (no vuelven al pool ciego: gen_encaps_minisim › usadosPrevios; v7.02f: antes decía lo contrario); su .json/.html se quedan en
+//   BANCO_PROPIO como registro y su copia en public/encaps/bp se borra abajo
 const { ESTADO } = require('./encaps_guia_catalogo');
 if (!ESTADO || typeof ESTADO.anulado !== 'function') aborta('encaps_guia_catalogo.js no exporta ESTADO (v7.02e): sin el estado real de los runners no se publica nada');
 const anulado = (f) => ESTADO.anulado(f.replace(/\.html$/, '.json'));

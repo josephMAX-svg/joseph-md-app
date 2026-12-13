@@ -32,7 +32,7 @@ import { aurumDiaDe } from '../../lib/aurumDailyPlan';
 import { livDiaDe } from '../../lib/livianoStudyPlan';
 import { synDiaDe } from '../../lib/synapseDailyPlan';
 // v6.02c (E4 · ENCAPS 16:15 + Research): guías «qué · cuánto · cómo» + botones directos (runner BANCO_PROPIO · recurso del átomo · Obsidian)
-import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
+import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe, estadoRunnerEncaps } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
 import {
   encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, guiaEncapsCifrasAmDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
@@ -664,7 +664,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
           ? `D${ses.dia} · 🧪 PRE-TEST DE ARRANQUE ${ses.pretest.parte}/${ses.pretest.de} · ${ses.pretest.n}Q (${ses.pretest.codigos.join(' · ')}) · modo examen 72 s/Q`
           : ses.tipo === 'minisim' ? `D${ses.dia} · 🔥 MINI-SIM 25Q · cola larga ${ses.secundarios.join(' + ')}` : `D${ses.dia} · 🎯 BANCO ${ses.codigo} · ${ses.subEje ?? ''}${ses.secundarios.length ? ` + ${ses.secundarios.join(' + ')}` : ''}`;
         const sub = ses.tipo === 'pretest' ? 'eval 5Q → pre-test 24′ → corrección → --registrar --append (no el formulario) · NO es «banco del día»'
-          : ses.tipo === 'minisim' ? '72 s/Q · umbral 18/25 → corrección → nota /25 + cierre semanal' : `eval 5Q → banco ${ses.principal ? `${ses.principal.n}Q` : '(runner por generar)'} → material solo si ≥2 fallos → registro`;
+          : ses.tipo === 'minisim' ? '72 s/Q · umbral 18/25 → corrección → nota /25 + cierre semanal' : `${estadoRunnerEncaps(`eval_${ses.fecha}`)?.estado === 'anulado' ? '' : 'eval 5Q → '}banco ${ses.principal ? `${ses.principal.n}Q` : '(runner por generar)'} → material solo si ≥2 fallos → registro`; // v7.02f: sin la eval ANULADA
         return {
           tema, sub,
           acciones: [

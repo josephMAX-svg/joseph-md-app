@@ -430,7 +430,7 @@ const ESTADO = (() => {
     if (!j || typeof j !== 'object' || Array.isArray(j)) err('debe ser un objeto { _meta, hechos, pendientes, anulados, programados }');
     /** las entradas «fichero → valor» de una sección, sin las claves «_…» */
     const ent = (k) => { const v = j[k] == null ? {} : j[k]; if (typeof v !== 'object' || Array.isArray(v)) err(`«${k}» debe ser un objeto fichero → valor`); return Object.entries(v).filter(([f]) => !f.startsWith('_')); };
-    const hechos = new Map(), pend = new Set(), anul = new Map(), prog = new Map(), meta = new Map();
+    const hechos = new Map(), pend = new Set(), anul = new Map(), prog = new Map(), meta = new Map(), hh = new Set(), hhMeta = new Map();
     const pon = (k, lista) => {
       const f = norm(k);
       if (meta.has(f)) err(meta.get(f).lista === lista ? `${f} está dos veces en «${lista}»` : `${f} está en «${meta.get(f).lista}» y en «${lista}»`);
@@ -448,6 +448,22 @@ const ESTADO = (() => {
     if (!Array.isArray(pl) || pl.some((x) => typeof x !== 'string' || !x.trim())) err('«pendientes» debe ser una lista de nombres de fichero');
     for (const k of pl) pend.add(pon(k, 'pendientes'));
     for (const [k, v] of ent('anulados')) { if (typeof v !== 'string' || !v.trim()) err(`anulados «${k}»: falta el motivo`); anul.set(pon(k, 'anulados'), v.trim()); }
+    // v7.02f (revisión de la v7.02e, punto 3 · ciego): «hasta_hecho» = runners EN SU FECHA (la programación no cambia: ni «pendientes» ni «programados») cuya
+    //   retención no caduca con la fecha: sus ítems, gemelos de academia, filas de cifras, pizarra y Theomed siguen retenidos hasta que pasen a «hechos» (o a
+    //   «anulados»), aunque su día pase sin hacerse. Para los runners con preguntas de examen real ya publicados en F1 (mini-sims del 18 y del 29-dic): si se
+    //   pierde su día, las guías ya desplegadas de los días siguientes no los liberan solos. En «hechos» manda el fin real (la entrada puede quedarse)
+    const hl = j.hasta_hecho == null ? [] : j.hasta_hecho;
+    if (!Array.isArray(hl) || hl.some((x) => typeof x !== 'string' || !x.trim())) err('«hasta_hecho» debe ser una lista de nombres de fichero');
+    for (const k of hl) {
+      const f = norm(k);
+      if (hh.has(f)) err(`hasta_hecho: ${f} está dos veces`);
+      if (pend.has(f)) err(`hasta_hecho «${k}»: ${f} ya está en «pendientes» (un pendiente ya retiene hasta «hechos»)`);
+      if (anul.has(f)) err(`hasta_hecho «${k}»: ${f} está anulado (no retiene nada)`);
+      let x = null;
+      try { x = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (e) { err(`hasta_hecho «${k}»: ${f} no está en BANCO_PROPIO o es ilegible (${e.message})`); }
+      if (!x || !['pretest', 'mini_sim', 'simulacro', 'eval_anclada', 'banco_dia'].includes(x.tipoRonda) || !/^\d{4}-\d\d-\d\d$/.test(x.fecha || '')) err(`hasta_hecho «${k}»: ${f} no es un runner con fecha (pre-test · mini-sim · simulacro · eval · banco)`);
+      hh.add(f); hhMeta.set(f, { tipo: x && x.tipoRonda, plan: x && x.fecha }); // v7.02f (revisión): dePlan también los ve
+    }
     for (const [k, v] of ent('programados')) {
       const f = norm(k);
       if (typeof v !== 'string') err(`programados «${k}»: el valor debe ser un texto`);
@@ -458,15 +474,21 @@ const ESTADO = (() => {
     }
     // v7.02e (revisión): un runner de «hechos» o «pendientes» sin su línea de «programados» → error. Con ella se construyen la corrección de las 16:15 y la eval
     //   siguiente (gen_encaps_guia › CORR16): si se borrara al pasarlo a «hechos», esa sesión volvería al banco y nada avisaría
-    for (const [f, m] of meta) if ((m.lista === 'hechos' || m.lista === 'pendientes') && !String(prog.get(f) || '').trim()) err(`${f} está en «${m.lista}» y no tiene línea en «programados» (la corrección de las 16:15 y la eval siguiente se construyen con ella): consérvala`);
-    return (st = { hechos, pend, anul, prog, meta });
+    // v7.02f: uno de «hasta_hecho» que pasa a «hechos» no necesita línea (se hizo en su fecha: no hay corrección aparte que construir)
+    for (const [f, m] of meta) if (((m.lista === 'hechos' && !hh.has(f)) || m.lista === 'pendientes') && !String(prog.get(f) || '').trim()) err(`${f} está en «${m.lista}» y no tiene línea en «programados» (la corrección de las 16:15 y la eval siguiente se construyen con ella): consérvala${m.lista === 'hechos' ? '; si venía de «hasta_hecho», vuelve a ponerlo también ahí (un «hasta_hecho» hecho se queda en las dos listas y no necesita «programados»)' : ''}`); // v7.02f (revisión 4)
+    return (st = { hechos, pend, anul, prog, meta, hh, hhMeta });
   };
   const pendiente = (f) => leer().pend.has(norm(f));
   const finReal = (f) => { const h = leer().hechos.get(norm(f)); return h ? { ...h } : null; };
   const anulado = (f) => leer().anul.has(norm(f));
   const programado = (f) => leer().prog.get(norm(f)) || null;
+  /** v7.02f: en «hasta_hecho» y aún no en «hechos» → retiene sin fecha de fin, pero conserva su fecha (no es un pendiente para la programación) */
+  const hastaHecho = (f) => { const st0 = leer(), k = norm(f); return st0.hh.has(k) && !st0.hechos.has(k) && !st0.anul.has(k); };
+  /** v7.02f: ¿retiene sin fecha de fin? pendiente o hasta_hecho. Lo usa TODA regla de RETENCIÓN (ítems, gemelos, cifras, pizarra, Theomed, pool ciego); la
+   *  PROGRAMACIÓN (qué sesión va cuándo, reactivar, el estado que enseña la app) sigue con pendiente() */
+  const retiene = (f) => pendiente(f) || hastaHecho(f);
   return {
-    FICHERO, norm, pendiente, finReal, anulado, programado,
+    FICHERO, norm, pendiente, finReal, anulado, programado, hastaHecho, retiene,
     motivoAnulado: (f) => leer().anul.get(norm(f)) || null,
     programados: () => Object.fromEntries(leer().prog),
     pendientes: () => [...leer().pend].sort(),
@@ -474,6 +496,8 @@ const ESTADO = (() => {
      *  { f, estado: 'pendiente' | 'hecho' | 'anulado', fin: finReal(f) } · null */
     dePlan: (plan, tipos) => {
       for (const [f, m] of leer().meta) if (m.plan === plan && (!tipos || tipos.includes(m.tipo))) return { f, estado: m.lista === 'hechos' ? 'hecho' : m.lista === 'pendientes' ? 'pendiente' : 'anulado', fin: finReal(f) };
+      // v7.02f (revisión): un runner solo en «hasta_hecho» → estado 'hasta_hecho' (fin = null: aún no hecho); antes devolvía null y se liberaba por fecha
+      for (const [f, m] of leer().hhMeta) if (m.plan === plan && (!tipos || tipos.includes(m.tipo))) return { f, estado: 'hasta_hecho', fin: null };
       return null;
     },
     /** objeto runner { f, plan, real, ini, fin, … } (día real y hora con el alias) → null si está anulado · { …, pend: true } si está pendiente · { …, real, fin,
@@ -484,6 +508,7 @@ const ESTADO = (() => {
       if (!x || x.pend || x.hecho) return x;
       if (anulado(x.f)) return null;
       if (pendiente(x.f)) return { ...x, pend: true };
+      if (hastaHecho(x.f)) return { ...x, pend: true, hh: true }; // v7.02f: para la RETENCIÓN (pizarra, cifras) se comporta como un pendiente: PIZARRA.vencido lo deja por su fecha hasta que pasa
       const h = finReal(x.f);
       if (!h) return x;
       const pg = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)\b/.exec(programado(x.f) || '');
@@ -575,9 +600,11 @@ const PIZARRA = {
   hasta: (runners, dia, ini) => {
     const x = runners.filter((y) => PIZARRA.vencido(y, dia, ini) || (y.real === dia && pzMin(y.fin) > pzMin(ini)) || (y.real > dia && (y.real <= pzMas(dia, 2) || (!!y.sinVentana && dia >= y.sinVentana))))
       .sort((a, b) => (PIZARRA.vencido(a, dia, ini) - PIZARRA.vencido(b, dia, ini)) || (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.fin) - pzMin(b.fin))).pop() || null;
-    if (!x || !x.pend || PIZARRA.vencido(x, dia, ini)) return x;
+    // v7.02f: los «hasta_hecho» (hh) de la lista de pendientes solo cuentan si ese día ya están vencidos (antes de su día van por su fecha: el texto no cambia)
+    if (x && x.pend && PIZARRA.vencido(x, dia, ini)) return x.pendTodos ? { ...x, pendTodos: x.pendTodos.filter((y) => !y.hh || PIZARRA.vencido(y, dia, ini)) } : x;
+    if (!x || !x.pend) return x;
     const y = { ...x };
-    delete y.pend; delete y.pendTodos;
+    delete y.pend; delete y.pendTodos; delete y.hh;
     return y;
   },
   /** bloques = [{ key, real, ini }] (TODOS los bloques ENCAPS de los días que se miran) → Map key → { tipo: 'tapa' | 'destapa', texto } */
@@ -765,7 +792,7 @@ const PIZARRA = {
     const rango = (l) => (l.length === 1 ? `la del ${corta(l[0])}` : `del ${corta(l[0])} al ${corta(l[l.length - 1])}`);
     const txt = [...(sin.length ? [`${sin.length} sin «Pizarra tapada entera hasta ${PIZARRA.PEND} (…)» (${rango(sin)})`] : []), ...(des.length ? [`${des.length} con «${PIZARRA.DESTAPA}» (${rango(des)})`] : [])];
     if (!txt.length) return [];
-    return [`pizarra: ${ps.map((x) => `${/^\(/.test(x.f) ? x.f : `BANCO_PROPIO/${x.f}`} (${PIZARRA.nombre(x)} del ${corta(x.plan)})`).join(' · ')} ${ps.length > 1 ? 'siguen PENDIENTES' : 'sigue PENDIENTE'} (DATA/ENCAPS/_runners_estado.json) y la pizarra va tapada sin fecha de fin, pero de las filas de DATA/_scripts/_encaps_intensivo_2027.sql sin guía local (las de la intensiva, desde el ${corta(F6.encaps.intensiva_desde)}) hay ${txt.join(' y ')}: se ponen al fijar las fechas de la reposición de F2 (aviso, no aborto)`];
+    return [`pizarra: ${ps.map((x) => `${/^\(/.test(x.f) ? x.f : `BANCO_PROPIO/${x.f}`} (${PIZARRA.nombre(x)} del ${corta(x.plan)})`).join(' · ')} ${(() => { const nH = ps.filter((x) => x.hh).length; return nH === ps.length ? (ps.length > 1 ? 'siguen en «hasta_hecho» (si su día pasa sin «hechos», retienen como pendientes)' : 'sigue en «hasta_hecho» (si su día pasa sin «hechos», retiene como pendiente)') : nH ? `siguen PENDIENTES (${nH} de ellos en «hasta_hecho»: si su día pasa sin «hechos», retienen como pendientes)` : ps.length > 1 ? 'siguen PENDIENTES' : 'sigue PENDIENTE'; })()} (DATA/ENCAPS/_runners_estado.json) y la pizarra va tapada sin fecha de fin, pero de las filas de DATA/_scripts/_encaps_intensivo_2027.sql sin guía local (las de la intensiva, desde el ${corta(F6.encaps.intensiva_desde)}) hay ${txt.join(' y ')}: se ponen al fijar las fechas de la reposición de F2 (aviso, no aborto)`];
   },
 };
 

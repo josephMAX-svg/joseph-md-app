@@ -124,7 +124,7 @@ import { PRACTICA_DEEP_PRIME, PRACTICA_REPASO } from './encapsPracticaExtra';
 import { ENCAPS_AREA_FORECAST, ENCAPS_CRITICAL_TOPICS, ENCAPS_REBOTE_TOPICS, ENCAPS_CIEGO_META_PCT, ENCAPS_CIEGO_CRUCERO_PCT } from './encapsRentabilidad';
 import { loadCierres, onCierresChange, cierreARow, fallosDeErrores, sumTipo, type CierreSesion, type TipoRonda } from './encapsProgressSync';
 import { franjaCorrSimDe, franjaCierreSemanalDe, ultimoHabilDeSemana } from './encapsFranjasF2'; // v6.07 (fix rev. e5fd4bd): hora y duración de la corrección de los simulacros y del cierre semanal de F2 (= Home = Horario)
-import { sesionEncapsDe, sesionEncapsCuadra, guiaEncapsDe, type EncapsSesionGuia, type EncapsRunnerRef } from './encapsGuia'; // v6.02c (18-oct): runners BANCO_PROPIO + pre-test de arranque · v6.09b: + minutos del pre-test desde su guía
+import { sesionEncapsDe, sesionEncapsCuadra, guiaEncapsDe, estadoRunnerEncaps, type EncapsSesionGuia, type EncapsRunnerRef } from './encapsGuia'; // v6.02c (18-oct): runners BANCO_PROPIO + pre-test de arranque · v6.09b: + minutos del pre-test desde su guía
 import { ENCAPS_COBERTURA } from './encapsCobertura'; // v6.10i: etiqueta ENTERA del subtema que el SQL de la intensiva trae cortada (subtemaCompleto)
 import { subtemaCiego } from './encapsCiego'; // v6.10p (auditoría c18 · vetadas-cortes #11): rótulo del sub-eje SIN las cifras que pregunta el pre-test / banco CIEGO
 export { subtemaCiego };
@@ -1087,7 +1087,9 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
   const hhPre = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const iniPre = 16 * 60 + 17 + minEvalPre; // fin de la eval = inicio del pre-test (16:17 + eval)
   const runEval = runnerUrl(ses?.eval);
-  items.push({
+  // v7.02f (revisión 2): una eval ANULADA en DATA/ENCAPS/_runners_estado.json (eval_2026-12-09 · eval_2026-12-10) no se hace: sin ítem m_eval (su guía dice «ANULADA»)
+  const evAnulada = estadoRunnerEncaps(`eval_${String(day.fecha).slice(0, 10)}`)?.estado === 'anulado';
+  if (!evAnulada) items.push({
     key: `D${N}:m_eval`, kind: 'eval',
     label: ev.label,
     // v6.11 (lun 23-nov, chat ENCAPS · pendiente 23.2): con el pre-test detrás, la eval va SIN «Terminar y corregir» ni soluciones y se corrige después del

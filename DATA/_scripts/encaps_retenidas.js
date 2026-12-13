@@ -51,8 +51,10 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
       fam = mB[1] ? 'drl' : 'qx'; nombre = r.banco; corto = mB[1] ? `PosTest ${mB[1]}` : r.banco;
     }
     if (!AREAS.includes(area) || !Number.isInteger(r.q) || r.q < 1) aborta(`_qx_f2_retenidas.json: «${nombre}» / área «${area}» / pregunta «${r.q}» no válidos (Q ≥ 1)`);
-    const k = `${nombre}#${r.q}#${r.runner}`;
-    if (vistas.has(k)) aborta(`_qx_f2_retenidas.json: ${nombre} Q${r.q} con ${r.runner} está dos veces`);
+    // v7.02f (revisión 4): + el ítem en la clave: dos ítems del mismo runner pueden ser gemelos de la misma pregunta (exacta + «mismo_caso»); si uno se
+    //   sustituye, la otra entrada sigue reteniéndola (las listas «sáltate» ya juntan las Q repetidas)
+    const k = `${nombre}#${r.q}#${r.runner}#${r.item}`;
+    if (vistas.has(k)) aborta(`_qx_f2_retenidas.json: ${nombre} Q${r.q} con ${r.runner} (${r.item}) está dos veces`);
     vistas.add(k);
     if (!runners.has(r.runner)) {
       let x = null;
@@ -62,13 +64,26 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
       //   se hará: sus ítems quedan consumidos (no vuelven al pool ciego: gen_encaps_minisim usadosPrevios) y, por eso, sus gemelos de academia, sus filas de
       //   cifras y su eval_dia se liberan; si otro runner vivo tiene la misma pregunta, su entrada la sigue reteniendo; la entrada se sigue validando) · fuera
       //   de _runners_estado.json = por fecha (alias)
+      // v7.02f: «hasta_hecho» (mini-sims del 18 y del 29-dic) = como un pendiente para la retención (EST.retiene): su fecha pasada sin «hechos» no la libera
       const fin = EST.finReal(r.runner);
-      runners.set(r.runner, { real: fin ? fin.real : FR.ordenRealDe(x.fecha, F6, 'encaps'), pend: EST.pendiente(r.runner), anul: EST.anulado(r.runner), items: new Set(x.items.flatMap((it) => FUGA.itemsRealesDe(it.id))) });
+      runners.set(r.runner, { real: fin ? fin.real : FR.ordenRealDe(x.fecha, F6, 'encaps'), pend: EST.retiene(r.runner), anul: EST.anulado(r.runner), items: new Set(x.items.flatMap((it) => FUGA.itemsRealesDe(it.id))) });
     }
     const x = runners.get(r.runner), ids = FUGA.itemsRealesDe(r.item);
     if (ids.length !== 1 || !x.items.has(ids[0])) aborta(`_qx_f2_retenidas.json: ${nombre} Q${r.q} → «${r.item}» no es un ítem de ${r.runner} (¿se sustituyó? quita la entrada)`);
     return { fam, nombre, corto, q: r.q, real: x.real, pend: x.pend, anul: x.anul, area };
   });
+  // ── cruzados (v7.02f, revisión 4): runners ciegos cuyos ítems ya se cruzaron con el mapa de gemelos de academia (bancos de academia vs los 7 exámenes; el
+  //    helper es del chat ENCAPS y vive fuera del repo) y cuyas entradas ya están en «retenidas». Todo runner que retiene (pendiente u «hasta_hecho») o con
+  //    fecha de plan desde CRUZ_DESDE sin estar hecho ni anulado tiene que estar aquí: si no, sus gemelos quedaban sueltos sin que nada avisara (la eval del
+  //    mar 15-dic, que se arma el lun 14 tras el registro, no lo tenía en su cadena). Sin gemelos, también va aquí (cruzado y sin entradas)
+  const CRUZ_DESDE = '2026-12-14';
+  const CRUZ = new Set(lista('cruzados').map((f0) => { const f = typeof f0 === 'string' ? EST.norm(f0) : ''; if (!f || !fs.existsSync(path.join(BP, f))) aborta(`_qx_f2_retenidas.json: cruzados «${f0}» no está en BANCO_PROPIO`); return f; }));
+  for (const f of fs.readdirSync(BP).filter((x) => /^(banco|eval|minisim|pretest|sim100)_.*\.json$/.test(x))) {
+    if (CRUZ.has(f) || EST.anulado(f) || (EST.finReal(f) && !EST.retiene(f))) continue;
+    let x = null; try { x = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (e) { continue; }
+    if (!x || !TIPOS_RUNNER.includes(x.tipoRonda) || (x._meta && x._meta.sustituido_por)) continue;
+    if (EST.retiene(f) || (ISO.test(x.fecha || '') && x.fecha >= CRUZ_DESDE)) aborta(`_qx_f2_retenidas.json: ${f} no está en «cruzados»: antes de publicarlo, el chat ENCAPS cruza sus ítems con el mapa de gemelos de academia, añade sus entradas a «retenidas» y lo pone en «cruzados» (sin gemelos, también)`);
+  }
   // ── reservadas_examen (v7.01l2): preguntas de un banco que están en un examen reservado → retenidas hasta su día inclusive (2026-II: pre-test · 2026-I: ensayo) ──
   const { RESERVA_FECHAS } = require('./encaps_guia_catalogo');
   const vistasEx = new Set();
@@ -83,7 +98,7 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
     // v7.02e: si el runner de ese examen (pre-test 2026-II · ensayo general: su fecha de plan) está en _runners_estado.json, pendiente = sin fecha de fin y hecho
     //   = hasta su día de fin real; anulado NO libera antes de la fecha (la reserva es del examen, no del runner); si no está, la fecha
     const e = EST.dePlan(hasta, ['pretest', 'simulacro']);
-    RET.push({ fam: mB[1] ? 'drl' : 'qx', nombre: r.banco, corto: mB[1] ? `PosTest ${mB[1]}` : r.banco, q: r.q, real: e && e.fin ? e.fin.real : hasta, pend: !!e && e.estado === 'pendiente', area: r.area, ex: true });
+    RET.push({ fam: mB[1] ? 'drl' : 'qx', nombre: r.banco, corto: mB[1] ? `PosTest ${mB[1]}` : r.banco, q: r.q, real: e && e.fin ? e.fin.real : hasta, pend: !!e && (e.estado === 'pendiente' || e.estado === 'hasta_hecho'), area: r.area, ex: true }); // v7.02f (revisión): «hasta_hecho» retiene como pendiente (igual que las retenidas de un runner)
   }
   // ── sin_auditar · reservados · qx_f2_suspendido ──
   const SIN_AUD = lista('sin_auditar').map((s) => {
@@ -110,7 +125,8 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
   const ROT = { banco_dia: 'el banco', eval_anclada: 'la eval anclada' }; // los demás, con el nombre de la pizarra (CAT.PIZARRA.nombre: «el pre-test 2/2»)
   const THEO = lista('theomed_retenidos').map((t) => {
     const hr = t.hasta_runner == null ? [] : [].concat(t.hasta_runner);
-    if (!t.nombre || (t.hasta != null && !ISO.test(t.hasta)) || (t.hasta == null && !hr.length) || hr.some((f) => typeof f !== 'string' || !f.trim()) || !t.motivo || /[.;]/.test(t.motivo) || !Array.isArray(t.aplica_a) || !t.aplica_a.length || t.aplica_a.some((x) => typeof x !== 'string' || x.length < 4) || (t.tramo != null && (!t.tramo || /[.;]/.test(t.tramo)))) aborta(`_qx_f2_retenidas.json: theomed_retenidos «${JSON.stringify(t)}» no válido (nombre; «hasta» AAAA-MM-DD y/o «hasta_runner» = runner o lista de runners de BANCO_PROPIO; motivo sin . ; aplica_a = textos del plan que lo nombran y tramo opcional sin . ;)`);
+    // v7.02f (revisión 4): + «desde» (opcional): rige desde ese día real (lo auditado el sáb 12-dic no reescribe las guías de los días ya pasados)
+    if (!t.nombre || (t.desde != null && !ISO.test(t.desde)) || (t.hasta != null && !ISO.test(t.hasta)) || (t.hasta == null && !hr.length) || hr.some((f) => typeof f !== 'string' || !f.trim()) || !t.motivo || /[.;]/.test(t.motivo) || !Array.isArray(t.aplica_a) || !t.aplica_a.length || t.aplica_a.some((x) => typeof x !== 'string' || x.length < 4) || (t.tramo != null && (!t.tramo || /[.;]/.test(t.tramo)))) aborta(`_qx_f2_retenidas.json: theomed_retenidos «${JSON.stringify(t)}» no válido (nombre; «hasta» AAAA-MM-DD y/o «hasta_runner» = runner o lista de runners de BANCO_PROPIO; motivo sin . ; aplica_a = textos del plan que lo nombran y tramo opcional sin . ;)`);
     const vistos = new Set();
     const rs = hr.map((f0) => {
       const f = EST.norm(f0);
@@ -120,7 +136,7 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
       try { x = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (e) { aborta(`_qx_f2_retenidas.json: theomed_retenidos «${t.nombre}»: hasta_runner «${f0}» no está en BANCO_PROPIO o es ilegible (${e.message})`); }
       if (!x || !TIPOS_RUNNER.includes(x.tipoRonda) || (x._meta && x._meta.sustituido_por) || !ISO.test(x.fecha || '')) aborta(`_qx_f2_retenidas.json: theomed_retenidos «${t.nombre}»: «${f}» no es un runner ciego vigente (${TIPOS_RUNNER.join(' · ')}, con fecha, sin sustituir)`);
       const fin = EST.finReal(f);
-      return { f, pend: EST.pendiente(f), anul: EST.anulado(f), plan: x.fecha, real: fin ? fin.real : FR.ordenRealDe(x.fecha, F6, 'encaps'), tipo: x.tipoRonda, // v7.02e (revisión 2): + tipo (theoRetDe cuenta los pendientes por tipo)
+      return { f, pend: EST.retiene(f), hh: EST.hastaHecho(f), anul: EST.anulado(f), plan: x.fecha, real: fin ? fin.real : FR.ordenRealDe(x.fecha, F6, 'encaps'), tipo: x.tipoRonda, // v7.02e (revisión 2): + tipo (theoRetDe cuenta los pendientes por tipo)
         rot0: ROT[x.tipoRonda] || `el ${CAT.PIZARRA.nombre({ tipo: x.tipoRonda, parte: CAT.PIZARRA.parteDe(x) })}` }; // v7.02e: «del <corta(plan)>» se pone al usarlo (gen_encaps_guia define corta después de cargar)
     }).filter((x) => !x.anul);
     return { ...t, rs };
@@ -196,9 +212,17 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
    *  inclusive, no abras …» con el último día (su «hasta» o el día real de fin de sus runners) */
   const theoRetDe = (texto, real) => {
     const t = String(texto || '').toLowerCase();
-    return THEO.filter((x) => x.aplica_a.some((a) => t.includes(a.toLowerCase()))).map((x) => {
-      const pend = x.rs.filter((r) => r.pend).sort((a, b) => (a.plan < b.plan ? -1 : a.plan > b.plan ? 1 : 0));
-      const ult = [x.hasta, ...x.rs.filter((r) => !r.pend).map((r) => r.real)].filter(Boolean).sort().pop() || null, tr = x.tramo ? `; ${x.tramo}` : '';
+    return THEO.filter((x) => (!x.desde || real >= x.desde) && x.aplica_a.some((a) => t.includes(a.toLowerCase()))).map((x) => {
+      // v7.02f: un «hasta_hecho» (hh) cuyo día real aún no pasó cuenta POR SU FECHA (el texto de antes de su día no cambia, salvo este ⛔: «Hasta que hagas …», revisión 7); pasado sin «hechos», como pendiente
+      const porFecha = (r) => !r.pend || (r.hh && real <= r.real);
+      // v7.02f (revisión 6): + los «hasta_hecho» aún en su fecha: su día no los libera si pasa sin hacerse («Hasta el … inclusive, y después mientras no hagas …»)
+      const pend = x.rs.filter((r) => !porFecha(r) || (r.hh && r.pend)).sort((a, b) => (a.plan < b.plan ? -1 : a.plan > b.plan ? 1 : 0));
+      const ult = [x.hasta, ...x.rs.filter(porFecha).map((r) => r.real)].filter(Boolean).sort().pop() || null, tr = x.tramo ? `; ${x.tramo}` : '';
+      // v7.02f (revisión 7): si solo lo retienen «hasta_hecho» aún en su fecha y ninguna otra fecha alarga el «hasta», «⛔ Hasta que hagas …» (corto: el Calendar
+      //   corta el «cómo» a 110 y con «Hasta el … inclusive, y después mientras no hagas … del …» el objeto, «la página N …», quedaba fuera)
+      const hhF = pend.filter((r) => r.hh && real <= r.real), hhMax = hhF.map((r) => r.real).sort().pop() || null;
+      const otrosMax = [x.hasta, ...x.rs.filter((r) => porFecha(r) && !(r.hh && r.pend)).map((r) => r.real)].filter(Boolean).sort().pop() || null;
+      if (pend.length && hhF.length === pend.length && (!otrosMax || otrosMax <= hhMax)) return `⛔ Hasta que hagas ${pend.length <= 2 ? yo(pend.map((r) => `${r.rot0} del ${corta(r.plan)}`)) : `sus ${pend.length} pruebas (la última, el ${corta(hhMax)})`}, no abras ${x.nombre} (${x.motivo})${tr}.`;
       if (pend.length) {
         // revisión v7.02e (check_rutina_guia 26h): la fecha va DELANTE (el Calendar corta el «cómo» a los 100): «Hasta el … inclusive y mientras …» · sin fecha
         //   de fin, «Mientras no hagas …» (≤ 2 runners con su fecha de plan; más, solo cuántos: sus fechas de plan, tras el corte, parecerían destinos)
@@ -221,6 +245,13 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
     if (!v) return null;
     return { area, sustituto: v.area === 'todas' ? v.sustituto.replace(/del área$/, `de ${area}`) : v.sustituto, visto: v.visto || null, motivo: v.motivo, repaso: !!(v.visto && real > v.visto), propia: v.area !== 'todas' };
   };
-  return { RET, SIN_AUD, RES, SUSP, YA, THEO, APP, qxRetDe, qxRetSolo, drlRetDe, yaVistosDe, qxSuspendido, theoRetDe, vetoAppDe, sig };
+  // v7.02f (revisión 7): huella de lo que deciden las listas «sáltate» y los ⛔ (_qx_f2_retenidas.json + _runners_estado.json, por contenido): gen_encaps_manana.js
+  //   la guarda en ENCAPS_MANANA_META.retenidasHuella y gen_encaps_guia.js avisa (✗, código 1) si cambió sin regenerar las mañanas
+  const fE = path.join(ROOT, 'DATA', 'ENCAPS', '_runners_estado.json');
+  //   (revisión 8: sin «cruzados» ni las claves «_…» (_doc, _meta): no cambian ninguna lista; un cruce sin gemelos ya no pide regenerar las mañanas)
+  const util = (o, fuera = []) => JSON.stringify(Object.fromEntries(Object.entries(o || {}).filter(([k]) => !k.startsWith('_') && !fuera.includes(k))));
+  let jE = ''; try { jE = util(JSON.parse(fs.readFileSync(fE, 'utf8'))); } catch (e) { jE = ''; }
+  const huella = require('crypto').createHash('sha1').update(util(j, ['cruzados'])).update('\n').update(jE).digest('hex').slice(0, 16);
+  return { RET, SIN_AUD, RES, SUSP, YA, THEO, APP, qxRetDe, qxRetSolo, drlRetDe, yaVistosDe, qxSuspendido, theoRetDe, vetoAppDe, sig, huella };
 }
 module.exports = { cargar, AREAS, RE_BANCO };
