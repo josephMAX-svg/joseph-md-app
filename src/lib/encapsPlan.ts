@@ -124,7 +124,7 @@ import { PRACTICA_DEEP_PRIME, PRACTICA_REPASO } from './encapsPracticaExtra';
 import { ENCAPS_AREA_FORECAST, ENCAPS_CRITICAL_TOPICS, ENCAPS_REBOTE_TOPICS, ENCAPS_CIEGO_META_PCT, ENCAPS_CIEGO_CRUCERO_PCT } from './encapsRentabilidad';
 import { loadCierres, onCierresChange, cierreARow, fallosDeErrores, sumTipo, type CierreSesion, type TipoRonda } from './encapsProgressSync';
 import { franjaCorrSimDe, franjaCierreSemanalDe, ultimoHabilDeSemana } from './encapsFranjasF2'; // v6.07 (fix rev. e5fd4bd): hora y duración de la corrección de los simulacros y del cierre semanal de F2 (= Home = Horario)
-import { sesionEncapsDe, sesionEncapsCuadra, guiaEncapsDe, estadoRunnerEncaps, type EncapsSesionGuia, type EncapsRunnerRef } from './encapsGuia'; // v6.02c (18-oct): runners BANCO_PROPIO + pre-test de arranque · v6.09b: + minutos del pre-test desde su guía
+import { sesionEncapsDe, sesionEncapsCuadra, sesionEncapsSabadoDe, guiaEncapsDe, estadoRunnerEncaps, evalBloqueadaEncaps, type EncapsSesionGuia, type EncapsRunnerRef } from './encapsGuia'; // v6.02c (18-oct): runners BANCO_PROPIO + pre-test de arranque · v6.09b: + minutos del pre-test desde su guía
 import { ENCAPS_COBERTURA } from './encapsCobertura'; // v6.10i: etiqueta ENTERA del subtema que el SQL de la intensiva trae cortada (subtemaCompleto)
 import { subtemaCiego } from './encapsCiego'; // v6.10p (auditoría c18 · vetadas-cortes #11): rótulo del sub-eje SIN las cifras que pregunta el pre-test / banco CIEGO
 export { subtemaCiego };
@@ -472,7 +472,15 @@ function itemsCarrilFinde(day: StudyScheduleDay, k: CarrilFinde): PlanItem[] {
   if (!s || !f) return [];
   const dom = k === 'carril_domingo', nom = dom ? 'DOMINGO' : 'SÁBADO', dia = dom ? 'domingo' : 'sábado';
   const pre = `${fechaSabTxt(s.fecha)} ${s.ini} CARRIL ${nom} · `;
-  return itemsCarrilB(f, esSimIntensivo(day) ? day : null).map((it) => ({
+  // v7.02g (3.ª revisión): con el banco del carril YA en runner (sesionEncapsSabadoDe › principal), su registro es solo por PC; la eval del carril, sin runner, por CIERRE
+  const ssP = sesionEncapsSabadoDe(s.fecha)?.principal, conRun = !!ssP && estadoRunnerEncaps(ssP.f)?.estado !== 'anulado';
+  return itemsCarrilB(f, esSimIntensivo(day) ? day : null).map((it) => conRun && /:b_log$/.test(it.key) ? {
+    ...it,
+    key: it.key.replace(/^D(\d+):b_/, dom ? 'D$1:o_' : 'D$1:s_'),
+    label: `${pre}📝 REGISTRO: banco solo por PC («Descargar .json» → node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append) · eval por CIERRE «Eval anclada», uno por código fallado (sin runner) + 1-3 APEX`,
+    detail: `El CIERRE «Carril B 16:15» del banco no separa el REPASO de cifras (el --pull semanal lo rechaza con runner) · la eval del carril sí va por CIERRE «Eval anclada», con la fecha del ${dia} (${s.fecha})`,
+    hora: horaASabado(it.hora, s.ini),
+  } : ({
     ...it,
     key: it.key.replace(/^D(\d+):b_/, dom ? 'D$1:o_' : 'D$1:s_'),
     label: horaASabado(it.label.replace(/^16:15 CARRIL B · /, pre).replace('EVAL ANCLADA (lunes)', `EVAL ANCLADA (${dia})`)
@@ -674,7 +682,7 @@ export function fuenteRetestSim(sim: StudyScheduleDay | null | undefined): strin
   const lbl = String(s?.label ?? '').replace(/^SIM 100Q · /, '').split(/[;:(]/)[0].replace(/«[^»]*»\s*/g, '').replace(/\s+·\s*$/, '').trim();
   return s ? ` · en la plataforma del simulacro${lbl ? ` (${lbl})` : ''}` : '';
 }
-export interface EvalAnclada { modo: 'inicio' | 'lunes' | 'ayer' | 'ninguna'; codigo: string; label: string; detail: string; regla: string }
+export interface EvalAnclada { modo: 'inicio' | 'lunes' | 'ayer' | 'ninguna'; codigo: string; label: string; detail: string; regla: string; /** v7.02g (punto 3): runner(es) previos sin registrar: la eval está BLOQUEADA */ bloqueada?: string }
 /** v6.10j: «lun 23-nov» = el día REAL (alias de corrida_s1) de la fila de plan `d` · «viernes» si la fecha no es legible. */
 function diaRealTxt(d: StudyScheduleDay): string {
   const f = typeof d.fecha === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.fecha) ? fechaRealDe(d.fecha.slice(0, 10), 'encaps') : null;
@@ -734,6 +742,20 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
       //   martes); «(lunes) … del viernes» solo si de verdad fue así
       label: `🎯 EVAL ANCLADA (${trasMiniSimTxt(day, prev)}): 5Q REALES de los códigos que fallaste en el mini-sim del ${diaRealTxt(prev)} (D${prev.dia})`,
       detail: `Examen oficial con clave (runner); sin runner, re-test de 5 de las MISMAS preguntas que fallaste en el mini-sim, sin la clave a la vista · de memoria, sin material · ${regla}`, regla,
+    };
+  }
+  // v7.02g (punto 9b): con el runner de la eval armado, la etiqueta de HOY es la de SU guía (gen_encaps_guia.js cuenta el runner: código real, RE-TEST, otro
+  //   código, formatos), no la receta «3 cifras + 2 viñetas» de la fila de Supabase (mié 16-dic: 4 de I-4 en re-test + 1 de I-11+I-12; jue 17-dic: 5 de IV-1
+  //   en re-test). Sin runner o sin guía que cuadre (sesionGuiaDe = null), lo de siempre. El «⛔ BLOQUEADA» lo pone m_eval (evalBloqueadaEncaps)
+  const sesH = sesionGuiaDe(day);
+  const pEvH = sesH?.eval ? guiaEncapsDe(String(day.fecha).slice(0, 10))?.pasos.find((p) => p.que.startsWith('EVAL ANCLADA')) : undefined;
+  if (sesH?.eval && pEvH) {
+    const cH = sesH.eval.codigo && sesH.eval.codigo !== 'MIX' ? sesH.eval.codigo : prev.codigo;
+    return {
+      modo: 'ayer', codigo: cH,
+      label: `🎯 ${pEvH.que.replace(/ ⛔ BLOQUEADA hasta registrar [a-z_]+_\d{4}-\d\d-\d\d(?:\.json)?(?: \+ [a-z_]+_\d{4}-\d\d-\d\d(?:\.json)?)*/, '')}`,
+      ...(evalBloqueadaEncaps(sesH.eval.f) ? { bloqueada: evalBloqueadaEncaps(sesH.eval.f)!.previo.join(' + ') } : {}), // el Horario la marca igual que m_eval
+      detail: `preguntas reales: las del runner ${sesH.eval.f} (examen oficial con clave)${/RE-TEST/.test(pEvH.que) ? ' · las de RE-TEST, solo con la sesión anterior hecha y registrada (si no, no la abras y avisa al chat ENCAPS)' : ''} · de memoria, sin material, recall + corrección · ${regla}`, regla,
     };
   }
   // v6.11 fase 2 (remate): la fila anterior por número puede hacerse DESPUÉS en orden real (D32, plan del sáb 2-ene → dom 24-ene: el carril B del lun 4-ene la
@@ -1086,15 +1108,16 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
   const minCorrPre = gPre?.pasos.find((p) => p.que.startsWith('Corrección del pre-test'))?.min ?? 15;
   const hhPre = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const iniPre = 16 * 60 + 17 + minEvalPre; // fin de la eval = inicio del pre-test (16:17 + eval)
-  const runEval = runnerUrl(ses?.eval);
+  const evBloq = ses?.eval ? evalBloqueadaEncaps(ses.eval.f) : null; // v7.02g (punto 3): BLOQUEADA hasta registrar su runner previo
+  const runEval = evBloq ? null : runnerUrl(ses?.eval);
   // v7.02f (revisión 2): una eval ANULADA en DATA/ENCAPS/_runners_estado.json (eval_2026-12-09 · eval_2026-12-10) no se hace: sin ítem m_eval (su guía dice «ANULADA»)
   const evAnulada = estadoRunnerEncaps(`eval_${String(day.fecha).slice(0, 10)}`)?.estado === 'anulado';
   if (!evAnulada) items.push({
     key: `D${N}:m_eval`, kind: 'eval',
-    label: ev.label,
+    label: evBloq ? `⛔ ${ev.label} · BLOQUEADA` : ev.label,
     // v6.11 (lun 23-nov, chat ENCAPS · pendiente 23.2): con el pre-test detrás, la eval va SIN «Terminar y corregir» ni soluciones y se corrige después del
     //   pre-test (la guía de la hora: eval 6′ · corrección 19′ con la de la eval)
-    detail: `${pre ? 'Hoy hay pre-test: respóndela SIN «Terminar y corregir» ni mirar soluciones, cierra la pestaña y pasa al pre-test; se corrige después de él · ' : ''}${pre ? ev.detail.replace(' + corrección', '') : ev.detail}${runEval ? ` · runner ${ses?.eval?.f} (5Q, 72 s/Q)` : ''}`,
+    detail: `${evBloq ? `BLOQUEADA hasta que ${evBloq.previo.join(' + ')} esté registrado y en «hechos»${evBloq.n ? ` (re-testea ${evBloq.n} de sus preguntas)` : ''}: no la abras; sale sola tras el deploy · ` : ''}${pre ? 'Hoy hay pre-test: respóndela SIN «Terminar y corregir» ni mirar soluciones, cierra la pestaña y pasa al pre-test; se corrige después de él · ' : ''}${pre ? ev.detail.replace(' + corrección', '') : ev.detail}${runEval ? ` · runner ${ses?.eval?.f} (5Q, 72 s/Q)` : ''}`,
     code: ev.codigo !== 'MIX' ? ev.codigo : undefined,
     ...(runEval ? { url: runEval, source: 'BANCO_PROPIO · runner' } : {}),
     dur: ses ? (pre ? minEvalPre : 8) : 15, hora: ses ? (pre ? `16:17–${hhPre(iniPre)}` : '16:17–16:25') : '16:15–16:30',
@@ -1141,6 +1164,12 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     label: '📝 REGISTRO del pre-test y de la eval: «Descargar .json» en cada runner → node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append (un comando por JSON) + 1-3 APEX',
     detail: 'Las 2 rondas se reparten por código (pre-test: n = 5 por crítico; eval: ≥2 fallos de un código = CALIENTE). Hoy NO uses el formulario CIERRE DE SESIÓN: guardaría las 20Q como MIX · los APEX caen en la nota Obsidian del código fallado',
     dur: 9, hora: '17:06–17:15',
+  } : ses?.principal && String(day.fecha).slice(0, 10) >= '2026-12-14' && estadoRunnerEncaps(ses.principal.f)?.estado !== 'anulado' ? {
+    // v7.02g (3.ª revisión): con runner, desde el 14-dic, SOLO por PC: el CIERRE no trae las preguntas y no separa el REPASO de cifras (gen_encaps_semana --pull lo rechaza)
+    key: `D${N}:m_log`, kind: 'material',
+    label: `📝 REGISTRO: banco${ses.eval && !evAnulada ? ' y eval' : ''} solo por PC («Descargar .json» → node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append, un comando por JSON)${ses.eval || evAnulada ? '' : ' · la eval sin runner, por CIERRE «Eval anclada»'} + 1-3 APEX de errores de conocimiento`,
+    detail: 'El CIERRE DE SESIÓN no trae las preguntas y no separa el REPASO de cifras: no lo uses para lo que tiene runner (el --pull semanal lo rechaza) · los APEX caen en la nota Obsidian del código fallado',
+    dur: 5, hora: '17:10–17:15',
   } : {
     key: `D${N}:m_log`, kind: 'material',
     label: '📝 CIERRE DE SESIÓN (formulario al final de la cola → study_progress) + 1-3 APEX de errores de conocimiento',
@@ -1736,7 +1765,7 @@ function itemsCarrilB(day: StudyScheduleDay, prev: StudyScheduleDay | null): Pla
       detail = `${RETEST_SIM} · ${EVAL_ANCLADA_REGLA}`;
       code = undefined;
     }
-    if (/:m_log$/.test(it.key)) {
+    if (/:m_log$/.test(it.key) && !/^📝 REGISTRO: banco/.test(label)) { // v7.02g (3.ª revisión): con runner, el registro solo por PC se queda
       label = '📝 CIERRE DE SESIÓN tipo «Carril B 16:15» (formulario al final de la cola → study_progress) + 1-3 APEX de errores de conocimiento';
       detail = (detail || '').replace('ENCAPS|banco_dia|', 'ENCAPS|carril_b|');
     }

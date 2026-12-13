@@ -1090,7 +1090,7 @@ function HorarioBlockRow({ b, tema, evalHoy }: { b: HorarioBlock; tema?: string;
           </Text>
           {b.apex && !!tema && <Text style={styles.horarioTema}>→ HOY: {tema}</Text>}
           {/* Eval anclada del día según la regla real (código de ayer / fallos del mini-sim / arranque) */}
-          {!!evalHoy && /^EVAL ANCLADA/i.test(b.titulo) && <Text style={styles.horarioTema}>→ HOY: {evalHoy.label.replace(/^🎯 /, '')}</Text>}
+          {!!evalHoy && /^EVAL ANCLADA/i.test(b.titulo) && <Text style={styles.horarioTema}>→ HOY: {evalHoy.bloqueada ? '⛔ ' : ''}{evalHoy.label.replace(/^🎯 /, '')}{evalHoy.bloqueada ? ` · BLOQUEADA hasta registrar ${evalHoy.bloqueada}` : ''}</Text>}
           {!!b.fuente && <Text style={styles.horarioFuente}>▪ {b.fuente.label}</Text>}
           {open && (b.pasos || []).map((p, i) => (
             <View key={i} style={styles.pasoRow}>
@@ -1385,7 +1385,10 @@ function CierreSesionCard({ plan, soloSync = false }: { plan: ReturnType<typeof 
   if (!today) return null;
   // v6.06: cierre del CARRIL SÁBADO (fila del viernes host, sin carril B): fecha = el SÁBADO y, en el mini-sim, sim_n = 1000 + dia del viernes
   // (si no, la nota /25 se espejaría en study_sim_scores con sim_n = dia y pisaría la del SIM 100Q del viernes)
-  const sabCierre = (tipo === 'carril_b' || tipo === 'mini_sim') && !carrilBDe(today) && today.tipo !== 'mini_sim' ? carrilFinDeHoy(today) : null; // v7.00: + carril DOMINGO
+  // v7.02g (3.ª revisión): + la eval del carril (CIERRE «Eval anclada» hecho HOY, el día del carril: si no, salía con la fecha del jueves host y casaba con la eval
+  //   de ese jueves) · el carril_b también con un viernes host de mini-sim (el sáb 19-dic salía con la fecha del viernes; el «no mini-sim» es solo para el propio mini-sim)
+  const findeC = carrilFinDeHoy(today), hoyLimaC = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+  const sabCierre = (tipo === 'carril_b' || (tipo === 'mini_sim' && today.tipo !== 'mini_sim') || (tipo === 'eval_anclada' && !!findeC && findeC.fecha === hoyLimaC)) && !carrilBDe(today) ? findeC : null; // v7.00: + carril DOMINGO
   const fechaISO = sabCierre ? sabCierre.fecha : String(today.fecha).slice(0, 10);
   const nN = toInt(n), segN = toInt(seg), dudN = toInt(dud);
   const plano = Object.fromEntries(SUBTIPOS_PLANO.map(s => [s, toInt(fallos[s])])) as Record<SubtipoFallo, number>;
@@ -1549,7 +1552,7 @@ function CierreSesionCard({ plan, soloSync = false }: { plan: ReturnType<typeof 
           {verExport && (
             <View style={styles.cMono}>
               <Text selectable style={[styles.cMonoText, NUM]}>{lineaCierre(base)}</Text>
-              <Text style={styles.cFieldHint}>→ node DATA/_scripts/gen_encaps_semana.js --cerrar "&lt;línea&gt;" · JSON: gen_encaps_minisim.js --registrar &lt;ronda.json&gt; --append</Text>
+              <Text style={styles.cFieldHint}>→ node DATA/_scripts/gen_encaps_semana.js --cerrar "&lt;línea&gt;" · JSON: gen_encaps_minisim.js --registrar &lt;ronda.json&gt; --append · con runner (banco, eval y carril B desde el 14-dic): solo su export (este cierre no separa el REPASO de cifras); sin runner (eval del carril, plan B, plataforma): este cierre + gen_encaps_semana.js --pull</Text>
             </View>
           )}
           {delDia.length > 0 && (

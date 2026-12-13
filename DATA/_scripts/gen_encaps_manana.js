@@ -1905,7 +1905,9 @@ const CIF_CIEGAS = new Map(CIF.map((r) => [r.n, RUNNERS_CIEGOS.filter((x) => r.i
 // v7.02e: F1 o F2 por el día real del ALIAS (real0): un runner de F1 hecho tarde (en la reposición de F2) aparta sus filas en todo paso de F1 hasta su fin real ·
 //   un runner PENDIENTE (_runners_estado.json) las aparta en TODO paso, sin fecha, hasta que pase a «hechos»
 const enVentanaF2 = (x, dia) => PIZARRA.cubre(x.real0 || x.real, F6) || dia >= new Date(Date.parse(x.real + 'T12:00:00Z') - 2 * 864e5).toISOString().slice(0, 10);
-const filaCiegaEn = (n, dia, ini) => (CIF_CIEGAS.get(n) || []).some((x) => x.pend || (!(x.real < dia || (x.real === dia && aMin(x.fin) <= aMin(ini))) && enVentanaF2(x, dia)));
+// v7.02g (revisión P1): un «hasta_hecho» (también el implícito) cuenta por su FECHA antes de su día real y sin fecha desde él: un runner de F2 armado en F1 no
+//   aparta sus filas en todo paso desde que existe su JSON, solo en su ventana (antes de su día) y, si su día pasa sin hacerse, hasta que entre en «hechos»
+const filaCiegaEn = (n, dia, ini) => (CIF_CIEGAS.get(n) || []).some((x) => (x.pend && !(x.hh && dia < x.real)) || (!(x.real < dia || (x.real === dia && aMin(x.fin) <= aMin(ini))) && enVentanaF2(x, dia)));
 // v7.01d (sáb 5-dic-2026, auditoría de CONTENIDO del chat ENCAPS contra las pruebas ciegas pendientes, con 2 revisiones adversariales): FILAS RETENIDAS y FUENTE
 //   = ANEXO de GoodNotes (dato: DATA/ENCAPS/_cifras_anexo_f1.json, validado aquí). (1) retenidas[]: una fila que da la clave o estrecha un ítem de un runner ciego
 //   aún no hecho (aunque su «Fuente verificada» no lo cite: la fuga por id no la ve) va al «Salta sin leer» de cada paso de cifras que empieza antes de que TERMINE
@@ -2005,7 +2007,7 @@ const CR = (() => {
 /** v7.01d: ¿la fila `n` está RETENIDA en un paso de cifras que empieza el día real `dia` a las `ini`? (runner: hasta que termine su sesión de las 16:15 · eval: todo
  *  su día real; `tipo` = 'runner' | 'eval' para mirar solo una de las dos) → conserva su hueco, no se lee y vuelve después */
 // v7.02e: PENDIENTE (_runners_estado.json) → retenida sin fecha (el runner, en todo paso; la eval, desde el día real de su alias) hasta que pase a «hechos»
-const retenidaEn = (n, dia, ini, tipo = null) => CR.ret.some((r) => r.n === n && (!tipo || (tipo === 'eval') === r.eval) && (r.eval ? (r.pend ? dia >= r.real : dia === r.real) : r.pend || !(r.real < dia || (r.real === dia && aMin(r.fin) <= aMin(ini)))));
+const retenidaEn = (n, dia, ini, tipo = null) => CR.ret.some((r) => r.n === n && (!tipo || (tipo === 'eval') === r.eval) && (r.eval ? (r.pend ? dia >= r.real : dia === r.real) : (r.pend && !(r.hh && dia < r.real)) || !(r.real < dia || (r.real === dia && aMin(r.fin) <= aMin(ini)))));
 /** v7.01d: el nombre del bloque de cifras se fija al final (hora de inicio del bloque que lleva el paso: un paso de domingo no la sabe todavía) */
 const ANEXO_PH = '{{ANEXO_CIFRAS}}';
 /** v7.01d: dónde se lee cada fila retenida después de su test ([{ n, salto, leida }], fechas de plan; --retenidas lo imprime) */
@@ -3352,12 +3354,25 @@ for (const [f, g] of [...Object.entries(GM).flatMap(([f, gs]) => gs.map((g) => [
   const cal = (av, f) => CT.guiaConFechasReales(CT.reemplazosCorrida({ plan: 'encaps', franja: '', titulo: '', pasos: [], recursos: [], hecho: '', aviso: av }, f)).aviso || '';
   const cabeCal = (av, b, t) => { const a = cal(av, b.f), d = cal(con(t, av), b.f), antes = new Set(fuera(a, b.real)); return fuera(d, b.real).every((x) => antes.has(x)) && noPierde(a, d, b.real); }; // ronda c44: + noPierde
   const RX_LINEA = /^(Pizarra tapada entera hasta [^.]*\.|Pizarra: ya puedes destaparla\.)/;
+  // v7.02g (simulación de las cadenas): tras un registro (+ «hechos»), un runner nuevo o un cruce, la línea de la pizarra de las 16:15 y del carril sábado de
+  //   encapsGuia.ts es la del estado anterior hasta que gen_encaps_guia.js la rehace, y gen_encaps_guia.js sale con código 1 sin un encapsManana.ts al día
+  //   (MANANA_DESFASADA): abortar aquí dejaba la cadena «→ gen_encaps_manana → sync → gen_encaps_guia» en un círculo. Con la guía de OTRA huella
+  //   (ENCAPS_GUIA_META.retenidasHuella ≠ la de ahora, o sin ella), la diferencia es un aviso y esa guía no se mira más; con la guía al día, o en --check, aborta
+  const GUIA_VIEJA = (() => { if (CHECK) return null; const mg = /"retenidasHuella": "([0-9a-f]+)"/.exec(fs.readFileSync(path.join(ROOT, 'src', 'lib', 'encapsGuia.ts'), 'utf8')); return !mg ? 'sin huella' : mg[1] !== RETM.huella ? `huella ${mg[1]} → ${RETM.huella}` : null; })();
   for (const b of bloques) {
     const l = L.get(b.key) || null;
     if (b.key.startsWith('16 ') || b.key.startsWith('gs ')) { // la hora de las 16:15 (y, v7.02e revisión 2, el carril sábado de F1): la pone gen_encaps_guia.js
       const cual = b.key.startsWith('gs ') ? `carril sábado ${b.ini}` : '16:15';
       const m = RX_LINEA.exec(b.gs[0].aviso || ''), tiene = m ? m[1] : null;
-      if (tiene !== (l ? l.texto : null)) aborta(`encapsGuia.ts ${b.f} (${cual}, día real ${b.real}): la línea de la pizarra es «${tiene || '—'}» y la regla con todos los bloques del día pide «${l ? l.texto : '—'}» (regenera con gen_encaps_guia.js; si sigue, sus bloques del día no son los de aquí)`);
+      if (tiene !== (l ? l.texto : null)) {
+        if (GUIA_VIEJA && l && l.tipo === 'tapa') { // v7.02g (2.ª revisión): la línea que pondrá gen_encaps_guia.js, delante del resto del aviso de ahora
+          const resto = (tiene ? b.gs[0].aviso.slice(tiene.length) : b.gs[0].aviso || '').trim();
+          if (!cabeCal(resto, b, l.texto)) aborta(`encapsGuia.ts ${b.f} (${cual}, día real ${b.real}): la línea que toca, «${l.texto}», al principio del aviso empuja una fecha de destino más allá del corte del Calendar (check 26j, con la guía de otro estado: ${GUIA_VIEJA})`);
+        }
+        if (GUIA_VIEJA) { AVISOS.push(`encapsGuia.ts ${b.f} (${cual}, día real ${b.real}): la línea de la pizarra es «${tiene || '—'}» y ahora toca «${l ? l.texto : '—'}»: la guía es de otro estado (${GUIA_VIEJA}); la rehace gen_encaps_guia.js, el paso siguiente de la cadena; antes del deploy: gen_encaps_manana.js --check, que la mira con la guía rehecha)`); continue; }
+        aborta(`encapsGuia.ts ${b.f} (${cual}, día real ${b.real}): la línea de la pizarra es «${tiene || '—'}» y la regla con todos los bloques del día pide «${l ? l.texto : '—'}» (regenera con gen_encaps_guia.js; si sigue, sus bloques del día no son los de aquí)`);
+      }
+      if (GUIA_VIEJA) continue; // v7.02g: guía de otro estado: su corte del Calendar lo mira el --check, con la guía rehecha
       // ronda c40 (remate): gen_encaps_guia.js la antepone sin mirar el corte del Calendar → aquí, el mismo control que en las mañanas (check 26j)
       // ronda c42: con el aviso como lo enseña el Calendar ese día real (cabeCal)
       if (tiene && !cabeCal(b.gs[0].aviso.slice(tiene.length).trim(), b, tiene)) {

@@ -3201,10 +3201,16 @@ export function guiaRevisionDe(iso: string): GuiaBloque | null {
   //   lunes de corrección va por días)
   const esCorrS2 = (f: string): boolean => String(sesionEncapsDe(f)?.tipo) === 'correccion';
   const trasCorrS2 = (f: string): string | null => { for (let k = 1; k <= 7; k++) { const d = addDias(f, -k); if (sesionEncapsDe(d)) return esCorrS2(d) ? d : null; } return null; };
+  // v7.02g (revisión P3-P8): tras un MINI-SIM (sesión ENCAPS de L-V anterior), la --eval de ese día va aparte, con el mini-sim REGISTRADO y en «hechos»
+  //   (modoEval la rechaza antes y cortaría la cadena: sin gemelos, gen_encaps_manana, sync ni deploy), como dice su guía; una eval que ya existe tampoco
+  //   (noResortear: desde el 14-dic es «hasta_hecho» por defecto)
+  const trasMsS2 = (f: string): string | null => { for (let k = 1; k <= 7; k++) { const d = addDias(f, -k); if (dow(d) === 0 || dow(d) === 6) continue; const s = sesionEncapsDe(d); if (s) return s.tipo === 'minisim' && estRunEncaps(s.principal?.f)?.estado !== 'anulado' ? d : null; } return null; }; // v7.02g (2.ª revisión): mini-sim ANULADO → no
+  const conEvalS2 = (f: string): boolean => !trasCorrS2(f) && !trasMsS2(f) && !sesionEncapsDe(f)?.eval;
   const cadenaS2 = gruposS2.map((l) => (armada(l) || esCorrS2(l)
-    ? pendSes.filter((x) => lunP(x.fecha) === l).map((x) => `${trasCorrS2(x.fecha) ? '' : `\`${MINISIM} --eval ${x.fecha}\` → `}\`${MINISIM} --banco ${x.fecha}\``).join(' → ')
-    : `\`${MINISIM} --semana ${l}\`${pendSes.some((x) => x.fecha === l && !trasCorrS2(x.fecha)) ? ` → \`${MINISIM} --eval ${l}\`` : ''}`)).join(' → ');
-  const evalTrasCorrS2 = pendSes.map((x) => [x.fecha, trasCorrS2(x.fecha)] as const).filter((x) => !!x[1]).map(([f, c]) => ` eval ${f}: después del registro del ${fCorta(c as string)} (pre-tests en «hechos»).`).join('');
+    ? pendSes.filter((x) => lunP(x.fecha) === l).map((x) => `${conEvalS2(x.fecha) ? `\`${MINISIM} --eval ${x.fecha}\` → ` : ''}\`${MINISIM} --banco ${x.fecha}\``).join(' → ')
+    : `\`${MINISIM} --semana ${l}\`${pendSes.some((x) => x.fecha === l && conEvalS2(x.fecha)) ? ` → \`${MINISIM} --eval ${l}\`` : ''}`)).join(' → ');
+  const evalTrasCorrS2 = pendSes.map((x) => [x.fecha, trasCorrS2(x.fecha)] as const).filter((x) => !!x[1]).map(([f, c]) => ` eval ${f}: después del registro del ${fCorta(c as string)} (pre-tests en «hechos»).`).join('')
+    + pendSes.map((x) => [x.fecha, trasMsS2(x.fecha)] as const).filter((x) => !!x[1] && !sesionEncapsDe(x[0])?.eval).map(([f, m]) => ` eval ${f}: aparte, tras el mini-sim del ${fCorta(m as string)} REGISTRADO y en «hechos» (lo dice su guía).`).join('');
   // v7.02e (revisión 2, fuga eval_dia): toda eval anclada nueva con día real ≤ ENCAPS_GUIA_META.evalDiaHasta (el «hasta» de _cifras_anexo_f1.json) necesita su
   //   entrada en eval_dia + gen_encaps_manana.js (si no, las filas de cifras de sus ítems no quedan retenidas y gen_encaps_manana aborta en su próxima corrida) →
   //   tras el último runner de la cadena y antes del sync. Las evals de la cadena: las de cada --eval y, con --semana, las de su semana (las arma él; la del lunes,
@@ -3212,11 +3218,14 @@ export function guiaRevisionDe(iso: string): GuiaBloque | null {
   //   eval que caiga hasta ese día, la cadena queda como antes
   const evalDiaHastaS2 = (ENCAPS_GUIA_META as unknown as { evalDiaHasta?: unknown } | undefined)?.evalDiaHasta;
   const hastaED = typeof evalDiaHastaS2 === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(evalDiaHastaS2) ? evalDiaHastaS2 : '';
-  const evalsCadS2 = pendSes.filter((x) => !trasCorrS2(x.fecha)).map((x) => x.fecha); // (gruposS2 sale de pendSes: todas van en la cadena)
+  const evalsCadS2 = pendSes.filter((x) => conEvalS2(x.fecha)).map((x) => x.fecha); // (gruposS2 sale de pendSes: todas van en la cadena) · v7.02g: sin las de tras un mini-sim ni las ya armadas
   const evalsDiaS2 = hastaED ? evalsCadS2.filter((f) => fechaRealDe(f, 'encaps') <= hastaED) : [];
   // v7.02e (revisión 2): el paso eval_dia va con ≤ 60 caracteres entre dos comandos (así el Calendar protege la cadena entera); si solo algunas evals de la cadena
   //   lo llevan, cuáles, detrás de «deploy.»
-  const evalDiaS2 = evalsDiaS2.length ? ` → ${evalsDiaS2.length > 1 ? 'sus entradas' : 'su entrada'} eval_dia en _cifras_anexo_f1.json → \`node DATA/_scripts/gen_encaps_manana.js\`` : '';
+  // v7.02g: todo runner nuevo (≥ 14-dic) necesita sus gemelos en _qx_f2_retenidas.json y el runner en «cruzados» (si no, encaps_retenidas.js aborta) → el paso va
+  //   SIEMPRE, con o sin eval_dia, entre paréntesis como pasoEvalDia (gen_encaps_guia.js): así el corte del Calendar no parte la cadena. «hasta_hecho» y
+  //   «reactivar» salen solos (v7.02g)
+  const evalDiaS2 = ` (→ ${evalsDiaS2.length ? `${evalsDiaS2.length > 1 ? 'sus entradas' : 'su entrada'} eval_dia en _cifras_anexo_f1.json + ` : ''}gemelos «cruzados») → \`node DATA/_scripts/gen_encaps_manana.js\``;
   const evalDiaNotaS2 = evalsDiaS2.length && evalsDiaS2.length < evalsCadS2.length ? ` eval_dia: solo ${yTxt(evalsDiaS2.map((f) => `eval_${f}`))} (hasta el ${fCorta(hastaED)}).` : '';
   const noSemana = gruposS2.some(armada);
   const trasTxt = trasMs.length && msS2 ? ` Los del ${yTxt(trasMs.map((x) => fCorta(x.fecha)))}, el ${fCorta(msS2.fecha)}, tras el mini-sim (lo dice su guía).` : '';

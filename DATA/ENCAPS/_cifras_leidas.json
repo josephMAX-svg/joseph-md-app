@@ -1,0 +1,27 @@
+{
+ "_doc": "v7.02g (punto 4): anexos de cifras LEÍDOS. Clave = día REAL + inicio del bloque «AAAA-MM-DD HH:MM» (Lima). Solo números de fila de CIFRAS_CRITICAS_2027-I.md; NUNCA el enlace (repo público). «condicionales» sin «condicionales_leidas» = leídas (lado seguro). Lo actualiza el chat ENCAPS al publicar cada anexo; --registrar se niega si falta un bloque «ANEXO cifras» del plan anterior a la sesión.",
+ "anexos": {
+  "2026-12-13 04:15": {
+   "filas": [],
+   "no_leido": true,
+   "motivo": "el dom 13 no se estudió; su anexo no se lee (sus filas van en bloques posteriores)"
+  }
+ },
+ "repaso_previsto": {
+  "_doc": "v7.02g (revisión P9-2): casi-gemelos entre dos runners por hacer. Al registrar <runner>, su ítem «id» va a REPASO si «si_antes» ya está en «hechos» con un fin real anterior al inicio de la sesión. Sin claves ni enlaces (repo público).",
+  "banco_2026-12-16.json": [
+   {
+    "id": "R-2025-1A-Q24",
+    "si_antes": "pretest_arranque_2026-12-08.json",
+    "motivo": "casi-gemelo de pretest_arranque_2026-12-08 #6 (R-2025-1A-Q85, misma fila de cifras), corregido antes"
+   }
+  ],
+  "pretest_arranque_2026-12-08.json": [
+   {
+    "id": "R-2025-1A-Q85",
+    "si_antes": "banco_2026-12-16.json",
+    "motivo": "casi-gemelo de banco_2026-12-16 #8 (R-2025-1A-Q24, misma fila de cifras), hecho antes"
+   }
+  ]
+ }
+}

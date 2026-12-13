@@ -421,6 +421,7 @@ const ESTADO = (() => {
   const fs = require('fs'), path = require('path');
   const FICHERO = path.join(__dirname, '..', 'ENCAPS', '_runners_estado.json'), BP = path.join(__dirname, '..', 'ENCAPS', 'BANCO_PROPIO');
   const norm = (f) => { const b = path.basename(String(f == null ? '' : f).trim()); return /\.json$/i.test(b) ? b : `${b}.json`; };
+  const HH_DESDE = '2026-12-14'; // v7.02g: desde aquí, «hasta_hecho» por defecto (= CRUZ_DESDE de encaps_retenidas.js)
   let st = null;
   const leer = () => {
     if (st) return st;
@@ -464,6 +465,21 @@ const ESTADO = (() => {
       if (!x || !['pretest', 'mini_sim', 'simulacro', 'eval_anclada', 'banco_dia'].includes(x.tipoRonda) || !/^\d{4}-\d\d-\d\d$/.test(x.fecha || '')) err(`hasta_hecho «${k}»: ${f} no es un runner con fecha (pre-test · mini-sim · simulacro · eval · banco)`);
       hh.add(f); hhMeta.set(f, { tipo: x && x.tipoRonda, plan: x && x.fecha }); // v7.02f (revisión): dePlan también los ve
     }
+    // v7.02g: «hasta_hecho» POR DEFECTO: todo runner de BANCO_PROPIO con fecha (la de su NOMBRE; sin fecha en el nombre —pretest_2026-II.json—, la de su JSON)
+    //   ≥ HH_DESDE, de un tipo con retención, no sustituido y fuera de «pendientes»/«anulados» entra en hh sin escribirlo. Los de «hechos» también (hastaHecho()
+    //   ya los excluye; así no piden línea en «programados», como los explícitos). La lista explícita sigue valiendo (redundante) y se valida igual
+    const RX_FN = /_(\d{4}-\d\d-\d\d)\.json$/, HH_TIPOS = ['pretest', 'mini_sim', 'simulacro', 'eval_anclada', 'banco_dia'], hhImpl = new Set();
+    for (const f of fs.readdirSync(BP).filter((y) => /^(banco|eval|minisim|pretest|sim100)_.*\.json$/.test(y)).sort()) {
+      if (hh.has(f) || pend.has(f) || anul.has(f)) continue;
+      const mf = RX_FN.exec(f);
+      if (mf && mf[1] < HH_DESDE) continue; // historia: sigue por fecha (no se lee)
+      let x = null;
+      try { x = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (e) { err(`${f}: runner ilegible (${e.message}): no se sabe si retiene como «hasta_hecho»`); }
+      if (!x || !HH_TIPOS.includes(x.tipoRonda) || (x._meta && x._meta.sustituido_por) || !/^\d{4}-\d\d-\d\d$/.test(x.fecha || '')) continue;
+      if (mf && mf[1] !== x.fecha) err(`${f}: la fecha del nombre (${mf[1]}) no es la del JSON (${x.fecha}): «hasta_hecho» por defecto va por la del nombre`);
+      if ((mf ? mf[1] : x.fecha) < HH_DESDE) continue;
+      hh.add(f); hhImpl.add(f); hhMeta.set(f, { tipo: x.tipoRonda, plan: x.fecha, implicito: true });
+    }
     for (const [k, v] of ent('programados')) {
       const f = norm(k);
       if (typeof v !== 'string') err(`programados «${k}»: el valor debe ser un texto`);
@@ -475,8 +491,11 @@ const ESTADO = (() => {
     // v7.02e (revisión): un runner de «hechos» o «pendientes» sin su línea de «programados» → error. Con ella se construyen la corrección de las 16:15 y la eval
     //   siguiente (gen_encaps_guia › CORR16): si se borrara al pasarlo a «hechos», esa sesión volvería al banco y nada avisaría
     // v7.02f: uno de «hasta_hecho» que pasa a «hechos» no necesita línea (se hizo en su fecha: no hay corrección aparte que construir)
-    for (const [f, m] of meta) if (((m.lista === 'hechos' && !hh.has(f)) || m.lista === 'pendientes') && !String(prog.get(f) || '').trim()) err(`${f} está en «${m.lista}» y no tiene línea en «programados» (la corrección de las 16:15 y la eval siguiente se construyen con ella): consérvala${m.lista === 'hechos' ? '; si venía de «hasta_hecho», vuelve a ponerlo también ahí (un «hasta_hecho» hecho se queda en las dos listas y no necesita «programados»)' : ''}`); // v7.02f (revisión 4)
-    return (st = { hechos, pend, anul, prog, meta, hh, hhMeta });
+    // v7.02g (revisión P1): el «hasta_hecho» por defecto solo exime si se hizo EN SU DÍA (fin real ≤ fecha de plan; desde el 14-dic ENCAPS va por fecha): uno que
+    //   pasó por «pendientes» (día perdido, reprogramado con «(corrección 16:15)») y luego a «hechos» vuelve a ser hh por su fecha, pero necesita su línea
+    //   (2.ª revisión: igual si está ESCRITO en «hasta_hecho»: volver a ponerlo ahí ya no lo exime si se hizo después de su fecha)
+    for (const [f, m] of meta) if (((m.lista === 'hechos' && !(hh.has(f) && hechos.get(f).real <= m.plan)) || m.lista === 'pendientes') && !String(prog.get(f) || '').trim()) err(`${f} está en «${m.lista}» y no tiene línea en «programados» (la corrección de las 16:15 y la eval siguiente se construyen con ella): consérvala${m.lista === 'hechos' ? (hh.has(f) ? ` (se hizo el ${hechos.get(f).real}, después de su fecha ${m.plan}: pasó por «pendientes» y su corrección va por «programados»)` : '; si venía de «hasta_hecho» y se hizo EN SU DÍA, vuelve a ponerlo también ahí (un «hasta_hecho» hecho en su día se queda en las dos listas y no necesita «programados»)') : ''}`); // v7.02f (revisión 4)
+    return (st = { hechos, pend, anul, prog, meta, hh, hhMeta, hhImpl });
   };
   const pendiente = (f) => leer().pend.has(norm(f));
   const finReal = (f) => { const h = leer().hechos.get(norm(f)); return h ? { ...h } : null; };
@@ -488,7 +507,7 @@ const ESTADO = (() => {
    *  PROGRAMACIÓN (qué sesión va cuándo, reactivar, el estado que enseña la app) sigue con pendiente() */
   const retiene = (f) => pendiente(f) || hastaHecho(f);
   return {
-    FICHERO, norm, pendiente, finReal, anulado, programado, hastaHecho, retiene,
+    FICHERO, norm, pendiente, finReal, anulado, programado, hastaHecho, retiene, HH_DESDE, hhImplicitos: () => [...leer().hhImpl].sort(), // v7.02g
     motivoAnulado: (f) => leer().anul.get(norm(f)) || null,
     programados: () => Object.fromEntries(leer().prog),
     pendientes: () => [...leer().pend].sort(),
@@ -561,6 +580,9 @@ const pzFilasSQL = (F6, FR) => {
     .map((l) => { const m = /^\('ENCAPS',\d+,'(\d{4}-\d\d-\d\d)'/.exec(l); return m ? { real: FR.ordenRealDe(m[1], F6, 'encaps'), l } : null; }).filter(Boolean)
     .sort((a, b) => (a.real < b.real ? -1 : a.real > b.real ? 1 : 0));
 };
+/** v7.02g: en las comprobaciones del SQL de la intensiva, un «hasta_hecho» de F2 (día real desde la intensiva) cuenta POR SU FECHA (sus líneas de ventana
+ *  se exigen —código 1— y no frena la limpieza de la línea de pendientes); si su día pasa sin «hechos», el chat de plan lo pasa a «pendientes» */
+const pzSinHhF2 = (rs, F6) => rs.map((r) => (r && r.hh && r.real >= F6.encaps.intensiva_desde ? (({ pend, pendTodos, hh, ...y }) => y)(r) : r));
 const PIZARRA = {
   DESTAPA: 'Pizarra: ya puedes destaparla.',
   nombre: (x) => `${PIZARRA_TIPO[x.tipo] || x.tipo}${x.parte ? ` ${x.parte}` : ''}`,
@@ -731,8 +753,8 @@ const PIZARRA = {
    *  en una entrada más, { x: el último runner hecho, falta: sus días, sobra: los mismos, destapa: true, sig: null, texto: qué va en su lugar }
    *  (v7.02e revisión 2: + reemplazo = solo lo que va en su lugar; en la ventana del pre-test 2026-II, fila a fila).
    *  Lo que no está en el SQL tampoco puede estar en study_schedule_reshift25_backup. */
-  faltaSQL: (runners, F6, FR, corta) => {
-    const filas = pzFilasSQL(F6, FR);
+  faltaSQL: (runners0, F6, FR, corta) => {
+    const runners = pzSinHhF2(runners0, F6), filas = pzFilasSQL(F6, FR); // v7.02g
     // v7.02e (chat ENCAPS): un runner PENDIENTE (ESTADO) no hace fallar esta comprobación: no pide su línea en las filas de la intensiva (las fechas de la
     //   reposición de F2 aún no están: lo avisa PIZARRA.pendSQL) y, mientras quede uno, nadie pide el destape (PIZARRA.hasta lo da por no terminado). En la
     //   ventana de un runner de F2 con fecha vale también la línea del pendiente (la que pide la regla común mientras quede uno). Un runner de F1 ya HECHO en F2
@@ -783,7 +805,8 @@ const PIZARRA = {
    *  fechas de la reposición de F2) · [] si no queda ninguno o si todas la llevan. Revisión: sin guía local = todas desde F6.encaps.intensiva_desde (lun 4-ene:
    *  las guías locales acaban con la transición; antes miraba solo las de después del pre-test 2026-II y las del lun 4 al vie 8-ene quedaban sin mirar), salvo
    *  los días reales de `diasGuia` (opcional: los que el que llama sabe que tienen guía local con la línea) */
-  pendSQL: (runners, F6, FR, corta, diasGuia) => {
+  pendSQL: (runners0, F6, FR, corta, diasGuia) => {
+    const runners = pzSinHhF2(runners0, F6); // v7.02g
     const ps = runners.filter((r) => r.pend).sort((a, b) => (a.plan < b.plan ? -1 : a.plan > b.plan ? 1 : 0));
     if (!ps.length) return [];
     const conGuia = new Set(diasGuia || []);

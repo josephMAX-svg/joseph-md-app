@@ -20,6 +20,10 @@ const ISO = /^\d{4}-\d\d-\d\d$/;
 const RE_BANCO = /^(?:DR LOPEZ PosTest (\d+) de (GES|ET|SP|CI|INV)|Qx (Gestión|Ética|Salud Pública|Cuidado Integral|Investigación) (\d+))$/;
 const AREA_QX = { 'Gestión': 'GES', 'Ética': 'ET', 'Salud Pública': 'SP', 'Cuidado Integral': 'CI', 'Investigación': 'INV' };
 const TIPOS_RUNNER = ['pretest', 'mini_sim', 'simulacro', 'eval_anclada', 'banco_dia'];
+const crypto = require('crypto');
+/** v7.02g (punto 7): huella de los ítems de un runner (sha1 de sus ids ordenados, 16 hex): la de «cruzados» y la que imprime gen_encaps_minisim --sustituir.
+ *  Cambia con un --sustituir o un re-sorteo; no con un refresco de textos */
+const huellaItems = (doc) => crypto.createHash('sha1').update((doc.items || []).map((it) => String(it.id)).sort().join('\n')).digest('hex').slice(0, 16);
 
 /** cargar({ ROOT, F6, FUGA, aborta, corta }) → funciones de texto. `aborta(msg)` no vuelve. Las fechas son días REALES (AAAA-MM-DD). */
 function cargar({ ROOT, F6, FUGA, aborta, corta }) {
@@ -76,13 +80,26 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
   //    helper es del chat ENCAPS y vive fuera del repo) y cuyas entradas ya están en «retenidas». Todo runner que retiene (pendiente u «hasta_hecho») o con
   //    fecha de plan desde CRUZ_DESDE sin estar hecho ni anulado tiene que estar aquí: si no, sus gemelos quedaban sueltos sin que nada avisara (la eval del
   //    mar 15-dic, que se arma el lun 14 tras el registro, no lo tenía en su cadena). Sin gemelos, también va aquí (cruzado y sin entradas)
-  const CRUZ_DESDE = '2026-12-14';
-  const CRUZ = new Set(lista('cruzados').map((f0) => { const f = typeof f0 === 'string' ? EST.norm(f0) : ''; if (!f || !fs.existsSync(path.join(BP, f))) aborta(`_qx_f2_retenidas.json: cruzados «${f0}» no está en BANCO_PROPIO`); return f; }));
+  const CRUZ_DESDE = EST.HH_DESDE || '2026-12-14'; // v7.02g: una sola fuente (ESTADO)
+  // v7.02g (punto 7): «cruzados» = { "<runner>.json": "<huella de sus ítems al cruzarlo>" }: la lista de nombres no veía un --sustituir ni un re-sorteo
+  //   (el fichero seguía «cruzado» con ítems nuevos sin cruzar). Si la huella no cuadra, aborta hasta el re-cruce de lo que entró
+  const c0 = j.cruzados == null ? {} : j.cruzados;
+  if (Array.isArray(c0) || typeof c0 !== 'object') aborta('_qx_f2_retenidas.json: «cruzados» debe ser { "<runner>.json": "<huella de sus ítems>" } (v7.02g: la lista de nombres de la v7.02f no ve un --sustituir)');
+  const CRUZ = new Map();
+  for (const [f0, h] of Object.entries(c0)) {
+    const f = EST.norm(f0);
+    if (f !== f0 || !fs.existsSync(path.join(BP, f))) aborta(`_qx_f2_retenidas.json: cruzados «${f0}» no está en BANCO_PROPIO (clave = nombre exacto del fichero, con .json)`);
+    if (!/^[0-9a-f]{16}$/.test(String(h))) aborta(`_qx_f2_retenidas.json: cruzados «${f}»: «${h}» no es una huella de ítems (16 hex)`);
+    CRUZ.set(f, h);
+  }
   for (const f of fs.readdirSync(BP).filter((x) => /^(banco|eval|minisim|pretest|sim100)_.*\.json$/.test(x))) {
-    if (CRUZ.has(f) || EST.anulado(f) || (EST.finReal(f) && !EST.retiene(f))) continue;
+    if (EST.anulado(f) || (EST.finReal(f) && !EST.retiene(f))) continue;
     let x = null; try { x = JSON.parse(fs.readFileSync(path.join(BP, f), 'utf8')); } catch (e) { continue; }
     if (!x || !TIPOS_RUNNER.includes(x.tipoRonda) || (x._meta && x._meta.sustituido_por)) continue;
-    if (EST.retiene(f) || (ISO.test(x.fecha || '') && x.fecha >= CRUZ_DESDE)) aborta(`_qx_f2_retenidas.json: ${f} no está en «cruzados»: antes de publicarlo, el chat ENCAPS cruza sus ítems con el mapa de gemelos de academia, añade sus entradas a «retenidas» y lo pone en «cruzados» (sin gemelos, también)`);
+    if (!EST.retiene(f) && !(ISO.test(x.fecha || '') && x.fecha >= CRUZ_DESDE)) continue;
+    const h = huellaItems(x);
+    if (!CRUZ.has(f)) aborta(`_qx_f2_retenidas.json: ${f} no está en «cruzados»: antes de publicarlo, el chat ENCAPS cruza sus ítems con el mapa de gemelos de academia, añade sus entradas a «retenidas» y pone en «cruzados» "${f}": "${h}" (sin gemelos, también)`);
+    if (CRUZ.get(f) !== h) { const sz = ((x._meta || {}).sustituciones || []).map((z) => `${z.el}: ${z.fuera} → ${z.entra}`); aborta(`_qx_f2_retenidas.json: ${f} cambió de ítems desde su cruce (huella ${CRUZ.get(f)} → ${h}${sz.length ? `; sustituciones: ${sz.join(' · ')}` : ''}): el chat ENCAPS re-cruza los ítems que entraron con el mapa de gemelos de academia, añade sus entradas a «retenidas» y pone cruzados["${f}"] = "${h}"`); }
   }
   // ── reservadas_examen (v7.01l2): preguntas de un banco que están en un examen reservado → retenidas hasta su día inclusive (2026-II: pre-test · 2026-I: ensayo) ──
   const { RESERVA_FECHAS } = require('./encaps_guia_catalogo');
@@ -233,7 +250,13 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
         const porT = [...pend.reduce((m, r) => m.set(r.tipo, (m.get(r.tipo) || 0) + 1), new Map())];
         const quien = pend.length <= 2 ? yo(pend.map((r) => `${r.rot0} del ${corta(r.plan)}`))
           : porT.length === 1 ? `sus ${pend.length} ${nomT(porT[0][0], pend.length)} pendientes` : `sus ${pend.length} pruebas pendientes (${porT.map(([tp, n]) => `${n} ${nomT(tp, n)}`).join(', ')})`;
-        return ult && real <= ult ? `⛔ Hasta el ${corta(ult)} inclusive, y después mientras no hagas ${quien}, no abras ${x.nombre} (${x.motivo})${tr}.` : `⛔ Mientras no hagas ${quien}, no abras ${x.nombre} (${x.motivo})${tr}.`;
+        // v7.02g (punto 6): el OBJETO delante de la composición: con «sus 4 pruebas pendientes (1 pre-test, 1 banco, 1 eval, 1 mini-sim)» delante, el corte de 110
+        //   del «cómo» del Calendar dejaba «… no abras las páginas» sin cuáles (dom 20-dic 07:30 INV 3/4; jue 17 CI S6; dom 20 04:15 y lun 21 INV 2/4). Una fecha de
+        //   plan FUTURA en «quien» (≤ 2 runners) sigue delante por la (26h) de check_rutina_guia: en ese caso, el orden de antes
+        const qFut = pend.length <= 2 && pend.some((r) => r.plan > real);
+        if (ult && real <= ult) return qFut ? `⛔ Hasta el ${corta(ult)} inclusive, y después mientras no hagas ${quien}, no abras ${x.nombre} (${x.motivo})${tr}.`
+          : `⛔ Hasta el ${corta(ult)} inclusive, no abras ${x.nombre}; después, tampoco mientras no hagas ${quien} (${x.motivo})${tr}.`;
+        return qFut ? `⛔ Mientras no hagas ${quien}, no abras ${x.nombre} (${x.motivo})${tr}.` : `⛔ No abras ${x.nombre} mientras no hagas ${quien} (${x.motivo})${tr}.`;
       }
       return ult && real <= ult ? `⛔ Hasta el ${corta(ult)} inclusive, no abras ${x.nombre} (${x.motivo})${tr}.` : '';
     }).filter(Boolean).join(' ');
@@ -251,7 +274,9 @@ function cargar({ ROOT, F6, FUGA, aborta, corta }) {
   //   (revisión 8: sin «cruzados» ni las claves «_…» (_doc, _meta): no cambian ninguna lista; un cruce sin gemelos ya no pide regenerar las mañanas)
   const util = (o, fuera = []) => JSON.stringify(Object.fromEntries(Object.entries(o || {}).filter(([k]) => !k.startsWith('_') && !fuera.includes(k))));
   let jE = ''; try { jE = util(JSON.parse(fs.readFileSync(fE, 'utf8'))); } catch (e) { jE = ''; }
-  const huella = require('crypto').createHash('sha1').update(util(j, ['cruzados'])).update('\n').update(jE).digest('hex').slice(0, 16);
+  // v7.02g: + los «hasta_hecho» implícitos (un runner nuevo cambia lo que retiene sin cambiar _runners_estado.json) · sin ninguno, la huella de siempre
+  const hhI = typeof EST.hhImplicitos === 'function' ? EST.hhImplicitos() : [];
+  const huella = require('crypto').createHash('sha1').update(util(j, ['cruzados'])).update('\n').update(jE).update(hhI.length ? `\nhh:${hhI.join(',')}` : '').digest('hex').slice(0, 16);
   return { RET, SIN_AUD, RES, SUSP, YA, THEO, APP, qxRetDe, qxRetSolo, drlRetDe, yaVistosDe, qxSuspendido, theoRetDe, vetoAppDe, sig, huella };
 }
-module.exports = { cargar, AREAS, RE_BANCO };
+module.exports = { cargar, AREAS, RE_BANCO, huellaItems };

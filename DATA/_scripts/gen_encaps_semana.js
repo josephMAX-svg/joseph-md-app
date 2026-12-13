@@ -147,14 +147,20 @@ function normaliza(r) {
 }
 // Una ronda MIXTA (codigo MIX / pretest / mini_sim / simulacro) con preguntas[] etiquetadas por código se parte en
 // una ronda-fragmento por código (para resumen_por_subtema, % por área y temas calientes). El resto pasa entero.
+// v7.02g (punto 5): también banco_dia / eval_anclada / carril_b con preguntas[] se reparten por el código de CADA ítem (el fallback y el secundario meten
+//   otros códigos: banco_2026-12-17, codigo II-4, no lleva ningún II-4). El del código de la ronda conserva r.codigo ('IV-1+IV-2' en un banco 'IV-1' → 'IV-1').
+//   El REPASO de cifras (preguntas_repaso[], v7.02g) no entra
+const POR_ITEM = ['banco_dia', 'eval_anclada', 'carril_b'];
 function explota(raw) {
   const r = normaliza(raw);
   const qs = Array.isArray(raw.preguntas) ? raw.preguntas : [];
   const mixta = r.codigo === 'MIX' || ['pretest', 'mini_sim', 'simulacro'].includes(r.tipoRonda);
-  if (!mixta || !qs.length || !qs.every((q) => q.codigo)) return [r];
+  const porItem = !mixta && POR_ITEM.includes(r.tipoRonda);
+  if (!(mixta || porItem) || !qs.length || !qs.every((q) => q.codigo)) return [r];
+  const codDe = (q) => (porItem && cicloCodeDe(q.codigo) === cicloCodeDe(r.codigo) ? r.codigo : q.codigo);
   const por = {};
   for (const q of qs) {
-    const c = q.codigo;
+    const c = codDe(q);
     const f = (por[c] ||= { n: 0, seg: 0, dud: 0, fallos: emptyFallos(), t: 0, tn: 0 });
     f.n++;
     if (q.ok) { if (esSegura(q) && !esSuerte(q)) f.seg++; else f.dud++; }
@@ -351,6 +357,36 @@ function fallosDeApp(f) {
   if (plano) { for (const [k, v] of Object.entries(f)) { const S = String(k).toUpperCase(); if (TIPO_DE[S]) acc[TIPO_DE[S]][S] += Number(v) || 0; } return acc; }
   return addFallos(acc, f);
 }
+// v7.02g (revisión P4): banco / eval anclada / carril B desde el 14-dic: el REPASO de cifras se separa por ítem en gen_encaps_minisim.js --registrar; el cierre de la
+//   app (--pull) y la línea del runner (--cerrar) no traen preguntas[] y lo contarían como ciego
+const REPASO_TIPOS = ['banco_dia', 'eval_anclada', 'carril_b'], REPASO_DESDE = '2026-12-14';
+// v7.02g (2.ª revisión): la regla va por RUNNER, no por tipo + fecha. Una ronda banco / eval / carril B necesita --registrar <export.json> si tiene RUNNER en
+//   BANCO_PROPIO (el de su fecha de plan, o el que «programados» pone ese día: reposiciones de F2) que no se hizo antes del 14-dic. Sin runner (la eval del
+//   carril sábado por CIERRE «Eval anclada», el carril B de plataforma, un plan B sin runner) el CIERRE de la app sigue siendo SU vía: no hay ítems que separar.
+//   El CIERRE «Carril B 16:15» del sábado registra el banco de ese día (banco_<sábado>.json, tipoRonda banco_dia)
+const RUNNER_TIPOS = { banco_dia: ['banco_dia'], carril_b: ['banco_dia', 'carril_b'], eval_anclada: ['eval_anclada'] };
+let ESTADO_ = null;
+const runnerConRepaso = (r) => {
+  if (!RUNNER_TIPOS[r.tipoRonda] || !/^\d{4}-\d\d-\d\d$/.test(r.fecha || '')) return null;
+  if ((r.examen || 'ENCAPS') !== 'ENCAPS') return null; // 3.ª revisión: --cerrar admite USMLE · MIR · DERMA
+  // 3.ª revisión: por su fecha de plan solo en F1 y en el carril del fin de semana (la app enlaza esos runners); de lunes a viernes en F2 el carril B va por QX
+  //   en la app y un banco_/eval_ que --semana armó solo cuenta si «programados» lo pone ese día
+  const wR = new Date(`${r.fecha}T12:00:00Z`).getUTCDay(), porFecha = r.fecha < F6S.encaps.intensiva_desde || wR === 0 || wR === 6;
+  const codsR = String(r.codigo || '').split('+').filter((c) => c && c !== 'MIX');
+  if (!ESTADO_) ESTADO_ = require('./encaps_guia_catalogo.js').ESTADO;
+  const BPd = path.join(__dirname, '..', 'ENCAPS', 'BANCO_PROPIO');
+  for (const f of fs.readdirSync(BPd).filter((x) => /_\d{4}-\d\d-\d\d\.json$/.test(x)).sort()) {
+    let d; try { d = JSON.parse(fs.readFileSync(path.join(BPd, f), 'utf8')); } catch (e) { continue; }
+    if (!d || !RUNNER_TIPOS[r.tipoRonda].includes(d.tipoRonda) || (d._meta && d._meta.sustituido_por) || ESTADO_.anulado(f)) continue;
+    if (!((porFecha && d.fecha === r.fecha) || String(ESTADO_.programado(f) || '').startsWith(r.fecha))) continue;
+    // 3.ª revisión: una eval de OTRO código no es la de ese runner (la eval del carril sábado por código fallado, con la fecha del jueves host)
+    if (r.tipoRonda === 'eval_anclada' && codsR.length) { const cods = new Set([d.codigo, ...(d.items || []).map((it) => it.codigo)].filter((c) => c && c !== 'MIX').flatMap((c) => String(c).split('+'))); if (cods.size && !codsR.some((c) => cods.has(c))) continue; }
+    const h = ESTADO_.finReal(f);
+    if (h && h.real < REPASO_DESDE) continue; // hecho antes del 14-dic: lo de siempre
+    return { f, id: d.id };
+  }
+  return null;
+};
 function rondaDesdeFila(row) {
   const e = (row.errores_por_tipo && typeof row.errores_por_tipo === 'object') ? row.errores_por_tipo : {};
   const tipoRonda = TIPOS_RONDA.includes(e.tipoRonda) ? e.tipoRonda : 'banco_dia';
@@ -396,6 +432,9 @@ async function pullDesdeApp() {
     if (error) { inval.push(error); continue; }
     const k = claveRonda(ronda);
     if (claves.has(k) || (ronda._app_id && appIds.has(ronda._app_id)) || (ronda._supabase_id && sbIds.has(ronda._supabase_id))) { dup.push(k); continue; }
+    const rn = runnerConRepaso(ronda); // v7.02g (revisión P4 + 2.ª revisión)
+    if (rn && j.rondas.some((x) => x.id === rn.id)) { dup.push(`${k} (ya registrada desde su runner ${rn.f})`); continue; }
+    if (rn && !has('--sin-repaso')) { inval.push(`${k}: tiene runner (${rn.f}) y el CIERRE de la app no separa el REPASO de cifras → regístrala con su export: node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (o --sin-repaso, a sabiendas)`); continue; }
     claves.add(k); if (ronda._app_id) appIds.add(ronda._app_id); if (ronda._supabase_id) sbIds.add(ronda._supabase_id);
     nuevas.push(ronda);
   }
@@ -429,13 +468,17 @@ if (has('--perfil')) {
 if (has('--cerrar')) {
   const linea = opt('--cerrar', '');
   const ronda = parseLinea(linea);
+  // v7.02g (revisión P4): en banco / eval anclada / carril B desde el lun 14-dic, la línea del runner (calculada en el navegador) cuenta en el % ciego las preguntas
+  //   REPASO de cifras: solo vale la línea que imprime gen_encaps_minisim.js --registrar (lleva |rep=) o, a sabiendas, --sin-repaso
+  const rnC = ronda.rep == null && !has('--sin-repaso') ? runnerConRepaso(ronda) : null; // v7.02g (2.ª revisión): por runner (también banco_09/10, reposición de F2)
+  if (rnC) { console.error(`✗ --cerrar: ${ronda.tipoRonda} del ${ronda.fecha} tiene runner (${rnC.f}) y esta línea no trae |rep=: no separa el REPASO de cifras. Registra el export del runner: node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (--inicio "AAAA-MM-DD HH:MM" si lo pide), o --sin-repaso si de verdad no hubo anexos leídos antes`); process.exit(1); }
   const j = loadReg();
   j.rondas.push(ronda);
   if (!j._meta) j._meta = {};
   j._meta.actualizado = hoyISO();
   recalculaResumen(j);
   saveReg(j);
-  console.log(`OK ronda #${j.rondas.length} apendada: ${ronda.examen} ${ronda.tipoRonda} ${ronda.fecha} ${ronda.codigo} · n=${ronda.n} seg=${ronda.correctas_seguras} dud=${ronda.correctas_dudosas} · % ciego ${ronda.pct_ciego}%${ronda.nota != null ? ` · nota ${ronda.nota}/25` : ''}`);
+  console.log(`OK ronda #${j.rondas.length} apendada: ${ronda.examen} ${ronda.tipoRonda} ${ronda.fecha} ${ronda.codigo} · n=${ronda.n} seg=${ronda.correctas_seguras} dud=${ronda.correctas_dudosas} · % ciego ${ronda.pct_ciego}%${ronda.nota != null ? (ronda.rep != null && ronda.n && ronda.n !== 25 ? ` · nota ${Math.round((ronda.nota * 25 / ronda.n) * 10) / 10}/25 (${ronda.nota}/${ronda.n} ciegas)` : ` · nota ${ronda.nota}/25`) : ''}`);
   console.log('perfil →', generarPerfil(j));
   if (has('--sql')) { fs.writeFileSync(SQL_OUT, sqlProgress([ronda]), 'utf8'); console.log('SQL →', SQL_OUT, '(aplicar por MCP execute_sql, proyecto qacynpqdrorpuegsmtcy)'); }
   process.exit(0);
@@ -477,7 +520,8 @@ const pctSem = pct(segSem, totalSem);
 
 // mini-sims (nota /25) — últimos 2 viernes del registro (ronda entera, nunca los fragmentos)
 const minis = todas.filter((r) => r.tipoRonda === 'mini_sim').sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
-const notasMini = minis.map((r) => r.nota ?? r.correctas_seguras + r.correctas_dudosas);
+// v7.02g (revisión P4): con --repaso (REPASO fuera de n), la nota es sobre las que quedan ciegas → a la escala /25 para el umbral y la alerta
+const notasMini = minis.map((r) => { const x = r.nota ?? r.correctas_seguras + r.correctas_dudosas; return r.n && r.n !== 25 && (r.repaso || r.rep) ? Math.round((x * 25 / r.n) * 10) / 10 : x; });
 const alertaMini = notasMini.length >= 2 && notasMini.slice(-2).every((x) => x < RECETA_MINISIM.alerta_25);
 
 // temas calientes (últimas 2 semanas): % ciego < 75 con n ≥ 5 · eval anclada con ≥2 fallos · ≥3 fallos knowledge
@@ -544,7 +588,7 @@ for (const a of ['II', 'I', 'V', 'III', 'IV']) {
   L.push(`| ${a} ${VECTOR_V3[a].label} | ${VECTOR_V3[a].pct} (${VECTOR_V3[a].lo}-${VECTOR_V3[a].hi}) | ${x ? x.n : 0} | ${x ? x.pct + '%' : '–'} | ${x ? Math.round(Math.max(0, META_PCT - x.pct) * 10) / 10 + ' pp' : '–'} | ${z} |`);
 }
 L.push('');
-L.push('## Por código (esta semana; las rondas MIX con preguntas[] van repartidas por el código de cada ítem)');
+L.push('## Por código (esta semana; las rondas MIX, banco_dia, eval_anclada y carril_b con preguntas[] van repartidas por el código de cada ítem; el REPASO de cifras no cuenta)');
 L.push('| Código | rondas | Q | seguras | dudosas | fallos | % ciego | knowledge / transfer / proceso |');
 L.push('|---|---|---|---|---|---|---|---|');
 for (const [c, x] of Object.entries(S.porCodigo).sort((a, b) => a[1].pct - b[1].pct)) {
@@ -554,7 +598,7 @@ for (const [c, x] of Object.entries(S.porCodigo).sort((a, b) => a[1].pct - b[1].
 }
 L.push('');
 L.push(`## Mini-sims (/25) · umbral ${RECETA_MINISIM.umbral_25} · alerta <${RECETA_MINISIM.alerta_25} ×2`);
-L.push(minis.length ? minis.map((r) => `- ${r.fecha}: **${r.nota ?? r.correctas_seguras + r.correctas_dudosas}/25** (seguras ${r.correctas_seguras}, % ciego ${r.pct_ciego}%)`).join('\n') : '- sin mini-sims registrados (cierra el viernes con tipoRonda=mini_sim y nota=NN)');
+L.push(minis.length ? minis.map((r, i) => `- ${r.fecha}: **${notasMini[i]}/25**${(r.repaso || r.rep) && r.n && r.n !== 25 ? ` (${r.nota ?? r.correctas_seguras + r.correctas_dudosas}/${r.n} ciegas; el REPASO, fuera)` : ''} (seguras ${r.correctas_seguras}, % ciego ${r.pct_ciego}%)`).join('\n') : '- sin mini-sims registrados (cierra el viernes con tipoRonda=mini_sim y nota=NN)');
 if (alertaMini) L.push('\n**⚠ ALERTA: dos mini-sims seguidos <15/25 → re-ponderar la semana siguiente (override abajo).**');
 L.push('');
 L.push(`## Temas calientes (últimas 2 semanas, ordenados por peso v3 × brecha; n ≥ ${N_MIN} por código)`);

@@ -76,7 +76,7 @@ function corregir(){const res=$('#res');res.classList.remove('hidden');const row
    por_area:Object.fromEntries(Object.entries(areas).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),por_codigo:Object.fromEntries(Object.entries(cods).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg,brecha:Math.round(v.n*(1-v.seg/v.n)*10)/10}])),por_formato:Object.fromEntries(Object.entries(fmts).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),preguntas};
   const fl=Object.values(fall).flatMap((g)=>Object.entries(g)).filter(([,v])=>v).map(([k,v])=>k+':'+v).join(',')||'CONCEPTO:0';
   const linea='ENCAPS|'+DOC.tipoRonda+'|'+DOC.fecha+'|'+DOC.codigo+'|n='+n+'|seg='+seg+'|dud='+dud+'|'+fl+'|t='+tmed+(DOC.sub_eje?'|sub='+DOC.sub_eje:'')+'|tema='+DOC.tema.replace(/\|/g,'/')+(DOC.n===25?'|nota='+ok:'');
-  $('#out').value=JSON.stringify(ronda,null,1);$('#linea').innerHTML='Línea de cierre (gen_encaps_semana.js --cerrar): <code>'+esc(linea)+'</code>';return ronda;};
+  $('#out').value=JSON.stringify(ronda,null,1);$('#linea').innerHTML=(['banco_dia','eval_anclada','carril_b'].includes(DOC.tipoRonda)?'Línea de cierre (NO la uses para registrar: no separa el REPASO de cifras; registra el .json con --registrar --append): ':'Línea de cierre (gen_encaps_semana.js --cerrar): ')+'<code>'+esc(linea)+'</code>';return ronda;};
  $('#build').addEventListener('click',build);$('#copy').addEventListener('click',()=>{build();$('#out').select();try{navigator.clipboard.writeText($('#out').value);}catch(e){document.execCommand('copy');}});
  $('#dl').addEventListener('click',()=>{const r=build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));a.download=DOC.id+'.json';a.click();});
  build();}

@@ -368,7 +368,7 @@ export function exportCierreJSON(c: CierreSesion): string { return JSON.stringif
 /** Todos los cierres locales como { _meta, rondas[] } (mismo esquema de rondas que _registro_resoluciones.json). */
 export function exportCierresJSON(list: CierreSesion[] = loadCierres()): string {
   return JSON.stringify({
-    _meta: { origen: 'joseph-md-app · EncapsPlanView cierre de sesión', exportado: new Date().toISOString(), clave_localStorage: CIERRES_KEY, n: list.length, uso: 'cada ronda → node DATA/_scripts/gen_encaps_minisim.js --registrar <ronda.json> --append · o pegar la línea_cierre en gen_encaps_semana.js --cerrar' },
+    _meta: { origen: 'joseph-md-app · EncapsPlanView cierre de sesión', exportado: new Date().toISOString(), clave_localStorage: CIERRES_KEY, n: list.length, uso: 'mini-sim / pre-test: cada ronda → node DATA/_scripts/gen_encaps_minisim.js --registrar <ronda.json> --append (banco, eval y carril B CON RUNNER, desde el 14-dic: el export del runner, no este JSON: sin preguntas[] no separa el REPASO de cifras; sin runner —eval del carril, plan B, plataforma— este cierre + gen_encaps_semana.js --pull) · o pegar la línea_cierre en gen_encaps_semana.js --cerrar' },
     rondas: list.map(rondaExport),
   }, null, 1);
 }

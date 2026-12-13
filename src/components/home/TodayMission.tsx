@@ -32,7 +32,7 @@ import { aurumDiaDe } from '../../lib/aurumDailyPlan';
 import { livDiaDe } from '../../lib/livianoStudyPlan';
 import { synDiaDe } from '../../lib/synapseDailyPlan';
 // v6.02c (E4 · ENCAPS 16:15 + Research): guías «qué · cuánto · cómo» + botones directos (runner BANCO_PROPIO · recurso del átomo · Obsidian)
-import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe, estadoRunnerEncaps } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
+import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe, estadoRunnerEncaps, evalBloqueadaEncaps } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
 import {
   encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, guiaEncapsCifrasAmDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
@@ -619,7 +619,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
           const sS = sesionEncapsSabadoDe(iso);
           const desf = b.ini ? hm(b.ini) - hm(sab.ini) : 0;
           const run = (r: { url: string | null; local: string } | null | undefined) => (r ? r.url || r.local : null);
-          const pri = run(sS?.principal), ev = run(sS?.eval);
+          const pri = run(sS?.principal), ev = sS?.eval && evalBloqueadaEncaps(sS.eval.f) ? null : run(sS?.eval); // v7.02g (punto 3)
           return {
             tema: sab.tipo === 'mini_sim' ? `🔁 REPOSICIÓN F1 · 🔥 MINI-SIM 25Q · cola larga ${sab.colaLarga.join(' + ')} · sim_n ${sab.simN ?? sab.host.dia}`
               : `🔁 REPOSICIÓN F1 · 🎯 BANCO ${sab.codigo ?? ''} · ${sab.subEje ?? ''}${sab.secundarios.length ? ` + ${sab.secundarios.join(' + ')}` : ''}`,
@@ -640,7 +640,8 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const gE = ses ? guiaEncapsDe(iso) : null;
       if (ses && gE) {
         const run = (r: { url: string | null; local: string } | null) => (r ? r.url || r.local : null);
-        const pri = run(ses.principal), ev = run(ses.eval);
+        const evB = ses.eval ? evalBloqueadaEncaps(ses.eval.f) : null; // v7.02g (punto 3): eval BLOQUEADA hasta registrar su runner previo
+        const pri = run(ses.principal), ev = evB ? null : run(ses.eval);
         // v7.02e (stopgap, pendiente de decisión del chat de plan): la 16:15 que CORRIGE los pre-tests de arranque (gen_encaps_guia.js › guiaCorreccion; su banco
         //   pasa a F2): título de su guía, el orden de la hora y un botón por runner (la eval de las 16:15 primero: va ciega antes de corregir nada). Tipo y
         //   «corrige» leídos como texto/opcional: vale también con un encapsGuia.ts generado antes de la v7.02e
@@ -664,7 +665,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
           ? `D${ses.dia} · 🧪 PRE-TEST DE ARRANQUE ${ses.pretest.parte}/${ses.pretest.de} · ${ses.pretest.n}Q (${ses.pretest.codigos.join(' · ')}) · modo examen 72 s/Q`
           : ses.tipo === 'minisim' ? `D${ses.dia} · 🔥 MINI-SIM 25Q · cola larga ${ses.secundarios.join(' + ')}` : `D${ses.dia} · 🎯 BANCO ${ses.codigo} · ${ses.subEje ?? ''}${ses.secundarios.length ? ` + ${ses.secundarios.join(' + ')}` : ''}`;
         const sub = ses.tipo === 'pretest' ? 'eval 5Q → pre-test 24′ → corrección → --registrar --append (no el formulario) · NO es «banco del día»'
-          : ses.tipo === 'minisim' ? '72 s/Q · umbral 18/25 → corrección → nota /25 + cierre semanal' : `${estadoRunnerEncaps(`eval_${ses.fecha}`)?.estado === 'anulado' ? '' : 'eval 5Q → '}banco ${ses.principal ? `${ses.principal.n}Q` : '(runner por generar)'} → material solo si ≥2 fallos → registro`; // v7.02f: sin la eval ANULADA
+          : ses.tipo === 'minisim' ? '72 s/Q · umbral 18/25 → corrección → nota /25 + cierre semanal' : `${estadoRunnerEncaps(`eval_${ses.fecha}`)?.estado === 'anulado' ? '' : evB ? `eval 5Q ⛔ BLOQUEADA (falta ${evB.previo.join(' + ')} en «hechos») → ` : 'eval 5Q → '}banco ${ses.principal ? `${ses.principal.n}Q` : '(runner por generar)'} → material solo si ≥2 fallos → registro`; // v7.02f: sin la eval ANULADA
         return {
           tema, sub,
           acciones: [

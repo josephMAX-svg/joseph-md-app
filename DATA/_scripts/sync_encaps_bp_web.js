@@ -72,6 +72,9 @@ function validar(f) {
   }
   const men = txt.match(LN_MENCION) || fs.readFileSync(path.join(SRC, f), 'utf8').match(LN_MENCION);
   if (men) aborta(`${f}: nombra el examen reservado como pre-test («${men[0]}») — corregir el texto en su fuente y correr gen_encaps_minisim.js --refrescar`);
+  // v7.02g (fuga de la cabecera; literal = gen_encaps_minisim.js CAB_SUB_VIEJO): un banco que se va a resolver no se publica con la cabecera vieja, que
+  //   pintaba el subangulo de cada pregunta antes de responder (en los ítems de cola larga, la etiqueta de la respuesta)
+  if (j.mostrar_codigo && !(j._meta || {}).sustituido_por && fs.readFileSync(path.join(SRC, f), 'utf8').includes("(it.subangulo?' · '+esc(it.subangulo):'')+")) aborta(`${f}: su HTML pinta el subangulo en la cabecera de cada pregunta (fuga) — node DATA/_scripts/gen_encaps_minisim.js --refrescar`);
   return (j.items || []).length;
 }
 

@@ -239,7 +239,7 @@ function leerRegistro() {
     // solo la ronda del examen real 2026-II levanta la lista negra; el PRE-TEST DE ARRANQUE (PRETEST_ARRANQUE_*, ítems 2024-2A→2025-2) nunca
     const esArranque = /^PRETEST_ARRANQUE/i.test(r.id || '');
     if (!esArranque && (/PRETEST_2026-II/i.test(r.id || '') || /PRETEST_2026-II/i.test(r.tema || '') || (r.tipoRonda === 'pretest' && /2026-2\b|2026-II/i.test(r.fuente_preguntas || r.tema || '')))) pretestHecho = true;
-    for (const q of r.preguntas || []) if (q.ok === false) { fallos.add(norm(q.tema || q.subangulo)); if (q.subangulo) fallos.add(norm(q.subangulo)); }
+    for (const q of [...(r.preguntas || []), ...(r.preguntas_repaso || [])]) if (q.ok === false) { fallos.add(norm(q.tema || q.subangulo)); if (q.subangulo) fallos.add(norm(q.subangulo)); }
   }
   const debiles = new Set(Object.entries(reg.resumen_por_subtema || {}).filter(([, v]) => /debil/i.test(v.estado || '')).map(([c]) => c));
   return { fallos, debiles, pretestHecho, reg };
@@ -250,7 +250,7 @@ function fallosRecientes(reg, fecha) {
   const desde = addDays(fecha, -7); const porCod = new Map(), porSub = new Set();
   for (const r of reg.rondas || []) {
     const fin = ESTADO.finReal(String(r.id || '').toLowerCase()); // v7.02e: ronda de un runner en «hechos» → su día REAL de fin (el export trae la fecha de PLAN)
-    for (const q of r.preguntas || []) {
+    for (const q of [...(r.preguntas || []), ...(r.preguntas_repaso || [])]) {
       const f = fin ? fin.real : (q.fecha || r.fecha); if (!f || f < desde || f >= fecha) continue;
       if (!(q.ok === false || q.acierto_por_suerte === true)) continue;
       const c = poolCode(q.codigo || ''); if (!c || c === 'MIX') continue;
@@ -383,10 +383,11 @@ function usadosPrevios(base, ignorar = new Set()) {
 }
 // P1 (propuesta F1, 18-oct-2026): ids de las salidas con fecha >= `fecha` (salvo `base` y las de `ignorar`): el fallback NO los re-testea
 // (serían spoiler del mini-sim / banco de los próximos días, ya armados).
-function idsDesde(fecha, base, ignorar = new Set()) {
+// v7.02g (revisión): «soltar» = runners cuyos ítems NO cuentan como futuro aunque retengan (el banco de AYER que ancla una eval: la eval queda BLOQUEADA hasta su registro)
+function idsDesde(fecha, base, ignorar = new Set(), soltar = new Set()) {
   const fut = new Set();
   for (const f of fs.readdirSync(BANCO)) {
-    if (!USADOS_RE.test(f) || f === `${base}.json` || (ignorar.has(f) && !estadoDe(f))) continue;
+    if (!USADOS_RE.test(f) || f === `${base}.json` || (ignorar.has(f) && !estadoDe(f)) || soltar.has(f)) continue;
     const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; const fin = ESTADO.finReal(f);
     // v7.02e: PENDIENTE = futuro sin fecha (sus ítems nunca se re-testean) · HECHO = cuenta su día real de fin, no su fecha de plan
     // revisión v7.02e (fuga 0): ANULADO = también futuro sin fecha: sus ítems nunca se vieron y sus gemelos de academia se practicaron con clave, así que ni
@@ -573,12 +574,76 @@ function ajustaEvalCiega(doc) {
   if (t) doc._meta.soluciones_tras = t; else delete doc._meta.soluciones_tras;
   doc.instrucciones = String(doc.instrucciones || '').replace(/; (?:solución al final|sin solución al terminar: «Ver soluciones», después del [a-z-]+)\./, t ? `; sin solución al terminar: «Ver soluciones», después del ${t}.` : '; solución al final.');
 }
+// ── v7.02g (sáb 12-dic-2026 · fuga de la cabecera): con mostrar_codigo (solo el banco del día, modoBanco) la cabecera de cada pregunta pintaba
+//   «código · subangulo · formato» ANTES de responder, y en los ítems de cola larga (set_reales_otros_1.json: 103/178 con subangulo = su sub_eje) el
+//   subangulo es la etiqueta de la RESPUESTA (banco_2026-12-15 #7 y #14 «autocuidado», #11 «estilos vida» · banco_2026-12-16 #15 «depresion», #16
+//   «categorizacion»). Desde la v7.02g la cabecera pinta solo CABECERA_CAMPOS (nunca subangulo ni sub_eje) y fugaCabecera() vigila esos campos al emitir
+//   (html), en --check y en sync. Sin mostrar_codigo o SUSTITUIDA (no se resuelve) se conserva el trozo viejo a propósito (código muerto: su HTML sale
+//   byte a byte igual y --refrescar no las re-emite). NO borrar CAB_SUB_VIEJO: el mismo literal vive en sync_encaps_bp_web.js.
+const CABECERA_CAMPOS = ['codigo', 'formato'];
+const CAB_SUB_VIEJO = "(it.subangulo?' · '+esc(it.subangulo):'')+"; // = sync_encaps_bp_web.js
+const cabeceraNueva = (doc) => !!doc.mostrar_codigo && !estaSustituida(doc);
+const cabeceraJS = (doc) => (cabeceraNueva(doc) ? CABECERA_CAMPOS.map((k) => `' · '+esc(it.${k}||'')`).join('+') : `' · '+(it.codigo||'')+${CAB_SUB_VIEJO}' · '+(it.formato||'')`);
+// ¿una etiqueta visible delata una opción? minúsculas, sin tildes ni puntuación ni «de/la/y/vs…»; misma palabra = igual, plural en -s o raíz de 7+ letras
+const VACIAS_ETQ = new Set('de del la las el los y e o u en a al por para con sin un una unos unas se su sus que lo le les vs'.split(' '));
+const palabrasEtq = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && !VACIAS_ETQ.has(w));
+const singEtq = (w) => (w.length > 4 ? w.replace(/s$/, '') : w);
+const prefEtq = (a, b) => { let k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++; return k; };
+const mismaPalabra = (a, b) => a === b || singEtq(a) === singEtq(b) || (a.length >= 7 && b.length >= 7 && prefEtq(a, b) >= 7);
+const dentroEtq = (A, B) => A.length > 0 && A.some((w) => w.length >= 5) && A.every((a) => B.some((b) => mismaPalabra(a, b)));
+function chocaConOpcion(etq, opcion) {
+  const E = palabrasEtq(etq), O = palabrasEtq(opcion);
+  if (!E.length || !O.length) return null;
+  if (E.join(' ') === O.join(' ')) return 'es igual a';
+  if (dentroEtq(E, O)) return 'está contenida en';
+  if (dentroEtq(O, E)) return 'contiene';
+  return null;
+}
+/** v7.02g: preguntas cuya cabecera (lo que se ve ANTES de responder) delata una opción; formato no se vigila (vocabulario cerrado: cifra · viñeta · directa) */
+function fugaCabecera(doc) {
+  if (!doc.mostrar_codigo || estaSustituida(doc)) return [];
+  const out = [];
+  for (const it of doc.items || []) for (const campo of CABECERA_CAMPOS.filter((k) => k !== 'formato')) for (const [k, v] of Object.entries(it.opciones || {})) {
+    const t = it[campo] ? chocaConOpcion(it[campo], v) : null;
+    if (t) out.push({ n: it.n, id: it.id, campo, etiqueta: it[campo], tipo: t, opcion: k, texto: v, correcta: k === it.clave });
+  }
+  return out;
+}
+// v7.02g (punto 3): eval anclada que re-testea (o se ancla a) un runner que aún no está hecho → portada «⛔ Hazla solo con … registrado» + confirm() en «Empezar»
+const soloTrasDe = (doc) => (doc && doc.tipoRonda === 'eval_anclada' && Array.isArray((doc._meta || {}).solo_tras) && doc._meta.solo_tras.length ? doc._meta.solo_tras : null);
+const RUNNER_TXT = { banco: 'el banco', minisim: 'el mini-sim', pretest_arranque: 'el pre-test de arranque', eval: 'la eval' };
+const soloTrasTxt = (st) => st.map((x) => `${RUNNER_TXT[(/^([a-z_]+)_\d{4}/.exec(x.runner) || [])[1]] || x.runner} del ${fechaVis(x.fecha)} (${x.runner})`).join(' y ');
+function conSoloTras(h0, doc) {
+  const st = soloTrasDe(doc), txt = soloTrasTxt(st), n = st.reduce((a, x) => a + (x.n || 0), 0);
+  let h = h0; const r = (a, b, q) => { const k = h.split(a).length - 1; if (k !== 1) throw new Error(`html (solo_tras) · ${q}: ${k} apariciones en la plantilla`); h = h.replace(a, () => b); };
+  const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  r('<div id="intro" class="q">', `<div class="q" style="border:2px solid var(--bad)"><p><b class="bad">⛔ Hazla solo con ${e(txt)} ya hecho y registrado.</b> ${n ? `${n} de estas ${doc.n} preguntas son re-test de ese runner: ` : 'Esta eval se ancla a esa sesión: '}si aún no lo hiciste, no pulses «Empezar» ni mires las soluciones; avisa al chat ENCAPS.</p></div>\n<div id="intro" class="q">`, 'portada');
+  r("$('#start').addEventListener('click',start);", `$('#start').addEventListener('click',()=>{if(!state.started&&!confirm(${JSON.stringify(`¿Ya hiciste y registraste ${txt}? Si no, no empieces esta eval: avisa al chat ENCAPS.`).replace(/</g, '\\u003c')}))return;start();});`, 'Empezar');
+  return h;
+}
+/** v7.02g (punto 3): runners anteriores a la eval, aún sin hacer (con estado y sin «hechos», o sin estado y aún en su fecha), de los que re-testea o a los que se ancla */
+function soloTrasEval(fecha, items, anclaF = [], base = `eval_${fecha}`) {
+  const hoy = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); // Lima
+  const re = new Set(items.filter((x) => x.retest).map((x) => x.id)), out = [];
+  for (const f of fs.readdirSync(OUT_DIR).filter((x) => USADOS_RE.test(x) && x !== `${base}.json`).sort()) {
+    let d; try { d = readJSON(path.join(OUT_DIR, f)); } catch (e) { continue; }
+    if (estaSustituida(d) || !d.fecha || d.fecha >= fecha || ESTADO.finReal(f) || ESTADO.anulado(f)) continue;
+    if (!(ESTADO.retiene(f) || (!estadoDe(f) && realDeEncaps(d.fecha) >= hoy))) continue;
+    const n = (d.items || []).filter((x) => re.has(x.id)).length;
+    if (n || anclaF.includes(f)) out.push({ runner: f.replace(/\.json$/, ''), fecha: d.fecha, n });
+  }
+  return out;
+}
 // ── runner HTML (autocontenido, sin librerías; localStorage con prefijo jmd- y try/catch) ──
 function html(doc) { // v7.01k
+  const fug = fugaCabecera(doc); // v7.02g: antes de emitir nada
+  if (fug.length) throw new Error(`${doc.id}: la cabecera de ${fug.length} pregunta(s) delata una opción (${fug.slice(0, 4).map((x) => `#${x.n} ${x.campo} «${x.etiqueta}» ${x.tipo} ${x.opcion}) «${x.texto}»`).join(' · ')}): no se emite`);
   let h = htmlBase(doc);
+  if (cabeceraNueva(doc) && h.includes(CAB_SUB_VIEJO)) throw new Error(`${doc.id}: la plantilla aún pinta el subangulo en la cabecera (v7.02g)`);
   if ((doc.items || []).some((it) => it.fuera_de_n)) h = conGeneradas(h);
   // revisión v7.01k (hallazgo 4): con sustituciones, otra clave de progreso en el navegador (un progreso viejo no se aplica al ítem nuevo); sin ellas, byte a byte igual
   const ns = (((doc._meta || {}).sustituciones) || []).length;
+  if (soloTrasDe(doc)) h = conSoloTras(h, doc); // v7.02g (punto 3): solo las evals con _meta.solo_tras; las demás, byte a byte iguales
   if (ns) { const a = "const KEY='jmd-encaps-runner-'+DOC.id;"; if (h.split(a).length !== 2) throw new Error('html: la clave de progreso no sale una vez en la plantilla'); h = h.replace(a, () => `const KEY='jmd-encaps-runner-'+DOC.id+'~s${ns}';`); }
   return h;
 }
@@ -639,9 +704,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 const $=(s)=>document.querySelector(s);const fmt=(s)=>{s=Math.max(0,s|0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 function revela(it,d){if(!DOC.correccion_inmediata||!state.ans[it.n]||!state.conf[it.n])return;d.classList.add('locked');d.querySelectorAll('input').forEach((i)=>i.disabled=true);
  d.querySelectorAll('.opts label').forEach((l)=>{const v=l.querySelector('input').value;if(v===it.clave)l.classList.add('right');else if(v===state.ans[it.n])l.classList.add('wrong');});
- if(!d.querySelector('.exp')){const ok=state.ans[it.n]===it.clave;const e=document.createElement('div');e.className='exp';e.innerHTML=(ok?'<span class=ok>CORRECTO</span>':'<span class=bad>FALLO</span>')+' · <b>'+it.clave+') '+esc(it.respuesta||it.opciones[it.clave])+'</b>'+(it.explicacion?'<br>'+esc(it.explicacion):'')+(it.fuente?'<br><span class=note>Fuente: '+esc(it.fuente)+'</span>':'')+(it.verificado_contra?'<br><span class=note>Verificado contra: '+esc(it.verificado_contra)+'</span>':'');d.appendChild(e);}}
+ if(!d.querySelector('.exp')){const ok=state.ans[it.n]===it.clave;const e=document.createElement('div');e.className='exp';e.innerHTML=(ok?'<span class=ok>CORRECTO</span>':'<span class=bad>FALLO</span>')+' · <b>'+it.clave+') '+esc(it.respuesta||it.opciones[it.clave])+'</b>'+${cabeceraNueva(doc) ? "(it.subangulo?'<br><span class=note>Sub-ángulo: '+esc(it.subangulo)+'</span>':'')+" : ''}(it.explicacion?'<br>'+esc(it.explicacion):'')+(it.fuente?'<br><span class=note>Fuente: '+esc(it.fuente)+'</span>':'')+(it.verificado_contra?'<br><span class=note>Verificado contra: '+esc(it.verificado_contra)+'</span>':'');d.appendChild(e);}}
 function render(){const box=$('#qs');box.innerHTML='';DOC.items.forEach((it)=>{const d=document.createElement('div');d.className='q';d.dataset.n=it.n;
- d.innerHTML='<h3>Pregunta '+it.n+' de '+DOC.n+(DOC.mostrar_codigo?' · '+(it.codigo||'')+(it.subangulo?' · '+esc(it.subangulo):'')+' · '+(it.formato||''):'')+(it.retest?' · <span style="opacity:.7;font-weight:normal">re-test (misma pregunta real)</span>':'')+'</h3><p>'+esc(it.enunciado)+'</p><div class="opts">'+
+ d.innerHTML='<h3>Pregunta '+it.n+' de '+DOC.n+(DOC.mostrar_codigo?${cabeceraJS(doc)}:'')+(it.retest?' · <span style="opacity:.7;font-weight:normal">re-test (misma pregunta real)</span>':'')+'</h3><p>'+esc(it.enunciado)+'</p><div class="opts">'+
  Object.entries(it.opciones).map(([k,v])=>'<label><input type="radio" name="a'+it.n+'" value="'+k+'"'+(state.ans[it.n]===k?' checked':'')+'> <b>'+k+')</b> '+esc(v)+'</label>').join('')+'</div>'+
  '<div class="conf">Confianza: '+[1,2,3].map((c)=>'<label><input type="radio" name="c'+it.n+'" value="'+c+'"'+(state.conf[it.n]==c?' checked':'')+'> '+({1:'adivinada',2:'dudosa',3:'segura'})[c]+'</label>').join('')+'</div>';
  d.addEventListener('mouseenter',()=>state.active=it.n);d.addEventListener('focusin',()=>state.active=it.n);
@@ -673,13 +738,13 @@ function corregir(){const res=$('#res');res.classList.remove('hidden');const row
  res.querySelectorAll('[data-k]').forEach((el)=>el.addEventListener('change',()=>{const n=el.dataset.n;(state.rev[n]=state.rev[n]||{})[el.dataset.k]=el.value;save();}));
  const build=()=>{const fall={knowledge:{CONCEPTO:0,OLVIDO:0,CRONOLOGIA:0},transfer:{CCSN:0,CONTEXTO:0},proceso:{CAMBIO:0,TIEMPO:0,LECTURA:0}};const T={CONCEPTO:'knowledge',OLVIDO:'knowledge',CRONOLOGIA:'knowledge',CCSN:'transfer',CONTEXTO:'transfer',CAMBIO:'proceso',TIEMPO:'proceso',LECTURA:'proceso'};
   const preguntas=rows.map((r)=>{const rv=state.rev[r.it.n]||{};let err=r.ok?null:(rv.error||null);if(!r.ok&&!err&&r.seg>DOC.seg_por_q)err='TIEMPO';if(!r.ok){const e=err||'CONCEPTO';fall[T[e]][e]++;}
-   return {n:r.it.n,id:r.it.id||null,codigo:r.it.codigo||null,sub_eje:r.it.sub_eje||null,subangulo:r.it.subangulo||r.it.subtema||null,formato:r.it.formato_pretest||r.it.formato||null,fecha:DOC.fecha,bloque:DOC.tipoRonda,tu:r.tu,correcta:r.it.clave,ok:r.ok,confianza:({1:'adivinada',2:'dudosa',3:'segura'})[r.conf],acierto_por_suerte:r.ok&&r.conf<3,seg:r.seg,error:err,causa:rv.causa||null,ruta:rv.ruta||null,fallo_previo:r.it.fallo_previo||null};});
+   return {n:r.it.n,id:r.it.id||null,codigo:r.it.codigo||null,sub_eje:r.it.sub_eje||null,subangulo:r.it.subangulo||r.it.subtema||null,formato:r.it.formato_pretest||r.it.formato||null,fecha:DOC.fecha,bloque:DOC.tipoRonda,tu:r.tu,correcta:r.it.clave,ok:r.ok,confianza:({1:'adivinada',2:'dudosa',3:'segura'})[r.conf],acierto_por_suerte:r.ok&&r.conf<3,seg:r.seg,error:err,causa:rv.causa||null,ruta:rv.ruta||null,fallo_previo:r.it.fallo_previo||null,retest:r.it.retest||null,fallback:r.it.fallback||null,citado_cifras:r.it.citado_cifras||null};});
   const tmed=Math.round(rows.reduce((a,r)=>a+r.seg,0)/n);
-  const ronda={id:DOC.id,examen:'ENCAPS',tipoRonda:DOC.tipoRonda,fecha:DOC.fecha,codigo:DOC.codigo,tema:DOC.tema,sub_eje:DOC.sub_eje||null,fuente_preguntas:DOC.fuente_preguntas,vector_referencia:'v3 II30·I27·V21·III13·IV9',n:n,correctas_seguras:seg,correctas_dudosas:dud,fallos_por_tipo:fall,tiempo_medio_seg:tmed,tiempo_total_min:Math.round((DOC.n*DOC.seg_por_q-state.left)/60),pct_ciego:pct(seg,n),nota:ok,puntaje:ok+'/'+n,
+  const ronda={id:DOC.id,examen:'ENCAPS',tipoRonda:DOC.tipoRonda,fecha:DOC.fecha,inicio_lima:state.startAt?new Date(Date.parse(state.startAt)-18e6).toISOString().slice(0,16).replace('T',' '):null,codigo:DOC.codigo,tema:DOC.tema,sub_eje:DOC.sub_eje||null,fuente_preguntas:DOC.fuente_preguntas,vector_referencia:'v3 II30·I27·V21·III13·IV9',n:n,correctas_seguras:seg,correctas_dudosas:dud,fallos_por_tipo:fall,tiempo_medio_seg:tmed,tiempo_total_min:Math.round((DOC.n*DOC.seg_por_q-state.left)/60),pct_ciego:pct(seg,n),nota:ok,puntaje:ok+'/'+n,
    por_area:Object.fromEntries(Object.entries(areas).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),por_codigo:Object.fromEntries(Object.entries(cods).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg,brecha:Math.round(v.n*(1-v.seg/v.n)*10)/10}])),por_formato:Object.fromEntries(Object.entries(fmts).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),preguntas};
   const fl=Object.values(fall).flatMap((g)=>Object.entries(g)).filter(([,v])=>v).map(([k,v])=>k+':'+v).join(',')||'CONCEPTO:0';
   const linea='ENCAPS|'+DOC.tipoRonda+'|'+DOC.fecha+'|'+DOC.codigo+'|n='+n+'|seg='+seg+'|dud='+dud+'|'+fl+'|t='+tmed+(DOC.sub_eje?'|sub='+DOC.sub_eje:'')+'|tema='+DOC.tema.replace(/\\|/g,'/')+(DOC.n===25?'|nota='+ok:'');
-  $('#out').value=JSON.stringify(ronda,null,1);$('#linea').innerHTML='Línea de cierre (gen_encaps_semana.js --cerrar): <code>'+esc(linea)+'</code>';return ronda;};
+  $('#out').value=JSON.stringify(ronda,null,1);$('#linea').innerHTML=(['banco_dia','eval_anclada','carril_b'].includes(DOC.tipoRonda)?'Línea de cierre (NO la uses para registrar: no separa el REPASO de cifras; registra el .json con --registrar --append): ':'Línea de cierre (gen_encaps_semana.js --cerrar): ')+'<code>'+esc(linea)+'</code>';return ronda;};
  $('#build').addEventListener('click',build);$('#copy').addEventListener('click',()=>{build();$('#out').select();try{navigator.clipboard.writeText($('#out').value);}catch(e){document.execCommand('copy');}});
  $('#dl').addEventListener('click',()=>{const r=build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));a.download=DOC.id+'.json';a.click();});
  build();}
@@ -769,10 +834,12 @@ function modoMinisim(fecha) {
 // BANCO DEL DÍA (lun-jue 16:30-17:10): 16-20Q del código + sub-eje de la fila banqueo1h + 4-5Q del secundario
 // ── v5.14 (19-sep): CADENA DE FALLBACK — una eval NUNCA sale con 0Q (ver cabecera). Devuelve la cadena usada; muta `items`. ──
 const esReal = (it) => it.origen === 'examen_real' || /examen real/i.test(String(it.fuente || ''));
-// v7.02f (revisión 3): «despues» = ids que van al final de cada paso de OTROS códigos (3-5; sin quitarlos): los citados por una fila de cifras (su clave se lee en
-//   un anexo). Los pasos 1-2 (re-test del código del día, lo ya estudiado) no cambian
+// v7.02f (revisión 3): las citadas por una fila de cifras (su clave se lee en un anexo; los banco_dia no retienen cifras) van al final de cada paso 3-5.
+// v7.02g (punto 4, chat de plan): y además, en TODOS los pasos, solo entran si en toda la cascada no queda ninguna sin citar: completarConFallback({ citados,
+//   conCitados: false }) las veta; fallbackEscalonado repite la cascada con ellas solo al final (y --registrar las separa como REPASO si su fila salió antes)
+const CITADOS_DESDE_PASO = 1; // 1 = regla literal del chat de plan («en TODOS los pasos»): también el re-test de los pasos 1-2
 const citadosEnPool = (pool) => { const cit = idsCitadosCifras().ids; return new Set(pool.filter((it) => FUGA.itemsRealesDe(it.id).some((i) => cit.has(i))).map((x) => x.id)); };
-function completarConFallback(items, objetivo, { pool, usados, codigoPool, area, subEje, r, excluir = new Set(), futuro = new Set(), despues = new Set() }) {
+function completarConFallback(items, objetivo, { pool, usados, codigoPool, area, subEje, r, excluir = new Set(), futuro = new Set(), citados = new Set(), conCitados = true }) {
   const cadena = [];
   const tiene = new Set(items.map((x) => x.id));
   const usado = (x) => usados.has(x.id), libre = (x) => !usados.has(x.id);
@@ -780,11 +847,13 @@ function completarConFallback(items, objetivo, { pool, usados, codigoPool, area,
   const toma = (paso, fuente, lista) => {
     if (items.length >= objetivo) return;
     // v7.02f (revisión 3 · 4): dentro de cada paso, libres antes que usados (el paso 5 mezcla los dos) y, en cada grupo, las citadas por una fila de cifras al final
-    const l0 = despues.size && paso >= 3 ? [...lista].sort((a, b) => (usado(a) - usado(b)) || (despues.has(a.id) - despues.has(b.id))) : lista;
-    const l = l0.filter((x) => !tiene.has(x.id) && !excluir.has(x.id) && !futuro.has(x.id)).slice(0, objetivo - items.length); // P1
+    const veta = (x) => !conCitados && paso >= CITADOS_DESDE_PASO && citados.has(x.id); // v7.02g
+    const l0 = citados.size && paso >= 3 ? [...lista].sort((a, b) => (usado(a) - usado(b)) || (citados.has(a.id) - citados.has(b.id))) : lista;
+    const l = l0.filter((x) => !tiene.has(x.id) && !excluir.has(x.id) && !futuro.has(x.id) && !veta(x)).slice(0, objetivo - items.length); // P1
     if (!l.length) return;
-    for (const it of l) { items.push({ ...it, retest: usado(it) || undefined, fallback: paso }); tiene.add(it.id); }
-    cadena.push({ paso, fuente, n: l.length });
+    for (const it of l) { items.push({ ...it, retest: usado(it) || undefined, fallback: paso, citado_cifras: citados.has(it.id) || undefined }); tiene.add(it.id); }
+    const nc = l.filter((x) => citados.has(x.id)).length;
+    cadena.push({ paso, fuente: nc ? `${fuente} · ${nc} citada(s) por cifras` : fuente, n: l.length });
   };
   const delCod = codigoPool ? pool.filter((x) => poolCode(x.codigo) === codigoPool) : [];
   toma(1, `reales de ${codigoPool} ya usados (${RETEST_TXT})`,otroSub(delCod.filter((x) => usado(x) && esReal(x))));
@@ -797,6 +866,16 @@ function completarConFallback(items, objetivo, { pool, usados, codigoPool, area,
   toma(4, `cola larga del área ${area} (ya usados, re-test)`, shuffle(delArea.filter((x) => esCL(x) && usado(x)), r));
   toma(5, `último recurso: cualquier ítem del área ${area || '?'} (libres primero)`, shuffle(delArea, r).sort((a, b) => usado(a) - usado(b)));
   toma(5, 'último recurso: cualquier ítem del pool (libres primero)', shuffle(pool, r).sort((a, b) => usado(a) - usado(b)));
+  return cadena;
+}
+// v7.02g: escalones = [[excluir, conCitados, nota]]; cada uno recorre la cascada entera (pasos 1-5) solo si el anterior no llegó al objetivo
+function fallbackEscalonado(items, objetivo, opts, escalones) {
+  const cadena = [];
+  for (const [excluir, conCitados, nota] of escalones) {
+    if (items.length >= objetivo) break;
+    const c = completarConFallback(items, objetivo, { ...opts, excluir, conCitados });
+    cadena.push(...c.map((x) => (nota ? { ...x, fuente: `${x.fuente} (${nota})` } : x)));
+  }
   return cadena;
 }
 const textoCadena = (c) => (c.length ? c.map((x) => `paso ${x.paso} ${x.fuente} (${x.n}Q)`).join(' · ') : 'sin ítems en toda la cadena');
@@ -857,12 +936,18 @@ function modoBanco(fecha, ignorar) {
       }
     }
     const citCif = citadosEnPool(pool);
-    const optsFb = { pool, usados, codigoPool, area: areaDe(fila.codigo), subEje, r, despues: citCif, futuro: idsDesde(fecha, `banco_${fecha}`, ignorar) };
-    const cadena = completarConFallback(principal, 16, { ...optsFb, excluir: new Set([...reservaSec, ...reservaProx]) }); // P1
-    if (principal.length < 16 && reservaProx.size) {
-      const c2 = completarConFallback(principal, 16, { ...optsFb, excluir: reservaSec });
-      if (c2.length) { cadena.push(...c2.map((x) => ({ ...x, fuente: `${x.fuente} (sin la reserva de los bancos siguientes)` }))); avisos.push(`principal: con la reserva de los bancos siguientes (${[...codsProx].join(' · ')}) no llegaba a 16 → ${c2.reduce((a2, x) => a2 + x.n, 0)}Q sin ella`); }
-    }
+    const optsFb = { pool, usados, codigoPool, area: areaDe(fila.codigo), subEje, r, citados: citCif, futuro: idsDesde(fecha, `banco_${fecha}`, ignorar) };
+    const resTodo = new Set([...reservaSec, ...reservaProx]);
+    const cadena = fallbackEscalonado(principal, 16, optsFb, [
+      [resTodo, false, null],
+      ...(reservaProx.size ? [[reservaSec, false, 'sin la reserva de los bancos siguientes']] : []),
+      [resTodo, true, 'CON citadas por cifras: no quedaba ninguna sin citar'],
+      ...(reservaProx.size ? [[reservaSec, true, 'CON citadas por cifras, sin la reserva de los bancos siguientes']] : []),
+    ]); // P1 · v7.02g (punto 4): una sin citar reservada para otro banco va antes que una citada
+    const nSinRes = cadena.filter((x) => /sin la reserva/.test(x.fuente)).reduce((a2, x) => a2 + x.n, 0);
+    if (nSinRes) avisos.push(`principal: con la reserva de los bancos siguientes (${[...codsProx].join(' · ')}) no llegaba a 16 → ${nSinRes}Q sin ella`);
+    const nCit = principal.filter((x) => x.fallback && x.citado_cifras).length;
+    if (nCit) avisos.push(`principal: ${nCit}Q del fallback CITADAS por una fila de cifras (en toda la cascada no quedaba ninguna sin citar): --registrar las separa como REPASO si su fila salió antes de la sesión`);
     if (codsProx.size) avisos.push(`fallback: reservados los códigos de los bancos de los 7 días siguientes (${[...codsProx].join(' · ')})`);
     fallback = { motivo: `pool libre de ${codigoPool}: ${n0}Q principal (mínimo 16)`, cadena, n_fallback: principal.length - n0 };
     avisos.push(`principal: solo ${n0}Q libres de ${codigoPool} en el pool (receta 16-20) → FALLBACK ${principal.length - n0}Q: ${textoCadena(cadena)}`);
@@ -871,7 +956,15 @@ function modoBanco(fecha, ignorar) {
   // secundario: 4-5Q
   // v7.02f (revisión: banco_2026-12-16 llevaba R-2025-2-Q16 dos veces): completarConFallback mete COPIAS en principal → el secundario se filtra por id, no por referencia
   const idsP = new Set(principal.map((x) => x.id));
-  const sec = secundario ? cand.filter((it) => poolCode(it.codigo) === poolCode(secundario) && !idsP.has(it.id)).slice(0, 5) : [];
+  // v7.02g (punto 4, «el secundario incluido»): primero las de su código SIN citar; una citada solo si en el pool libre no queda NINGUNA sin citar
+  const citSec = citadosEnPool(pool);
+  const delSec = secundario ? cand.filter((it) => poolCode(it.codigo) === poolCode(secundario) && !idsP.has(it.id)) : [];
+  let sec = delSec.filter((it) => !citSec.has(it.id)).slice(0, 5);
+  const secCit = delSec.filter((it) => citSec.has(it.id));
+  if (secundario && sec.length < 4 && secCit.length) {
+    if (cand.some((x) => !citSec.has(x.id) && !idsP.has(x.id) && !sec.includes(x))) avisos.push(`secundario ${secundario}: ${sec.length}Q sin citar; fuera ${secCit.length} citada(s) por una fila de cifras (${secCit.map((x) => x.id).join(', ')}): quedan ítems sin citar en el pool (v7.02g)`);
+    else sec = [...sec, ...secCit.slice(0, 4 - sec.length).map((it) => ({ ...it, citado_cifras: true }))];
+  }
   if (secundario && sec.length < 4) avisos.push(`secundario ${secundario}: solo ${sec.length}Q en el pool (receta 4-5)`);
   const items = [...principal, ...sec].map((it, i) => ({ n: i + 1, ...it, rol: principal.includes(it) ? 'principal' : 'secundario' }));
   if (!items.length) throw new Error('sin ítems');
@@ -880,7 +973,7 @@ function modoBanco(fecha, ignorar) {
     id: `BANCO_${fecha}`, titulo: `Banco del día ENCAPS · ${WD[dowDe(fecha)]} ${fecha} · ${fila.codigo}${subEje ? ' · ' + subEje : ''}`, tipoRonda: 'banco_dia', fecha, codigo: fila.codigo, sub_eje: subEje,
     tema: fila.subtema, fuente_preguntas: `BANCO_PROPIO (${[...new Set(items.map((x) => x._file))].join(', ')})`,
     n: items.length, seg_por_q: 90, umbral: 75, alerta: 60, mostrar_codigo: true, correccion_inmediata: true,
-    instrucciones: `${principal.length}Q CIEGAS de ${fila.codigo}${subEje ? ' (sub-eje: ' + subEje + ')' : ''}${principal.length > n0 ? ` (${n0} del código; las otras ${principal.length - n0}, de otros códigos o en re-test porque su pool no llega: el código de cada una sale en la pregunta)` : ''} + ${sec.length}Q del secundario de cola larga ${secundario || ''}. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. ${plantillaDe(`banco_${fecha}`) >= 2 ? 'Al terminar: «Descargar .json» (en Exportar) → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (o, en el móvil, el CIERRE DE SESIÓN de la app; nunca las dos).' : 'Al terminar: exporta el JSON → línea de cierre → gen_encaps_semana.js --cerrar.'}`,
+    instrucciones: `${principal.length}Q CIEGAS de ${fila.codigo}${subEje ? ' (sub-eje: ' + subEje + ')' : ''}${principal.length > n0 ? ` (${n0} del código; las otras ${principal.length - n0}, de otros códigos o en re-test porque su pool no llega: el código de cada una sale en la pregunta)` : ''} + ${sec.length}Q del secundario de cola larga ${secundario || ''}. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. ${plantillaDe(`banco_${fecha}`) >= 2 ? 'Al terminar: «Descargar .json» (en Exportar) → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (el CIERRE DE SESIÓN de la app no vale aquí: no separa el REPASO de cifras).' : 'Al terminar: exporta el JSON → línea de cierre → gen_encaps_semana.js --cerrar.'}`,
     _meta: { generado: new Date().toISOString().slice(0, 10), fila_sql: { dia: fila.dia, tipo: fila.tipo, codigo: fila.codigo, sub_eje: subEje, secundario, instancia: fila.extra.instancia, de: fila.extra.de, ...(fila.carril_b ? { carril_b: fila.carril_b } : {}) }, conteos, avisos, lista_negra_pretest: pretestHecho ? 'levantada' : 'VIGENTE', rechazados: rechazados.slice(0, 10), pool_disponible_codigo: delCodigo.length - principal.length , ...(fallback ? { fallback } : {}) },
     items: items.map(({ _file, ...it }) => it),
   };
@@ -909,6 +1002,16 @@ function modoEval(fecha, ignorar) {
     if (ayer >= fecha) throw new Error(`eval ${fecha}: el fin real de ${ancla.join(' + ')} (${ayer}, «hechos» de _runners_estado.json) no es anterior a la eval`);
     filaAyer = { fecha: ayer, tipo: 'fallos_pretest', codigo: null, subtema: null, secundarios: [], extra: {} };
   }
+  // v7.02g (punto 8): tras un MINI-SIM, la eval sale de SUS fallos registrados (rama «fallos previos»): sin él en «hechos» de _runners_estado.json no se genera
+  //   (antes salía en silencio con fallos viejos del registro). Exentos: mini-sim ANULADO o sin salida (mini_sim_absorbido)
+  if (!ancla && ayer && filaAyer.tipo === 'mini_sim') {
+    const ra = runnerArmadoDe(filaAyer), ms = `${ra || `minisim_${ayer}`}.json`;
+    if (fs.existsSync(path.join(OUT_DIR, ms)) && !ESTADO.anulado(ms)) {
+      if (!ESTADO.finReal(ms)) throw new Error(`eval ${fecha}: re-testea los fallos de ${ms.replace(/\.json$/, '')}, que aún no está en «hechos» de _runners_estado.json: genérala tras el mini-sim REGISTRADO (--registrar <export.json> --append y su fin real en «hechos»)`);
+      const idMs = readJSON(path.join(OUT_DIR, ms)).id, { reg: reg0 } = leerRegistro();
+      if (!(reg0.rondas || []).some((x) => String(x.id || '').toUpperCase() === String(idMs).toUpperCase() && Array.isArray(x.preguntas) && x.preguntas.length)) console.warn(`⚠ eval ${fecha}: ${ms} está en «hechos» pero su ronda ${idMs} no tiene preguntas[] en _registro_resoluciones.json (--registrar <export.json> --append)`);
+    }
+  }
   const { fallos, debiles, pretestHecho, reg } = leerRegistro();
   const pool = poolBaseCero(cargarPool(pretestHecho).pool, fecha); // v6.10e: solo examen real desde el 18-nov
   const usados = usadosPrevios(`eval_${fecha}`, ignorar);
@@ -934,7 +1037,7 @@ function modoEval(fecha, ignorar) {
       const qs = ancla.flatMap((b) => {
         const id = b.toUpperCase(), ro = (reg.rondas || []).find((x) => x.id === id);
         if (!ro || !Array.isArray(ro.preguntas) || !ro.preguntas.length) throw new Error(`eval ${fecha}: falta la ronda ${id} con preguntas[] en _registro_resoluciones.json (node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append)`);
-        return ro.preguntas;
+        return [...ro.preguntas, ...(ro.preguntas_repaso || [])]; // v7.02g: el REPASO de cifras también se re-testea
       });
       const malas = shuffle(qs.filter((q) => q.ok === false || q.acierto_por_suerte === true), r).sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1));
       for (const q of malas) {
@@ -983,18 +1086,37 @@ function modoEval(fecha, ignorar) {
   let fallback = null;
   if (items.length < 5) {
     const n0 = items.length;
-    const cadena = completarConFallback(items, 5, { despues: citadosEnPool(pool), futuro: idsDesde(fecha, `eval_${fecha}`, ignorar), pool, usados, codigoPool: filaAyer.codigo ? poolCode(filaAyer.codigo) : null, area: filaAyer.codigo ? areaDe(filaAyer.codigo) : null, subEje: filaAyer.extra.sub_eje || null, r });
+    // v7.02g (revisión P9-1): el banco de AYER que ancla esta eval no es «futuro» aunque sea «hasta_hecho» (por defecto desde el 14-dic): la eval queda BLOQUEADA
+    //   hasta su registro (EVAL_BLOQUEADA de la guía + portada «solo tras»). Así sale igual con --semana (el banco recién escrito aún no estaba en el estado,
+    //   que se lee una vez por proceso) que con --eval aparte (antes, 0Q del código y la cola larga del área)
+    const fBA = ayer && filaAyer.tipo === 'banqueo1h' ? `${runnerArmadoDe(filaAyer) || `banco_${ayer}`}.json` : null;
+    const soltar = new Set(fBA && fs.existsSync(path.join(BANCO, fBA)) && !ESTADO.pendiente(fBA) && !ESTADO.anulado(fBA) && ESTADO.hastaHecho(fBA) ? [fBA] : []);
+    const cadena = fallbackEscalonado(items, 5, { citados: citadosEnPool(pool), futuro: idsDesde(fecha, `eval_${fecha}`, ignorar, soltar), pool, usados, codigoPool: filaAyer.codigo ? poolCode(filaAyer.codigo) : null, area: filaAyer.codigo ? areaDe(filaAyer.codigo) : null, subEje: filaAyer.extra.sub_eje || null, r }, [[new Set(), false, null], [new Set(), true, 'CON citadas por cifras: no quedaba ninguna sin citar']]); // v7.02g (punto 4)
     fallback = { motivo: `pool libre de ${filaAyer.codigo || 'fallos previos'}: ${n0}Q (mínimo 5)`, cadena, n_fallback: items.length - n0 };
     console.warn(`⚠ eval ${fecha}: solo ${n0}Q libres de ${filaAyer.codigo || 'fallos previos'} → FALLBACK ${items.length - n0}Q: ${textoCadena(cadena)}`);
     if (!items.length) throw new Error(`eval ${fecha}: 0Q incluso tras la cadena de fallback (¿pool vacío?)`);
+    // v7.02g (punto 9a): la cabecera dice lo que hay (eval_2026-12-16/17 decían «3 cifras + 2 viñetas» y eran re-tests del banco anterior, sin cifras)
+    if (filaAyer.codigo && !paAyer && !ancla) {
+      const cod = poolCode(filaAyer.codigo), del = items.filter((x) => poolCode(x.codigo) === cod), ret = del.filter((x) => x.retest);
+      const fB = path.join(OUT_DIR, `banco_${ayer}.json`), idsB = new Set(fs.existsSync(fB) ? (readJSON(fB).items || []).map((x) => x.id) : []);
+      const deB = ret.length && ret.every((x) => idsB.has(x.id)) ? ` del banco del ${fechaVis(ayer)}` : ' ya vistas';
+      const nC = items.filter(esCifra).length, nV = items.filter((x) => esVineta(x) && !esCifra(x)).length, nD = items.length - nC - nV;
+      const comp = [nC && `${nC} cifra${nC > 1 ? 's' : ''}`, nV && `${nV} viñeta${nV > 1 ? 's' : ''}`, nD && `${nD} directa${nD > 1 ? 's' : ''}`].filter(Boolean).join(' + ');
+      const otros = items.filter((x) => poolCode(x.codigo) !== cod), cOt = [...new Set(otros.map((x) => x.codigo))].join(', '); // revisión: + los de otro código, y nunca vacío
+      modo = `código ${relSesionAnterior(ayer, fecha)} ${filaAyer.codigo}: ${[del.length > ret.length ? `${del.length - ret.length}Q nuevas de ${filaAyer.codigo}` : '', ret.length ? `${ret.length}Q en RE-TEST (las mismas preguntas reales${deB}, en otro orden: no quedan reales de ${filaAyer.codigo} sin usar)` : '', !del.length ? `ninguna de ${filaAyer.codigo} (no queda ninguna real suya libre ni re-testeable)` : '', otros.length ? `${otros.length}Q de ${cOt}` : ''].filter(Boolean).join(' + ')} · ${comp}`;
+    }
   }
   items = items.map((it, i) => ({ n: i + 1, ...it }));
+  const anclaF = ancla ? ancla.map((b) => `${String(b).replace(/\.json$/, '')}.json`) : paAyer ? [`${String(paAyer).replace(/\.json$/, '')}.json`]
+    : ayer && ['mini_sim', 'banqueo1h'].includes(filaAyer.tipo) ? [`${runnerArmadoDe(filaAyer) || `${filaAyer.tipo === 'mini_sim' ? 'minisim' : 'banco'}_${ayer}`}.json`] : [];
+  const soloTras = soloTrasEval(fecha, items, anclaF); // v7.02g (punto 3): portada «Hazla solo con … registrado»
+  // (v7.02g: sin guarda general aquí: --semana arma las evals antes de que se haga su banco; la app las BLOQUEA hasta su registro, punto 3)
   const doc = {
     id: `EVAL_${fecha}`, titulo: `Eval anclada ENCAPS · ${WD[dowDe(fecha)]} ${fecha} · ${filaAyer.codigo || 'fallos previos'}`, tipoRonda: 'eval_anclada', fecha, codigo: filaAyer.codigo || 'MIX', sub_eje: filaAyer.extra.sub_eje || null,
     tema: `eval anclada · ${modo}`, fuente_preguntas: `BANCO_PROPIO (${[...new Set(items.map((x) => x._file))].join(', ')})`,
     n: items.length, seg_por_q: 72, umbral: 60, alerta: 60, mostrar_codigo: false,
     instrucciones: `${instrEval(modo, paAyer)}${(() => { const o = filaAyer.codigo ? items.filter((x) => poolCode(x.codigo) !== poolCode(filaAyer.codigo)) : []; return o.length ? ` (${o.length === 1 ? 'una' : o.length} de otro código, ${[...new Set(o.map((x) => x.codigo))].join(' · ')}, porque su pool no llega)` : ''; })()}, de memoria, sin material; solución al final. Si fallas ≥2 el código queda CALIENTE para ${OVERRIDE_TXT}.`, // v7.02f (revisión 4): + las de otro código
-    _meta: { generado: new Date().toISOString().slice(0, 10), sesion_anterior: { fecha: ayer, tipo: paAyer ? 'pretest_arranque' : filaAyer.tipo, ...(ancla ? { anclada_a: ancla } : {}), ...(paAyer ? { archivo: paAyer, sustituyo: { tipo: filaAyer.tipo, codigo: filaAyer.codigo } } : {}), codigo: filaAyer.codigo, sub_eje: filaAyer.extra.sub_eje || null }, modo, lista_negra_pretest: pretestHecho ? 'levantada' : 'VIGENTE', ...(fallback ? { fallback } : {}) },
+    _meta: { generado: new Date().toISOString().slice(0, 10), sesion_anterior: { fecha: ayer, tipo: paAyer ? 'pretest_arranque' : filaAyer.tipo, ...(ancla ? { anclada_a: ancla } : {}), ...(paAyer ? { archivo: paAyer, sustituyo: { tipo: filaAyer.tipo, codigo: filaAyer.codigo } } : {}), codigo: filaAyer.codigo, sub_eje: filaAyer.extra.sub_eje || null }, modo, ...(soloTras.length ? { solo_tras: soloTras } : {}), lista_negra_pretest: pretestHecho ? 'levantada' : 'VIGENTE', ...(fallback ? { fallback } : {}) },
     items: items.map(({ _file, ...it }) => it),
   };
   console.log(`EVAL ${fecha} · ${modo} · ${items.length}Q (${items.filter(esCifra).length} cifra · ${items.filter((x) => esVineta(x) && !esCifra(x)).length} viñeta · ${items.filter((x) => !esVineta(x) && !esCifra(x)).length} directa)${fallback ? ` · ${fallback.n_fallback}Q por fallback (${items.filter((x) => x.retest).length} re-test)` : ''}`);
@@ -1021,7 +1143,7 @@ function modoSemana(lunes) {
   // v7.02f (revisión de la v7.02e, punto 2 · ciego): --semana NO corre (a) en una semana con un día FUERA_DE_FECHA o con una eval ANCLA_FALLOS (lun 14 / mar 15-dic:
   //   la eval del martes sale de la corrección del lunes y de su registro, no del SQL) ni (b) si ya hay ALGÚN banco_ / eval_ de esa semana en BANCO_PROPIO: los
   //   re-sortearía (aunque estén publicados y no tengan estado en _runners_estado.json) y la entrada eval_dia de una eval vieja ya no casaría con sus ítems.
-  //   Día a día (--banco / --eval) solo los que falten; re-sortear uno ya armado = borrarlo a mano antes (si no tiene estado) y avisar al chat ENCAPS
+  //   Día a día (--banco / --eval) solo los que falten; re-sortear uno ya armado = borrarlo a mano antes (si no está en hechos/pendientes/anulados ni escrito en «hasta_hecho»: el «hasta_hecho» por defecto, v7.02g, se va con el fichero) y avisar al chat ENCAPS
   { const dias7 = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(lunes, i));
     const fuera = dias7.filter((f) => FUERA_DE_FECHA[f] || ANCLA_FALLOS[f]).map((f) => `${f}: ${FUERA_DE_FECHA[f] || `eval anclada a los fallos de ${ANCLA_FALLOS[f].join(' + ')}`}`);
     if (fuera.length) throw new Error(`--semana ${lunes}: no en esta semana (${fuera.join(' · ')}). Genera día a día (--banco <fecha> / --eval <fecha>) en el orden de su guía (v7.02f)`);
@@ -1129,29 +1251,126 @@ function modoSim100(proceso) {
   const doc = { id: `SIM100_${proceso}_${fecha}`, titulo: `Simulacro 100Q · ${proceso} · ${fecha}`, tipoRonda: 'simulacro', fecha, codigo: 'MIX', tema: `simulacro 100Q ${proceso}`, fuente_preguntas: fuente, n: items.length, seg_por_q: 72, umbral: 85, alerta: 70, mostrar_codigo: false, instrucciones: `${items.length} preguntas · 72 s/Q · sin pausa · corrección al final.`, items };
   escribir(`sim100_${proceso}_${fecha}`, doc);
 }
+// v7.02g (punto 4): REPASO de cifras POR ÍTEM. Una pregunta de banco_dia / eval_anclada / carril_b cuyo ítem real cita una fila de CIFRAS_CRITICAS
+//   («Fuente verificada» o CONCEPTOS_LIGADOS) que salió en un anexo LEÍDO antes del inicio de la sesión sale de n y del % ciego (preguntas_repaso[]); sigue
+//   alimentando la selección y el inventario. Lo leído vive en DATA/ENCAPS/_cifras_leidas.json (solo números de fila: repo público), que el chat ENCAPS
+//   actualiza al publicar cada anexo; si falta un bloque «ANEXO cifras» del plan anterior a la sesión, --registrar se niega (nunca un REPASO de menos)
+const LEIDAS = path.join(ENCAPS, '_cifras_leidas.json');
+const TIPOS_REPASO = ['banco_dia', 'eval_anclada', 'carril_b'];
+const T_FALLO = { CONCEPTO: 'knowledge', OLVIDO: 'knowledge', CRONOLOGIA: 'knowledge', CCSN: 'transfer', CONTEXTO: 'transfer', CAMBIO: 'proceso', TIEMPO: 'proceso', LECTURA: 'proceso' };
+const RE_INI = /^\d{4}-\d\d-\d\d \d\d:\d\d$/;
+function anexosLeidos(hasta) {
+  if (!fs.existsSync(LEIDAS)) throw new Error(`falta ${path.relative(ROOT, LEIDAS)} (v7.02g): sin el registro de anexos leídos no se separa el REPASO de cifras`);
+  const j = readJSON(LEIDAS), out = [];
+  for (const [k, v] of Object.entries(j.anexos || {})) {
+    if (!RE_INI.test(k)) throw new Error(`_cifras_leidas.json: clave «${k}» ≠ «AAAA-MM-DD HH:MM» (día REAL + inicio del bloque, Lima)`);
+    if (/https?:|goodnotes|drive\.google/i.test(JSON.stringify(v))) throw new Error(`_cifras_leidas.json › ${k}: lleva un enlace (repo público: los enlaces van solo en el Calendar)`);
+    if (!v || !Array.isArray(v.filas) || !v.filas.every(Number.isInteger)) throw new Error(`_cifras_leidas.json › ${k}: «filas» = lista de números de fila`);
+    if (v.no_leido) continue;
+    out.push({ ini: k, filas: new Set([...v.filas, ...(Array.isArray(v.condicionales_leidas) ? v.condicionales_leidas : v.condicionales || [])]) }); // condicionales sin dato = leídas (lado seguro)
+  }
+  const ts = fs.readFileSync(path.join(ROOT, 'src', 'lib', 'encapsManana.ts'), 'utf8'), hay = new Set(Object.keys(j.anexos || {}));
+  const MES = { dic: '12', ene: '01', feb: '02', mar: '03' };
+  const plan = [...ts.matchAll(/«ANEXO cifras (\d\d:\d\d) · \S+ (\d+)-(dic|ene|feb|mar)»/g)].map((m) => `${m[3] === 'dic' ? 2026 : 2027}-${MES[m[3]]}-${m[2].padStart(2, '0')} ${m[1]}`);
+  const faltan = [...new Set(plan)].filter((k) => k >= '2026-12-14' && k < hasta && !hay.has(k)).sort();
+  if (faltan.length) throw new Error(`_cifras_leidas.json: faltan ${faltan.join(' · ')} (bloques «ANEXO cifras» del plan anteriores a la sesión, ${hasta}): añádelos con las filas PUBLICADAS, o con "no_leido": true`);
+  return out;
+}
+function inicioSesion(ronda, base) {
+  const a = opt('--inicio', null);
+  if (a) { if (!RE_INI.test(a)) throw new Error('--inicio "AAAA-MM-DD HH:MM" (Lima)'); return { ini: a, de: '--inicio' }; }
+  if (RE_INI.test(ronda.inicio_lima || '')) return { ini: ronda.inicio_lima, de: 'export del runner' };
+  const pg = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)\b/.exec(ESTADO.programado(base) || '');
+  if (pg) return { ini: `${pg[1]} ${pg[2]}`, de: '«programados»' };
+  // v7.02g (revisión P4): en banco / eval / carril B NO se supone (con la fecha de PLAN, los anexos leídos del 14-dic en adelante no contaban como REPASO)
+  if (TIPOS_REPASO.includes(ronda.tipoRonda)) throw new Error(`${base}: el export no trae su hora de inicio (inicio_lima) y «programados» no da fecha y hora: repite con --inicio "AAAA-MM-DD HH:MM" (Lima: el día REAL y la hora en que empezaste)`);
+  console.warn(`⚠ ${base}: el export no trae su hora de inicio → supongo ${ronda.fecha} 16:15. Si la hiciste otro día u otra hora (plan B 09:15), repite con --inicio "AAAA-MM-DD HH:MM"`);
+  return { ini: `${ronda.fecha} 16:15`, de: 'supuesto 16:15' };
+}
+function marcarRepaso(ronda, base) {
+  if (ronda.repaso) { console.log(`REPASO de cifras ya separado en este export (${ronda.repaso.n}Q): no se recalcula`); return ronda; }
+  const qs = ronda.preguntas || [], porCifras = TIPOS_REPASO.includes(ronda.tipoRonda), idQ = (q) => String(q.id || '').toUpperCase();
+  // v7.02g: --repaso "R-…,R-…" [--motivo-repaso "…"] = REPASO a mano, en cualquier tipo de ronda, del ítem cuyo gemelo ya vio antes de la sesión (post-test de
+  //   Theomed cruzado a posteriori con su helper); los casi-gemelos entre runners por hacer van solos (REPASO PREVISTO, abajo)
+  const manual = new Set(String(opt('--repaso', '') || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean));
+  const noEsta = [...manual].filter((id) => !qs.some((q) => idQ(q) === id));
+  if (noEsta.length) throw new Error(`--repaso: ${noEsta.join(', ')} no está(n) en preguntas[] de ${ronda.id}`);
+  const motivoMan = opt('--motivo-repaso', 'gemelo visto antes de la sesión (chat ENCAPS)');
+  const ses = inicioSesion(ronda, base), { filas } = idsCitadosCifras();
+  // v7.02g (revisión P9-2): REPASO PREVISTO (_cifras_leidas.json › repaso_previsto, lo escribe el chat ENCAPS): casi-gemelos entre dos runners por hacer (p. ej.
+  //   banco_2026-12-16 #8 y pretest_arranque_2026-12-08 #6, la misma fila de cifras): el que se haga DESPUÉS del otro (su fin real en «hechos» antes del inicio
+  //   de esta sesión) lleva el suyo como REPASO, igual que con --repaso a mano y en cualquier tipo de ronda
+  const motivoDe = new Map();
+  for (const x of (() => { try { return (readJSON(LEIDAS).repaso_previsto || {})[`${String(base).replace(/\.json$/, '')}.json`] || []; } catch (e) { return []; } })()) {
+    const fr = ESTADO.finReal(x.si_antes), id = String(x.id || '').toUpperCase();
+    if (fr && `${fr.real} ${fr.fin}` < ses.ini && qs.some((q) => idQ(q) === id)) { manual.add(id); motivoDe.set(id, x.motivo || `casi-gemelo de ${x.si_antes}`); console.log(`REPASO previsto: ${id} (${motivoDe.get(id)}; ${x.si_antes} hecho el ${fr.real} ${fr.fin}, antes de esta sesión, ${ses.ini})`); }
+  }
+  let antes = [];
+  try { antes = anexosLeidos(ses.ini).filter((x) => x.ini < ses.ini); } catch (e) { if (porCifras) throw e; console.warn(`⚠ ${e.message} (solo aviso: en ${ronda.tipoRonda} no se separa el REPASO de cifras)`); }
+  const hitsDe = (q) => { const ids = FUGA.itemsRealesDe(q.id || ''); return filas.filter((f) => f.items.some((i) => ids.includes(i))).map((f) => ({ fila: f.n, anexos: antes.filter((x) => x.filas.has(f.n)).map((x) => x.ini) })).filter((h) => h.anexos.length); };
+  if (!porCifras) {
+    const fu = qs.map((q) => [q, hitsDe(q)]).filter(([q, h]) => h.length && !manual.has(idQ(q)));
+    if (fu.length) console.warn(`⚠ FUGA en ${ronda.tipoRonda} ${ronda.id}: ${fu.map(([q, h]) => `#${q.n} ${q.id} (fila ${h.map((x) => '#' + x.fila).join(',')})`).join(' · ')}: no se separa (test ciego); avisa al chat ENCAPS (o --repaso)`);
+    if (!manual.size) return ronda;
+  }
+  if (!qs.length) throw new Error(`${ronda.id}: el export no trae preguntas[] (¿cierre desde la app?): sin detalle por ítem no se separa el REPASO (v7.02g); registra el export del runner`);
+  const repa = [], ciegas = [];
+  for (const q of qs) {
+    const h = porCifras ? hitsDe(q) : [], man = manual.has(idQ(q));
+    if (h.length || man) repa.push({ ...q, ...(h.length ? { repaso_cifras: { filas: h.map((x) => x.fila), anexos: [...new Set(h.flatMap((x) => x.anexos))].sort() } } : {}), ...(man ? { repaso_manual: motivoDe.get(idQ(q)) || motivoMan } : {}) });
+    else ciegas.push(q);
+  }
+  if (!repa.length) { console.log(`REPASO de cifras: 0/${qs.length} (inicio ${ses.ini}, ${ses.de})`); return ronda; }
+  if (!ciegas.length) throw new Error(`${ronda.id}: las ${qs.length} preguntas son REPASO de cifras; no queda nada ciego que registrar (avisa al chat ENCAPS)`);
+  const seg = (q) => q.ok === true && q.confianza === 'segura', pc = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+  const n = ciegas.length, ok = ciegas.filter((q) => q.ok).length, s = ciegas.filter(seg).length;
+  const fall = { knowledge: { CONCEPTO: 0, OLVIDO: 0, CRONOLOGIA: 0 }, transfer: { CCSN: 0, CONTEXTO: 0 }, proceso: { CAMBIO: 0, TIEMPO: 0, LECTURA: 0 } };
+  for (const q of ciegas) if (!q.ok) { const e = T_FALLO[String(q.error || '').toUpperCase()] ? String(q.error).toUpperCase() : 'CONCEPTO'; fall[T_FALLO[e]][e]++; }
+  const grp = (f) => ciegas.reduce((m, q) => { const g = (m[f(q) || '—'] ||= { n: 0, ok: 0, seguras: 0 }); g.n++; if (q.ok) g.ok++; if (seg(q)) g.seguras++; return m; }, {});
+  const tq = ciegas.filter((q) => typeof q.seg === 'number');
+  return { ...ronda, n, correctas_seguras: s, correctas_dudosas: ok - s, fallos_por_tipo: fall, pct_ciego: pc(s, n), nota: ok, puntaje: `${ok}/${n}`,
+    tiempo_medio_seg: tq.length ? Math.round(tq.reduce((a, q) => a + q.seg, 0) / tq.length) : ronda.tiempo_medio_seg,
+    por_area: grp((q) => areaDe(q.codigo)), por_codigo: Object.fromEntries(Object.entries(grp((q) => q.codigo)).map(([k, v]) => [k, { ...v, brecha: Math.round(v.n * (1 - v.seguras / v.n) * 10) / 10 }])), por_formato: grp((q) => q.formato),
+    preguntas: ciegas, preguntas_repaso: repa,
+    runner_original: { n: ronda.n, correctas_seguras: ronda.correctas_seguras, correctas_dudosas: ronda.correctas_dudosas, pct_ciego: ronda.pct_ciego, nota: ronda.nota, puntaje: ronda.puntaje },
+    repaso: { regla: `v7.02g: ${porCifras ? 'fila de cifras leída en un anexo antes del inicio de la sesión' : ''}${porCifras && manual.size ? ' + ' : ''}${manual.size ? (motivoDe.size === manual.size ? `previsto (${[...new Set(motivoDe.values())].join(' · ')})` : `a mano (--repaso: ${motivoMan})${motivoDe.size ? ' + previsto' : ''}`) : ''}`, n: repa.length, ok: repa.filter((q) => q.ok).length, seguras: repa.filter(seg).length, inicio_sesion: ses.ini, inicio_de: ses.de, anexos: [...new Set(repa.flatMap((q) => (q.repaso_cifras ? q.repaso_cifras.anexos : [])))].sort(), ...(manual.size ? { manual: [...manual] } : {}) } };
+}
+function imprimeRepaso(r) {
+  const o = r.runner_original, x = r.repaso;
+  console.log(`REPASO (${x.regla}) · inicio ${x.inicio_sesion} (${x.inicio_de}) · ${x.n}Q fuera de n y del % ciego:`);
+  for (const q of r.preguntas_repaso) console.log(`  #${q.n} ${q.id} ${q.codigo || ''} · ${q.repaso_cifras ? `fila ${q.repaso_cifras.filas.map((f) => '#' + f).join(', ')} · anexo ${q.repaso_cifras.anexos.join(' + ')}` : ''}${q.repaso_cifras && q.repaso_manual ? ' · ' : ''}${q.repaso_manual ? `a mano: ${q.repaso_manual}` : ''} · ${q.ok ? 'ok ' + (q.confianza || '') : 'fallo ' + (q.error || '')}`);
+  console.log(`% ciego: runner ${o.pct_ciego} % (${o.correctas_seguras}/${o.n}) → registro ${r.pct_ciego} % (${r.correctas_seguras}/${r.n} ciegas) · REPASO ${x.ok}/${x.n} ok (${x.seguras} seguras), no cuenta`);
+}
 function modoRegistrar(file, append) {
-  const ronda = readJSON(path.resolve(file));
+  let ronda = readJSON(path.resolve(file));
   if (!ronda.id || !ronda.fecha || ronda.n == null) throw new Error('el JSON no parece un export del runner (faltan id/fecha/n)');
   { const g = (ronda.preguntas || []).filter((q) => /^G-/.test(String(q.id || ''))); if (g.length) throw new Error(`el export trae ${g.length} generada(s) dentro de preguntas[] (${g.map((q) => q.id).join(', ')}): contaría en n y en el % ciego; no se registra (v7.01k)`); }
   { const b = String(ronda.id).toLowerCase(); // v7.02e: --registrar nunca escribe _runners_estado.json (se edita a mano: el export no trae la hora de fin)
     if (ESTADO.anulado(b)) throw new Error(`${b} está ANULADO en _runners_estado.json: no se registra`);
     if (ESTADO.retiene(b)) console.warn(ESTADO.pendiente(b) ? `⚠ ${b} sigue en «pendientes» de _runners_estado.json: tras registrarlo, pásalo a «hechos» con su fin real «AAAA-MM-DD HH:MM» (Lima), conservando su línea de «programados»; hasta entonces sus ítems siguen retenidos`
-      : `⚠ ${b} está en «hasta_hecho» de _runners_estado.json: tras registrarlo, AÑÁDELO a «hechos» con su fin real «AAAA-MM-DD HH:MM» (Lima) SIN quitarlo de «hasta_hecho» (se queda en las dos; no necesita «programados») y regenera ese mismo día; hasta entonces sus ítems siguen retenidos`); } // v7.02f (revisión 4)
+      : (typeof ESTADO.hhImplicitos === 'function' && ESTADO.hhImplicitos().includes(ESTADO.norm(b))
+        ? `⚠ ${b} es «hasta_hecho» por defecto (fecha ≥ ${ESTADO.HH_DESDE}, v7.02g): tras registrarlo, AÑÁDELO a «hechos» con su fin real «AAAA-MM-DD HH:MM» (Lima) (no necesita «programados») y regenera ese mismo día; hasta entonces sus ítems siguen retenidos`
+        : `⚠ ${b} está en «hasta_hecho» de _runners_estado.json: tras registrarlo, AÑÁDELO a «hechos» con su fin real «AAAA-MM-DD HH:MM» (Lima) SIN quitarlo de «hasta_hecho» (se queda en las dos; no necesita «programados») y regenera ese mismo día; hasta entonces sus ítems siguen retenidos`)); } // v7.02f (revisión 4)
+  { const r0 = ronda; ronda = marcarRepaso(ronda, String(ronda.id).toLowerCase()); if (ronda !== r0 && ronda.preguntas_repaso) imprimeRepaso(ronda); } // v7.02g (punto 4)
   fs.mkdirSync(RONDAS, { recursive: true });
   const dst = path.join(RONDAS, `${ronda.id}.json`);
   fs.writeFileSync(dst, JSON.stringify(ronda, null, 1) + '\n', 'utf8');
   console.log('guardado →', dst);
   const fl = Object.values(ronda.fallos_por_tipo || {}).flatMap((g) => Object.entries(g)).filter(([, v]) => v).map(([k, v]) => `${k}:${v}`).join(',') || 'CONCEPTO:0';
-  const linea = `ENCAPS|${ronda.tipoRonda}|${ronda.fecha}|${ronda.codigo || 'MIX'}|n=${ronda.n}|seg=${ronda.correctas_seguras}|dud=${ronda.correctas_dudosas}|${fl}|t=${ronda.tiempo_medio_seg || 0}${ronda.sub_eje ? `|sub=${ronda.sub_eje}` : ''}|tema=${String(ronda.tema || '').replace(/\|/g, '/')}${ronda.tipoRonda === 'mini_sim' ? `|nota=${ronda.nota}` : ''}${ronda.generadas && ronda.generadas.n ? `|gen=${ronda.generadas.ok}/${ronda.generadas.n}` : ''}`; // v7.01k: + |gen=
+  const linea = `ENCAPS|${ronda.tipoRonda}|${ronda.fecha}|${ronda.codigo || 'MIX'}|n=${ronda.n}|seg=${ronda.correctas_seguras}|dud=${ronda.correctas_dudosas}|${fl}|t=${ronda.tiempo_medio_seg || 0}${ronda.sub_eje ? `|sub=${ronda.sub_eje}` : ''}|tema=${String(ronda.tema || '').replace(/\|/g, '/')}${ronda.tipoRonda === 'mini_sim' ? `|nota=${ronda.nota}` : ''}${ronda.generadas && ronda.generadas.n ? `|gen=${ronda.generadas.ok}/${ronda.generadas.n}` : ''}${ronda.repaso ? `|rep=${ronda.repaso.ok}/${ronda.repaso.n}` : TIPOS_REPASO.includes(ronda.tipoRonda) ? '|rep=0/0' : ''}`; // v7.01k: + |gen=
   if (append) {
     const reg = readJSON(REG);
-    if ((reg.rondas || []).some((r) => r.id === ronda.id)) { console.warn('⚠ la ronda ya está en el registro: no se duplica'); }
-    else { reg.rondas.push(ronda); reg._meta = reg._meta || {}; reg._meta.actualizado = new Date().toISOString().slice(0, 10); fs.writeFileSync(REG, JSON.stringify(reg, null, 1) + '\n', 'utf8'); console.log('apendado a _registro_resoluciones.json (rondas[] =', reg.rondas.length, ')'); }
+    // v7.02g (revisión P4): repetir el registro con otro REPASO o con otro n (--inicio, --repaso, un anexo apuntado tarde) REEMPLAZA la ronda; si no cambia, no se duplica
+    const iY = (reg.rondas || []).findIndex((r) => r.id === ronda.id), ya = iY >= 0 ? reg.rondas[iY] : null;
+    const cambia = !!ya && (JSON.stringify(ya.repaso || null) !== JSON.stringify(ronda.repaso || null) || ya.n !== ronda.n);
+    if (ya && !cambia) { console.warn('⚠ la ronda ya está en el registro: no se duplica'); }
+    else { if (ya) { reg.rondas.splice(iY, 1); console.warn(`⚠ ${ronda.id} ya estaba en el registro con otro REPASO o n (${ya.n} → ${ronda.n}): se REEMPLAZA`); } reg.rondas.push(ronda); reg._meta = reg._meta || {}; reg._meta.actualizado = new Date().toISOString().slice(0, 10); fs.writeFileSync(REG, JSON.stringify(reg, null, 1) + '\n', 'utf8'); console.log('apendado a _registro_resoluciones.json (rondas[] =', reg.rondas.length, ')'); }
     console.log('→ recalcular resumen/semana: node DATA/_scripts/gen_encaps_semana.js');
   } else {
     console.log('→ cerrar con: node DATA/_scripts/gen_encaps_semana.js --cerrar "' + linea + '"');
     console.log('   (o --append aquí para apendar la ronda completa con preguntas[] al registro)');
-    if (ronda.codigo === 'MIX' || ronda.tipoRonda === 'pretest') console.log('   ⚠ ronda MIXTA: usa --append (con preguntas[] gen_encaps_semana.js la reparte por código; la línea de 1 renglón la dejaría como MIX sin línea base por crítico)');
+    const otros = (ronda.preguntas || []).filter((q) => q.codigo && poolCode(q.codigo) !== poolCode(ronda.codigo || '')).length; // v7.02g (punto 5)
+    if (ronda.codigo === 'MIX' || ronda.tipoRonda === 'pretest' || otros) console.log(`   ⚠ ronda ${otros ? `con ${otros} ítem(s) de otros códigos (fallback/secundario)` : 'MIXTA'}: usa --append (con preguntas[] gen_encaps_semana.js la reparte por el código de cada ítem; la línea de 1 renglón lo cargaría todo a ${ronda.codigo || 'MIX'})`);
   }
 }
 
@@ -1181,7 +1400,7 @@ function modoInventario() {
   const clavesJson = {}; const TR = path.join(ENCAPS, 'TRACKING_ERRORES');
   for (const f of fs.readdirSync(TR)) { if (!/claves\.json$/.test(f)) continue; try { const j = readJSON(path.join(TR, f)); const qs = j.preguntas || []; for (const q of qs) { const c = poolCode(q.cod || q.codigo || (j.area && /^[IV]+-\d/.test(j.area) ? j.area : null) || 'I-3'); clavesJson[c] = clavesJson[c] || {}; clavesJson[c][f] = (clavesJson[c][f] || 0) + 1; } } catch (e) { /* */ } }
   // resueltas: rondas del registro + ítems ya consumidos por el runner
-  const resueltas = {}; for (const ro of reg.rondas || []) { if (ro.examen && ro.examen !== 'ENCAPS') continue; const qs = ro.preguntas || []; if (qs.length) for (const q of qs) { const c = poolCode(q.codigo || ro.codigo || 'I-3'); resueltas[c] = (resueltas[c] || 0) + 1; } else if (ro.codigo) resueltas[poolCode(ro.codigo)] = (resueltas[poolCode(ro.codigo)] || 0) + (ro.n || ro.total || 0); }
+  const resueltas = {}; for (const ro of reg.rondas || []) { if (ro.examen && ro.examen !== 'ENCAPS') continue; const qs = [...(ro.preguntas || []), ...(ro.preguntas_repaso || [])]; if (qs.length) for (const q of qs) { const c = poolCode(q.codigo || ro.codigo || 'I-3'); resueltas[c] = (resueltas[c] || 0) + 1; } else if (ro.codigo) resueltas[poolCode(ro.codigo)] = (resueltas[poolCode(ro.codigo)] || 0) + (ro.n || ro.total || 0); }
   const consumidos = {}; for (const it of pool) if (usados.has(it.id)) { const c = poolCode(it.codigo); consumidos[c] = (consumidos[c] || 0) + 1; }
   // plataformas (encapsResumenes.ts: postests Theomed por área + QX banqueo por área, scan 20-jul-2026)
   const AREA_LABEL = { I: 'Salud Pública', II: 'Cuidado Integral', III: 'Ética e Interculturalidad', IV: 'Investigación', V: 'Gestión de Servicios' };
@@ -1404,6 +1623,11 @@ function erroresBaseCero() {
     // revisión v7.01k (hallazgo 2): un expuesto (_expuestos.json) en una salida que aún no se hizo → hay que sustituirlo (--sustituir)
     const hoyL = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), rF = realDeEncaps(fe), pendR = ESTADO.retiene(f); // v7.02f
     const porHacer = !ESTADO.finReal(f) && (pendR || rF >= hoyL); // v7.02e: pendiente = por hacer, sin fecha · hecho = ya no
+    if (porHacer) { // v7.02g (fuga de la cabecera): nada de lo que la cabecera pinta antes de responder delata una opción, y su HTML ya no pinta el subangulo
+      for (const x of fugaCabecera(doc)) errs.push(`${f}: #${x.n} ${x.id}: la cabecera pinta ${x.campo} «${x.etiqueta}», que ${x.tipo} la opción ${x.opcion}) «${x.texto}»${x.correcta ? ' (la CORRECTA)' : ''}`);
+      if (cabeceraNueva(doc)) { let ht = ''; try { ht = fs.readFileSync(path.join(OUT_DIR, f.replace(/\.json$/, '.html')), 'utf8'); } catch (e) { ht = ''; }
+        if (!ht || ht.includes(CAB_SUB_VIEJO)) errs.push(`${f}: ${ht ? 'su HTML aún pinta el subangulo en la cabecera de cada pregunta (fuga: «autocuidado» → «Autocuidado»)' : 'sin HTML'}: re-emitir con node DATA/_scripts/gen_encaps_minisim.js --refrescar`); }
+    }
     if (porHacer) for (const x of expuestosFichero()) if ((pendR || rF >= x.desde) && (doc.items || []).some((it) => FUGA.itemsRealesDe(String(it.id || '')).some((y) => FUGA.itemsRealesDe(x.id).includes(y)))) errs.push(`${f}: lleva ${x.id}, expuesto desde el ${x.desde} (${x.via}): sustitúyelo con --sustituir antes del runner`);
     if (porHacer) for (const it of doc.items || []) { const a = FUGA.itemsRealesDe(String(it.id || '')).map((y) => deAnulados.get(y)).find(Boolean); if (a) errs.push(`${f}: lleva ${it.id}, de ${a} (ANULADO: sus ítems quedan consumidos y sus gemelos de academia ya se liberaron): sustitúyelo con --sustituir antes del runner`); } // revisión v7.02e (fuga 0)
     { const vistosId = new Map(); for (const it of doc.items || []) for (const y of FUGA.itemsRealesDe(String(it.id || ''))) vistosId.set(y, (vistosId.get(y) || 0) + 1); // v7.02f (revisión): una pregunta, una vez por runner
@@ -1430,6 +1654,24 @@ function modoCheck() {
 }
 // v6.10e (dias-1920-1): evals ancladas YA ARMADAS cuya sesión anterior fue el pre-test de arranque (el lun 23-nov de plan ancla al banco del jue 19, que
 //   sustituyó el pre-test 2/2): se corrige el metadato y el texto sin re-seleccionar (como --refrescar)
+/** v7.02g (punto 3): --solo-tras [--dry]: escribe _meta.solo_tras (portada «Hazla solo con … registrado») en las evals YA ARMADAS por hacer, sin re-sortear */
+function modoSoloTras() {
+  const plan = [];
+  for (const f of fs.readdirSync(OUT_DIR).filter((x) => /^eval_\d{4}-\d\d-\d\d\.json$/.test(x)).sort()) {
+    if (ESTADO.finReal(f) || ESTADO.anulado(f) || ESTADO.pendiente(f)) continue;
+    const doc = readJSON(path.join(OUT_DIR, f)); if (estaSustituida(doc)) continue;
+    const sa = (doc._meta || {}).sesion_anterior || {};
+    const anclaF = [...(sa.anclada_a || []), ...(sa.tipo === 'pretest_arranque' && sa.archivo ? [sa.archivo] : []), ...(sa.fecha && sa.tipo === 'mini_sim' ? [`minisim_${sa.fecha}`] : []), ...(sa.fecha && sa.tipo === 'banqueo1h' ? [`banco_${sa.fecha}`] : [])].map((x) => `${String(x).replace(/\.json$/, '')}.json`);
+    const st = soloTrasEval(doc.fecha, doc.items || [], anclaF, f.replace(/\.json$/, ''));
+    if (!st.length || JSON.stringify(st) === JSON.stringify((doc._meta || {}).solo_tras || [])) { console.log(`— ${f}: al día`); continue; }
+    doc._meta = { ...(doc._meta || {}), solo_tras: st };
+    plan.push({ base: f.replace(/\.json$/, ''), doc, st });
+  }
+  for (const p of plan) console.log(`${DRY ? '[dry] ' : ''}${p.base}: solo_tras ${p.st.map((x) => `${x.runner} (${x.n})`).join(' + ')}`);
+  if (DRY) { console.log(`[dry] ${plan.length} eval(s); nada escrito`); return; }
+  for (const p of plan) escribir(p.base, p.doc);
+  console.log(`OK — ${plan.length} eval(s). Siguiente: node DATA/_scripts/gen_encaps_minisim.js --check → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy`);
+}
 function modoSesionPretest() {
   const hoy = new Date().toISOString().slice(0, 10); const plan = [];
   for (const f of fs.readdirSync(OUT_DIR).filter((x) => /^eval_\d{4}-\d\d-\d\d\.json$/.test(x)).sort()) {
@@ -1513,8 +1755,9 @@ function escribir(base, doc) {
   // v6.11 (ítem 30): la plantilla 2 solo para una salida NUEVA; la que ya existe conserva la suya (sin marca = la 1: su JSON y su HTML salen como siempre)
   if (!(doc._meta && doc._meta.plantilla)) { const p = plantillaDe(base); if (p >= 2) doc._meta = { ...(doc._meta || {}), plantilla: p }; }
   ajustaEvalCiega(doc);
+  const hh = html(doc); // v7.02g: html() puede abortar (fugaCabecera): primero el HTML, luego se escribe
   fs.writeFileSync(j, JSON.stringify(doc, null, 1) + '\n', 'utf8');
-  fs.writeFileSync(h, html(doc), 'utf8');
+  fs.writeFileSync(h, hh, 'utf8');
   console.log('OK →', j, '·', h);
   // un test ciego nuevo con una eval anclada de plantilla 2 del mismo día ya armada → esa eval pasa a «soluciones después del test»
   const ev = `eval_${doc.fecha}`;
@@ -1539,7 +1782,9 @@ function modoSustituir(base, pares, dry) {
   let reg = null; try { reg = readJSON(REG); } catch (e) { reg = null; }
   if (reg && (reg.rondas || []).some((r) => r.id === doc.id)) throw new Error(`${base}: ya está en _registro_resoluciones.json; no se sustituye`);
   // revisión v7.01k (hallazgo 3): si _qx_f2_retenidas.json retiene el ítem que sale para ESTE runner, primero se quita de allí (si no, la mañana no se genera)
-  let RET = []; try { RET = JSON.parse(fs.readFileSync(path.join(ENCAPS, '_qx_f2_retenidas.json'), 'utf8')).retenidas || []; } catch (e) { RET = []; }
+  let QXR = {}; try { QXR = JSON.parse(fs.readFileSync(path.join(ENCAPS, '_qx_f2_retenidas.json'), 'utf8')); } catch (e) { QXR = {}; }
+  const RET = QXR.retenidas || [], CRZ = QXR.cruzados || {}; // v7.02g (punto 7): «cruzados» = { runner: huella de sus ítems }
+  if (Array.isArray(CRZ)) throw new Error('--sustituir: _qx_f2_retenidas.json › cruzados es aún la lista de nombres (v7.02f): migra antes a { runner: huella } (v7.02g)');
   const { pretestHecho } = leerRegistro(); const porId = new Map(cargarPool(pretestHecho, true).pool.map((it) => [it.id, it]));
   const usados = usadosPrevios(base); // + los expuestos (revisión v7.01k)
   // revisión v7.01k (2.ª, defecto 6): ítems de las demás salidas pendientes por día REAL (hoy en adelante), SIN los expuestos (un expuesto sí vale de patrón)
@@ -1551,6 +1796,10 @@ function modoSustituir(base, pares, dry) {
   }
   const cit = doc.tipoRonda === 'mini_sim' ? idsCitadosCifras().ids : new Set();
   const forzarCod = has('--forzar-codigo'), forzarGen = has('--forzar-generada');
+  // v7.02g (revisión, P7): la huella de «cruzados» tiene que ser la de sus ítems ANTES de este cambio; si no, una sustitución anterior sigue sin re-cruzar y el
+  //   «Siguiente» (que pide el re-cruce de lo que entra hoy y la huella final) la daría por cruzada. Sin entrada en «cruzados»: el cruce es de TODOS sus ítems
+  const hCrz0 = CRZ[`${base}.json`], h0 = require('./encaps_retenidas').huellaItems(doc);
+  if (hCrz0 && hCrz0 !== h0) throw new Error(`${base}.json: «cruzados» tiene ${hCrz0} y sus ítems dan ${h0}: termina antes el re-cruce de lo que cambió desde su cruce (${((doc._meta || {}).sustituciones || []).map((z) => `${z.el}: ${z.fuera} → ${z.entra}`).join(' · ') || 'sin sustituciones: ¿re-sorteo?'})`);
   doc._meta = doc._meta || {}; doc._meta.sustituciones = doc._meta.sustituciones || [];
   const enDoc = (id) => doc.items.some((d) => d.id === id);
   for (const [fuera, entra] of pares) {
@@ -1560,6 +1809,12 @@ function modoSustituir(base, pares, dry) {
     const viejo = doc.items[i], rF = new Set(FUGA.itemsRealesDe(fuera));
     const ret = RET.filter((r) => String(r.runner || '').replace(/\.json$/, '') === base && FUGA.itemsRealesDe(String(r.item || '')).some((x) => rF.has(x)));
     if (ret.length) throw new Error(`${fuera}: _qx_f2_retenidas.json lo retiene para ${base} (${ret.map((r) => `${r.fichero || r.banco} Q${r.q != null ? r.q : r.pregunta}`).join(' · ')}): quita antes esas entradas y regenera la mañana`);
+    { // v7.02g (punto 7): un ítem que otro runner por hacer RE-TESTEA no se cambia solo aquí (el re-test quedaría sin su original)
+      //   (revisión: sin las SUSTITUIDAS ni las de día real pasado que ya no retienen, como «pend»: --sustituir no puede tocarlas y el aborto no tendría salida)
+      const reT = fs.readdirSync(OUT_DIR).filter((f) => { if (!USADOS_RE.test(f) || f === `${base}.json`) return false; const fe = (f.match(/(\d{4}-\d\d-\d\d)\.json$/) || [])[1]; return !!fe && !ESTADO.anulado(f) && !ESTADO.finReal(f) && !(realDeEncaps(fe) < hoy && !ESTADO.retiene(f)); })
+        .filter((f) => { try { const d = readJSON(path.join(OUT_DIR, f)); return !estaSustituida(d) && (d.items || []).some((y) => y.id === fuera && y.retest); } catch (e) { return false; } });
+      if (reT.length) throw new Error(`${fuera}: ${reT.join(', ')} lo re-testea (retest): sustitúyelo también allí, o elige otro, antes`);
+    }
     if (esPreguntaReal(nuevo)) {
       if (usados.has(entra)) throw new Error(`${entra} ya está en otra salida del runner o está expuesto`);
       if (cit.size && FUGA.itemsRealesDe(entra).some((x) => cit.has(x))) throw new Error(`${entra} lo cita una fila de cifras (mini-sim de F1)`);
@@ -1585,9 +1840,11 @@ function modoSustituir(base, pares, dry) {
     usados.add(entra);
     console.log(`${base} · P${viejo.n}: ${fuera} → ${entra}${esGenerada(nuevo) ? ' (GENERADA, fuera de n)' : ''}`);
   }
+  const hN = require('./encaps_retenidas').huellaItems(doc), entran = hCrz0 ? pares.map(([, e]) => e).join(' · ') : `TODOS sus ítems (no está en «cruzados»: ${doc.items.map((y) => y.id).join(' · ')})`;
+  if (CRZ[`${base}.json`]) console.warn(`⚠ ${base}.json está en «cruzados» con la huella ${CRZ[`${base}.json`]}; con este cambio da ${hN}: hasta el re-cruce de ${entran}, gen_encaps_manana / gen_encaps_guia abortan`);
   if (dry) { console.log('--dry: no se escribe nada'); return; }
   escribir(base, doc);
-  console.log('Siguiente: node DATA/_scripts/gen_encaps_minisim.js --check && node DATA/_scripts/sync_encaps_bp_web.js && node DATA/_scripts/gen_encaps_guia.js');
+  console.log(`Siguiente: node DATA/_scripts/gen_encaps_minisim.js --check → (chat ENCAPS) re-cruce de ${entran} con el mapa de gemelos de academia: sus entradas en _qx_f2_retenidas.json › retenidas y cruzados["${base}.json"] = "${hN}" (sin gemelos, también) → node DATA/_scripts/gen_encaps_manana.js → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy`);
 }
 
 // ── main ──
@@ -1601,6 +1858,7 @@ try {
     modoSustituir(opt('--sustituir'), toks.map((a) => a.split('=')), has('--dry'));
   }
   else if (has('--sesion-pretest')) modoSesionPretest();
+  else if (has('--solo-tras')) modoSoloTras(); // v7.02g (punto 3)
   else if (has('--textos-reales')) modoTextosReales();
   else if (has('--registrar')) modoRegistrar(opt('--registrar'), has('--append'));
   else if (has('--pretest-arranque')) modoPretestArranque(opt('--pretest-arranque', null) && /^20\d\d-\d\d-\d\d$/.test(opt('--pretest-arranque')) ? opt('--pretest-arranque') : null);
