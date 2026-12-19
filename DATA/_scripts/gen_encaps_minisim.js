@@ -348,7 +348,7 @@ const instrEval = (modo, paAyer) => (/fallos previos/i.test(modo) ? `5 preguntas
   : paAyer ? `5 preguntas · ${modo}` : `5 preguntas del código de la sesión anterior (${modo})`);
 const WD_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const tituloVis = (doc) => {
-  const f = doc.fecha; const r = f ? realDeEncaps(f) : f; const t = String(doc.titulo || '');
+  const f = doc.fecha; const r = f ? ESTADO.diaProg(`${String(doc.id || '').toLowerCase()}.json`, realDeEncaps(f)) : f; const t = String(doc.titulo || ''); // v7.03c: un pendiente reprogramado, por su día de «programados»
   if (!r || r === f) return t;
   return t.replace(`${WD[dowDe(f)]} ${f}`, `${WD[dowDe(r)]} ${r}`).replace(`${WD_LARGO[dowDe(f)]} ${f}`, `${WD_LARGO[dowDe(r)]} ${r}`);
 };
@@ -665,7 +665,9 @@ function conGeneradas(h0) {
 function htmlBase(doc) {
   const data = JSON.stringify(doc).replace(/<\/script/gi, '<\\/script');
   // v6.11 (ítem 30): plantilla 2 (solo salidas nuevas: PLANTILLA_RUNNER) · tras = el test ciego del mismo día; hasta después de él, la eval no enseña soluciones
-  const v2 = ((doc._meta || {}).plantilla || 1) >= 2, tras = v2 && doc.tipoRonda === 'eval_anclada' ? doc._meta.soluciones_tras || null : null;
+  const v2 = ((doc._meta || {}).plantilla || 1) >= 2, tras = v2 && (doc.tipoRonda === 'eval_anclada' || doc.tipoRonda === 'pretest') ? doc._meta.soluciones_tras || null : null;
+  // v7.03c: el pre-test de arranque cuyas preguntas vuelven ciegas en la eval de ese mismo día tampoco enseña nada al terminar (soluciones_tras = 'eval de las 16:15')
+  const fem = /^eval/.test(tras || ''), delTras = `${fem ? 'de la' : 'del'} ${tras}`, elTras = `${fem ? 'la' : 'el'} ${tras}`, ESTE = doc.tipoRonda === 'pretest' ? 'Este pre-test' : 'Esta eval';
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${tituloVis(doc)}</title>
@@ -687,11 +689,11 @@ textarea{width:100%;min-height:180px;font:12px/1.4 ui-monospace,Consolas,monospa
 .rev{margin-top:8px;display:grid;gap:6px;grid-template-columns:1fr 2fr 1fr}select,input[type=text]{width:100%;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 .hidden{display:none!important}.wrap{overflow-x:auto}.note{font-size:12px;color:var(--mut)}.q.locked .opts label{cursor:default;opacity:.85}.q.locked .opts label.right{outline:2px solid var(--ok)}.q.locked .opts label.wrong{outline:2px solid var(--bad)}
 </style></head><body>
-<header><h1>${tituloVis(doc)}</h1><span class="pill">${doc.n} preguntas · ${doc.seg_por_q} s/Q · ${Math.round(doc.n * doc.seg_por_q / 60)} min</span><span class="pill">${doc.correccion_inmediata ? 'corrección inmediata (Palmerton)' : tras ? `vector v3 · modo examen: soluciones después del ${tras}` : 'vector v3 · modo examen: solución al final'}</span>
+<header><h1>${tituloVis(doc)}</h1><span class="pill">${doc.n} preguntas · ${doc.seg_por_q} s/Q · ${Math.round(doc.n * doc.seg_por_q / 60)} min</span><span class="pill">${doc.correccion_inmediata ? 'corrección inmediata (Palmerton)' : tras ? `vector v3 · modo examen: soluciones después ${delTras}` : 'vector v3 · modo examen: solución al final'}</span>
 <span id="timer">--:--</span><span id="prog" class="pill">0/${doc.n}</span><button id="start">Empezar</button><button id="finish" class="sec" disabled>${tras ? 'Terminar' : 'Terminar y corregir'}</button><button id="reset" class="sec">Reiniciar</button></header>
 <main>
 ${estaSustituida(doc) ? `<div class="q" style="border:2px solid var(--bad)"><p><b class="bad">⛔ SESIÓN SUSTITUIDA — NO RESOLVER ESTE BANCO.</b> ${ESTADO.anulado(String(doc._meta.sustituido_por)) ? `El ${doc.fecha} pasó a ${doc._meta.sustituido_por} (${doc._meta.sustituido_motivo || 'pre-test de arranque'}), que está ANULADA: no se hace y no se publica` /* v7.02f (revisión de la v7.02e, punto 5): su enlace ya no existe en la app */ : `El ${doc.fecha} se resuelve <b>${doc._meta.sustituido_por}.html</b> (${doc._meta.sustituido_motivo || 'pre-test de arranque'})`}. Este fichero se conserva solo como registro; sus ítems no cuentan como usados.</p></div>` : ''}
-<div id="intro" class="q"><p><b>Instrucciones.</b> ${doc.instrucciones}</p><p class="note">Regla Palmerton: marca la <b>confianza</b> en cada ítem. Un acierto con confianza «adivinada» o «dudosa» NO cuenta como conocimiento (% CIEGO = correctas Y seguras ÷ total). El reloj no se detiene. ${v2 ? `${tras ? `Esta eval NO se corrige al terminar: «Terminar» guarda tus respuestas en este navegador, sin enseñar nada; las soluciones, con «Ver soluciones», después del ${tras}. ` : ''}Al terminar${tras ? ' la corrección' : ''}: «Descargar .json» (en Exportar; queda en Descargas) → avisa en el chat ENCAPS; el <code>--registrar</code> lo corro yo (lo guarda en <code>TRACKING_ERRORES/RONDAS/</code>).` : 'Al terminar, exporta el JSON y guárdalo en <code>TRACKING_ERRORES/RONDAS/</code>; la línea de cierre va a <code>gen_encaps_semana.js --cerrar</code>.'}</p></div>
+<div id="intro" class="q"><p><b>Instrucciones.</b> ${doc.instrucciones}</p><p class="note">Regla Palmerton: marca la <b>confianza</b> en cada ítem. Un acierto con confianza «adivinada» o «dudosa» NO cuenta como conocimiento (% CIEGO = correctas Y seguras ÷ total). El reloj no se detiene. ${v2 ? `${tras ? `${ESTE} NO se corrige al terminar: «Terminar» guarda tus respuestas en este navegador, sin enseñar nada; las soluciones, con «Ver soluciones», después ${delTras}. ` : ''}Al terminar${tras ? ' la corrección' : ''}: «Descargar .json» (en Exportar; queda en Descargas) → avisa en el chat ENCAPS; el <code>--registrar</code> lo corro yo (lo guarda en <code>TRACKING_ERRORES/RONDAS/</code>).` : 'Al terminar, exporta el JSON y guárdalo en <code>TRACKING_ERRORES/RONDAS/</code>; la línea de cierre va a <code>gen_encaps_semana.js --cerrar</code>.'}</p></div>
 <div id="qs" class="hidden"></div>
 <div id="res" class="hidden"></div>
 </main>
@@ -748,8 +750,8 @@ function corregir(){const res=$('#res');res.classList.remove('hidden');const row
  $('#build').addEventListener('click',build);$('#copy').addEventListener('click',()=>{build();$('#out').select();try{navigator.clipboard.writeText($('#out').value);}catch(e){document.execCommand('copy');}});
  $('#dl').addEventListener('click',()=>{const r=build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));a.download=DOC.id+'.json';a.click();});
  build();}
-${tras ? `function fin(){if(state.verSol)return corregir();const res=$('#res');res.classList.remove('hidden');res.innerHTML='<div class="q"><h2 style="margin:0 0 6px">Respuestas guardadas</h2><p>Esta eval se corrige <b>después del ${tras}</b>: no mires nada ahora. Al terminar el ${tras}, vuelve a abrir este runner en este mismo navegador y pulsa «Ver soluciones».</p><p><button id="versol">Ver soluciones</button></p></div>';
- $('#versol').addEventListener('click',()=>{if(!confirm('¿Ya terminaste el ${tras}? Las soluciones de esta eval no se miran antes.'))return;state.verSol=true;save();corregir();});}
+${tras ? `function fin(){if(state.verSol)return corregir();const res=$('#res');res.classList.remove('hidden');res.innerHTML='<div class="q"><h2 style="margin:0 0 6px">Respuestas guardadas</h2><p>${ESTE} se corrige <b>después ${delTras}</b>: no mires nada ahora. Al terminar ${elTras}, vuelve a abrir este runner en este mismo navegador y pulsa «Ver soluciones».</p><p><button id="versol">Ver soluciones</button></p></div>';
+ $('#versol').addEventListener('click',()=>{if(!confirm('¿Ya terminaste ${elTras}? Las soluciones de ${ESTE.toLowerCase()} no se miran antes.'))return;state.verSol=true;save();corregir();});}
 ` : ''}load();render();prog();$('#timer').textContent=fmt(state.left);
 if(DOC._meta&&DOC._meta.sustituido_por){$('#start').disabled=true;$('#finish').disabled=true;}
 $('#start').addEventListener('click',start);$('#finish').addEventListener('click',()=>finish(false));

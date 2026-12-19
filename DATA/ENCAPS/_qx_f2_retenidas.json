@@ -2188,6 +2188,18 @@
       ]
     },
     {
+      "nombre": "la página 16 del PPT de la GES S3 (ni ese tramo del vídeo)",
+      "desde": "2026-12-19",
+      "hasta_runner": [
+        "banco_2026-12-29.json"
+      ],
+      "motivo": "deja a la vista la respuesta de un ítem de un runner ciego",
+      "aplica_a": [
+        "GES S3 · ",
+        "GES S3 ("
+      ]
+    },
+    {
       "nombre": "la página 6 del PPT de la CI S6 (ni ese tramo del vídeo)",
       "desde": "2026-12-13",
       "hasta_runner": [

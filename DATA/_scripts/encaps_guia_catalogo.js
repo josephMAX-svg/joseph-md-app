@@ -619,7 +619,7 @@ const PIZARRA = {
    *  (es el que se nombra: hasta que se haga, no se destapa); antes de su día cuenta y se nombra como uno con fecha, sin pend (las guías de esos días no cambian) */
   hasta: (runners, dia, ini) => {
     const x = runners.filter((y) => PIZARRA.vencido(y, dia, ini) || (y.real === dia && pzMin(y.fin) > pzMin(ini)) || (y.real > dia && (y.real <= pzMas(dia, 2) || (!!y.sinVentana && dia >= y.sinVentana))))
-      .sort((a, b) => (PIZARRA.vencido(a, dia, ini) - PIZARRA.vencido(b, dia, ini)) || (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.fin) - pzMin(b.fin))).pop() || null;
+      .sort((a, b) => (PIZARRA.vencido(b, dia, ini) - PIZARRA.vencido(a, dia, ini)) || (a.real < b.real ? -1 : a.real > b.real ? 1 : pzMin(a.fin) - pzMin(b.fin))).pop() || null; // v7.03c: un vencido va el PRIMERO: con otro runner por delante, la línea nombra ese (antes «hasta que hagas los tests pendientes», que destapaba antes de tiempo)
     // v7.02f: los «hasta_hecho» (hh) de la lista de pendientes solo cuentan si ese día ya están vencidos (antes de su día van por su fecha: el texto no cambia)
     if (x && x.pend && PIZARRA.vencido(x, dia, ini)) return x.pendTodos ? { ...x, pendTodos: x.pendTodos.filter((y) => !y.hh || PIZARRA.vencido(y, dia, ini)) } : x;
     if (!x || !x.pend) return x;
