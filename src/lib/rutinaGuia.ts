@@ -1231,11 +1231,12 @@ function pasoSyn(b: SynBloque, iso: string, origen?: string): GuiaPaso {
     const f1 = iso <= FECHAS_V6.transicion.hasta;
     const r = f1 && b.min >= 10 ? SYN_RECALL_A : 0, para = b.min - r;
     const tipo = synATipoDe(b);
+    const donde = faseV6(iso) === 'F4' ? 'el móvil' : 'el PC'; // v7.03b (chat SYNAPSE): en la inducción del SERUMS (3 → 14-may) el A va en el móvil, como dice su aviso
     const cierre = f1 ? ` ${r ? `Minutos ${para}-${b.min}` : 'Cierre'}: recall en blanco en el journal (sin mirar, lo que recuerdes).` : ' Anota 1 idea en el journal.';
     const base0 = b.audit ? ' Base cero: aunque ya la cursaras en jun-ago, se cursa entera (el ✓ es de hoy).' : '';
     const que = `A (pantalla) · ${b.material} › ${b.leccion}`;
     if (tipo === 'tarea') return P(b.min, que,
-      `Hoy no es una lección: ${b.min}′ en el PC para lo que dice el título, y lo que salga, al journal. ${SYN_A_CORRE}`, enl);
+      `Hoy no es una lección: ${b.min}′ en ${donde} para lo que dice el título, y lo que salga, al journal. ${SYN_A_CORRE}`, enl);
     const para0 = `para en el minuto ${para}${r ? ` y haz ${r}′ de recall` : ''}`;
     // integración v7.00 (revisión de regresiones): Introduction to agent skills e Introduction to subagents no traen quiz ni insignia (gen_synapse_plan.js ›
     //   buildAUnits) → su A no habla del quiz (antes, el 28-ene, 2-feb, 5-abr y 6-abr-2027 decía «El quiz del curso va al terminar…», y el título del 6-abr, que no trae)
@@ -1244,10 +1245,10 @@ function pasoSyn(b: SynBloque, iso: string, origen?: string): GuiaPaso {
       ? `${b.material.includes(' + ') ? 'Estos cursos no traen' : 'Este curso no trae'} quiz ni insignia (al terminar su última lección, recall en blanco de lo visto) y, hasta entonces, lo siguiente corre.`
       : 'El quiz del curso va al terminar su última lección (el GATE no es una fecha) y, hasta entonces, lo siguiente corre.';
     if (tipo === 'curso') return P(b.min, que,
-      `Sigue donde paró tu última A (no el «Continue» de la web); ${para0}. En el PC, 1,0× con subtítulos en inglés, en el orden del plan: aunque el título de hoy nombre otra lección u otro curso, empiezas donde quedó tu última A (un curso nuevo, desde su inicio), no donde te lleve el «Continue» de la plataforma (con el progreso importado salta lecciones). Para en el minuto ${para} aunque la lección siga y anota en el journal la lección y el minuto: la próxima A sigue desde ahí${f1 ? '; si la lección acaba antes, empieza la siguiente' : ''}. ${quizTxt}${cierre}${base0}`, enl);
+      `Sigue donde paró tu última A (no el «Continue» de la web); ${para0}. En ${donde}, 1,0× con subtítulos en inglés, en el orden del plan: aunque el título de hoy nombre otra lección u otro curso, empiezas donde quedó tu última A (un curso nuevo, desde su inicio), no donde te lleve el «Continue» de la plataforma (con el progreso importado salta lecciones). Para en el minuto ${para} aunque la lección siga y anota en el journal la lección y el minuto: la próxima A sigue desde ahí${f1 ? '; si la lección acaba antes, empieza la siguiente' : ''}. ${quizTxt}${cierre}${base0}`, enl);
     return P(b.min, que, tipo === 'video'
-      ? `Vídeo en el PC, 1,0× con subtítulos en inglés; ${para0}. ${SYN_A_CORRE} Para en el minuto ${para} aunque el vídeo siga y anota en el journal el vídeo y el minuto: la próxima A sigue desde ahí.${cierre}${base0}`
-      : `Lectura en el PC (no es un curso); ${para0}. ${SYN_A_CORRE} Para en el minuto ${para} aunque no acabes y anota en el journal hasta dónde llegaste: la próxima A sigue desde ahí.${cierre}${base0}`, enl);
+      ? `Vídeo en ${donde}, 1,0× con subtítulos en inglés; ${para0}. ${SYN_A_CORRE} Para en el minuto ${para} aunque el vídeo siga y anota en el journal el vídeo y el minuto: la próxima A sigue desde ahí.${cierre}${base0}`
+      : `Lectura en ${donde} (no es un curso); ${para0}. ${SYN_A_CORRE} Para en el minuto ${para} aunque no acabes y anota en el journal hasta dónde llegaste: la próxima A sigue desde ahí.${cierre}${base0}`, enl);
   }
   if (b.tag === 'B') return P(b.min, `B (audio) · ${b.material} — ${b.leccion}`,
     `Auriculares, 1,0×. Exactamente ${b.min}′ ${b.dur ? `(${b.dur})` : 'desde donde quedaste'}; anota el minuto donde paras.`, enl);
@@ -1516,6 +1517,7 @@ function synFaseAvisoDe(iso: string): string {
  *  import se salta y la A sigue. */
 const SYN_PLAN_B = 'Sin PC: B y C en el móvil; hoy no hay A y la próxima A sigue donde paraste (no pasa al PC del domingo: lo siguiente corre). Academy caída: igual, B y C hoy y la A en la próxima sesión.';
 function synPlanBDe(iso: string): string {
+  if (faseV6(iso) === 'F4') return 'Si el turno aprieta: solo A o solo B, en el móvil; lo que no hagas sigue donde paraste en la próxima sesión. Academy caída: B y C hoy y la A en la próxima sesión.'; // v7.03b (chat SYNAPSE)
   const aud = (synDiaDe(iso)?.bloques ?? []).some((b) => b.tag === 'A' && /^AUDITORÍA F0/.test(b.leccion));
   return `${SYN_PLAN_B}${aud ? ' Skilljar ya cerrado: el import de la auditoría se salta (sin import) y la A sigue.' : ''}`;
 }
@@ -2092,7 +2094,9 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
   //   ADELANTADO al último sábado de F1 con L (sáb 26-dic, hilo de Tracy), como ya pasaba con el 28-31-dic
   // v6.11 fase 2: solo el sábado de la TRANSICIÓN (sáb 2-ene); los de F1 con un día extra (sáb 28-nov: AURUM D5 a las 04:30 · sáb 5-dic) conservan su L de 04:15
   // v7.00b: ni el sábado de reparto sin «L de la semana» (sabSinLAurum: sáb 5-dic)
-  for (let s = siguienteDow(addDias((xs[0] as DiaAurum).fecha, -1), 6); s <= (xs[xs.length - 1] as DiaAurum).fecha; s = addDias(s, 7)) if (!sabadoLibre(s) && !SKIP_V6.has(s) && !motivoProtegido(s) && !(extraCorridaDe(s).length && faseV6(s) === 'TRANSICION') && !sabSinLAurum(s)) listaSab.push(s);
+  // v7.03 (chat AURUM, 19-dic-2026): hasta el sábado de la TRANSICIÓN, no hasta la última sesión de 60′ (jue 31-dic): sin días extra, el sáb 2-ene recoge la L que no
+  //   cupo el 28 y el 29-dic (D5 y D6), que se quedaba en «el próximo sábado» sin bloque
+  for (let s = siguienteDow(addDias((xs[0] as DiaAurum).fecha, -1), 6); s <= FECHAS_V6.transicion.hasta; s = addDias(s, 7)) if (!sabadoLibre(s) && !SKIP_V6.has(s) && !motivoProtegido(s) && !(extraCorridaDe(s).length && faseV6(s) === 'TRANSICION') && !sabSinLAurum(s)) listaSab.push(s);
   // v6.11 (mar 24-nov-2026, orden «hoy solo ENCAPS»): un sábado de F1 con AURUM a hora fija (corrida_s1.extra: sáb 28-nov 04:45-05:45, el D4) lleva su «L de la
   //   semana» DETRÁS de esa sesión, con lo que no cupo esa semana y en esa misma sesión: ese sábado, si cabe antes de la rutina de las 05:45; si no, detrás de la
   //   sesión de AURUM a hora fija del domingo siguiente (dom 29-nov 14:40-15:40 → 15:40). Antes iba a las 04:15 y lo de la sesión del sábado, al sábado siguiente,

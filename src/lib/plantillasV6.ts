@@ -1164,7 +1164,9 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       //   sábado), no el jue 31-dic (transicion.desde, la regla de la v6.08) · el sábado de la transición se titula con lo que tiene (revisión, SYNAPSE…)
       // v7.01 (rev. adversarial, 5-dic-2026): + el carril SÁBADO de F1 (sáb 2-ene 04:45-05:45, banco V-2, host jue 31-dic): estaba en el SQL y en encapsGuia
       //   pero el sábado de la transición no lo pintaba
-      const bsTr = w === 6 ? [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso), ...bloqueEncapsSabado(iso)] : [];
+      // v7.03 (chat AURUM, 19-dic-2026): + la «L de la semana» de AURUM (sáb 2-ene 04:15: lo que no cupo el 28 y el 29-dic), antes del carril ENCAPS de las 04:45
+      const auLT = w === 6 ? aurumLSabadoDe(iso) : null;
+      const bsTr = w === 6 ? [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso), ...(auLT ? [bloque('aurum-l', auLT.ini, auLT.fin, `AURUM · L de la semana (${auLT.min}′: lo que no cupo ${auLT.cupo})`, 'aurum', 'aurum')] : []), ...bloqueEncapsSabado(iso)] : [];
       const lstTr = bsTr.filter((b) => b.ini).sort((a, b) => aMin(a.ini!) - aMin(b.ini!)).map((b) => `${b.nombre.split(/ · | \(/)[0]} ${b.ini}`);
       const proxMant = USMLE_MANT_SESIONES.find((x) => x.fecha > iso);
       return out('TRANSICION', lstTr.length ? `TRANSICIÓN · sábado sin plan de día hábil: ${lstTr.join(' · ')}${w === 6 ? ' · gimnasio 08:30-14:00 y baile 17:00-20:00 fijos' : ''}` : 'TRANSICIÓN · sin sesión (Anki opcional)', bsTr,
