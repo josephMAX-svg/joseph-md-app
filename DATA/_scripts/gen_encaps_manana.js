@@ -210,13 +210,13 @@ const INFORME = iInf >= 0 ? argv[iInf + 1] : null;
 const OUT = path.join(ROOT, 'src', 'lib', 'encapsManana.ts');
 const SRC = path.join(ROOT, 'DATA', 'ENCAPS', '_encaps_manana_v607.json');
 const THEO = path.join(ROOT, 'DATA', 'ENCAPS', 'INVESTIGACION_2027-1', 'THEOMED_Y_DRIVE.md');
-const FECHAS = path.join(ROOT, 'DATA', '_scripts', '_fechas_v6.json');
+const { cargarF6E, compartidas } = require('./encaps_fechas'); // v7.03: las fechas de ENCAPS (primera pasada 21-dic → 15-ene) = _fechas_v6.json + _meta.fechas_encaps
 const aborta = (m) => { console.error('✗ ' + m + ' — ABORTO, no se escribe src/lib/encapsManana.ts'); process.exit(1); };
 const AVISOS = [];
 const PIZ_F2 = []; // ronda c42 (ítem 39b): runners ciegos de F2 sin la pizarra en el SQL de la intensiva → código 1 al final (no solo aviso)
 
 const J = JSON.parse(fs.readFileSync(SRC, 'utf8'));
-const F6 = JSON.parse(fs.readFileSync(FECHAS, 'utf8'));
+const F6 = cargarF6E();
 const G = cargarModuloTS(path.join('src', 'lib', 'guia.ts'));
 
 // ── utilidades ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -468,14 +468,15 @@ const pmDomCuando = (iso, flecha = false) => { const h = DOM_PLAN_H.get(iso); re
  *  domingo de plan va a su hora propia (dom 27-dic: 10:30, al terminar la mañana; a las 18:00 está el baile) o, sin hora propia, flexible. Antes, siempre «la 18:00». */
 const destPm = (iso) => (!esDomPlan(iso) ? `la 18:00 del ${corta(iso)}` : DOM_PLAN_H.has(iso) ? `la ENCAPS de las ${DOM_PLAN_H.get(iso).tarde[0]} del ${corta(iso)}` : `la ENCAPS (flexible) del ${corta(iso)}`);
 const SAB_ESP = [], DOM_ESP = [];
-for (let d = F6.f1.inicio; d <= F6.transicion.hasta; d = addDias(d, 1)) { if (dow(d) === 6) SAB_ESP.push(d); if (dow(d) === 0) DOM_ESP.push(d); }
+const INT_COMP = compartidas().encaps.intensiva_desde; // v7.03: los sábados 9 y 16-ene ya llevan la plantilla F2 (carril 14:00-15:00 + clase en vivo a las 15:00)
+for (let d = F6.f1.inicio; d <= F6.transicion.hasta; d = addDias(d, 1)) { if (dow(d) === 6 && d < INT_COMP) SAB_ESP.push(d); if (dow(d) === 0) DOM_ESP.push(d); }
 // v6.08 (fix revisión 14-nov, est6): + los sábados de F2 (intensiva → víspera del examen ENCAPS) que no son protegidos ni SKIP: sáb 9-ene → sáb 6-mar
 //   (el sáb 13-mar es D-1 ENCAPS, protegido). Llevan la clase EN VIVO de Theomed de las 15:00 con el título del calendario del campus
 //   (THEOMED_Y_DRIVE.md §3.3; confirmado por el calendario del campus el sáb 14-nov). Si el examen ENCAPS se mueve, la lista del JSON deja de
 //   cuadrar y el generador aborta hasta actualizarla.
 const PROT_SAB = new Set((F6.protegidos || []).map((x) => x.fecha));
 const SAB_F2 = [];
-for (let d = F6.encaps.intensiva_desde; d < F6.encaps.examen; d = addDias(d, 1)) if (dow(d) === 6 && !PROT_SAB.has(d) && !SKIP.has(d)) SAB_F2.push(d);
+for (let d = INT_COMP; d < F6.encaps.examen; d = addDias(d, 1)) if (dow(d) === 6 && !PROT_SAB.has(d) && !SKIP.has(d)) SAB_F2.push(d);
 SAB_ESP.push(...SAB_F2);
 const esSabF2 = (iso) => SAB_F2.includes(iso);
 const fechasJ = J.mananas.map((x) => x.fecha);
@@ -529,7 +530,7 @@ const NC = COLCHONES.length;
 //   tapada; (4) el colchón (jue 24 y jue 31-dic: simulacro Theomed) lleva a las 05:00 las 40 filas de los 8 críticos (las cifras de lo que falle en el
 //   simulacro ya van a la verificación en la norma de su corrección y a tarjeta a las 11:40 → el Anki ENCAPS del día siguiente). El almuerzo, 12:00-12:30 entero.
 const CIFRAS_AM = ['05:00', '05:10'];
-const PM_DIAS = new Set(require('./gen_fechas_v6').sesionesUsmleMant(F6).filter((s) => s.tramo === 'f1').map((s) => s.fecha));
+const PM_DIAS = new Set(require('./gen_fechas_v6').sesionesUsmleMant(compartidas()).filter((s) => s.tramo === 'f1').map((s) => s.fecha));
 const cifrasAm = (iso) => PM_DIAS.has(iso);
 
 // ── unidades de teoría ─────────────────────────────────────────────────────────────────────────────────────────
@@ -810,7 +811,7 @@ function unidades(it) {
     const ref = vivoMin(durJ);
     if (it.min != null && !(it.min > 0 && it.min < ref)) aborta(`«${it.item}» (${it.fecha}): «min» ${it.min} solo vale por debajo del ${pct100(VIVO_FRAC)} de la clase (${ref}′)`);
     // v6.09b lote 1-bis (hallazgo 6): con `min`, lo que falta hasta el 60 % va a un domingo con ENCAPS (resto_en), posterior a la mañana; sin `min`, nada
-    if ((it.min != null) !== !!it.resto_en) aborta(`«${it.item}» (${it.fecha}): «resto_en» va solo (y siempre) con «min»: lo que falta hasta el ${pct100(VIVO_FRAC)} necesita fecha`);
+    if ((it.min != null) !== !!(it.resto_en || it.resto_audio)) aborta( /* v7.03: resto_audio = lo que falta, en audio y opcional (clase ya cubierta por su PPT) */ `«${it.item}» (${it.fecha}): «resto_en» va solo (y siempre) con «min»: lo que falta hasta el ${pct100(VIVO_FRAC)} necesita fecha`);
     if (it.resto_en && (!domConEncaps(it.resto_en) || it.resto_en <= realDe(it.fecha))) aborta(`«${it.item}» (${it.fecha}${realDe(it.fecha) !== it.fecha ? `, se hace el ${realDe(it.fecha)}` : ''}): resto_en ${it.resto_en} no es un domingo con ENCAPS posterior a su día real (domingos del JSON sin «sin_sesion» ni «manana»)`);
     // v7.00 (corrector, 28-nov-2026): `solo_grabacion` = la clase en vivo solo tiene la GRABACIÓN en el campus (theomed_scan 28-nov: GES 1/6 y GES 2/6, sin PPT ni
     //   post-test; `ppt` = dónde parecen estar sus diapositivas, si se sabe) → sin «Primero el PPT» y sin post-test (no entra en la franja de las 09:15)
@@ -851,7 +852,7 @@ function unidades(it) {
     // v6.09b lote 1-quater (R2 · N6, CI 2/8 del vie 27-nov): la clase «si no la viste en vivo» ya no dice «este tiempo va a la otra clase o a la norma del tema»
     //   (sin material ni minutos): las 18:00 escriben la rama «vista en vivo» con sus minutos (cond) y la `alternativa` (plan B de otra clase) va a su plan B
     return [{ tipo: 'vivo', cond, area: v[1], dur: durJ, min: Math.round(ex), exact: ex, postTest: soloG ? null : cls, ...(it.alternativa ? { alt: it.alternativa } : {}),
-      que: (min) => vivoQue(it.item, durJ, min, it.resto_en ? destDomCorto(it.resto_en, ref - it.min) : null),
+      que: (min) => vivoQue(it.item, durJ, min, it.resto_en ? destDomCorto(it.resto_en, ref - it.min) : it.resto_audio ? 'en audio, opcional' : null),
       como: comoVivo, enlace: L99 }];
   }
   // v6.09b lote 1-bis (hallazgo 2): preguntas en bloque dentro de la teoría (mar 5-ene: las 10Q que no caben en el banqueo de las 09:45, con su corrección)
@@ -1146,7 +1147,7 @@ const RETM = require('./encaps_retenidas').cargar({ ROOT, F6, FUGA, aborta, cort
 const { qxRetDe, qxRetSolo } = RETM;
 /** v7.01i-l: recordatorio corto para el paso que sigue con más preguntas del mismo tema (la lista va en el paso anterior); solo si hay algo que SALTAR */
 const RET_CORTA = ' Sin las que te saltas (paso anterior).';
-const hayQueSaltar = (area, real) => /sáltate sin leerlas|hoy solo estos PosTest/.test(RETM.drlRetDe(area, real) + qxRetSolo(area, real));
+const hayQueSaltar = (area, real, enUso = false) => /sáltate sin leerlas|hoy solo estos PosTest/.test(RETM.drlRetDe(area, real, enUso) + qxRetSolo(area, real, enUso)); // v7.02h: + enUso (DR LOPEZ y Qx F2 reservados)
 /** v7.01l: FUENTES del banqueo según el día: con el Qx F2 suspendido, sin él */
 const QX_EN_FUENTES = / → Qx banqueo F2 del área \([^)]*\)$/;
 const fuentesDe = (area, real) => (RETM.qxSuspendido(area, real) ? FUENTES.replace(QX_EN_FUENTES, '') : FUENTES);
@@ -1154,6 +1155,22 @@ const DESPL = [];
 const FLASH_ANKI = []; // v7.00: flashcards de las mañanas de mar · jue (sus 18:00 son USMLE) → el Anki ENCAPS del día siguiente
 const PIZARRA_QUE = 'Pizarra del mes (memoria visible)';
 const PIZARRA_COMO = 'Cifras y definiciones del mes en la pizarra: plazos de notificación, esquema de vacunas, dosis de hierro, metas de indicadores. Lo que se aprende aquí pasa a tarjeta.';
+// revisión del lote A (reserva-4): un PosTest de DR LOPEZ reservado (ya_vistos con «postests») necesita, en su día real «visto», un banqueo de las 09:45 que cubra su
+//   área (o mezcla/mixto): si no, nadie lo usa a ciegas y desde el día siguiente pasaría a «REPASO» sin haberse hecho
+for (const v of RETM.YA.filter((x) => x.postests)) {
+  const d = J.mananas.find((x) => realDe(x.fecha) === v.visto && x.banqueo && (new RegExp(`\\b${v.area}\\b`).test(x.banqueo.area) || /mezcla|mixto/.test(x.banqueo.area)));
+  if (!d) aborta(`_qx_f2_retenidas.json: ya_vistos «${v.fuente}» reserva sus PosTest hasta el ${v.visto} y ese día real no hay banqueo de las 09:45 de ${v.area} (o mezcla/mixto) que los use: recoloca la reserva`);
+}
+// revisión del lote A (B-GUARD-QXU): el gemelo para qx_reservados_uso (un fichero entero del Qx F2 reservado para un banqueo). Hasta el lote D (la mañana INV 1/21
+//   repartida: su banqueo 30Q, al sáb 26-dic) ese banqueo no tiene día real «uso» → AVISO; con el lote D hecho, pasa a ABORTO (QXU_ABORTA)
+const QXU_ABORTA = false;
+for (const x of RETM.QXU) {
+  // R2-5: el banqueo tiene que sacar del Qx F2 (ni «solo_drlopez» ni el Qx suspendido para el área ese día)
+  const d = J.mananas.find((m) => realDe(m.fecha) === x.uso && m.banqueo && m.banqueo.fuentes !== 'solo_drlopez' && !RETM.qxSuspendido(x.area, x.uso) && (new RegExp(`\\b${x.area}\\b`).test(m.banqueo.area) || /mezcla|mixto/.test(m.banqueo.area)));
+  if (d) continue;
+  const msg = `_qx_f2_retenidas.json: qx_reservados_uso «${x.fichero}» reserva el fichero hasta el ${x.uso} y ese día real no hay banqueo de las 09:45 de ${x.area} (o mezcla/mixto) que lo use`;
+  if (QXU_ABORTA) aborta(`${msg}: recoloca la reserva`); else console.warn(`⚠ ${msg} (pendiente del lote D)`);
+}
 for (const dia of J.mananas) {
   const lunes = dow(dia.fecha) === 1;
   // v6.10w (remate · revisión cobertura/textos): la mañana anterior y la siguiente por su NÚMERO (orden real), no por la posición en el JSON (ordenado por
@@ -1196,7 +1213,7 @@ for (const dia of J.mananas) {
       P(10, `Abrir ${sim} sin claves`, `Ruta: ${ruta}. Hoja de respuestas en papel si puedes.`),
       P(5, 'Condiciones de examen', 'Sin reloj a la vista, móvil fuera, agua. Nada abierto.'),
     ], [R99], 'el simulacro abierto y la hoja lista', { aviso: dia.extra || undefined }));
-    gs.push(guia(fr('07:30', '09:30'), `${tag} · SIMULACRO DE CIERRE DE AÑO · 100Q en 2 h`, [
+    gs.push(guia(fr('07:30', '09:30'), `${tag} · SIMULACRO DE CIERRE DE LA PRIMERA PASADA · 100Q en 2 h`, [
       P(100, 'Primera vuelta: básicas e intermedias', '72 s por pregunta. Marca las dudosas y sigue. Ninguna en blanco: no restan.'),
       P(20, 'Vuelta a las marcadas', 'Las atípicas al final. Reserva de 10-15′.'),
     ], [R99], 'las 100 respondidas en 2 h, sin parar', { planB: `Si ese PDF no abre: otro simulacro de DR LOPEZ que no hayas hecho (${RUTA.drLopezSim}).` }));
@@ -1206,7 +1223,7 @@ for (const dia of J.mananas) {
       P(85, 'Cada error y cada dudosa', `${cap(TIPOS_ERROR)}. Mira por qué es correcta la buena, no solo la tuya.`),
       P(20, 'Verificación en la norma de las reglas de cifra o definición', `${VERIF_NORMA} Ruta: ${RUTA.normas}.`, L99), // v6.10l: qué buscar y el criterio, delante
     ], [R99], 'nota y % por área en el registro; cada error con su regla de 1 línea', { planB: `Si una norma no está en el campus: ${RUTA.drLopezNorm}.` }));
-    gs.push(guia(fr('11:40', '12:00'), `${tag} · TARJETAS + CIERRE DEL AÑO`, [
+    gs.push(guia(fr('11:40', '12:00'), `${tag} · TARJETAS + CIERRE DE LA PRIMERA PASADA`, [
       P(15, '5-10 tarjetas nuevas de lo que fallaste', 'Solo cifra o definición textual.'),
       P(5, 'Registro del cierre', `Nota del simulacro y errores repetidos (misma regla) en el registro: lo usa la revisión del ${revSab(dia.fecha)}.`),
     ], [], 'tarjetas creadas y la nota en el registro'));
@@ -1285,8 +1302,16 @@ for (const dia of J.mananas) {
       //   PosTest 1-2 de DR LOPEZ INV, hechos el lun 7-dic, y su nota entraba en el registro como primer intento ciego
       const yv = RETM.yaVistosDe(areas.join(' + '), realDe(fecha));
       // v7.02f (revisión 3): con fuentes de DR LOPEZ ya hechas, la alternativa CIEGA es el Qx F2 del área (con su «sáltate»), si no está suspendido; si no, REPASO
-      const aJ = areas.join(' + '), qxOk = !!yv && !RETM.qxSuspendido(aJ, realDe(fecha));
-      const alt = !yv ? '' : qxOk ? ` Si ya no te queda ninguno sin hacer: 10Q del Qx banqueo F2 de ${aJ} (${RUTA.qxBanqueo}) que no hayas visto nunca (tampoco hoy, en otro bloque), a ciegas y en la versión SIN claves.${RETM.qxRetSolo(aJ, realDe(fecha))}` : ' Si no queda ninguno sin hacer, la nota va al registro como REPASO, no como primer intento.';
+      // v7.02h (chat de plan 13-dic): con PosTest de DR LOPEZ RESERVADOS para un banqueo (RETM.reservaDrl: los INV 1-2 hasta el dom 20), la alternativa ciega
+      //   también es el Qx F2 del área (el plan B del dom 20 09:15 los saltaría todos)
+      const res = RETM.reservaDrl(areas.join(' + '), realDe(fecha)).length > 0;
+      const aJ = areas.join(' + '), qxOk = (!!yv || res) && !RETM.qxSuspendido(aJ, realDe(fecha));
+      const alt = !(yv || res) ? '' : qxOk ? ` Si ya no te queda ninguno sin hacer: 10Q del Qx banqueo F2 de ${aJ} (${RUTA.qxBanqueo}) que no hayas visto nunca (tampoco hoy, en otro bloque), a ciegas y en la versión SIN claves.${RETM.qxRetSolo(aJ, realDe(fecha))}` : ' Si no queda ninguno sin hacer, la nota va al registro como REPASO, no como primer intento.';
+      // revisión del lote A (reserva-6): si TODOS los PosTest de DR LOPEZ de esas áreas están reservados (INV: 2 de 2), el primer paso «10Q del post-test de DR LOPEZ»
+      //   no se puede seguir → la alternativa ciega (Qx F2) va primero
+      const rsv = RETM.reservaDrl(aJ, realDe(fecha));
+      const sinDrl = areas.every((a) => { const nA = RETM.DRL_N[a]; return nA && new Set(rsv.filter((v) => v.area === a).flatMap((v) => v.postests)).size >= nA; });
+      if (sinDrl) return `Si el post-test no abre: ${qxOk ? `10Q del Qx banqueo F2 de ${aJ} (${RUTA.qxBanqueo}) que no hayas visto nunca (tampoco hoy, en otro bloque), a ciegas y en la versión SIN claves; los PosTest de DR LOPEZ de ${aJ}, hoy no.${drl}${RETM.qxRetSolo(aJ, realDe(fecha))}` : `ninguno de DR LOPEZ (los de ${aJ}, reservados): la nota va al registro como REPASO, no como primer intento.${drl}`}`;
       return `Si el post-test no abre: 10Q del post-test de DR LOPEZ de ${aJ} (${RUTA.drLopezPT}), también a ciegas.${yv}${drl}${alt}`;
     };
     gs.push(guia(fr('09:15', '09:30'), pts.length ? `${tag} · POST-TEST de Theomed · ${pts.join(' · ')}` : `${tag} · RECALL de cifras y definiciones de hoy`, pts.length
@@ -1314,11 +1339,11 @@ for (const dia of J.mananas) {
     if (dia.banqueo.fuentes != null && (dia.banqueo.fuentes !== 'solo_drlopez' || mezcla)) aborta(`${dia.fecha}: banqueo.fuentes solo admite «solo_drlopez» y en un área (v7.01l)`);
     const pasosB = [P(Math.min(minQ, aMin(finB) - aMin('09:45')), `${nQ}Q de ${dia.banqueo.area}${dia.banqueo.cronometrado ? ' · EN BLOQUE CRONOMETRADO' : ''} · modo examen (72 s c/u)`,
       // v6.09 (fix revisión 16-nov, joseph 1): la 1.ª mañana no tiene reglas ★ del arranque (es la orientación en el campus) → sin esa frase
-      `Sin mirar nada. ${RESERVA} ${CONFIANZA} ${mezcla ? `Reparto del vector v3: CI 30 · SP 27 · GES 21 · ET 13 · INV 9 (los 8 críticos primero). Fuentes: DR LOPEZ post-tests${RETM.qxSuspendido(dia.banqueo.area, realDe(dia.fecha)) ? '' : ' y Qx banqueo F2'} de varias áreas` : dia.banqueo.fuentes === 'solo_drlopez' ? `Fuentes: solo los post-tests de DR LOPEZ de ${dia.banqueo.area} (${RUTA.drLopezPT}), por orden, del 1 en adelante` : `Fuentes, por orden: ${fuentesDe(dia.banqueo.area, realDe(dia.fecha))}`}.${qxRetDe(dia.banqueo.area, realDe(dia.fecha))}${primera || dia.ciego_am ? '' : ' Las reglas con ★ del arranque, primero.'}${trampasMezcla(dia.banqueo.area, dia.fecha)}`)]; // v7.02x: sin arranque (ciego_am), sin ★
+      `Sin mirar nada. ${RESERVA} ${CONFIANZA} ${mezcla ? `Reparto del vector v3: CI 30 · SP 27 · GES 21 · ET 13 · INV 9 (los 8 críticos primero). Fuentes: DR LOPEZ post-tests${RETM.qxSuspendido(dia.banqueo.area, realDe(dia.fecha)) ? '' : ' y Qx banqueo F2'} de varias áreas` : dia.banqueo.fuentes === 'solo_drlopez' ? `Fuentes: solo los post-tests de DR LOPEZ de ${dia.banqueo.area} (${RUTA.drLopezPT}), por orden, del 1 en adelante` : `Fuentes, por orden: ${fuentesDe(dia.banqueo.area, realDe(dia.fecha))}`}.${qxRetDe(dia.banqueo.area, realDe(dia.fecha), true)}${primera || dia.ciego_am ? '' : ' Las reglas con ★ del arranque, primero.'}${trampasMezcla(dia.banqueo.area, dia.fecha)}`)]; // v7.02x: sin arranque (ciego_am), sin ★
     const restoB = aMin(finB) - aMin('09:45') - pasosB[0].min;
     const nMax = restoB >= 15 ? Math.min(40, nQ + Math.floor((restoB - 5) * 60 / 72)) : nQ; // v6.09b: lo que de verdad se corrige (las del «hasta NQ si sobra» también)
     // v7.01i (remate de la revisión): si el banqueo lleva preguntas del Qx F2 que se saltan, el paso que sigue con más del mismo tema lo recuerda
-    const qxR = hayQueSaltar(dia.banqueo.area, realDe(dia.fecha)) ? RET_CORTA : ''; // v7.01j-l: solo si hay preguntas que saltar (no por las fuentes ya hechas ni por el Qx F2 suspendido)
+    const qxR = hayQueSaltar(dia.banqueo.area, realDe(dia.fecha), true) ? RET_CORTA : ''; // v7.02h: enUso, como su «Fuentes» // v7.01j-l: solo si hay preguntas que saltar (no por las fuentes ya hechas ni por el Qx F2 suspendido)
     if (restoB > 0) pasosB.push(P(restoB, restoB >= 15 ? `Vuelta a las marcadas + hasta ${nMax}Q del mismo tema si sobra` : 'Vuelta a las marcadas', restoB >= 15 ? `Como en el examen: primero las dudosas, sin clave. Si sobra, sigue con preguntas del mismo tema (${dia.banqueo.fuentes === 'solo_drlopez' ? `el siguiente post-test de DR LOPEZ de ${dia.banqueo.area}` : 'o los post-tests que no cupieron a las 09:15'}).${qxR}` : 'Como en el examen: las dudosas al final, sin clave.'));
     gs.push(guia(fr('09:45', finB), `${tag} · BANQUEO ${nQ}Q · ${dia.banqueo.area}`, pasosB, [R99],
       `${nQ}Q respondidas con su confianza (el % ciego, en la corrección)`, { planB: 'Si una fuente no carga, pasa a la siguiente del orden. Nunca el 2026-II.' })); // v6.10z-d: el % ciego necesita la clave
@@ -2745,7 +2770,7 @@ for (const x of J._meta.diferidos || []) {
       if (!Array.isArray(x.clases) || !x.clases.length) aborta(`_meta.diferidos_dom_f2 ${x.fecha}: sin clases`);
       const pasos = [];
       for (const c of x.clases) {
-        if (!c.clase || !c.titulo || !/^20\d\d-\d\d-\d\d$/.test(c.de || '') || !(c.de < x.fecha && c.de >= addDias(x.fecha, -6)) || ![1, 5].includes(dow(c.de)) || (c.area !== null && !AREA[c.area])) aborta(`_meta.diferidos_dom_f2 ${x.fecha} › «${c.clase}»: clase, título, área (o null) y fecha (el lunes o el viernes de esa semana)`);
+        if (!c.clase || !c.titulo || !/^20\d\d-\d\d-\d\d$/.test(c.de || '') || !(c.de < x.fecha && c.de >= addDias(x.fecha, -13)) || ![1, 5].includes(dow(c.de)) || (c.area !== null && !AREA[c.area])) aborta(`_meta.diferidos_dom_f2 ${x.fecha} › «${c.clase}»: clase, título, área (o null) y fecha (un lunes o un viernes de las 2 semanas anteriores: v7.03)`);
         const dur = durMin(c.duracion), min = vivoMin(dur);
         const ruta = c.area ? RUTA.vivo(AREA[c.area]) : 'Campus › curso 99 · enlace de la clase en el cronograma de la portada (la grabación y el PPT, 1-3 días después)';
         pasos.push(P(min, `${c.titulo} (en vivo el ${corta(c.de)}, en grabación) · clase de ${durTxt(dur)} → ${min}′ de tramos útiles a ${vel(VIVO_VEL)} (${pct100(VIVO_FRAC)} de la clase)`,
@@ -2757,7 +2782,7 @@ for (const x of J._meta.diferidos || []) {
       const cls = x.clases.map((c) => c.clase);
       GR[x.fecha] = guia(fr(ini, fin), `ENCAPS · CLASES EN DIFERIDO (fija) · ${cls.join(' + ')} · grabación a 2× + post-test`, pasos, [R99],
         `${cls.join(' y ')} vistas en sus tramos útiles y sus post-tests hechos en ciego, con la nota en el registro`, {
-          aviso: `Fijo, no opcional: las clases en vivo de esta semana que no se ven en directo (${x.clases.map((c) => `${c.clase}, ${corta(c.de)}`).join(' · ')}; desde las 20:30, 0 pantallas), en grabación a 2× en sus tramos útiles, cada una con su post-test.`,
+          aviso: `Fijo, no opcional: clases en vivo que no se ven en directo (${x.clases.map((c) => `${c.clase}, ${corta(c.de)}`).join(' · ')}; desde las 20:30, 0 pantallas), en grabación a 2× en sus tramos útiles, cada una con su post-test.`,
           planB: 'Si una grabación aún no está publicada: su PPT (10′) y, en lo que queda de sus minutos, el Theoesencial del área; la grabación, el domingo siguiente antes de su bloque.',
         });
       REC[x.fecha] = { fecha: x.fecha, ini, fin, nombre: `ENCAPS · clases en diferido (fija): ${cls.join(' + ')} (grabación a 2× + post-test)`, tema: `Grabación a 2× en sus tramos útiles + post-test: ${cls.join(' · ')}`, clases: cls, motivo: DF.motivo };
@@ -3518,7 +3543,8 @@ const ANKI_513_RES = [];
     if (!ANEXO_N[d]) aborta(`${tag}: sin «ANEXO cifras 05:00» de hoy (las ★ de hoy salen de él)`);
     const ayer = addDias(realDe(d), -1);
     const t18 = Object.entries(GT).find(([f, x]) => realDe(f) === ayer && G.partesFranja(x.franja).ini === '18:00' && x.pasos.some((q) => q.como.includes('«ANEXO cifras 18:00 · ')));
-    if (!t18) aborta(`${tag}: la víspera (${corta(ayer)}) no tiene cifras a las 18:00 con su «ANEXO cifras 18:00» (las ★ de anoche salen de él)`);
+    // v7.03: si la víspera no llevó cifras a las 18:00 (lun 28-dic: las llena SP S8), solo las ★ de hoy
+    if (!t18) { p.que = QUE.replace(' y las de anoche (anexo de las 18:00), desde esos anexos', ', desde ese anexo'); g.hecho = HECHO.replace('★ de hoy y de anoche repasadas desde los anexos', '★ de hoy repasadas desde el anexo'); ANKI_513_RES.push(`${d} (sin cifras anoche)`); continue; }
     p.que = QUE; g.hecho = HECHO; ANKI_513_RES.push(`${d} (anoche: ${corta(t18[0])} 18:00)`);
   }
   if (!ANKI_513_RES.length) aborta(`v7.01e: ningún Anki ENCAPS de las ${GA_INI_CORTO} de F1 hasta el ${CR.hasta}`);
@@ -3570,7 +3596,7 @@ const avisoTheo = (o, real) => {
   if (!o || typeof o !== 'object') return;
   if (Array.isArray(o.pasos)) for (const p of o.pasos) {
     const av = RETM.theoRetDe(`${p.que || ''} ${p.como || ''}`, real);
-    if (av && !String(p.como || '').startsWith('⛔')) { p.como = `${av} ${p.como || ''}`.trim(); N_THEO++; }
+    if (av && !String(p.como || '').startsWith('⛔')) { const m = /^(Post-test al terminar \([^)]*→ [^)]*\)\. )([\s\S]*)$/.exec(p.como || ''); p.como = m ? `${m[1]}${av} ${m[2]}`.trim() : `${av} ${p.como || ''}`.trim(); N_THEO++; } // v7.03: el destino con fecha del post-test, delante (el Calendar corta el «cómo»)
   }
   for (const [k, v] of Object.entries(o)) if (k !== 'pasos' && v && typeof v === 'object') avisoTheo(v, real);
 };
@@ -3602,7 +3628,7 @@ import type { GuiaBloque } from './guia';
  *  vista en vivo: su tramo 17:00-17:30 + los minutos de otra clase con resto que se adelantan)
  *  v6.09b lote 1-quater: + resto_a (adónde va, con fecha y franja, lo que no cabe de un Theoesencial: el «cómo» empieza por «Resto (…) → …»)
  *  v7.02x: + partir (texto primero de UNA sesión en dos pasos: 1.ª parte = PPT + p páginas en min′ · 2.ª parte = el resto · post-test con post_test_min′) */
-export interface EncapsTeoria { item: string; area: string; duracion: string; video?: string; modo: string; velocidad?: string; codigos?: string[]; paginas?: number; de?: string; resto?: string; resto_a?: string; min?: number; alternativa?: string; resto_en?: string; n?: number; motivo?: string; lectura?: { norma: string; corto: string; dp?: string; fecha?: string }[]; si_en_vivo?: { sab: string; adelanta: string; min: number }; solo_grabacion?: boolean; ppt?: string; partir?: { min: number; p: number; post_test_min?: number } }
+export interface EncapsTeoria { item: string; area: string; duracion: string; video?: string; modo: string; velocidad?: string; codigos?: string[]; paginas?: number; de?: string; resto?: string; resto_a?: string; min?: number; alternativa?: string; resto_en?: string; n?: number; motivo?: string; resto_audio?: boolean; lectura?: { norma: string; corto: string; dp?: string; fecha?: string }[]; si_en_vivo?: { sab: string; adelanta: string; min: number }; solo_grabacion?: boolean; ppt?: string; partir?: { min: number; p: number; post_test_min?: number } }
 export interface EncapsMananaDia {
   fecha: string; n: number; de: number; fase: 'recuperacion' | 'ciclo' | 'cierre' | 'colchon'; teoria: EncapsTeoria[];
   /** v7.00: COLCHÓN k de N (n = 0): simulacro Theomed 100Q + corrección mientras no se gasta; si se perdió una mañana, ese día la recupera */

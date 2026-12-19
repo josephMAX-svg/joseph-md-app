@@ -1,27 +1,27 @@
 {
- "id": "EVAL_2026-12-17",
- "titulo": "Eval anclada ENCAPS · Jue 2026-12-17 · IV-1",
+ "id": "EVAL_2026-12-30",
+ "titulo": "Eval anclada ENCAPS · Mié 2026-12-30 · IV-1",
  "tipoRonda": "eval_anclada",
- "fecha": "2026-12-17",
+ "fecha": "2026-12-30",
  "codigo": "IV-1",
  "sub_eje": "metodo_cientifico",
- "tema": "eval anclada · código del banco del mié 16-dic IV-1: 5Q en RE-TEST (las mismas preguntas reales de ese banco, en otro orden: no quedan reales de IV-1 sin usar) · 4 viñetas + 1 directa",
+ "tema": "eval anclada · código del banco del vie 8-ene IV-1: 5Q en RE-TEST (las mismas preguntas reales de ese banco, en otro orden: no quedan reales de IV-1 sin usar) · 4 viñetas + 1 directa",
  "fuente_preguntas": "BANCO_PROPIO (set_IV-1+IV-2_1.json)",
  "n": 5,
  "seg_por_q": 72,
  "umbral": 60,
  "alerta": 60,
  "mostrar_codigo": false,
- "instrucciones": "5 preguntas (código del banco del mié 16-dic IV-1: 5Q en RE-TEST (las mismas preguntas reales de ese banco, en otro orden: no quedan reales de IV-1 sin usar) · 4 viñetas + 1 directa), de memoria, sin material; solución al final. Solo con el banco del mié 16-dic hecho y registrado: si no, no la abras y avisa al chat ENCAPS. Si fallas ≥2 el código queda CALIENTE para el override que propone el próximo mini-sim (gen_encaps_semana.js).",
+ "instrucciones": "5 preguntas (código del banco del vie 8-ene IV-1: 5Q en RE-TEST (las mismas preguntas reales de ese banco, en otro orden: no quedan reales de IV-1 sin usar) · 4 viñetas + 1 directa), de memoria, sin material; solución al final. Solo con el banco del vie 8-ene hecho y registrado: si no, no la abras y avisa al chat ENCAPS. Si fallas ≥2 el código queda CALIENTE para el override que propone el próximo mini-sim (gen_encaps_semana.js).",
  "_meta": {
   "generado": "2026-12-12",
   "sesion_anterior": {
-   "fecha": "2026-12-16",
+   "fecha": "2026-12-29",
    "tipo": "banqueo1h",
    "codigo": "IV-1",
    "sub_eje": "metodo_cientifico"
   },
-  "modo": "código del banco del mié 16-dic IV-1: 5Q en RE-TEST (las mismas preguntas reales de ese banco, en otro orden: no quedan reales de IV-1 sin usar) · 4 viñetas + 1 directa",
+  "modo": "código del banco del vie 8-ene IV-1: 5Q en RE-TEST (las mismas preguntas reales de ese banco, en otro orden: no quedan reales de IV-1 sin usar) · 4 viñetas + 1 directa",
   "lista_negra_pretest": "VIGENTE",
   "fallback": {
    "motivo": "pool libre de IV-1: 0Q (mínimo 5)",
@@ -37,8 +37,8 @@
   "plantilla": 2,
   "solo_tras": [
    {
-    "runner": "banco_2026-12-16",
-    "fecha": "2026-12-16",
+    "runner": "banco_2026-12-29",
+    "fecha": "2026-12-29",
     "n": 5
    }
   ],
@@ -51,6 +51,14 @@
      "instrucciones"
     ],
     "motivo": "v7.02g (punto 9a): la cabecera decía «código de ayer IV-1: 3 cifras + 2 viñetas»; dice la composición real (ids, orden, claves y selección intactos)"
+   }
+  ],
+  "realineado": [
+   {
+    "de": "2026-12-17",
+    "a": "2026-12-30",
+    "el": "2026-12-19",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo»): la sesión pasa del 2026-12-17 al 2026-12-30; ítems intactos, sin regenerar"
    }
   ]
  },

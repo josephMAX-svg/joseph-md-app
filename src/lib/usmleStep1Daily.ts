@@ -4,15 +4,15 @@
  * NO editar a mano: node gen_usmle_v5.js && node assemble_usmle_ts.js && node update_diainicio.js && node remap_obsidian_usmle.js
  * && node verificar_v6.js (en DATA/_scripts/usmle/). Fin del corrimiento diario (V6_ESPEC §B7): un día perdido NO mueve el examen.
  *
- * TRAMO 1 = F1 · DIAS VACÍO (v7.01): lun 7-dic-2026 → mié 30-dic-2026 sin mañanas de Step (step1.pausa_desde = lun 7-dic-2026).
+ * TRAMO 1 = F1 · DIAS VACÍO (v7.01): lun 21-dic-2026 → mié 30-dic-2026 sin mañanas de Step (step1.pausa_desde = lun 21-dic-2026).
  *   F1 SIN MAÑANAS DE STEP (v7.01, orden de Joseph del sáb 5-dic-2026: ENCAPS primero): las mañanas L-V de F1 son ENCAPS y el Step
- *   1 está en PAUSA del lun 7-dic-2026 al lun 15-mar-2027 · mantenimiento: Anki ≤10′ L-V (solo vencidas o nuevas) + sesión USMLE
- *   de mantenimiento (16: mar · jue 18:00-18:45 del mar 8-dic al jue 31-dic · sáb 04:15-05:45 del sáb 9-ene al sáb 27-feb; Mehlman
- *   en Tutor, D2-D3-D4 v5.20) · UWSA1 (v5.20 D1) → tramo 2 T82 mar 29-jun como prueba de resistencia (≥3 sistemas en nivel 3;
- *   decisión de Joseph del 17-nov), en el hueco del UWSA3 (opcional) · D2, D3, D4 (v5.20) = el MANTENIMIENTO (no van a la cola; si
- *   el sáb 27-feb no están cerrados, plan B: vuelven a la cola y el examen pasa al lun 27-dic-2027) · el resto del temario de F1
- *   (v5.20 D5-D57 + D79, con los NBME 25-28) → tramo 2 desde T1 mar 16-mar, PARTIENDO DE CERO: sin REENTRADA, NBME 25 = línea base
- *   y los NBME en orden 25 → 30 (el 29 y el 30, en la cola en su sitio v5.20)
+ *   1 está en PAUSA del lun 21-dic-2026 al lun 15-mar-2027 · mantenimiento: Anki ≤10′ L-V (solo vencidas o nuevas) + sesión USMLE
+ *   de mantenimiento (12: mar · jue 18:00-18:45 del mar 22-dic al jue 31-dic · sáb 04:15-05:45 del sáb 9-ene al sáb 27-feb;
+ *   Mehlman en Tutor, D2-D3-D4 v5.20) · UWSA1 (v5.20 D1) → tramo 2 T82 mar 29-jun como prueba de resistencia (≥3 sistemas en nivel
+ *   3; decisión de Joseph del 17-nov), en el hueco del UWSA3 (opcional) · D2, D3, D4 (v5.20) = el MANTENIMIENTO (no van a la cola;
+ *   si el sáb 27-feb no están cerrados, plan B: vuelven a la cola y el examen pasa al lun 27-dic-2027) · el resto del temario de
+ *   F1 (v5.20 D5-D57 + D79, con los NBME 25-28) → tramo 2 desde T1 mar 16-mar, PARTIENDO DE CERO: sin REENTRADA, NBME 25 = línea
+ *   base y los NBME en orden 25 → 30 (el 29 y el 30, en la cola en su sitio v5.20)
  * v6.01 (sáb 10-oct-2026): corrimiento rígido del D1 mié 7-oct-2026 → lun 12-oct-2026 (sin estudio: mié 7-oct, jue 8-oct, vie
  *   9-oct) · F1 no se alarga (la intensiva ENCAPS empieza el 4-ene): D1-D57 corren rígidos con su D#, C1/C2 consumidos, D58
  *   (bioestadística, ex-D79) pasa al tramo 2 como fila desplazada (uid C79, dOrig 79, T3 jue 18-mar) vía --f1-filas 57 (no como
@@ -119,10 +119,19 @@
  *   27-dic, 07:15-12:00). Los demás frentes (vibecoding, SYNAPSE, Business, Derma, AURUM, MIR, LIVIANO y el mantenimiento USMLE)
  *   arrancan su D1 el lun 7-dic y se alargan una semana (corren, no se comprimen); el examen Step 1 sigue en 2027. Del lun 30-nov
  *   al dom 6-dic, sin sesión.
- * PAUSA (estado PAUSA en la app, sin fila «hoy») · lun 7-dic → lun 15-mar-2027: F1 (mañanas ENCAPS) + transición + ENCAPS intensiva (examen
+ * v7.03 (sáb 19-dic-2026): corrimiento rígido del D1 lun 7-dic-2026 → lun 21-dic-2026 (sin estudio: lun 7-dic, mar 8-dic, mié
+ *   9-dic, jue 10-dic, vie 11-dic, lun 14-dic, mar 15-dic, mié 16-dic, jue 17-dic, vie 18-dic) · Orden de Joseph (sáb
+ *   19-dic-2026): «reestructura o corre a partir del 21 todo… desde 0». Del lun 7 al vie 18-dic no se avanzó (sin efecto la semana
+ *   corrida v7.01n y el arranque de los frentes del lun 14-dic, v7.02). REBASE NATIVO, sin alias: D1 de todo = lun 21-dic (F1 7
+ *   hábiles → mié 30-dic; el vie 25-dic, SKIP); transición jue 31-dic (hábil) → dom 3-ene; F2 lun 4-ene → dom 14-mar con las
+ *   MISMAS fechas reales (examen ENCAPS fijo; pre-test general vie 22-ene). Los frentes de tarde (vibecoding, SYNAPSE, Business,
+ *   Derma, AURUM, MIR y LIVIANO) arrancan su D1 el lun 21-dic y se alargan una semana sobre la v7.02 (corren, no se comprimen). El
+ *   mantenimiento USMLE parte de cero el mar 22-dic; el reinicio (mar 16-mar) y el examen Step 1 (lun 20-dic-2027) no cambian. Del
+ *   lun 7 al dom 20-dic, sin sesión.
+ * PAUSA (estado PAUSA en la app, sin fila «hoy») · lun 21-dic → lun 15-mar-2027: F1 (mañanas ENCAPS) + transición + ENCAPS intensiva (examen
  *   dom 14-mar-2027 PROVISIONAL) + lunes libre · Step 1 en mantenimiento: Anki ≤10′ L-V (solo vencidas o nuevas) + sesión USMLE de
- *   mantenimiento (16: mar · jue 18:00-18:45 del mar 8-dic al jue 31-dic · sáb 04:15-05:45 del sáb 9-ene al sáb 27-feb; Mehlman en
- *   Tutor, D2-D3-D4 v5.20) (§B2).
+ *   mantenimiento (12: mar · jue 18:00-18:45 del mar 22-dic al jue 31-dic · sáb 04:15-05:45 del sáb 9-ene al sáb 27-feb; Mehlman
+ *   en Tutor, D2-D3-D4 v5.20) (§B2).
  * TRAMO 2 · DIAS_T2 (T1-T230, d 101-330) · mar 16-mar-2027 → sáb 18-dic-2027 (PROVISIONAL):
  *   F3 32 filas L-V (7h15: F1 + 16:15 REENTRADA) · F4 198 filas L-S con el SERUMS (desde lun 3-may-2027 [supuesto];
  *   domingo libre; plantilla por turno M/T/L/G, FRANJAS_F4). Cola: (partiendo de cero, sin reentrada) contenido v5.20 (D5/D6/D7/D8/D9/D11/D12/D13/D14/D15/D16/D17/D18/D19/D20/D21/D22/D23/D24/D26/D27/D28/D29/D30/D31/D32/D33/D34/D35/D36/D37/D37/D37/D37/D38/D38/D38/D38/D39/D39/D39/D39/D41/D41/D42/D42/D43/D43/D44/D44/D45/D45/D46/D46/D47/D47/D48/D48/D49/D49/D50/D50/D51/D51/D52/D52/D53/D53/D54/D54/D56/D56/D57/D57/D79/D79 de F1, Micro, Repro, MSK, Psiq, Bioq) →
@@ -155,11 +164,11 @@ export const DAILY_META = {
   /** Nº de filas (0 + 230): SOLO informativo. Los d NO son contiguos (101-330): nadie navega ni detecta el último día con él (usar DIAS_TODOS). */
   totalDias: 230,
   tramos: [
-    { n: 1, inicio: '2026-12-07', fin: '2026-12-30', dias: 0 }, // v7.01: F1 sin mañanas de Step (pausa desde el D1)
+    { n: 1, inicio: '2026-12-21', fin: '2026-12-30', dias: 0 }, // v7.01: F1 sin mañanas de Step (pausa desde el D1)
     { n: 2, inicio: '2027-03-16', fin: '2027-12-18', dias: 230, provisional: true },
   ],
   /** Step 1 en PAUSA (fechasV6.enPausaStep1): sin fila «hoy»; solo mantenimiento (§B2). */
-  pausa: { desde: '2026-12-07', hasta: '2027-03-15', motivo: 'ENCAPS primero (F1 + transición + intensiva) + lunes libre · mantenimiento: Anki ≤10′ L-V + sesión USMLE' },
+  pausa: { desde: '2026-12-21', hasta: '2027-03-15', motivo: 'ENCAPS primero (F1 + transición + intensiva) + lunes libre · mantenimiento: Anki ≤10′ L-V + sesión USMLE' },
   /** Examen Step 1 (v7.01; PROVISIONAL: base de planificación DJ-1). La fecha a RESERVAR depende del ENCAPS (fechasV6.reservaStep1). */
   examenTarget: '2027-12-20',
   examenVentana: 'eligibility oct-nov-dic 2027 · adelanto 2027-12-20 · base 2027-12-20 · plan B 2027-12-27',
@@ -170,7 +179,7 @@ export const DAILY_META = {
   serumsInicio: '2027-05-03',
   /** Viernes de nivel 4 desde esta semana del plan (S1 = semana del D1) — flag VIERNES_N4_DESDE_SEMANA de gen_usmle_v5.js. 0 = desactivado. */
   viernesN4DesdeSemana: 11,
-  bloque: 'F1/F3: 05:00 ANKI AM · 07:15 repaso anclado · 08:15 PRE-TEST 10Q · 09:00 DEEP PRIME 2h · 11:00 30Q consolidación · 18:00 eval modo examen (6h15/día; F3 + 16:15 REENTRADA = 7h15) · F1 solo mar · jue (las demás mañanas = ENCAPS; el Anki AM sigue todos los días) · F1 v7.01: sin mañanas de Step (pausa desde el D1) · PAUSA lun 7-dic → lun 15-mar: Anki ≤10′ L-V (solo vencidas o nuevas) + sesión USMLE de mantenimiento (16: mar · jue 18:00-18:45 del mar 8-dic al jue 31-dic · sáb 04:15-05:45 del sáb 9-ene al sáb 27-feb; Mehlman en Tutor, D2-D3-D4 v5.20) · F4 (SERUMS, L-S): plantilla por turno M/T/L/G (FRANJAS_F4)',
+  bloque: 'F1/F3: 05:00 ANKI AM · 07:15 repaso anclado · 08:15 PRE-TEST 10Q · 09:00 DEEP PRIME 2h · 11:00 30Q consolidación · 18:00 eval modo examen (6h15/día; F3 + 16:15 REENTRADA = 7h15) · F1 solo mar · jue (las demás mañanas = ENCAPS; el Anki AM sigue todos los días) · F1 v7.01: sin mañanas de Step (pausa desde el D1) · PAUSA lun 21-dic → lun 15-mar: Anki ≤10′ L-V (solo vencidas o nuevas) + sesión USMLE de mantenimiento (12: mar · jue 18:00-18:45 del mar 22-dic al jue 31-dic · sáb 04:15-05:45 del sáb 9-ene al sáb 27-feb; Mehlman en Tutor, D2-D3-D4 v5.20) · F4 (SERUMS, L-S): plantilla por turno M/T/L/G (FRANJAS_F4)',
   // Palmerton v3 (5-sep-2026): la regla que gobierna el volumen. Nivel del día = DIAS_TODOS[].nivelUW; gate = USMLE_GATE.
   metodo: 'Palmerton · 5 niveles UWorld: NO se sube de nivel sin ≥80% en 10Q consecutivas del nivel actual (validación ≤24-48 h). Nivel 1-2 = subtema (5Q tutor → 5Q timed) · nivel 3 = sistema completo timed (viernes sin hito hasta S10 + REACTIVACIÓN del tramo 2) · nivel 4 = mixto de sistemas dominados (eval 18:00 diaria + viernes sin hito desde S11 + reentrada + uw_random + colchón) · nivel 5 = 40Q random timed (incorrectas, consolidación, taper + hitos). Si <80%: repetir bloques de 5Q del subtema fallado y auditar recursos/comprensión/aplicación/memoria; nunca avanzar de tema. Taper jue 16-dic (D94, última sesión de banco) + vie 17-dic (D95, sesión mínima ≤1 h) · sáb 18-dic ritual sin estudio · dom 19-dic viaje (D-1) · examen lun 20-dic-2027 (v7.01; PROVISIONAL: fecha a reservar según DJ-1 al salir la convocatoria ENCAPS).',
 };
@@ -366,7 +375,7 @@ export function diaPorD(d: number): DiaUSMLEPlan | undefined { return DIAS_TODOS
 /** Índice de la fila en DIAS_TODOS (-1 si no está). */
 export function indiceDe(x: DiaUSMLE): number { return DIAS_TODOS.findIndex((y) => y.d === x.d); }
 /**
- * Estado del Step 1 en una fecha (§B2 · §F): 'PAUSA' entre el lun 7-dic y el lun 15-mar (enPausaStep1 de fechasV6: sin fila «hoy»;
+ * Estado del Step 1 en una fecha (§B2 · §F): 'PAUSA' entre el lun 21-dic y el lun 15-mar (enPausaStep1 de fechasV6: sin fila «hoy»;
  * T1 NO es «hoy» durante la pausa) · 'PLAN' con la fila de esa fecha (exacto) o la siguiente del plan (fin de semana, SKIP, protegido) ·
  * 'FIN' después de la última fila (viaje, examen, post-examen).
  */
@@ -419,7 +428,7 @@ export function hitosDelPlan(): DiaUSMLEPlan[] { return DIAS_TODOS.filter(esHito
 const DIAS_SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] as const;
 /** Día de la semana de una fecha AAAA-MM-DD (UTC-noon, sin zonas horarias). */
 export function diaSemana(fechaISO: string): (typeof DIAS_SEMANA)[number] { return DIAS_SEMANA[new Date(fechaISO + 'T12:00:00Z').getUTCDay()] ?? 'dom'; }
-/** Semana del Step 1 = semanaStep1(iso).n de fechasV6 (definición única, §F): S1-S4 = F1 · 4 durante la PAUSA · 5+ = tramo 2 · 0 antes del D1. */
+/** Semana del Step 1 = semanaStep1(iso).n de fechasV6 (definición única, §F): S1-S2 = F1 · 2 durante la PAUSA · 3+ = tramo 2 · 0 antes del D1. */
 export function semanaDe(fechaISO: string): number {
   try { return semanaStep1(fechaISO).n; } catch { return 0; }
 }
@@ -523,7 +532,7 @@ export const DAY_AFTER = {
 export const FRANJAS_REGLAS: Record<number, string[]> = {
   0: [
     'BACKLOG (§4.10): reviews first, nuevas después; si falta tiempo, nuevas = 0. Vencidas acumuladas → nuevas = 0 y cap de reviews 200 (número psicológico; 300 si sobra energía y volver a 200 antes de dormir) hasta la pantalla verde; NUNCA "Forget" en bloque ni resetear el mazo.',
-    'FRENO POR HITO (§4.10): % del banco / NBME estancado o en declive → nuevas = 0 y días dedicados a limpiar el backlog con honestidad · nuevas = 0 durante la PAUSA (lun 7-dic → lun 15-mar; FSRS 85 % desde el lun 4-ene y 90 % otra vez el día del reinicio, mar 16-mar) y desde el Free 120 (mié 8-dic).',
+    'FRENO POR HITO (§4.10): % del banco / NBME estancado o en declive → nuevas = 0 y días dedicados a limpiar el backlog con honestidad · nuevas = 0 durante la PAUSA (lun 21-dic → lun 15-mar; FSRS 85 % desde el lun 4-ene y 90 % otra vez el día del reinicio, mar 16-mar) y desde el Free 120 (mié 8-dic).',
     'Pharm = mazo aparte (§4.2): 20 nuevas/día dentro del cap de 50; máximo 3 mazos.',
   ],
   3: [

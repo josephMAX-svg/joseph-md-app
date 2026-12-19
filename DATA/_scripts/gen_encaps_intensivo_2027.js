@@ -254,6 +254,10 @@ const opt = (k, def) => { const i = argv.indexOf(k); return i >= 0 && argv[i + 1
 const has = (k) => argv.includes(k);
 const hoyLima = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
 const D1 = fechasArg[0] || F6.encaps.intensiva_desde;            // v6.00: lun 4-ene-2027 (dia 61)
+// v7.03 (sáb 19-dic-2026): la PRIMERA PASADA de ENCAPS ocupa hasta el vie 15-ene (encaps_fechas.js) → se calcula con el calendario de siempre (D1 = lun 4-ene, la
+//   plantilla F2: mismos slots, carril B y pendientes) y solo se EMITEN las filas desde INI_ENC (lun 18-ene). Las de antes (señales, calentamientos, 4 barridos,
+//   el SIM del vie 15 y las 16:15 de esas fechas) las sustituye la primera pasada; no cuentan para los repasos ni consumen simulacros
+const INI_ENC = fechasArg.length ? null : require('./encaps_fechas').cargarF6E().encaps.intensiva_desde;
 const EXAMEN = fechasArg[1] || F6.encaps.examen;                  // v6.00: dom 14-mar-2027 PROVISIONAL (se fija con la convocatoria)
 const BASE = opt('--base', F6.f1.inicio);                          // v6.02: D1 del mantenimiento = lun 19-oct-2026 (numeración `dia`) · v6.01: lun 12-oct · v6.00: mié 7-oct
 const NUCLEO_HASTA = opt('--nucleo-hasta', F6.encaps.nucleo_hasta); // v6.00: vie 5-mar-2027 (fin del núcleo S2-S9)
@@ -267,7 +271,7 @@ const CORRIMIENTOS = (F6.corrimientos || []).filter((c) => !(c.perdidos || []).l
 // v6.02: versión del régimen = la del último corrimiento de _fechas_v6.json (v6.00 sin corrimientos) → nombre del backup de la intensiva · v6.10d: el último que re-fecha
 const VTAG = (CORRIMIENTOS.at(-1) || {}).version || F6.version || 'v6.00';
 const BK = opt('--bk', `study_schedule_bk_${VTAG.replace('.', '')}_int_${hoyLima().replace(/-/g, '')}`); // v6.02: study_schedule_bk_v602_int_<fecha> (v6.01: _v601_int_ · v6.00: _v600_int_)
-const BK_BASE = opt('--bk-base', 'study_schedule_bk_v608_20261114'); // backup completo previo (study_metrics.extra.backup) · v6.08 (v6.07: study_schedule_bk_v607_20261108 · v6.06: study_schedule_bk_v606_20261031 · v6.05: study_schedule_bk_v605_20261024 · v6.03: study_schedule_bk_v603_20261020 · v6.02: study_schedule_bk_v602_20261017 · v6.01: study_schedule_bk_v601_20261010 · v6.00: study_schedule_bk_v600_20261006)
+const BK_BASE = opt('--bk-base', INI_ENC ? 'study_schedule_bk_v703_mant_20261219' : 'study_schedule_bk_v608_20261114'); // backup completo previo (study_metrics.extra.backup) · v6.08 (v6.07: study_schedule_bk_v607_20261108 · v6.06: study_schedule_bk_v606_20261031 · v6.05: study_schedule_bk_v605_20261024 · v6.03: study_schedule_bk_v603_20261020 · v6.02: study_schedule_bk_v602_20261017 · v6.01: study_schedule_bk_v601_20261010 · v6.00: study_schedule_bk_v600_20261006)
 // v6.01: pendientes F1 (instancias banqueo1h que el corrimiento dejó fuera de la F1) → primeros días de reposición del carril B
 const PENDIENTES_F1_DEF = path.join(ROOT, 'DATA', 'ENCAPS', '_pendientes_f1.json');
 const PENDIENTES_F1 = has('--sin-pendientes-f1') ? null : (opt('--pendientes-f1', null) ? path.resolve(opt('--pendientes-f1')) : (fs.existsSync(PENDIENTES_F1_DEF) ? PENDIENTES_F1_DEF : null));
@@ -382,7 +386,7 @@ const NOTA_HORAS = 'v6.00: horas definitivas F2';
 const { cargarModuloTS } = require('./usmle/cargar_ts');
 const EMx = cargarModuloTS(path.join('src', 'lib', 'encapsManana.ts'));
 const MANANA_F1 = {};
-for (const f of EMx.ENCAPS_MANANA_FECHAS.filter((x) => x >= D1 && x <= addDays(EXAMEN, -1))) {
+for (const f of EMx.ENCAPS_MANANA_FECHAS.filter((x) => x >= (INI_ENC || D1) && x <= addDays(EXAMEN, -1))) {
   const am = EMx.encapsMananaDe(f), gs = EMx.guiaEncapsMananaDe(f);
   if (!am || !am.diaExtra || !gs.length) throw new Error(`encapsManana.ts: la mañana ENCAPS del ${f} cae en la intensiva sin diaExtra o sin guía (regenera con gen_encaps_manana.js)`);
   let t = '07:15';
@@ -442,6 +446,7 @@ let SIMS = [
   { label: 'SIM 100Q · examen real 2025-I (forma A; clave oficial) · ANCLA TARDÍA', fuente: 'exams_txt/2025-1A.txt · runner --sim100 2025-1A', clave: 'oficial' },
   { label: 'SIM 100Q · QX · Simulacro Virtual (el siguiente de la serie que no hayas hecho); si no abre, Theomed curso 37 · Simulacro 12-JUN (quiz 4442)', fuente: 'QX · Simulacros Virtuales · respaldo: Theomed curso 37 · quiz 4442', clave: 'plataforma' },
 ];
+if (INI_ENC) SIMS = [0, 3, 1, 5, 6, 2, 4, 7].map((k) => SIMS[k]); // v7.03 (plan): 29-ene 2025-II · 5-feb 2024-II · 12-feb TIPO A · 19-feb Theomed 105 · 26-feb 2025-I · quincena: QX · TIPO A(2) · QX
 if (SIMS_ARG) SIMS = JSON.parse(fs.readFileSync(path.resolve(SIMS_ARG), 'utf8'));
 // v6.07: la QUINCENA FINAL suma SIM 100Q (lun · mié · vie 1-5 mar): primero los de SIMS que el núcleo de 7 semanas ya no usa (v6.07: #8)
 // y después estos (#9, #10). Material de academias: se usa en su carpeta del Drive, nunca se copia al repo (repo público).
@@ -498,13 +503,14 @@ if (COLA[0] <= NUCLEO_HASTA) throw new Error(`la cola (${COLA[0]} → ${COLA[4]}
 const LUNES_D1 = lunesDe(D1);
 const semana = (fecha) => Math.floor((fromISO(fecha) - fromISO(LUNES_D1)) / (7 * 864e5)); // 0 = S1
 const S1 = plan.filter((p) => semana(p.fecha) === 0).map((p) => p.fecha);
-const PRETEST_FECHA = S1.find((s) => dowDe(s) === 5) || S1.at(-1);           // vie de S1 (si no es hábil, último hábil de S1)
+const PRETEST_FECHA = INI_ENC ? F6.encaps.pretest : S1.find((s) => dowDe(s) === 5) || S1.at(-1); // v7.03: el vie de la 1.ª semana de ENCAPS (22-ene) ·          // vie de S1 (si no es hábil, último hábil de S1)
 for (const f of Object.keys(MANANA_F1)) if (!S1.includes(f) || f === S1[0] || f === PRETEST_FECHA) throw new Error(`encapsManana.ts: la mañana de F1 del ${f} no cae en un día de calentamiento de la semana 1 de la intensiva (${S1.join(', ')})`); // v6.08
 if (ESCENARIO_JSON && PRETEST_FECHA !== F6.encaps.pretest) throw new Error(`pre-test ${PRETEST_FECHA} ≠ encaps.pretest ${F6.encaps.pretest}`);
 const NUCLEO = plan.filter((p) => semana(p.fecha) >= 1 && p.fecha <= NUCLEO_HASTA).map((p) => p.fecha);
 const ultimoHabilSemana = (s, dentro) => dentro.filter((x) => lunesDe(x) === lunesDe(s)).at(-1);
-const SIM_NUCLEO = NUCLEO.filter((s) => s === ultimoHabilSemana(s, NUCLEO));   // §C3: último hábil de cada semana (= viernes)
-const SLOTS_BARRIDO = NUCLEO.filter((s) => !SIM_NUCLEO.includes(s));
+const CIERRE_SEM = NUCLEO.filter((s) => s === ultimoHabilSemana(s, NUCLEO));
+const SIM_NUCLEO = CIERRE_SEM.filter((s) => s !== PRETEST_FECHA);   // v7.03: el del pre-test no es SIM · §C3: último hábil de cada semana (= viernes)
+const SLOTS_BARRIDO = NUCLEO.filter((s) => !CIERRE_SEM.includes(s));
 const SLOTS = SLOTS_ARG != null ? Number(SLOTS_ARG) : SLOTS_BARRIDO.length; // v6.07: derivado del núcleo (antes '32' fijo)
 if (SLOTS_BARRIDO.length !== SLOTS) throw new Error(`el núcleo (${NUCLEO[0]} → ${NUCLEO_HASTA}) tiene ${SLOTS_BARRIDO.length} slots lun-jue de barrido y se pidieron ${SLOTS} (--slots-barrido)`);
 const MODULOS = plan.filter((p) => p.fecha > NUCLEO_HASTA && !COLA.includes(p.fecha)).map((p) => p.fecha);
@@ -543,7 +549,7 @@ const VIE_QUINCENA = QUINCENA_SIMS.filter((f) => dowDe(f) === 5 && f > cbUltima 
 // v6.08 (14-nov-2026): el CARRIL VIERNES se abre también en el NÚCLEO: el 16:15 de los viernes con el SIM 100Q a las 07:15 y del PRE-TEST 2026-II
 // (vie 8, 15, 22, 29-ene, 5 y 12-feb), tras su corrección de 09:30-12:00 (hasta la v6.07 esas franjas quedaban vacías). Los SIM de las 11:00 del núcleo
 // (vie 19 y 26-feb) no: su corrección va a las 16:15.
-const VIE_NUCLEO = plan.filter((p) => p.dow === 5 && (p.fecha === PRETEST_FECHA || (SIM_NUCLEO.includes(p.fecha) && !SIM_11.has(p.fecha)))).map((p) => p.fecha);
+const VIE_NUCLEO = plan.filter((p) => p.dow === 5 && (p.fecha === PRETEST_FECHA || (INI_ENC && p.fecha < INI_ENC) || (SIM_NUCLEO.includes(p.fecha) && !SIM_11.has(p.fecha)))).map((p) => p.fecha);
 const VIE_DESBORDE = [...new Set([...VIE_NUCLEO, ...VIE_QUINCENA])].sort();
 const horaSimVie = (f) => (f === PRETEST_FECHA ? '07:15' : horaSim(f, null)); // hora del SIM / pre-test del viernes (textos del carril VIERNES)
 const DESBORDE = [...SAB_FECHAS.map((x) => ({ ...x, carril: 'sab' })), ...VIE_DESBORDE.map((f) => ({ fecha: f, host: f, carril: 'vie' }))]
@@ -654,9 +660,12 @@ for (const [fecha, p] of Object.entries(PEND_VIE_POR_FECHA)) {
   p.destino = `REPUESTO dia ${d} (${fCorta(fecha)}-${fecha.slice(0, 4)}) · CARRIL VIERNES 16:15${QUINCENA.includes(fecha) ? ' de la quincena final' : ''}, tras el ${fecha === PRETEST_FECHA ? 'PRE-TEST 2026-II' : 'SIM 100Q'} de las ${horaSimVie(fecha)}${horaSimVie(fecha) === '07:15' ? ' y su corrección de 09:30-12:00' : ''} (los ${REPO_FECHAS.length} días de reposición lun-jue del carril B ya están ocupados; re-flujo por fecha con los sábados) · extra.carril_b.pendiente_f1 de esa fila (claves D${d}:b_*)`;
   p.reposicion = { dia: d, fecha, carril: 'VIE 16:15' };
 }
+// v7.03: los pendientes cuya reposición cae antes de INI_ENC los sustituye la primera pasada: no se emiten; quedan aquí con su motivo
+if (INI_ENC) for (const p of [...Object.entries(PEND_POR_FECHA), ...Object.entries(PEND_VIE_POR_FECHA)].filter(([f]) => f < INI_ENC).map(([, p]) => p).concat([...Object.values(PEND_SAB_POR_HOST), ...Object.values(PEND_DOM_POR_HOST)].filter((s) => s.host < INI_ENC).map((s) => s.p)))
+  p.destino = `RETIRADO (v7.03): su hueco, ${fCorta(p.reposicion.fecha)}, es de la primera pasada (21-dic → 15-ene)`;
 // v6.01: regla de la reposición genérica, sin ambigüedad tras la renumeración (dia de la intensiva + dia_mant de origen), DERIVADA de
 // las filas del carril B banqueo1h (antes: «instancias de 61-92 no hechas (study_checks sin ✓)», ambiguo con dia 58-107)
-const cbBanqueoDias = cbFilas.filter((r) => r.tipo === 'banqueo1h').map((r) => ({ dia: diaDeFecha(r.fecha), mant: r.dia })).filter((x) => x.dia != null);
+const cbBanqueoDias = cbFilas.filter((r) => r.tipo === 'banqueo1h').filter((r) => !INI_ENC || r.fecha >= INI_ENC).map((r) => ({ dia: diaDeFecha(r.fecha), mant: r.dia })).filter((x) => x.dia != null);
 const REGLA_REPO = cbBanqueoDias.length
   ? `1) filas del carril B dia ${Math.min(...cbBanqueoDias.map((x) => x.dia))}-${Math.max(...cbBanqueoDias.map((x) => x.dia))} (dia_mant ${Math.min(...cbBanqueoDias.map((x) => x.mant))}-${Math.max(...cbBanqueoDias.map((x) => x.mant))}, extra.carril_b.tipo 'banqueo1h') sin ✓ en D{dia}:b_*, en orden; 2) si no hay: lista de vigilancia = temasCalientes() del día`
   : '1) filas del carril B (extra.carril_b.tipo \'banqueo1h\') sin ✓ en D{dia}:b_*, en orden; 2) si no hay: lista de vigilancia = temasCalientes() del día';
@@ -795,6 +804,8 @@ plan.forEach(({ fecha, dow }, i) => {
   } else if (fecha === PRETEST_FECHA) {
     tipo = 'pretest'; subtema = 'PRE-TEST 2026-II · 100Q / 72 s/Q · examen real 2026-II (clave oficial 100/100) · corrección por código vs vector v3 · umbral ≥70';
     extra.sim = { n: 100, seg_por_q: 72, hora: '07:15', fuente: '_examen_2026-2_items.json · runner gen_encaps_minisim.js --pretest', doc: 'PRETEST_2026-II.md', registro: 'ronda PRETEST_2026-II' };
+  } else if (INI_ENC && fecha < INI_ENC && dow === 5) {
+    tipo = 'sim100'; subtema = '(primera pasada)'; extra.sim = { hora: '07:15', num: 0 }; // v7.03: fila que no se emite
   } else if (S1.includes(fecha)) {
     if (fecha === S1[0]) {
       tipo = 'senales'; subtema = 'RE-SCAN DE SEÑALES: QX Tendencias 2027-I · boletín DGE/sala situacional · RM/NTS MINSA publicadas desde sep-2026 · convocatoria SERUMS 2027-I → actualizar SENALES_2027-I.md y pesos del v3';
@@ -819,7 +830,7 @@ plan.forEach(({ fecha, dow }, i) => {
     } else {
       tipo = 'loop'; codigo = calent[calIdx % calent.length]; calIdx++;
       subtema = `CALENTAMIENTO (sin material nuevo) · ${temaInfo(codigo).label}`;
-      extra.loop = LOOP; extra.nota_horas = NOTA_HORAS; extra.repaso = repasoDe(i); historial.push({ i, codigo });
+      extra.loop = LOOP; extra.nota_horas = NOTA_HORAS; extra.repaso = repasoDe(i); if (!INI_ENC || fecha >= INI_ENC) historial.push({ i, codigo });
     }
   } else if (QUINCENA.includes(fecha)) {
     // v6.07: QUINCENA FINAL (sin material nuevo): lun · mié · vie = SIM 100Q 11:00-13:00 + corrección · mar · jue = REPASO (tipo repaso_final)
@@ -854,7 +865,7 @@ plan.forEach(({ fecha, dow }, i) => {
     for (const p of paraguas || []) secs.push({ codigo: p, subtema: temaInfo(p).label, prioridad: 'CRITICA', rol: 'paraguas' });
     extra.loop = LOOP; extra.nota_horas = NOTA_HORAS; extra.critico_v3 = cv3; extra.instancia = n; extra.sub_eje = eje ? eje.key : null;
     extra.drill_cifras = 'CIFRAS_CRITICAS_2027-I.md · 10 min dentro del deep prime'; extra.repaso = repasoDe(i); extra.brecha = notaBrecha;
-    historial.push({ i, codigo: cv3 });
+    if (!INI_ENC || fecha >= INI_ENC) historial.push({ i, codigo: cv3 });
   } else if (MODULOS_EXT.includes(fecha)) {
     const m = semanasModulo.indexOf(lunesDe(fecha));
     const k = MODULOS_EXT.filter((x) => lunesDe(x) === lunesDe(fecha) && x < fecha).length;
@@ -979,6 +990,9 @@ if (CAL_DOM.length) {
   });
 }
 
+const filasE = INI_ENC ? filas.filter((r) => r.fecha >= INI_ENC) : filas; // v7.03: las que se emiten
+const N_MANT = INI_ENC ? filasE[0].dia - 1 : offset; // filas del mantenimiento (v7.03: 18 = las 16:15 de la primera pasada)
+const fueraPend = (f) => INI_ENC && f < INI_ENC;
 // ── verificación (aborta si algo no cuadra; no escribe nada) ──
 const fallos = [];
 const ok = (cond, msg) => { if (!cond) fallos.push(msg); };
@@ -1038,8 +1052,8 @@ ok(filas.filter((r) => r.extra.carril_sabado).every((r, k, a) => { const s = r.e
     && (p.tipo !== 'mini_sim' || (s.sim_n === SIM_N_SAB(r.dia) && p.extra.seg_por_q === 72)); }), 'carril SÁBADO: fecha/host/orden/copia del pendiente F1 incorrectos');
 // v6.06: sim_n únicos en todo el régimen (F1 mini-sims = dia · sims de la intensiva = dia · mini-sims F1 repuestos lun-jue = dia · sábado = 1000 + dia)
 {
-  const simNs = [...filasF1Sims(), ...filas.filter((r) => ['pretest', 'sim100', 'dress_rehearsal'].includes(r.tipo)).map((r) => r.dia),
-    ...filas.filter((r) => r.extra.carril_b && r.extra.carril_b.pendiente_f1 && r.extra.carril_b.pendiente_f1.tipo === 'mini_sim').map((r) => r.dia),
+  const simNs = [...filasF1Sims(), ...filasE.filter((r) => ['pretest', 'sim100', 'dress_rehearsal'].includes(r.tipo)).map((r) => r.dia),
+    ...filasE.filter((r) => r.extra.carril_b && r.extra.carril_b.pendiente_f1 && r.extra.carril_b.pendiente_f1.tipo === 'mini_sim').map((r) => r.dia),
     ...filas.filter((r) => r.extra.carril_sabado && r.extra.carril_sabado.sim_n != null).map((r) => r.extra.carril_sabado.sim_n),
     ...filas.filter((r) => r.extra.carril_domingo && r.extra.carril_domingo.sim_n != null).map((r) => r.extra.carril_domingo.sim_n)]; // v7.00
   ok(new Set(simNs).size === simNs.length, `sim_n repetidos: ${simNs.filter((n, k) => simNs.indexOf(n) !== k).join(', ')}`);
@@ -1053,10 +1067,10 @@ const carrilDe = (p) => (String(p.reposicion.carril).startsWith('SÁB') ? 'sab' 
 // v6.08: el mini-sim de un corrimiento va tras sus banqueo1h, salvo las que el re-flujo deja en un VIERNES posterior (un viernes no admite mini-sims y la
 //   compactación libera el último sábado: v6.08, V-7 #2 el vie 5-mar tras el mini-sim V-1 + V-3 del sáb 27-feb)
 ok(['lj', 'sab', 'vie', 'dom'].every((c) => pendF1.filter((p) => p.tipo === 'banqueo1h' && carrilDe(p) === c).every((p, k, a) => k === 0 || p.reposicion.fecha > a[k - 1].reposicion.fecha)) && pendF1.filter((p) => p.tipo === 'mini_sim').every((s) => pendF1.filter((p) => p.tipo === 'banqueo1h' && p.corrimiento === s.corrimiento && carrilDe(p) !== 'vie').every((p) => p.reposicion.fecha < s.reposicion.fecha)), 'orden de reposición: banqueo1h (por dia_mant) y después mini-sims');
-function filasF1Sims() { // v6.06: dia de los mini-sims F1 (sim_n = dia) del SQL vigente del mantenimiento
+function filasF1Sims(fechas) { // v6.06: dia de los mini-sims F1 (sim_n = dia) del SQL vigente del mantenimiento
   const f = path.join(__dirname, '_encaps_mantenimiento_2027.sql');
   if (!fs.existsSync(f)) return [];
-  return fs.readFileSync(f, 'utf8').split('\n').map((l) => l.match(/^\('ENCAPS',(\d+),'[\d-]+','[^']+','mini_sim',/)).filter(Boolean).map((m) => +m[1]);
+  return fs.readFileSync(f, 'utf8').split('\n').map((l) => l.match(/^\('ENCAPS',(\d+),'([\d-]+)','[^']+','mini_sim',/)).filter(Boolean).map((m) => (fechas ? m[2] : +m[1]));
 }
 if (ESCENARIO_JSON) ok(filas[0].dia === F6.f1.dias + HAB_TRANS_N + EXTRA_MANT.length + 1, `la intensiva empieza en el dia ${filas[0].dia} y debe ser f1.dias + hábiles de la transición + fines de semana de corrida_s1.extra + 1 = ${F6.f1.dias + HAB_TRANS_N + EXTRA_MANT.length + 1}`);
 // v6.10x: cada calentamiento que va a un domingo: domingo de F2 (sin ENCAPS de F1), después de su día y antes del último hábil, con su repaso y citado por el
@@ -1069,13 +1083,13 @@ for (const c of CAL_DOM) {
 if (fallos.length) { console.error('⛔ verificación:\n  · ' + fallos.join('\n  · ')); process.exit(1); }
 
 // ── SQL ──
-const emitidas = DESDE ? filas.filter((r) => r.fecha >= DESDE) : filas;
+const emitidas = DESDE ? filasE.filter((r) => r.fecha >= DESDE) : filasE;
 if (!emitidas.length) throw new Error(`--desde ${DESDE}: no queda ninguna fila (la intensiva termina el ${plan[N - 1].fecha})`);
 if (DESDE && !filas.some((r) => r.fecha === DESDE)) console.warn(`⚠ --desde ${DESDE} no es un día de la intensiva: se emiten las filas desde ${emitidas[0].fecha}`);
 const values = emitidas.map((r) => `('ENCAPS',${r.dia},'${r.fecha}','${WD[r.dow]}','${r.tipo}',${r.codigo ? `'${r.codigo}'` : 'NULL'},'${esc(r.subtema)}','${r.prio}','INTENSIVO','[]'::jsonb,'[]'::jsonb,'[]'::jsonb,${r.secs ? J(r.secs) : 'NULL'},${J(r.extra)})`);
 const delFiltro = `examen = 'ENCAPS' AND modo = 'INTENSIVO'${DESDE ? ` AND fecha >= '${DESDE}'` : ''}`;
-const nSimNucleo = filas.filter((r) => r.tipo === 'sim100' && !r.extra.modulo && !r.extra.quincena).length; // v6.07: sin los de la quincena final
-const repoFechas = filas.filter((r) => r.extra.carril_b && r.extra.carril_b.tipo === 'reposicion').map((r) => r.fecha);
+const nSimNucleo = filasE.filter((r) => r.tipo === 'sim100' && !r.extra.modulo && !r.extra.quincena).length; // v6.07: sin los de la quincena final
+const repoFechas = filasE.filter((r) => r.extra.carril_b && r.extra.carril_b.tipo === 'reposicion').map((r) => r.fecha);
 const tope = V6.convocatoriaTopeDe(EXAMEN);
 const provisional = ESCENARIO_JSON ? !!F6.encaps.provisional : true;
 // v6.02: la etiqueta PROVISIONAL lleva el rango de versiones que la sostienen (v6.00 → v6.02: «PROVISIONAL v6.00-v6.02»; v6.01 decía «v6.00»)
@@ -1085,35 +1099,36 @@ const examenTarget = EXAMEN === '2027-03-14' && provisional
   : provisional
     ? `${EXAMEN} (${fCorta(EXAMEN).split(' ')[0]} · PROVISIONAL ${VRANGO}: escenario de §A5; se fija con la convocatoria; regla convocatoria = examen − 25 d → sin convocatoria al ${fCorta(tope)} se descarta el ${fDia(EXAMEN)} y se pasa al escenario siguiente)`
     : `${EXAMEN} (${fCorta(EXAMEN).split(' ')[0]} · CONFIRMADO por la convocatoria SERUMS 2027-I · v6.00)`;
-const nucleoDesde = NUCLEO[0], trasNucleo = plan.find((p) => p.fecha > NUCLEO_HASTA).fecha;
+const nucleoDesde = INI_ENC || NUCLEO[0], trasNucleo = plan.find((p) => p.fecha > NUCLEO_HASTA).fecha;
 // v6.01: versión del régimen = la del último corrimiento de _fechas_v6.json (v6.00 sin corrimientos); el MANTENIMIENTO sube un número por régimen
 const VERSION_V6 = VTAG; // v6.02: = VTAG (definido arriba para el nombre del backup)
 const MANT_V = CORRIMIENTOS.length ? `v6.${19 + CORRIMIENTOS.length}` : 'v6.19'; // v6.00: v6.19 · v6.01: v6.20 · v6.02: v6.21 · v6.03: v6.22 · v6.05: v6.23 (la v6.04 no fue corrimiento) · v6.06: v6.24
 const ultCorr = CORRIMIENTOS.at(-1) || null;
+const ULT_E = INI_ENC ? addDays(INI_ENC, -3) : ULT_MANT; // v7.03: vie 15-ene
 const metricsExtra = {
-  d1: BASE, dias_ciclo: offset,
-  regimen: `MANTENIMIENTO_2027-1 ${MANT_V} (${offset} d) + INTENSIVA ${VERSION_V6} (núcleo ${fDia(D1)} → ${fDia(NUCLEO_HASTA)} + cola anclada)`,
+  d1: BASE, dias_ciclo: N_MANT,
+  regimen: `MANTENIMIENTO_2027-1 ${MANT_V} (${N_MANT} d) + INTENSIVA ${VERSION_V6} (núcleo ${fDia(INI_ENC || D1)} → ${fDia(NUCLEO_HASTA)} + cola anclada)`,
   exam_date: EXAMEN, examen_target: examenTarget, backup: BK_BASE,
   // v6.01: la nota estática de días al examen decía «2027-03-10 (v5.20)»: la app y el daemon ya lo calculan con exam_date
   dias_a_examen_nota: `vivo: la app (diasAExamenDe) y el daemon calculan exam_date − hoy (Lima); study_metrics.dias_a_examen es solo el fallback estático. ${VERSION_V6} (${hoyLima()}): exam_date = ${EXAMEN}${provisional ? ' PROVISIONAL' : ''}.`,
   ...(ultCorr ? { corrimiento: {
     version: ultCorr.version, fecha: ultCorr.fecha, d1_previo: ultCorr.d1_previo, d1: ultCorr.d1, perdidos: ultCorr.perdidos, regla_fechas_v6: ultCorr.regla,
-    regla_encaps: `F1 ENCAPS rígida por slots (dia 1-${offset}); ${pendF1.length} pendiente(s) F1 que no caben (${pendF1.filter((p) => p.tipo === 'banqueo1h').length} banqueo1h + ${pendF1.filter((p) => p.tipo === 'mini_sim').length} mini-sim${[...new Set(pendF1.map((p) => p.corrimiento))].length > 1 ? `; por corrimiento: ${[...new Set(pendF1.map((p) => p.corrimiento))].map((c) => `${c} ${pendF1.filter((p) => p.corrimiento === c).length}`).join(' + ')}` : ''}) → reposición EXPLÍCITA en el carril B 16:15 (lun-jue: ${nPendLJ})${nPendSab ? ` + carril SÁBADO ${SAB_INI}-${SAB_FIN} (${nPendSab}: los días de reposición lun-jue ya están ocupados)` : ''}${nPendVie ? ` + carril VIERNES 16:15 de la quincena final (${nPendVie})` : ''}${nPendDom ? ` + carril DOMINGO ${DOM_INI}-${DOM_FIN} (${nPendDom}: tras las clases en diferido del domingo; v7.00)` : ''}; nada se descarta, se comprime ni se absorbe (0 mini-sims F1 absorbidos); intensiva renumerada con las mismas fechas`,
+    regla_encaps: `${INI_ENC ? `v7.03: PRIMERA PASADA dia 1-${N_MANT} (${fCorta(BASE)} → ${fCorta(ULT_E)}) en lugar de las 10 filas INTENSIVO del 4 al 15-ene; las reposiciones de esos días (${pendF1.filter((p) => p.reposicion && fueraPend(p.reposicion.fecha)).length}) se RETIRAN (las sustituyen las 21 mañanas) · ` : ''}F1 ENCAPS rígida por slots (dia 1-${N_MANT}); ${pendF1.length} pendiente(s) F1 que no caben (${pendF1.filter((p) => p.tipo === 'banqueo1h').length} banqueo1h + ${pendF1.filter((p) => p.tipo === 'mini_sim').length} mini-sim${[...new Set(pendF1.map((p) => p.corrimiento))].length > 1 ? `; por corrimiento: ${[...new Set(pendF1.map((p) => p.corrimiento))].map((c) => `${c} ${pendF1.filter((p) => p.corrimiento === c).length}`).join(' + ')}` : ''}) → reposición EXPLÍCITA en el carril B 16:15 (lun-jue: ${nPendLJ})${nPendSab ? ` + carril SÁBADO ${SAB_INI}-${SAB_FIN} (${nPendSab}: los días de reposición lun-jue ya están ocupados)` : ''}${nPendVie ? ` + carril VIERNES 16:15 de la quincena final (${nPendVie})` : ''}${nPendDom ? ` + carril DOMINGO ${DOM_INI}-${DOM_FIN} (${nPendDom}: tras las clases en diferido del domingo; v7.00)` : ''}; nada se descarta, se comprime ni se absorbe (0 mini-sims F1 absorbidos); intensiva renumerada con las mismas fechas`,
     // v6.10: con fines de semana de corrida_s1.extra: «= F1 + dom 29-nov (recupera el mar 17) + jue 31-dic»
-    f1: EXTRA_MANT.length
+    f1: INI_ENC ? `dia 1-${N_MANT} (${BASE} → ${ULT_E}: las 16:15 de la primera pasada, 25-dic y 1-ene sin sesión)` : EXTRA_MANT.length
       // v6.10c: en orden de fecha (jue 31-dic + sáb 2-ene)
       ? `dia 1-${offset} (${BASE} → ${ULT_MANT} = F1${[...EXTRA_MANT.map((f) => ({ f, t: ` + ${fCorta(f)} (recupera el ${fCorta(ultCorr && ultCorr.perdidos[0] ? ultCorr.perdidos[0] : f).replace(/-[a-z]+$/, '')})` })), ...habiles(F6.transicion.desde, F6.transicion.hasta).map((h) => ({ f: h.fecha, t: ` + ${fCorta(h.fecha)}` }))].sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : 0)).map((x) => x.t).join('')}); la F1 no se alarga`
-      : `dia 1-${offset} (${BASE} → ${ULT_MANT}${ULT_MANT !== F6.f1.fin ? ` = F1 hasta el ${F6.f1.fin} + ${HAB_TRANS_N} hábil(es) de la transición` : ''}); la F1 no se alarga`, intensiva_renumerada: `dia ${offset + 1}-${offset + N} (mismas fechas ${plan[0].fecha} → ${plan[N - 1].fecha})`,
+      : `dia 1-${offset} (${BASE} → ${ULT_MANT}${ULT_MANT !== F6.f1.fin ? ` = F1 hasta el ${F6.f1.fin} + ${HAB_TRANS_N} hábil(es) de la transición` : ''}); la F1 no se alarga`, intensiva_renumerada: `dia ${N_MANT + 1}-${offset + N} (mismas fechas ${filasE[0].fecha} → ${plan[N - 1].fecha})`,
     carril_b_dia_mant: 'etiqueta de ORIGEN 61-92 (v5.20), sin cambio', historial: CORRIMIENTOS.map((c) => `${c.version} ${c.fecha}: D1 ${c.d1_previo} → ${c.d1}`),
     pendientes_f1: pendF1.map((p) => ({ corrimiento: p.corrimiento, tipo: p.tipo, dia_mant: p.dia_mant, fecha_original: p.fecha_original, codigo: p.codigo || null, // v6.02: + corrimiento (dia_mant es de la F1 de origen)
       ...(p.tipo === 'mini_sim' ? { cola_larga: p.extra.cola_larga, n: 25, seg_por_q: p.extra.seg_por_q } : { sub_eje: p.extra.sub_eje || null, instancia: p.extra.instancia }),
-      reposicion: p.reposicion ? p.reposicion.fecha : null, dia: p.reposicion ? p.reposicion.dia : null, carril: p.reposicion ? p.reposicion.carril : null })), // v6.06: + carril ('B 16:15' | 'SÁB 09:30-10:30')
+      ...(p.reposicion && fueraPend(p.reposicion.fecha) ? { reposicion: null, dia: null, carril: null, retirado: 'v7.03: la primera pasada ocupa su día' } : { reposicion: p.reposicion ? p.reposicion.fecha : null, dia: p.reposicion ? p.reposicion.dia : null, carril: p.reposicion ? p.reposicion.carril : null }) })), // v6.06: + carril ('B 16:15' | 'SÁB 09:30-10:30')
     regla_reposicion: REGLA_REPO,
     fuente_pendientes: PENDIENTES_F1 ? path.relative(ROOT, PENDIENTES_F1).replace(/\\/g, '/') : null,
   } } : {}),
   intensiva: {
-    desde: plan[0].fecha, hasta: plan[N - 1].fecha, dias: `${offset + 1}-${offset + N}`, pretest: PRETEST_FECHA,
-    nucleo: { desde: nucleoDesde, hasta: NUCLEO_HASTA, slots_barrido: SLOTS, sims: nSimNucleo, listo: addDays(NUCLEO_HASTA, 2), reparto: multiset(ordenSlots) }, // v6.07: + listo (dom) + reparto del barrido
+    desde: filasE[0].fecha, hasta: plan[N - 1].fecha, dias: `${N_MANT + 1}-${offset + N}`, pretest: PRETEST_FECHA,
+    nucleo: { desde: nucleoDesde, hasta: NUCLEO_HASTA, slots_barrido: filasE.filter((r) => r.extra.critico_v3).length, sims: nSimNucleo, listo: addDays(NUCLEO_HASTA, 2), reparto: multiset(filasE.filter((r) => r.extra.critico_v3).map((r) => r.extra.critico_v3)) }, // v6.07: + listo (dom) + reparto del barrido
     // v6.07: QUINCENA FINAL (sin material nuevo): SIM 100Q 11:00 lun · mié · vie + repaso mar · jue; después la cola anclada
     ...(QUINCENA.length ? { quincena: { desde: QUINCENA[0], hasta: COLA[4], sims: filas.filter((r) => r.extra.quincena && r.tipo === 'sim100').map((r) => `${r.fecha} #${r.extra.sim.num} ${r.extra.sim.hora}`),
       repaso: filas.filter((r) => r.extra.quincena && r.tipo === 'repaso_final').map((r) => r.fecha), dress: COLA[3], regla: REGLA_QUINCENA } } : {}),
@@ -1122,24 +1137,25 @@ const metricsExtra = {
     ...(Object.keys(MANANA_F1).length ? { manana_f1: Object.entries(MANANA_F1).map(([f, { am }]) => `${f} (dia ${diaDeFecha(f)}): mañana ${am.n}/${am.de} de F1 · ${am.resumen}`) } : {}),
     cola: { desde: COLA[0], hasta: COLA[4], regla: 'D-5…D-1 anclada al examen' },
     modulos: Math.round((MODULOS_EXT.length / 5) * 10) / 10, modulos_dias: MODULOS_EXT.length, // v6.07: sin la quincena final
-    carril_b: { desde: cbFilas.map((r) => r.fecha).sort()[0], hasta: cbUltima, filas_mant: `${Math.min(...cbFilas.map((r) => r.dia))}-${Math.max(...cbFilas.map((r) => r.dia))}`, campo: 'extra.carril_b',
+    carril_b: { desde: filasE[0].fecha, hasta: cbUltima, filas_mant: `${Math.min(...cbFilas.filter((r) => !fueraPend(r.fecha)).map((r) => r.dia))}-${Math.max(...cbFilas.map((r) => r.dia))}`, campo: 'extra.carril_b',
       reposicion: repoFechas.length ? `${repoFechas[0]} → ${repoFechas.at(-1)}` : null,
-      pendientes_f1: pendF1.length ? Object.entries(PEND_POR_FECHA).map(([f, p]) => `${f} (dia ${p.reposicion.dia}): ${descPend(p)}`) : [] },
+      pendientes_f1: pendF1.length ? Object.entries(PEND_POR_FECHA).filter(([f]) => !fueraPend(f)).map(([f, p]) => `${f} (dia ${p.reposicion.dia}): ${descPend(p)}`) : [] },
     // v6.06: CARRIL SÁBADO (pendientes F1 que no caben en el lun-jue del carril B) · embebido en la fila del viernes host (extra.carril_sabado)
     ...(nPendSab ? { carril_sabado: { franja: `${SAB_INI}-${SAB_FIN}`, campo: 'extra.carril_sabado (fila del viernes host)', claves: 'D{dia del viernes}:s_*', sim_n: '1000 + dia del viernes (mini-sim)',
       regla: `pendientes F1 que no caben en los ${REPO_FECHAS.length} días de reposición lun-jue del carril B → re-flujo por fecha con los viernes (sábados de la intensiva ${SAB_INI}-${SAB_FIN}, ${SAB_CUANDO}); los mini-sims solo en sábado; nunca un sábado protegido ni SKIP`,
-      pendientes_f1: Object.values(PEND_SAB_POR_HOST).map((s) => `${s.fecha} (host dia ${s.p.reposicion.dia}, ${s.host}): ${descPend(s.p)}`) } } : {}),
+      pendientes_f1: Object.values(PEND_SAB_POR_HOST).filter((s) => !fueraPend(s.host)).map((s) => `${s.fecha} (host dia ${s.p.reposicion.dia}, ${s.host}): ${descPend(s.p)}`) } } : {}),
     // v6.07: CARRIL VIERNES (16:15 del viernes de la quincena final, tras el SIM 100Q) · embebido en extra.carril_b de esa fila (claves D{dia}:b_*)
     ...(nPendVie ? { carril_viernes: { franja: '16:15-17:15', campo: 'extra.carril_b.pendiente_f1 (reposicion.carril VIE 16:15)', claves: 'D{dia}:b_*',
       regla: `pendientes F1 que no caben en los ${REPO_FECHAS.length} días lun-jue del carril B: re-flujo por fecha en la lista de desborde (sábados ${SAB_INI}-${SAB_FIN} + viernes 16:15 tras el SIM / pre-test de las 07:15 del núcleo y tras el SIM de la quincena final); el viernes nunca recibe un mini-sim; se usan los primeros huecos (libres: ${DESBORDE_LIBRES.map((d) => fCorta(d.fecha)).join(', ') || 'ninguno'})`,
-      pendientes_f1: Object.entries(PEND_VIE_POR_FECHA).map(([f, p]) => `${f} (dia ${p.reposicion.dia}): ${descPend(p)}`) } } : {}),
+      pendientes_f1: Object.entries(PEND_VIE_POR_FECHA).filter(([f]) => !fueraPend(f)).map(([f, p]) => `${f} (dia ${p.reposicion.dia}): ${descPend(p)}`) } } : {}),
     backup: BK,
-    regenerar: `tras el PRE-TEST (${fCorta(PRETEST_FECHA)}): gen_encaps_intensivo_2027.js --pretest <export.json> --desde ${nucleoDesde}; tras la convocatoria: con la fecha real --desde ${trasNucleo} (filas > ${NUCLEO_HASTA}); --carril-b siempre`,
+    regenerar: `tras el PRE-TEST (${fCorta(PRETEST_FECHA)}): gen_encaps_intensivo_2027.js --pretest <export.json> --desde ${SLOTS_BARRIDO.find((f) => f > PRETEST_FECHA)}; tras la convocatoria: con la fecha real --desde ${trasNucleo} (filas > ${NUCLEO_HASTA}); --carril-b siempre`,
   },
 };
 // v6.01: horarios._nota (texto de la hora 16:15 del mantenimiento) se reescribe con las fechas vigentes (decía «v5.20 … D1 = mié 7-oct …»)
-const f1Hab = habiles(BASE, ULT_MANT), f1Vie = f1Hab.filter((p) => p.dow === 5).map((p) => p.fecha), f1LJ = f1Hab.filter((p) => p.dow !== 5).map((p) => p.fecha);
-const notaHorarios = `${VERSION_V6} (${hoyLima()}; D1 = ${fCorta(BASE)}; F1 = ${offset} días hasta el ${fCorta(ULT_MANT)}; pre-test de arranque ${fCorta(f1LJ[0])} + ${fCorta(f1LJ[1])} = D1 + D2; mini-sims todos los viernes ${fDia(f1Vie[0])} … ${fDia(f1Vie.at(-1))} (el último = CHECKPOINT DEL AÑO); INTENSIVA ${fCorta(plan[0].fecha)} → ${fCorta(plan[N - 1].fecha)} = dia ${offset + 1}-${offset + N} con CARRIL B 16:15 (filas 61-92 de v5.20 + reposición${nPendLJ ? ` con ${nPendLJ} pendiente(s) F1: ${Object.entries(PEND_POR_FECHA).map(([f, p]) => `${fCorta(f)} ${p.tipo === 'mini_sim' ? 'mini-sim 25Q' : p.codigo}`).join(', ')}` : ''}); ${nPendSab ? `CARRIL SÁBADO ${SAB_INI}-${SAB_FIN} con ${nPendSab} pendiente(s) F1 más: ${Object.values(PEND_SAB_POR_HOST).map((s) => `${fCorta(s.fecha)} ${s.p.tipo === 'mini_sim' ? 'mini-sim 25Q' : s.p.codigo}`).join(', ')}; ` : ''}${nPendVie ? `CARRIL VIERNES 16:15 (tras el SIM / pre-test) con ${nPendVie}: ${Object.entries(PEND_VIE_POR_FECHA).map(([f, p]) => `${fCorta(f)} ${p.codigo}`).join(', ')}; ` : ''}${QUINCENA.length ? `contenido cerrado el ${fCorta(NUCLEO_HASTA)}; QUINCENA FINAL ${fCorta(QUINCENA[0])} → ${fCorta(COLA[4])}: SIM 100Q 11:00 ${QUINCENA_SIMS.map(fCorta).join(', ')} + repaso ${QUINCENA.filter((f) => !QUINCENA_SIMS.includes(f)).map(fCorta).join(', ')} + dress ${fCorta(COLA[3])}; ` : ''}examen ENCAPS ${fCorta(EXAMEN)}${provisional ? ' PROVISIONAL' : ''}): 1h/día 16:15-17:15 L-V según DATA/ENCAPS/PROTOCOLO_HORA_MANTENIMIENTO.md · weekday = lun-jue · weekend = plantilla del VIERNES mini-sim (la app la usa solo si today.simulacro está seteado) · sáb/dom libres${nPendSab ? ` (salvo el carril SÁBADO ${SAB_INI}-${SAB_FIN} de la intensiva)` : ''} · el horario deep-prime anterior quedó en horarios_legacy_deep_prime · regla REAL de la eval anclada (gen_encaps_semana.js): fallos ≥2 → código CALIENTE para el override del viernes (semana siguiente); NO desplaza al tema del día siguiente · semana 1 (${fCorta(f1LJ[0])} y ${fCorta(f1LJ[1])}): PRE-TEST DE ARRANQUE 40Q (5Q × 8 críticos, ítems reales 2024-2A→2025-2) sustituye el CONTENIDO del banco del día, no el horario`;
+const f1Hab = habiles(BASE, ULT_E), f1Vie = f1Hab.filter((p) => p.dow === 5).map((p) => p.fecha), f1LJ = f1Hab.filter((p) => p.dow !== 5).map((p) => p.fecha);
+const MS_E = filasF1Sims(true);
+const notaHorarios = `${VERSION_V6} (${hoyLima()}; D1 = ${fCorta(BASE)}; PRIMERA PASADA = ${N_MANT} días hasta el ${fCorta(ULT_E)}; los 2 pre-tests de arranque, ${fCorta(BASE)}; mini-sims ${MS_E.map(fCorta).join(', ')}; INTENSIVA ${fCorta(filasE[0].fecha)} → ${fCorta(plan[N - 1].fecha)} = dia ${N_MANT + 1}-${offset + N} con CARRIL B 16:15 (reposición${nPendLJ ? ` con ${nPendLJ} pendiente(s) F1: ${Object.entries(PEND_POR_FECHA).map(([f, p]) => `${fCorta(f)} ${p.tipo === 'mini_sim' ? 'mini-sim 25Q' : p.codigo}`).join(', ')}` : ''}); ${nPendSab ? `CARRIL SÁBADO ${SAB_INI}-${SAB_FIN} con pendientes F1: ${Object.values(PEND_SAB_POR_HOST).filter((s) => !fueraPend(s.host)).map((s) => `${fCorta(s.fecha)} ${s.p.tipo === 'mini_sim' ? 'mini-sim 25Q' : s.p.codigo}`).join(', ')}; ` : ''}${nPendVie ? `CARRIL VIERNES 16:15 (tras el SIM / pre-test): ${Object.entries(PEND_VIE_POR_FECHA).filter(([f]) => !fueraPend(f)).map(([f, p]) => `${fCorta(f)} ${p.codigo}`).join(', ')}; ` : ''}${QUINCENA.length ? `contenido cerrado el ${fCorta(NUCLEO_HASTA)}; QUINCENA FINAL ${fCorta(QUINCENA[0])} → ${fCorta(COLA[4])}: SIM 100Q 11:00 ${QUINCENA_SIMS.map(fCorta).join(', ')} + repaso ${QUINCENA.filter((f) => !QUINCENA_SIMS.includes(f)).map(fCorta).join(', ')} + dress ${fCorta(COLA[3])}; ` : ''}examen ENCAPS ${fCorta(EXAMEN)}${provisional ? ' PROVISIONAL' : ''}): 1h/día 16:15-17:15 L-V según DATA/ENCAPS/PROTOCOLO_HORA_MANTENIMIENTO.md · weekday = lun-jue · weekend = plantilla del VIERNES mini-sim (la app la usa solo si today.simulacro está seteado) · sáb/dom libres${nPendSab ? ` (salvo el carril SÁBADO ${SAB_INI}-${SAB_FIN} de la intensiva)` : ''} · el horario deep-prime anterior quedó en horarios_legacy_deep_prime · regla REAL de la eval anclada (gen_encaps_semana.js): fallos ≥2 → código CALIENTE para el override del viernes (semana siguiente); NO desplaza al tema del día siguiente · ${fCorta(BASE)}: PRE-TEST DE ARRANQUE 40Q (5Q × 8 críticos, ítems reales 2024-2A→2025-2) a las 07:15 y su corrección a las 16:15, en vez del banco del día`;
 // v6.02 (17-oct): 3 pasos de horarios que la app pinta (EncapsPlanView HorarioView) seguían con fechas de v6.00. Se reescriben POR RUTA
 // (jsonb_set de pasos[0].d; hora, título, fuente y apex del objeto no se tocan) y se DERIVAN de las filas F1 vigentes (_encaps_mantenimiento_2027.sql):
 //   · weekday[0] 16:15 EVAL ANCLADA: D1 = f1.inicio lleva eval_<D1> (5Q de fallos previos) antes de la parte 1 del pre-test · D2 = eval del
@@ -1165,6 +1181,15 @@ const filasF1 = (fs.existsSync(SQL_MANT_F1) ? fs.readFileSync(SQL_MANT_F1, 'utf8
   .map((m) => ({ dia: +m[1], fecha: m[2], tipo: m[3], codigo: m[4] === 'NULL' ? null : m[4].slice(1, -1) }));
 const horarioTextos = (() => {
   const f1Dia = (n) => filasF1.find((r) => r.dia === n) || null;
+  if (INI_ENC) { // v7.03: la primera pasada no sigue la rotación semanal: los 3 textos se escriben con sus fechas
+    const BP = path.join(ROOT, 'DATA', 'ENCAPS', 'BANCO_PROPIO'), con = (k) => filasF1.filter((r) => fs.existsSync(path.join(BP, `${k}_${r.fecha}.json`))).map((r) => fCorta(r.fecha)).join(', ');
+    const r1 = f1Dia(1), r2 = f1Dia(2), r3 = f1Dia(3);
+    return { r1, r2, r3, vie1: filasF1.find((r) => r.tipo === 'mini_sim'), primera: true, rutas: [
+      { ruta: ['weekday', 0], hora: '16:15-16:30', titulo: 'EVAL ANCLADA', ini: `${HORARIO_EVAL_FIJO} `, fin: '', d: `${HORARIO_EVAL_FIJO} PRIMERA PASADA (${fCorta(BASE)} → ${fCorta(ULT_E)}): el ${fCorta(BASE)}, los 2 pre-tests de arranque y la primera eval van a las 07:15 y a las 16:15 se corrigen; evals con runner: ${con('eval')}; los demás días, la guía del día.` },
+      { ruta: ['weekday', 1], hora: '16:30-17:10', titulo: 'BANCO DEL DÍA', ini: `${HORARIO_BANCO_FIJO} `, fin: '', d: `${HORARIO_BANCO_FIJO} PRIMERA PASADA: bancos con runner, ${con('banco')}; mini-sims, ${con('minisim')}.` },
+      { ruta: ['weekend', 1], hora: '16:45-17:15', titulo: 'Corrección', ini: HORARIO_CIERRE_VIE_PRE, fin: HORARIO_CIERRE_VIE_POST, d: `${HORARIO_CIERRE_VIE_PRE}(en la PRIMERA PASADA el orden de las 16:15 es fijo: sin override)${HORARIO_CIERRE_VIE_POST}` },
+    ] };
+  }
   const r1 = f1Dia(1), r2 = f1Dia(2), r3 = f1Dia(3), vie1 = filasF1.filter((r) => r.tipo === 'mini_sim').sort((a, b) => a.dia - b.dia)[0] || null;
   const errs = [];
   if (f1LJ[0] !== BASE) errs.push(`el D1 ${BASE} no es lun-jue`);
@@ -1220,7 +1245,7 @@ const horarioTextos = (() => {
 })();
 // runner: los ficheros que citan esos textos existen y su código cuadra con la fila (solo avisa: el texto sale de las filas, no de los ficheros)
 const avisosHorario = [];
-if (horarioTextos) {
+if (horarioTextos && !horarioTextos.primera) {
   const { r1, r2, r3 } = horarioTextos;
   const BP = path.join(ROOT, 'DATA', 'ENCAPS', 'BANCO_PROPIO');
   const leerBP = (b) => { try { return JSON.parse(fs.readFileSync(path.join(BP, `${b}.json`), 'utf8')); } catch (e) { return null; } };
@@ -1256,7 +1281,7 @@ let extraExpr = `jsonb_set(COALESCE(extra, '{}'::jsonb) || ${J(metricsExtra)}, '
 if (horarioTextos) for (const x of horarioTextos.rutas) extraExpr = `jsonb_set(${extraExpr}, '{horarios,${x.ruta.join(',')},pasos,0,d}', ${J(x.d)}, false)`;
 const sqlMetrics = `${guardaHorarios ? `${guardaHorarios}\n` : ''}UPDATE study_metrics SET extra = ${extraExpr} WHERE examen = 'ENCAPS';`;
 const cabecera = `-- ENCAPS FASE INTENSIVA 2027-I · ${VERSION_V6} · generado por gen_encaps_intensivo_2027.js (${hoyLima()})
--- ${filas.length} días L-V · ${plan[0].fecha} → ${plan[N - 1].fecha} · dia ${offset + 1}-${offset + N} (continúa la cuenta del mantenimiento desde ${BASE})${DESDE ? ` · --desde ${DESDE}: se emiten ${emitidas.length} filas (dia ${emitidas[0].dia}-${emitidas.at(-1).dia})` : ''}${ultCorr ? `
+-- ${filasE.length} días L-V · ${filasE[0].fecha} → ${plan[N - 1].fecha} · dia ${N_MANT + 1}-${offset + N} (continúa la cuenta del mantenimiento desde ${BASE})${DESDE ? ` · --desde ${DESDE}: se emiten ${emitidas.length} filas (dia ${emitidas[0].dia}-${emitidas.at(-1).dia})` : ''}${ultCorr ? `
 -- ${ultCorr.version}: corrimiento D1 ${ultCorr.d1_previo} → ${ultCorr.d1} (Σ perdidos ${PERDIDOS}) → intensiva renumerada, MISMAS fechas; carril B dia_mant 61-92 = etiqueta de origen (desfase ${DESFASE_CB})` : ''}${pendF1.length ? `
 -- pendientes F1 (${path.relative(ROOT, PENDIENTES_F1).replace(/\\/g, '/')}): ${Object.entries(PEND_POR_FECHA).map(([f, p]) => `${f} (dia ${p.reposicion.dia}) ← ${descPend(p)}`).join(' · ')}${nPendSab ? ` · CARRIL SÁBADO ${SAB_INI}-${SAB_FIN}: ${Object.values(PEND_SAB_POR_HOST).map((s) => `${s.fecha} (host dia ${s.p.reposicion.dia}) ← ${descPend(s.p)}`).join(' · ')}` : ''}${nPendVie ? ` · CARRIL VIERNES 16:15: ${Object.entries(PEND_VIE_POR_FECHA).map(([f, p]) => `${f} (dia ${p.reposicion.dia}) ← ${descPend(p)}`).join(' · ')}` : ''} · 0 mini-sims absorbidos (nada se descarta)` : ''}
 -- EXAMEN ${EXAMEN} (${WD[dowDe(EXAMEN)]}${provisional ? ' · PROVISIONAL' : ''}) · núcleo ${nucleoDesde} → ${NUCLEO_HASTA} (${SLOTS} slots + ${nSimNucleo} SIM) · quincena final ${QUINCENA.length ? `${QUINCENA[0]} → ${QUINCENA.at(-1)} (SIM ${QUINCENA_SIMS.join(', ')} · repaso ${QUINCENA.filter((f) => !QUINCENA_SIMS.includes(f)).join(', ')})` : 'ninguna'} · módulos ${MODULOS_EXT.length} d · cola ${COLA[0]} → ${COLA[4]} · SKIP dentro: ${[...SKIP_INT].filter((f) => f >= D1 && f <= plan[N - 1].fecha).join(', ') || 'ninguno'}

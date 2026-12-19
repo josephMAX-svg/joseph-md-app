@@ -222,8 +222,8 @@ const estadoDe = (f) => (ESTADO.anulado(f) ? 'anulado' : ESTADO.pendiente(f) ? '
 const noResortear = (base) => { const e = estadoDe(base); if (e) throw new Error(`${base}: está «${e}» en _runners_estado.json; un runner con estado no se re-sortea`); };
 // v7.02e (chat ENCAPS, 12-dic): el lun 14-dic 16:15 = eval_2026-12-08 + corrección de los dos pre-tests → el dia 6 (banco II-5) no va en su fecha (reposición de F1
 //   en la F2, fecha por fijar) y la eval anclada del mar 15 (dia 7) re-testea los fallos de los dos pre-tests, no el «código de ayer» II-5
-const FUERA_DE_FECHA = { '2026-12-14': 'dia 6 (banco II-5) → reposición de F1 en la F2; el lun 14 16:15 es eval_2026-12-08 + corrección de los dos pre-tests' };
-const ANCLA_FALLOS = { '2026-12-15': ['pretest_arranque_2026-12-07', 'pretest_arranque_2026-12-08'] };
+const FUERA_DE_FECHA = { '2026-12-21': 'dia 1 (banco II-5) → reposición de F1 en la F2; el lun 21 16:15 es eval_2026-12-08 + corrección de los dos pre-tests' };
+const ANCLA_FALLOS = { '2026-12-22': ['pretest_arranque_2026-12-07', 'pretest_arranque_2026-12-08'] };
 // v7.02e: runners con estado cuyas 16:15 de <fecha> ya están programadas (_runners_estado.json › programados «<fecha> … 16:15») → ese día no se arma otro banco
 const ocupan1615De = (fecha) => Object.entries(ESTADO.programados()).filter(([k, v]) => !k.startsWith('_') && String(v).startsWith(fecha) && /16:15/.test(String(v))).map(([k]) => k).sort();
 // v7.02e: fila de reposición de F1 cuyo runner YA está armado (campo «runner» de su fila de _pendientes_f1.json, que el SQL de la intensiva copia tal cual) → no se arma otro
@@ -691,7 +691,7 @@ textarea{width:100%;min-height:180px;font:12px/1.4 ui-monospace,Consolas,monospa
 <span id="timer">--:--</span><span id="prog" class="pill">0/${doc.n}</span><button id="start">Empezar</button><button id="finish" class="sec" disabled>${tras ? 'Terminar' : 'Terminar y corregir'}</button><button id="reset" class="sec">Reiniciar</button></header>
 <main>
 ${estaSustituida(doc) ? `<div class="q" style="border:2px solid var(--bad)"><p><b class="bad">⛔ SESIÓN SUSTITUIDA — NO RESOLVER ESTE BANCO.</b> ${ESTADO.anulado(String(doc._meta.sustituido_por)) ? `El ${doc.fecha} pasó a ${doc._meta.sustituido_por} (${doc._meta.sustituido_motivo || 'pre-test de arranque'}), que está ANULADA: no se hace y no se publica` /* v7.02f (revisión de la v7.02e, punto 5): su enlace ya no existe en la app */ : `El ${doc.fecha} se resuelve <b>${doc._meta.sustituido_por}.html</b> (${doc._meta.sustituido_motivo || 'pre-test de arranque'})`}. Este fichero se conserva solo como registro; sus ítems no cuentan como usados.</p></div>` : ''}
-<div id="intro" class="q"><p><b>Instrucciones.</b> ${doc.instrucciones}</p><p class="note">Regla Palmerton: marca la <b>confianza</b> en cada ítem. Un acierto con confianza «adivinada» o «dudosa» NO cuenta como conocimiento (% CIEGO = correctas Y seguras ÷ total). El reloj no se detiene. ${v2 ? `${tras ? `Esta eval NO se corrige al terminar: «Terminar» guarda tus respuestas en este navegador, sin enseñar nada; las soluciones, con «Ver soluciones», después del ${tras}. ` : ''}Al terminar${tras ? ' la corrección' : ''}: «Descargar .json» (en Exportar) → <code>node DATA/_scripts/gen_encaps_minisim.js --registrar &lt;export.json&gt; --append</code> (lo guarda en <code>TRACKING_ERRORES/RONDAS/</code>).` : 'Al terminar, exporta el JSON y guárdalo en <code>TRACKING_ERRORES/RONDAS/</code>; la línea de cierre va a <code>gen_encaps_semana.js --cerrar</code>.'}</p></div>
+<div id="intro" class="q"><p><b>Instrucciones.</b> ${doc.instrucciones}</p><p class="note">Regla Palmerton: marca la <b>confianza</b> en cada ítem. Un acierto con confianza «adivinada» o «dudosa» NO cuenta como conocimiento (% CIEGO = correctas Y seguras ÷ total). El reloj no se detiene. ${v2 ? `${tras ? `Esta eval NO se corrige al terminar: «Terminar» guarda tus respuestas en este navegador, sin enseñar nada; las soluciones, con «Ver soluciones», después del ${tras}. ` : ''}Al terminar${tras ? ' la corrección' : ''}: «Descargar .json» (en Exportar; queda en Descargas) → avisa en el chat ENCAPS; el <code>--registrar</code> lo corro yo (lo guarda en <code>TRACKING_ERRORES/RONDAS/</code>).` : 'Al terminar, exporta el JSON y guárdalo en <code>TRACKING_ERRORES/RONDAS/</code>; la línea de cierre va a <code>gen_encaps_semana.js --cerrar</code>.'}</p></div>
 <div id="qs" class="hidden"></div>
 <div id="res" class="hidden"></div>
 </main>
@@ -744,7 +744,7 @@ function corregir(){const res=$('#res');res.classList.remove('hidden');const row
    por_area:Object.fromEntries(Object.entries(areas).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),por_codigo:Object.fromEntries(Object.entries(cods).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg,brecha:Math.round(v.n*(1-v.seg/v.n)*10)/10}])),por_formato:Object.fromEntries(Object.entries(fmts).map(([k,v])=>[k,{n:v.n,ok:v.ok,seguras:v.seg}])),preguntas};
   const fl=Object.values(fall).flatMap((g)=>Object.entries(g)).filter(([,v])=>v).map(([k,v])=>k+':'+v).join(',')||'CONCEPTO:0';
   const linea='ENCAPS|'+DOC.tipoRonda+'|'+DOC.fecha+'|'+DOC.codigo+'|n='+n+'|seg='+seg+'|dud='+dud+'|'+fl+'|t='+tmed+(DOC.sub_eje?'|sub='+DOC.sub_eje:'')+'|tema='+DOC.tema.replace(/\\|/g,'/')+(DOC.n===25?'|nota='+ok:'');
-  $('#out').value=JSON.stringify(ronda,null,1);$('#linea').innerHTML=(['banco_dia','eval_anclada','carril_b'].includes(DOC.tipoRonda)?'Línea de cierre (NO la uses para registrar: no separa el REPASO de cifras; registra el .json con --registrar --append): ':'Línea de cierre (gen_encaps_semana.js --cerrar): ')+'<code>'+esc(linea)+'</code>';return ronda;};
+  $('#out').value=JSON.stringify(ronda,null,1);$('#linea').innerHTML=(['banco_dia','eval_anclada','carril_b'].includes(DOC.tipoRonda)?'Línea de cierre (NO la uses para registrar: no separa el REPASO de cifras; «Descargar .json» → avisa en el chat ENCAPS): ':'Línea de cierre (gen_encaps_semana.js --cerrar): ')+'<code>'+esc(linea)+'</code>';return ronda;};
  $('#build').addEventListener('click',build);$('#copy').addEventListener('click',()=>{build();$('#out').select();try{navigator.clipboard.writeText($('#out').value);}catch(e){document.execCommand('copy');}});
  $('#dl').addEventListener('click',()=>{const r=build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));a.download=DOC.id+'.json';a.click();});
  build();}
@@ -767,7 +767,7 @@ if(state.done){$('#intro').classList.add('hidden');${tras ? 'fin();' : 'corregir
 const FUGA = require('./encaps_guia_catalogo').FUGA;
 // v7.00 (corrector, 28-nov-2026): + los mini-sims PENDIENTES de F1 que la v7.00 pasó a la intensiva (carril SÁBADO/DOMINGO: los antiguos 4/5 y 5/5 → dom 28-feb y
 //   sáb 6-mar): sus filas de cifras ya salen en F1 (3, 7, 16 y 17-dic, dom 6-dic) y el cruce por concepto del chat ENCAPS (c46, CONCEPTOS_LIGADOS) los protegía a ellos
-const esMinisimF1 = (fecha) => realDeEncaps(fecha) < require('./gen_fechas_v6').cargarFechasV6().encaps.intensiva_desde || (() => { const f = filaSQL(fecha); return !!(f && f.tipo === 'mini_sim' && f.carril_b && f.carril_b.pendiente_f1); })();
+const esMinisimF1 = (fecha) => realDeEncaps(fecha) < require('./encaps_fechas').cargarF6E().encaps.intensiva_desde || (() => { const f = filaSQL(fecha); return !!(f && f.tipo === 'mini_sim' && f.carril_b && f.carril_b.pendiente_f1); })();
 // ronda c44 (revisión): + los ids del CSV del mazo (la fuente única de la tabla, §4: una línea nueva del CSV cuenta antes de regenerar el .md; ahí el 2026-II se
 //   escribe «fuente::2026-II-Qn» y la exclusión del 2026-II sí actúa)
 function idsCitadosCifras() {
@@ -973,7 +973,7 @@ function modoBanco(fecha, ignorar) {
     id: `BANCO_${fecha}`, titulo: `Banco del día ENCAPS · ${WD[dowDe(fecha)]} ${fecha} · ${fila.codigo}${subEje ? ' · ' + subEje : ''}`, tipoRonda: 'banco_dia', fecha, codigo: fila.codigo, sub_eje: subEje,
     tema: fila.subtema, fuente_preguntas: `BANCO_PROPIO (${[...new Set(items.map((x) => x._file))].join(', ')})`,
     n: items.length, seg_por_q: 90, umbral: 75, alerta: 60, mostrar_codigo: true, correccion_inmediata: true,
-    instrucciones: `${principal.length}Q CIEGAS de ${fila.codigo}${subEje ? ' (sub-eje: ' + subEje + ')' : ''}${principal.length > n0 ? ` (${n0} del código; las otras ${principal.length - n0}, de otros códigos o en re-test porque su pool no llega: el código de cada una sale en la pregunta)` : ''} + ${sec.length}Q del secundario de cola larga ${secundario || ''}. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. ${plantillaDe(`banco_${fecha}`) >= 2 ? 'Al terminar: «Descargar .json» (en Exportar) → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (el CIERRE DE SESIÓN de la app no vale aquí: no separa el REPASO de cifras).' : 'Al terminar: exporta el JSON → línea de cierre → gen_encaps_semana.js --cerrar.'}`,
+    instrucciones: `${principal.length}Q CIEGAS de ${fila.codigo}${subEje ? ' (sub-eje: ' + subEje + ')' : ''}${principal.length > n0 ? ` (${n0} del código; las otras ${principal.length - n0}, de otros códigos o en re-test porque su pool no llega: el código de cada una sale en la pregunta)` : ''} + ${sec.length}Q del secundario de cola larga ${secundario || ''}. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. ${plantillaDe(`banco_${fecha}`) >= 2 ? `Al terminar: ${REG_CHAT} (el CIERRE DE SESIÓN de la app no vale aquí: no separa el REPASO de cifras).` : 'Al terminar: exporta el JSON → línea de cierre → gen_encaps_semana.js --cerrar.'}`,
     _meta: { generado: new Date().toISOString().slice(0, 10), fila_sql: { dia: fila.dia, tipo: fila.tipo, codigo: fila.codigo, sub_eje: subEje, secundario, instancia: fila.extra.instancia, de: fila.extra.de, ...(fila.carril_b ? { carril_b: fila.carril_b } : {}) }, conteos, avisos, lista_negra_pretest: pretestHecho ? 'levantada' : 'VIGENTE', rechazados: rechazados.slice(0, 10), pool_disponible_codigo: delCodigo.length - principal.length , ...(fallback ? { fallback } : {}) },
     items: items.map(({ _file, ...it }) => it),
   };
@@ -1747,7 +1747,47 @@ function modoTextosReales() {
   for (const p of plan) escribir(p.base, p.doc);
   console.log(`OK — ${plan.length} salida(s). Siguiente: node DATA/_scripts/sync_encaps_bp_web.js && node DATA/_scripts/gen_encaps_guia.js`);
 }
+// v7.02h-A1 (lote A · chat de plan 13-dic): el registro de un runner, como instrucción que Joseph puede seguir (no el comando a secas): el texto acordado, el mismo
+//   de la guía de la hora (gen_encaps_guia.js › REG_1 / REG_2) y del m_log de la app (encapsPlan.ts › REGISTRO_CHAT_1/2). instrRegistro pone al día el de unas
+//   instrucciones ya escritas (--reemitir)
+const REG_CHAT = '«Descargar .json» (en Exportar; queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo';
+const instrRegistro = (t) => String(t).replace('«Descargar .json» (en Exportar) → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append', REG_CHAT)
+  // revisión del lote A: la de los pre-tests de arranque (plantilla vieja: «Generar JSON» → guardar → node …)
+  .replace("«Generar JSON» → guardar → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (ronda 'pretest' repartida por código en el registro; NO usar la línea de 1 renglón: la dejaría como MIX)", `${REG_CHAT} (ronda «pretest» repartida por código; NO uses la línea de 1 renglón: la dejaría como MIX)`);
+// v7.02h-A1 · --reemitir <salida> [...] [--dry]: en runners YA ARMADOS y AÚN SIN HACER (ni en «hechos» ni anulados ni sustituidos) pone al día el registro de sus
+//   instrucciones (instrRegistro) y re-emite el HTML con html() (la nota del registro de la plantilla), SIN re-seleccionar nada: mismos ids, orden, claves y
+//   _meta. Aborta sin escribir si alguna no cumple. Antes de que Joseph abra el runner (su avance vive en el navegador, por id). Después: sync_encaps_bp_web.js
+function modoReemitir(bases, dry) {
+  if (!bases.length) throw new Error('--reemitir: falta la salida (p. ej. banco_2026-12-15)');
+  const plan = [];
+  for (const b0 of bases) {
+    const base = String(b0).replace(/\.(json|html)$/, '').replace(/^.*[\\/]/, ''), f = base + '.json';
+    if (!USADOS_RE.test(f)) throw new Error(`--reemitir: ${base} no es una salida eval_/banco_/minisim_/pretest_arranque_<fecha>`);
+    const fj = path.join(OUT_DIR, f); if (!fs.existsSync(fj)) throw new Error('no existe ' + fj);
+    if (ESTADO.finReal(f)) throw new Error(`--reemitir: ${base} ya está en «hechos» (_runners_estado.json): no se toca`);
+    if (ESTADO.anulado(f)) throw new Error(`--reemitir: ${base} está ANULADA: no se toca`);
+    const doc = readJSON(fj); if (estaSustituida(doc)) throw new Error(base + ' está sustituida: no se resuelve');
+    const antes = JSON.stringify(doc);
+    if (typeof doc.instrucciones === 'string') doc.instrucciones = instrRegistro(doc.instrucciones);
+    const items0 = JSON.stringify(JSON.parse(antes).items), meta0 = JSON.stringify(JSON.parse(antes)._meta);
+    if (JSON.stringify(doc.items) !== items0 || JSON.stringify(doc._meta) !== meta0) throw new Error(`--reemitir: ${base}: cambiarían los ítems o el _meta (no es un re-emitido)`);
+    if (/\$\{/.test(String(doc.instrucciones || ''))) throw new Error(`--reemitir: ${base}: las instrucciones traen un «\${…}» sin rellenar`);
+    const fh = path.join(OUT_DIR, base + '.html'), h = html(doc), hDisco = fs.existsSync(fh) ? fs.readFileSync(fh, 'utf8') : null;
+    const cj = JSON.stringify(doc) !== antes, ch = h !== hDisco;
+    plan.push({ base, doc, fj, fh, h, cj, ch });
+  }
+  for (const p of plan) {
+    console.log(`${dry ? '[dry] ' : ''}${p.base}: ${p.cj || p.ch ? [p.cj && 'instrucciones', p.ch && 'html'].filter(Boolean).join(' + ') : 'al día'}`);
+    if (dry) continue;
+    if (p.cj) fs.writeFileSync(p.fj, JSON.stringify(p.doc, null, 1) + '\n', 'utf8');
+    if (p.ch) fs.writeFileSync(p.fh, p.h, 'utf8');
+  }
+  if (!dry && plan.some((p) => p.cj || p.ch)) console.log('Después: node DATA/_scripts/sync_encaps_bp_web.js');
+}
 function escribir(base, doc) {
+  // v7.02h (revisión del lote A): un «${…}» sin rellenar (texto entre comillas simples) no llega a un runner
+  if (typeof doc.instrucciones === 'string') doc.instrucciones = instrRegistro(doc.instrucciones); // revisión del lote A: toda salida nueva, con el registro por el chat ENCAPS
+  if (/\$\{/.test(String(doc.instrucciones || ''))) throw new Error(`${base}: las instrucciones traen un «\${…}» sin rellenar: ${String(doc.instrucciones).slice(0, 160)}`);
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const j = path.join(OUT_DIR, base + '.json'), h = path.join(OUT_DIR, base + '.html');
   // revisión v7.01k (hallazgo 2): ninguna regeneración (--semana, --banco, --eval…) pisa una salida con sustituciones sin conservarlas
@@ -1860,6 +1900,7 @@ try {
   else if (has('--sesion-pretest')) modoSesionPretest();
   else if (has('--solo-tras')) modoSoloTras(); // v7.02g (punto 3)
   else if (has('--textos-reales')) modoTextosReales();
+  else if (has('--reemitir')) modoReemitir((() => { const r = argv.slice(argv.indexOf('--reemitir') + 1); const k = r.findIndex((a) => a.startsWith('--')); return k < 0 ? r : r.slice(0, k); })(), has('--dry')); // las salidas, hasta la siguiente opción // v7.02h-A1
   else if (has('--registrar')) modoRegistrar(opt('--registrar'), has('--append'));
   else if (has('--pretest-arranque')) modoPretestArranque(opt('--pretest-arranque', null) && /^20\d\d-\d\d-\d\d$/.test(opt('--pretest-arranque')) ? opt('--pretest-arranque') : null);
   else if (has('--pretest')) modoPretest();

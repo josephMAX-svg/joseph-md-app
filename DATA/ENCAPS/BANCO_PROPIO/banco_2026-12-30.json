@@ -1,8 +1,8 @@
 {
- "id": "BANCO_2026-12-17",
- "titulo": "Banco del día ENCAPS · Jue 2026-12-17 · II-4 · suplementacion_cifras",
+ "id": "BANCO_2026-12-30",
+ "titulo": "Banco del día ENCAPS · Mié 2026-12-30 · II-4 · suplementacion_cifras",
  "tipoRonda": "banco_dia",
- "fecha": "2026-12-17",
+ "fecha": "2026-12-30",
  "codigo": "II-4",
  "sub_eje": "suplementacion_cifras",
  "tema": "Anemia/CRED · Suplementación por grupo con CIFRAS: MEF 60 mg + 400 µg 2×/sem × 3 m, escolar 60 mg diario × 3 m, lactante",
@@ -13,11 +13,11 @@
  "alerta": 60,
  "mostrar_codigo": true,
  "correccion_inmediata": true,
- "instrucciones": "16Q CIEGAS de II-4 (sub-eje: suplementacion_cifras) (0 del código; las otras 16, de otros códigos o en re-test porque su pool no llega: el código de cada una sale en la pregunta) + 3Q del secundario de cola larga I-OCC. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. Al terminar: «Descargar .json» (en Exportar) → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append (el CIERRE DE SESIÓN de la app no vale aquí: no separa el REPASO de cifras).",
+ "instrucciones": "16Q CIEGAS de II-4 (sub-eje: suplementacion_cifras) (0 del código; las otras 16, de otros códigos o en re-test porque su pool no llega: el código de cada una sale en la pregunta) + 3Q del secundario de cola larga I-OCC. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. Al terminar: «Descargar .json» (en Exportar; queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo (el CIERRE DE SESIÓN de la app no vale aquí: no separa el REPASO de cifras).",
  "_meta": {
   "generado": "2026-12-12",
   "fila_sql": {
-   "dia": 9,
+   "dia": 7,
    "tipo": "banqueo1h",
    "codigo": "II-4",
    "sub_eje": "suplementacion_cifras",
@@ -115,7 +115,15 @@
    ],
    "n_fallback": 16
   },
-  "plantilla": 2
+  "plantilla": 2,
+  "realineado": [
+   {
+    "de": "2026-12-17",
+    "a": "2026-12-30",
+    "el": "2026-12-19",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo»): la sesión pasa del 2026-12-17 al 2026-12-30; ítems intactos, sin regenerar"
+   }
+  ]
  },
  "items": [
   {

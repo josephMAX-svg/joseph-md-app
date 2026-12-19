@@ -19,15 +19,16 @@
  * v7.00 (sáb 28-nov-2026): corrimiento rígido del D1 jue 19-nov-2026 → lun 30-nov-2026 (perdidos: jue 19-nov · vie 20-nov · lun 23-nov · mar 24-nov · mié 25-nov · jue 26-nov · vie 27-nov).
  * v7.00 (sáb 28-nov-2026): examen Step 1 lun 6-dic-2027 → lun 20-dic-2027 (decisión de Joseph; step1.cambios).
  * v7.01 (sáb 5-dic-2026): corrimiento rígido del D1 lun 30-nov-2026 → lun 7-dic-2026 (perdidos: lun 30-nov · mar 1-dic · mié 2-dic · jue 3-dic · vie 4-dic).
- * v7.01n (lun 7-dic-2026): semana 1 corrida SOLO en la consulta (corridaS1De / fechaPlanDe) — sin sesión lun 19-oct → lun 7-dic · mar 8-dic = plan del lun 7-dic · mié 9-dic = plan del mar 8-dic · jue 10-dic = plan del mié 9-dic · vie 11-dic = plan del jue 10-dic; ningún plan cambia de fecha.
- * v7.02 (sáb 12-dic-2026): los frentes de tarde (vibecoding · synapse · business · derma · aurum · mir · liviano) re-arrancan su D1 el lun 14-dic-2026 (frentes.inicio; perdidos: lun 7-dic · mar 8-dic · mié 9-dic · jue 10-dic · vie 11-dic · sáb 12-dic); ENCAPS y el USMLE siguen por fecha (f1.inicio lun 7-dic-2026).
+ * v7.03 (sáb 19-dic-2026): corrimiento rígido del D1 lun 7-dic-2026 → lun 21-dic-2026 (perdidos: lun 7-dic · mar 8-dic · mié 9-dic · jue 10-dic · vie 11-dic · lun 14-dic · mar 15-dic · mié 16-dic · jue 17-dic · vie 18-dic).
+ * v7.03 (sáb 19-dic-2026): corrida_s1 sin alias ni reparto (corridaS1De / fechaPlanDe dan la propia fecha) — sin sesión lun 19-oct → dom 20-dic (solo días sin sesión: los planes ya están re-fechados por el corrimiento).
+ * v7.03 (sáb 19-dic-2026): los frentes de tarde (vibecoding · synapse · business · derma · aurum · mir · liviano) re-arrancan su D1 el lun 21-dic-2026 (frentes.inicio = f1.inicio: el mismo D1 para todo, también ENCAPS y el mantenimiento USMLE; los días perdidos, en corrimientos).
  * Versión vigente del JSON: v7.01 (decidida el sáb 5-dic-2026).
- * Step 1 en PAUSA desde el lun 7-dic-2026 (step1.pausa_desde; 0 mañanas de Step en F1) hasta el reinicio · mantenimiento: 16 sesiones USMLE (mar · jue 18:00-18:45 de F1 y la transición · sáb 04:15-05:45 de la intensiva hasta el sáb 27-feb).
+ * Step 1 en PAUSA desde el lun 21-dic-2026 (step1.pausa_desde; 0 mañanas de Step en F1) hasta el reinicio · mantenimiento: 12 sesiones USMLE (mar · jue 18:00-18:45 de F1 y la transición · sáb 04:15-05:45 de la intensiva hasta el sáb 27-feb).
  * Módulo HOJA: no importa nada de src/ (r2 · I7: corta el ciclo usmleStep1Daily ↔ homeBriefing; STEP1_SEMANAS, semanaStep1 y
  * Turno viven aquí y homeBriefing los re-exporta).
  *
  * Fases (tabla A1 resuelta):
- *   F1                lun 7-dic-2026 → mié 30-dic-2026 · 17 días de plan L-V (último mié 30-dic)
+ *   F1                lun 21-dic-2026 → mié 30-dic-2026 · 7 días de plan L-V (último mié 30-dic)
  *   TRANSICION        jue 31-dic-2026 → dom 3-ene-2027 · 1 días de plan null (último jue 31-dic)
  *   F2                lun 4-ene-2027 → dom 14-mar-2027 · 50 días de plan L-V (último vie 12-mar) · PROVISIONAL
  *   LIBRE_POST_ENCAPS lun 15-mar-2027 → lun 15-mar-2027 · PROVISIONAL
@@ -60,7 +61,7 @@ export interface FechasV6 {
     pausa_desde: string;
     /** v7.00: sesiones USMLE de MANTENIMIENTO durante la pausa (usmleMantDe / USMLE_MANT_SESIONES): f1 = hábiles de pausa_desde → transicion.hasta en esos días ·
      *  f2 = días de la intensiva (encaps.intensiva_desde → hasta) en esos días; 1 = lun … 6 = sáb */
-    mantenimiento: { f1: { dias_semana: number[]; hora: string }; f2: { dias_semana: number[]; hora: string; hasta: string } };
+    mantenimiento: { f1: { dias_semana: number[]; hora: string; horas_dia?: Record<string, string> }; f2: { dias_semana: number[]; hora: string; hasta: string } };
   };
   serums: { inicio: string; supuesto: boolean; dias_plan: string; domingo: string; adaptacion_hasta: string };
   skip: string[];
@@ -102,9 +103,9 @@ export const FECHAS_V6: FechasV6 = {
   "version": "v7.01",
   "decidido": "2026-12-05",
   "f1": {
-    "inicio": "2026-12-07",
+    "inicio": "2026-12-21",
     "fin": "2026-12-30",
-    "dias": 17
+    "dias": 7
   },
   "transicion": {
     "desde": "2026-12-31",
@@ -114,7 +115,7 @@ export const FECHAS_V6: FechasV6 = {
     "examen": "2027-03-14",
     "provisional": true,
     "intensiva_desde": "2027-01-04",
-    "pretest": "2027-01-08",
+    "pretest": "2027-01-22",
     "nucleo_hasta": "2027-02-26",
     "convocatoria_tope": "2027-02-17",
     "escenarios": [
@@ -171,14 +172,18 @@ export const FECHAS_V6: FechasV6 = {
       2,
       4
     ],
-    "pausa_desde": "2026-12-07",
+    "pausa_desde": "2026-12-21",
     "mantenimiento": {
       "f1": {
         "dias_semana": [
           2,
           4
         ],
-        "hora": "18:00-18:45"
+        "hora": "18:00-18:45",
+        "horas_dia": {
+          "2026-12-22": "18:00-18:30",
+          "2026-12-29": "18:00-18:30"
+        }
       },
       "f2": {
         "dias_semana": [
@@ -406,12 +411,31 @@ export const FECHAS_V6: FechasV6 = {
         "2026-12-04"
       ],
       "regla": "Orden de Joseph (sáb 5-dic-2026): «no hemos avanzado nada; todo empieza desde cero el LUNES 7 DE DICIEMBRE» (deja sin efecto la semana corrida v7.00a-f del lun 30-nov al dom 6-dic). REBASE NATIVO, sin alias: D1 de todo = lun 7-dic (F1 17 hábiles → mié 30-dic; el 8 y el 9-dic son sesión y el vie 25-dic, SKIP); transición jue 31-dic (hábil) → dom 3-ene; F2 lun 4-ene → dom 14-mar con las MISMAS fechas reales (examen ENCAPS fijo). ENCAPS: las 21 mañanas de F1 van del lun 7 al jue 31-dic en orden, 18 entre semana (los colchones del jue 24 y el jue 31 pasan a ser mañanas) y 3 en domingo (13, 20 y 27-dic, 07:15-12:00). Los demás frentes (vibecoding, SYNAPSE, Business, Derma, AURUM, MIR, LIVIANO y el mantenimiento USMLE) arrancan su D1 el lun 7-dic y se alargan una semana (corren, no se comprimen); el examen Step 1 sigue en 2027. Del lun 30-nov al dom 6-dic, sin sesión."
+    },
+    {
+      "fecha": "2026-12-19",
+      "version": "v7.03",
+      "d1_previo": "2026-12-07",
+      "d1": "2026-12-21",
+      "perdidos": [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
+      ],
+      "regla": "Orden de Joseph (sáb 19-dic-2026): «reestructura o corre a partir del 21 todo… desde 0». Del lun 7 al vie 18-dic no se avanzó (sin efecto la semana corrida v7.01n y el arranque de los frentes del lun 14-dic, v7.02). REBASE NATIVO, sin alias: D1 de todo = lun 21-dic (F1 7 hábiles → mié 30-dic; el vie 25-dic, SKIP); transición jue 31-dic (hábil) → dom 3-ene; F2 lun 4-ene → dom 14-mar con las MISMAS fechas reales (examen ENCAPS fijo; pre-test general vie 22-ene). Los frentes de tarde (vibecoding, SYNAPSE, Business, Derma, AURUM, MIR y LIVIANO) arrancan su D1 el lun 21-dic y se alargan una semana sobre la v7.02 (corren, no se comprimen). El mantenimiento USMLE parte de cero el mar 22-dic; el reinicio (mar 16-mar) y el examen Step 1 (lun 20-dic-2027) no cambian. Del lun 7 al dom 20-dic, sin sesión."
     }
   ],
   "corrida_s1": {
-    "decidido": "2026-12-07",
-    "version": "v7.01n",
-    "motivo": "v7.01 (sáb 5-dic-2026, orden de Joseph: «no hemos avanzado nada; todo empieza desde cero el lunes 7 de diciembre»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 7-dic (f1.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 6-dic. Sin alias, sin reparto, sin días extra, sin recortes, sin huecos ni alias por frente: la semana corrida de la v7.00a-f (lun 30-nov → dom 6-dic) se retira (su historia queda en git y en la bitácora corrimientos). · v7.01n (lun 7-dic-2026 ≈11:20, orden de Joseph): «hoy no avanzaremos; lo de hoy pasa para mañana, lo de mañana para el miércoles, lo del miércoles para el jueves, lo del jueves para el viernes y lo del viernes para el sábado; quita la creación de vídeo de YouTube y el Theomed en vivo del sábado (la clase se ve después en grabación); es solo correr las fechas». Semana corrida por ALIAS (patrón v7.00a; nada se re-fecha: Supabase, runners y guías conservan su fecha de plan): lun 7 sin sesión · mar 8 = plan del lun 7 · mié 9 = plan del mar 8 · jue 10 = plan del mié 9 · vie 11 = plan del jue 10 · sáb 12 = SÁBADO HÁBIL (sin gimnasio, decisión de Joseph; el baile de las 20:00 sigue) con el plan del vie 11 a sus horas de L-V + la revisión semanal y el tracker de Business al final de la tarde. El paso 5/5 del vibecoding (plan del vie 11) entra en el SHIP S1 del dom 13; la L de AURUM del sábado se recorta. Desde el dom 13, todo en su fecha. · v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): la semana corrida tampoco se hizo en los frentes de tarde → re-arrancan su D1 el lun 14-dic (_fechas_v6.json › frentes); el alias y el sábado hábil quedan solo para ENCAPS (que no se re-fecha) y el SHIP S1 del vibecoding pasa al dom 20-dic (se retira alias_frente.vibecoding, que metía el paso 5/5 en el SHIP del dom 13).",
+    "decidido": "2026-12-19",
+    "version": "v7.03",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo… desde 0»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 21-dic (f1.inicio = frentes.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 20-dic. Sin alias, sin reparto, sin sábado hábil, sin días extra ni recortes: la semana corrida de la v7.01n (lun 7 → sáb 12-dic) se retira (su historia queda en git y en la bitácora corrimientos).",
     "sin_sesion": [
       "2026-10-19",
       "2026-10-20",
@@ -462,33 +486,30 @@ export const FECHAS_V6: FechasV6 = {
       "2026-12-04",
       "2026-12-05",
       "2026-12-06",
-      "2026-12-07"
-    ],
-    "alias": {
-      "2026-12-08": "2026-12-07",
-      "2026-12-09": "2026-12-08",
-      "2026-12-10": "2026-12-09",
-      "2026-12-11": "2026-12-10"
-    },
-    "reparto": {},
-    "resumen": "SEMANA CORRIDA v7.01n (orden del lun 7-dic): el lun 7 no se estudió → mar 8 = plan del lun 7 · mié 9 = plan del mar 8 · jue 10 = plan del mié 9 · vie 11 = plan del jue 10 · sáb 12 = sábado HÁBIL (sin gimnasio) con el plan del vie 11 a sus horas de L-V; sin Theomed en vivo (Ética 3/3, en grabación más adelante) ni vídeo de YouTube. Desde el dom 13, todo en su fecha. · v7.02 (sáb 12-dic, «todo inicia el 14»): esta semana corrida queda solo para ENCAPS; los frentes de tarde (IA, SYNAPSE, Business, Derma, AURUM, MIR y LIVIANO) arrancan su D1 el lun 14-dic y el SHIP S1 del vibecoding va el dom 20-dic.",
-    "sabado_habil": [
-      "2026-12-12"
-    ]
-  },
-  "frentes": {
-    "decidido": "2026-12-12",
-    "version": "v7.02",
-    "motivo": "Orden de Joseph (sáb 12-dic-2026): «todo inicia el 14». Del lun 7 al sáb 12-dic no se avanzó en los frentes de tarde (la semana corrida de la v7.01n tampoco se hizo) → REBASE NATIVO de los frentes con D1 = lun 14-dic (vibecoding 04:15 con S1 lun 14 → vie 18 y SHIP S1 el dom 20-dic · SYNAPSE · Business · Derma —Research sigue EN SUSPENSO— · AURUM · MIR y su mantenimiento tras el D78 · LIVIANO): corren, no se comprimen; sus finales van una semana más tarde, como de la v7.00 a la v7.01. ENCAPS NO se re-fecha (f1.inicio sigue en el lun 7-dic: F1, transición, F2, filas de Supabase, runners, anki_ciegos y guías por fecha) y el USMLE tampoco (sesiones de mantenimiento, Anki y fechas del Step 1 por fecha). La v7.01n (corrida_s1: alias del mar 8 al vie 11, sábado hábil del sáb 12) queda solo para ENCAPS y sin efecto desde el dom 13-dic; el paso 5/5 del vibecoding ya no va dentro de un SHIP del dom 13.",
-    "inicio": "2026-12-14",
-    "perdidos": [
       "2026-12-07",
       "2026-12-08",
       "2026-12-09",
       "2026-12-10",
       "2026-12-11",
-      "2026-12-12"
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
     ],
+    "alias": {},
+    "reparto": {}
+  },
+  "frentes": {
+    "decidido": "2026-12-19",
+    "version": "v7.03",
+    "motivo": "Orden de Joseph (sáb 19-dic-2026): «reestructura o corre a partir del 21 todo… desde 0». Todo arranca el lun 21-dic: f1.inicio y frentes.inicio vuelven a ser el mismo día (en la v7.02 los frentes de tarde iban el lun 14-dic y ENCAPS, el lun 7-dic). Los frentes de tarde (vibecoding 04:15 con S1 lun 21 → lun 28-dic —vie 25 SKIP— y SHIP S1 el dom 3-ene · SYNAPSE · Business · Derma —Research sigue EN SUSPENSO— · AURUM · MIR y su mantenimiento tras el D78 · LIVIANO) corren una semana, no se comprimen. Los días perdidos están en corrimientos (v7.03).",
+    "inicio": "2026-12-21",
+    "perdidos": [],
     "frentes": [
       "vibecoding",
       "synapse",
@@ -524,17 +545,17 @@ export const DERIVADOS_V6 = {
   convocatoriaTope: "2027-02-17",
   /** fecha a RESERVAR (FSMB/Prometric) con el ENCAPS vigente — DJ-1 */
   reserva: "2027-12-20",
-  semanasF1: 4,
+  semanasF1: 2,
   /** v7.00: semanas del Step 1 DENTRO de F1 (antes de step1.pausa_desde; v7.00: 0 → la semana del reinicio es la S1) */
   semanasStepF1: 0,
   step1Semanas: 40,
-  diasF1: 17, diasF2: 50, diasF3: 32, diasF4: 198,
+  diasF1: 7, diasF2: 50, diasF3: 32, diasF4: 198,
   /** v6.07: filas del tramo 1 del Step 1 = hábiles de F1 en step1.f1_dias_semana (mar · jue) */
   diasStepF1: 0,
   /** v6.10: última mañana de Step 1 de F1 (= f1.fin desde la v6.10b); la pausa del Step empieza al día siguiente · v7.00: el día anterior a step1.pausa_desde */
-  ultimoStepF1: "2026-12-06",
+  ultimoStepF1: "2026-12-20",
   /** v7.00: nº de sesiones USMLE de mantenimiento (USMLE_MANT_SESIONES) */
-  sesionesMant: 16,
+  sesionesMant: 12,
 } as const;
 
 // ── fases (tabla A1 resuelta) ──
@@ -555,7 +576,7 @@ export interface FaseV6Info {
   provisional: boolean;
 }
 export const FASES_V6: FaseV6Info[] = [
-  {"id":"F1","nombre":"ENCAPS: mañana L-V 07:15-12:00 + 16:15 + 18:00 · Step 1 en PAUSA desde el D1 (mantenimiento: Anki 05:00 + sesión USMLE los mar · jue 18:00-18:45; reinicio mar 16-mar)","etiqueta":"F1 · MAÑANAS ENCAPS L-V (Step 1 en mantenimiento)","desde":"2026-12-07","hasta":"2026-12-30","ultimoDiaPlan":"2026-12-30","diasPlan":17,"diasSemana":"L-V","provisional":false},
+  {"id":"F1","nombre":"ENCAPS: mañana L-V 07:15-12:00 + 16:15 + 18:00 · Step 1 en PAUSA desde el D1 (mantenimiento: Anki 05:00 + sesión USMLE los mar · jue 18:00-18:45; reinicio mar 16-mar)","etiqueta":"F1 · MAÑANAS ENCAPS L-V (Step 1 en mantenimiento)","desde":"2026-12-21","hasta":"2026-12-30","ultimoDiaPlan":"2026-12-30","diasPlan":7,"diasSemana":"L-V","provisional":false},
   {"id":"TRANSICION","nombre":"Transición: jue 31-dic día de plan sin Step 1; el resto sin sesión (Anki opcional)","etiqueta":"TRANSICIÓN","desde":"2026-12-31","hasta":"2027-01-03","ultimoDiaPlan":"2026-12-31","diasPlan":1,"diasSemana":null,"provisional":false},
   {"id":"F2","nombre":"ENCAPS intensiva (≈32 h/sem) + Step 1 en mantenimiento (Anki ≤10′ L-V + sesión USMLE sáb 04:15-05:45 hasta el sáb 27-feb)","etiqueta":"F2 · ENCAPS INTENSIVA (examen dom 14-mar PROVISIONAL)","desde":"2027-01-04","hasta":"2027-03-14","ultimoDiaPlan":"2027-03-12","diasPlan":50,"diasSemana":"L-V","provisional":true},
   {"id":"LIBRE_POST_ENCAPS","nombre":"Lunes libre post-ENCAPS (protegido, DJ-2)","etiqueta":"LIBRE post-ENCAPS","desde":"2027-03-15","hasta":"2027-03-15","ultimoDiaPlan":null,"diasPlan":0,"diasSemana":null,"provisional":true},
@@ -666,7 +687,7 @@ export function reinicioStep1(): string { return FECHAS_V6.step1.reinicio; }
 export function esProtegido(iso: string): boolean { return DIAS_PROTEGIDOS.has(iso); }
 export function motivoProtegido(iso: string): string | null { return FECHAS_V6.protegidos.find((p) => p.fecha === iso)?.motivo ?? null; }
 export function esFeriado(iso: string): boolean { return FERIADOS_V6.has(iso); }
-/** Step 1 en PAUSA (v7.00: desde step1.pausa_desde = lun 7-dic —F1, transición, F2 ENCAPS y lunes libre— hasta la víspera del reinicio): estado PAUSA en la app,
+/** Step 1 en PAUSA (v7.00: desde step1.pausa_desde = lun 21-dic —F1, transición, F2 ENCAPS y lunes libre— hasta la víspera del reinicio): estado PAUSA en la app,
  *  sin fila «hoy» (§B2, §F); solo mantenimiento (Anki + usmleMantDe). Hasta la v6.12 empezaba el día siguiente a f1.fin. */
 export function enPausaStep1(iso: string): boolean { return iso >= FECHAS_V6.step1.pausa_desde && iso < FECHAS_V6.step1.reinicio; }
 /**
@@ -692,13 +713,13 @@ export function esDiaPlan(iso: string, plan?: PlanV6): boolean {
 export function esDiaStepF1(iso: string): boolean { return iso < FECHAS_V6.f1.inicio || iso > FECHAS_V6.f1.fin || (iso < FECHAS_V6.step1.pausa_desde && FECHAS_V6.step1.f1_dias_semana.includes(_wd(iso))); }
 /** v7.00 · sesión USMLE de MANTENIMIENTO durante la pausa del Step 1 (step1.mantenimiento): fecha, franja, tramo ('f1' = F1 y la transición · 'f2' = la intensiva),
  *  n (1… en el conjunto) y nTramo (1… dentro de su tramo). HOOK de la guía USMLE: plantillasV6 pinta el bloque «usmle-mant» con esta franja y TodayMission le pide
- *  la guía a usmleGuia (guiaUsmleEnRango) en ella. 16 sesiones: 8 de F1 y la transición (mar 8-dic → jue 31-dic) · 8 de la intensiva (sáb 9-ene → sáb 27-feb). */
+ *  la guía a usmleGuia (guiaUsmleEnRango) en ella. 12 sesiones: 4 de F1 y la transición (mar 22-dic → jue 31-dic) · 8 de la intensiva (sáb 9-ene → sáb 27-feb). */
 export interface SesionUsmleMant { fecha: string; tramo: 'f1' | 'f2'; ini: string; fin: string; n: number; nTramo: number }
-export const USMLE_MANT_SESIONES: SesionUsmleMant[] = [{"fecha":"2026-12-08","tramo":"f1","ini":"18:00","fin":"18:45","n":1,"nTramo":1},{"fecha":"2026-12-10","tramo":"f1","ini":"18:00","fin":"18:45","n":2,"nTramo":2},{"fecha":"2026-12-15","tramo":"f1","ini":"18:00","fin":"18:45","n":3,"nTramo":3},{"fecha":"2026-12-17","tramo":"f1","ini":"18:00","fin":"18:45","n":4,"nTramo":4},{"fecha":"2026-12-22","tramo":"f1","ini":"18:00","fin":"18:45","n":5,"nTramo":5},{"fecha":"2026-12-24","tramo":"f1","ini":"18:00","fin":"18:45","n":6,"nTramo":6},{"fecha":"2026-12-29","tramo":"f1","ini":"18:00","fin":"18:45","n":7,"nTramo":7},{"fecha":"2026-12-31","tramo":"f1","ini":"18:00","fin":"18:45","n":8,"nTramo":8},{"fecha":"2027-01-09","tramo":"f2","ini":"04:15","fin":"05:45","n":9,"nTramo":1},{"fecha":"2027-01-16","tramo":"f2","ini":"04:15","fin":"05:45","n":10,"nTramo":2},{"fecha":"2027-01-23","tramo":"f2","ini":"04:15","fin":"05:45","n":11,"nTramo":3},{"fecha":"2027-01-30","tramo":"f2","ini":"04:15","fin":"05:45","n":12,"nTramo":4},{"fecha":"2027-02-06","tramo":"f2","ini":"04:15","fin":"05:45","n":13,"nTramo":5},{"fecha":"2027-02-13","tramo":"f2","ini":"04:15","fin":"05:45","n":14,"nTramo":6},{"fecha":"2027-02-20","tramo":"f2","ini":"04:15","fin":"05:45","n":15,"nTramo":7},{"fecha":"2027-02-27","tramo":"f2","ini":"04:15","fin":"05:45","n":16,"nTramo":8}];
+export const USMLE_MANT_SESIONES: SesionUsmleMant[] = [{"fecha":"2026-12-22","tramo":"f1","ini":"18:00","fin":"18:30","n":1,"nTramo":1},{"fecha":"2026-12-24","tramo":"f1","ini":"18:00","fin":"18:45","n":2,"nTramo":2},{"fecha":"2026-12-29","tramo":"f1","ini":"18:00","fin":"18:30","n":3,"nTramo":3},{"fecha":"2026-12-31","tramo":"f1","ini":"18:00","fin":"18:45","n":4,"nTramo":4},{"fecha":"2027-01-09","tramo":"f2","ini":"04:15","fin":"05:45","n":5,"nTramo":1},{"fecha":"2027-01-16","tramo":"f2","ini":"04:15","fin":"05:45","n":6,"nTramo":2},{"fecha":"2027-01-23","tramo":"f2","ini":"04:15","fin":"05:45","n":7,"nTramo":3},{"fecha":"2027-01-30","tramo":"f2","ini":"04:15","fin":"05:45","n":8,"nTramo":4},{"fecha":"2027-02-06","tramo":"f2","ini":"04:15","fin":"05:45","n":9,"nTramo":5},{"fecha":"2027-02-13","tramo":"f2","ini":"04:15","fin":"05:45","n":10,"nTramo":6},{"fecha":"2027-02-20","tramo":"f2","ini":"04:15","fin":"05:45","n":11,"nTramo":7},{"fecha":"2027-02-27","tramo":"f2","ini":"04:15","fin":"05:45","n":12,"nTramo":8}];
 const _MANT = new Map<string, SesionUsmleMant>(USMLE_MANT_SESIONES.map((x) => [x.fecha, x]));
 /** v7.00 · la sesión USMLE de mantenimiento de `iso` o null (gemelo de gen_fechas_v6.usmleMantDe). */
 export function usmleMantDe(iso: string): SesionUsmleMant | null { return _MANT.get(iso) ?? null; }
-/** Fase v6 de una fecha. Antes del D1 (≤ dom 6-dic-2026) devuelve 'F1' (la app ya muestra F1 la víspera). */
+/** Fase v6 de una fecha. Antes del D1 (≤ dom 20-dic-2026) devuelve 'F1' (la app ya muestra F1 la víspera). */
 export function faseV6(iso: string): FaseV6 {
   if (iso < FECHAS_V6.f1.inicio) return 'F1';
   for (const x of FASES_V6) if (iso >= x.desde && (x.hasta === null || iso <= x.hasta)) return x.id;
@@ -707,8 +728,8 @@ export function faseV6(iso: string): FaseV6 {
 export function faseV6Info(iso: string): FaseV6Info { const id = faseV6(iso); return FASES_V6.find((x) => x.id === id) ?? (FASES_V6[0] as FaseV6Info); }
 
 // ── semana del Step 1 (definición única; antes en homeBriefing — §F, r2 · I7) ──
-/** Semanas de F1 (calendario: la del lun 7-dic → la del lun 28-dic). */
-export const SEMANAS_F1 = 4;
+/** Semanas de F1 (calendario: la del lun 21-dic → la del lun 28-dic). */
+export const SEMANAS_F1 = 2;
 /** v7.00 · semanas del Step 1 DENTRO de F1 (las de antes de step1.pausa_desde; v7.00: ninguna, F1 es pausa → la semana del reinicio es la S1). */
 export const SEMANAS_STEP_F1 = 0;
 /** 40 = 0 (Step en F1) + semanas(lunes del reinicio lun 15-mar → lunes del examen lun 20-dic); la semana del examen queda fuera (etiqueta 'examen'). */
@@ -719,7 +740,7 @@ export interface SemanaStep1 {
   /** STEP1_SEMANAS */
   total: number;
   lunes: string; viernes: string; sabado: string;
-  /** semanas de la pausa (el D1, lun 7-dic → la semana anterior al reinicio): semanaLabel = 'PAUSA · ENCAPS' */
+  /** semanas de la pausa (el D1, lun 21-dic → la semana anterior al reinicio): semanaLabel = 'PAUSA · ENCAPS' */
   pausa: boolean;
   /** semana del examen Step 1: semanaLabel = 'examen' */
   examen: boolean;
@@ -735,7 +756,7 @@ export interface SemanaStep1Extras {
   deloads?: { lunes: string; motivo: string }[];
 }
 /**
- * Semana del Step 1 (lunes→domingo; determinista, sin reloj): pausa desde el D1 (lun 7-dic; v7.00: F1 sin mañanas de Step) hasta la semana anterior al reinicio →
+ * Semana del Step 1 (lunes→domingo; determinista, sin reloj): pausa desde el D1 (lun 21-dic; v7.00: F1 sin mañanas de Step) hasta la semana anterior al reinicio →
  * { pausa: true } · desde la semana del reinicio 0 + k · semana del examen → { examen: true }.
  */
 export function semanaStep1(iso: string, extras: SemanaStep1Extras = {}): SemanaStep1 {
@@ -757,7 +778,7 @@ export function semanaStep1(iso: string, extras: SemanaStep1Extras = {}): Semana
   };
 }
 
-// ── v7.01n: semana 1 corrida (orden de Joseph del lun 7-dic-2026) ──
+// ── v7.03: semana 1 corrida (orden de Joseph del sáb 19-dic-2026) ──
 /** Parte de un día de reparto: bloques de la plantilla de la fecha de plan «de» (id de bloque de plantillasV6 → desfase en minutos). */
 /** v7.00d (mar 1-dic-2026): TRAMO de un bloque repartido = un trozo de su hora de PLAN (desde-hasta) llevado al día real con su desfase (la mañana ENCAPS 4/21 entre
  *  el sáb 5 y el dom 6-dic); «que» = qué lleva ese tramo (para el nombre del bloque). */
@@ -769,8 +790,8 @@ export type CorridaS1 =
   | { tipo: 'alias'; de: string }
   | { tipo: 'reparto'; de: string; partes: ParteCorridaS1[]; titulo?: string; nota?: string };
 /**
- * Semana corrida: lun 19-oct · mar 20-oct · mié 21-oct · jue 22-oct · vie 23-oct · sáb 24-oct · dom 25-oct · lun 26-oct · mar 27-oct · mié 28-oct · jue 29-oct · vie 30-oct · sáb 31-oct · dom 1-nov · lun 2-nov · mar 3-nov · mié 4-nov · jue 5-nov · vie 6-nov · sáb 7-nov · dom 8-nov · lun 9-nov · mar 10-nov · mié 11-nov · jue 12-nov · vie 13-nov · sáb 14-nov · dom 15-nov · lun 16-nov · mar 17-nov · mié 18-nov · jue 19-nov · vie 20-nov · sáb 21-nov · dom 22-nov · lun 23-nov · mar 24-nov · mié 25-nov · jue 26-nov · vie 27-nov · sáb 28-nov · dom 29-nov · lun 30-nov · mar 1-dic · mié 2-dic · jue 3-dic · vie 4-dic · sáb 5-dic · dom 6-dic · lun 7-dic sin sesión · mar 8-dic = plan del lun 7-dic · mié 9-dic = plan del mar 8-dic · jue 10-dic = plan del mié 9-dic · vie 11-dic = plan del jue 10-dic.
- * null fuera de esos días: el resto del calendario es idéntico (los planes, Supabase, runners y guías conservan su fecha de plan).
+ * Semana corrida: lun 19-oct · mar 20-oct · mié 21-oct · jue 22-oct · vie 23-oct · sáb 24-oct · dom 25-oct · lun 26-oct · mar 27-oct · mié 28-oct · jue 29-oct · vie 30-oct · sáb 31-oct · dom 1-nov · lun 2-nov · mar 3-nov · mié 4-nov · jue 5-nov · vie 6-nov · sáb 7-nov · dom 8-nov · lun 9-nov · mar 10-nov · mié 11-nov · jue 12-nov · vie 13-nov · sáb 14-nov · dom 15-nov · lun 16-nov · mar 17-nov · mié 18-nov · jue 19-nov · vie 20-nov · sáb 21-nov · dom 22-nov · lun 23-nov · mar 24-nov · mié 25-nov · jue 26-nov · vie 27-nov · sáb 28-nov · dom 29-nov · lun 30-nov · mar 1-dic · mié 2-dic · jue 3-dic · vie 4-dic · sáb 5-dic · dom 6-dic · lun 7-dic · mar 8-dic · mié 9-dic · jue 10-dic · vie 11-dic · sáb 12-dic · dom 13-dic · lun 14-dic · mar 15-dic · mié 16-dic · jue 17-dic · vie 18-dic · sáb 19-dic · dom 20-dic sin sesión.
+ * null fuera de esos días (sin alias ni reparto: los planes, Supabase, runners y guías ya están re-fechados por el corrimiento).
  */
 export function corridaS1De(iso: string): CorridaS1 | null {
   const c = FECHAS_V6.corrida_s1;

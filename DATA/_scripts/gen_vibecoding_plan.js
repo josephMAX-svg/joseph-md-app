@@ -133,7 +133,7 @@ const ROOT = path.join(__dirname, '..', '..');
 //   sin escribir (exit 1 si alguno no está al día; mismo contrato que gen_aurum_plan.js --check). Antes «--check» se leía como START y abortaba.
 const ARGS = process.argv.slice(2);
 const CHECK = ARGS.includes('--check');
-const START = ARGS.find((a) => !a.startsWith('--')) || '2026-12-14'; // v7.02 (12-dic-2026, «todo inicia el 14»; _fechas_v6.json › frentes.inicio): S1 lun 14 → vie 18-dic, SHIP S1 dom 20-dic · v7.01 (5-dic-2026): S1 lun 7-dic · // v7.00 (28-nov-2026 · reorganización final: del mar 24 al dom 29-nov no se estudió; TODO arranca el lun 30-nov; corrida_s1 vacía): S1 lun 30-nov → vie 4-dic (W49), SHIP dom 6-dic · taper hasta el lun 19-abr-2027 · v6.10c: '2026-11-18' // v6.10c (17-nov-2026: el mar 17 tampoco se estudió; hábil extra el sáb 2-ene → desde el lun 4-ene igual que la v6.09; v6.10: sáb 28-nov) · v6.09: 2026-11-17 (16-nov-2026: el lun 16 no se estudió; el jue 31-dic deja de ser SKIP → desde el lun 4-ene igual que la v6.08) · v6.08: 2026-11-16 (v6.07: 2026-11-09 · v6.06: 2026-11-02 · v6.05: 2026-10-26 · v6.03: 2026-10-21 · v6.02: 2026-10-19 · v6.01: 2026-10-12 · v6.00 = v5.20: 2026-10-07 · v5.19: 2026-10-06 · v5.18: 2026-10-05 · v5.17: 2026-10-01)
+const START = ARGS.find((a) => !a.startsWith('--')) || '2026-12-21'; // v7.03 (19-dic-2026, «reestructura o corre a partir del 21 todo… desde 0»; _fechas_v6.json › frentes.inicio): S1 lun 21 → lun 28-dic (vie 25 SKIP), SHIP S1 dom 3-ene · v7.02 (12-dic-2026, «todo inicia el 14»; _fechas_v6.json › frentes.inicio): S1 lun 14 → vie 18-dic, SHIP S1 dom 20-dic · v7.01 (5-dic-2026): S1 lun 7-dic · // v7.00 (28-nov-2026 · reorganización final: del mar 24 al dom 29-nov no se estudió; TODO arranca el lun 30-nov; corrida_s1 vacía): S1 lun 30-nov → vie 4-dic (W49), SHIP dom 6-dic · taper hasta el lun 19-abr-2027 · v6.10c: '2026-11-18' // v6.10c (17-nov-2026: el mar 17 tampoco se estudió; hábil extra el sáb 2-ene → desde el lun 4-ene igual que la v6.09; v6.10: sáb 28-nov) · v6.09: 2026-11-17 (16-nov-2026: el lun 16 no se estudió; el jue 31-dic deja de ser SKIP → desde el lun 4-ene igual que la v6.08) · v6.08: 2026-11-16 (v6.07: 2026-11-09 · v6.06: 2026-11-02 · v6.05: 2026-10-26 · v6.03: 2026-10-21 · v6.02: 2026-10-19 · v6.01: 2026-10-12 · v6.00 = v5.20: 2026-10-07 · v5.19: 2026-10-06 · v5.18: 2026-10-05 · v5.17: 2026-10-01)
 if (!/^20\d\d-\d\d-\d\d$/.test(START)) throw new Error('START inválido (YYYY-MM-DD): ' + START);
 // v6.00: último día del taper = 95.º hábil desde START (v6.06: vie 19-mar-2027 con START=2026-11-02, sin los PROTEGIDOS vie 12 / lun 15-mar · v6.05: mié 10-mar-2027 con START=2026-10-26 · v6.03: vie 5-mar-2027 con START=2026-10-21 · v6.02: mié 3-mar-2027 con START=2026-10-19 · v6.01: mié 24-feb-2027 con START=2026-10-12 · v6.00: vie 19-feb-2027 con START=2026-10-07); hasta v5.20 era el D95 del Step 1 (vie 19-feb-2027 con START=2026-10-07 · v5.19: jue 18-feb con START=2026-10-06 · v5.18: mié 17-feb con START=2026-10-05; v5.17: lun 15-feb con START=2026-10-01). Se calcula, no se fija a mano:
 // 95 días hábiles desde START con la misma regla de feriados.
@@ -193,6 +193,8 @@ const SIN_SESION_VIBE = require('./gen_fechas_v6').sinSesionPlan(require('./gen_
 //   aquí (antes, en _fechas_v6.json › corrida_s1.alias_frente.vibecoding.journal, retirado con el alias propio del vibecoding); journal_hoy.js la lee del .ts
 // v6.10w (dom 22-nov): S1 va del lun 23 al vie 27-nov (2026-W48) y S2 empieza el lun 30: la semana del journal sale del DÍA REAL (vibeJournalSemanaDe y
 //   journal_hoy.js con fechaRealDe) y ya no hace falta fijar la de S1 (antes 2026-W47, con S1 en la semana del mié 18)
+// v7.03 (chat VIBE): S1 cruza de semana (pasos 1-4 lun 21 → jue 24-dic = 2026-W52 · paso 5 lun 28-dic y SHIP dom 3-ene = 2026-W53), como S2-S12: 2 ficheros por
+//   proyecto, cada entrada en el de SU día; el .md lleva el reparto (journalReparto)
 const JOURNAL_SEM = {};
 // 95.º hábil desde START (misma regla de hábiles): último día del taper (v5.20: = D95 del Step 1)
 const finStep1 = (() => { let c = START, n = 0; while (true) { if (isHabil(c)) { n++; if (n === DIAS_STEP1) return c; } c = addDays(c, 1); } })();
@@ -294,7 +296,10 @@ const semanas = P.map((p) => {
 // v7.02 (sáb 12-dic-2026 · frentes D1 = lun 14-dic): S12 cierra el mar 9-mar y su domingo, 14-mar, es el examen ENCAPS (PROTEGIDO) → su SHIP va el PRIMER
 //   domingo no protegido (dom 21-mar, F3), la misma regla que el PC desplazado del taper (v6.08); el taper que cierra ese domingo (S13) desplaza su PC al
 //   siguiente (regla de abajo: «cierra la misma semana que S12»). Sin un domingo protegido el resultado es idéntico al de antes.
-semanas.forEach((w) => { for (let i = 0; i < 4 && PROT_HAB.has(w.ship); i++) w.ship = addDays(w.ship, 7); });
+// v7.03 (sáb 19-dic-2026 · frentes D1 = lun 21-dic): ahora es S11 quien cierra el mar 9-mar (su domingo es el ENCAPS) → SHIP S11 el dom 21-mar, y S12 (mié 10 → jue
+//   18-mar) cierra ese mismo domingo → dos proyectos no comparten SHIP: el de S12 va el siguiente domingo libre no protegido (dom 28-mar). Sin choque, idéntico.
+//   Misma regla en gen_synapse_plan.js (VIBE_FECHAS).
+semanas.forEach((w, i) => { for (let n = 0; n < 6 && (PROT_HAB.has(w.ship) || (i && w.ship <= semanas[i - 1].ship)); n++) w.ship = addDays(w.ship, 7); });
 
 // v6.10 · BASE CERO: fases PRIMM del catálogo (_meta.fases_base_cero) con sus fechas (1.er hábil del primer proyecto → SHIP del último)
 const FASES_BC = ((CAT._meta.fases_base_cero || {}).fases || []).map((f) => {
@@ -825,14 +830,14 @@ export function vibeSemanaISO(fechaISO: string): string {
     return d.getUTCFullYear() + '-W' + String(w).padStart(2, '0');
   } catch { return fechaISO.slice(0, 4) + '-W00'; }
 }
-/** v6.10q (19-nov-2026): semana del journal de un PROYECTO que no va en la de cada fecha (gen_vibecoding_plan.js › JOURNAL_SEM: S1 entero en 2026-W47, kit v5). */
+/** v6.10q (19-nov-2026): semana del journal de un PROYECTO que no va en la de cada fecha (gen_vibecoding_plan.js › JOURNAL_SEM; v7.03: ninguno). */
 const VIBE_JOURNAL_SEMANA: Record<number, string> = ${JSON.stringify(JOURNAL_SEM)};
 /** v6.10q: semana del journal (fichero <semana>.md) de una fecha del vibecoding — la de PLAN de un día L-V o el domingo del SHIP / Feynman: la de su
- *  proyecto si VIBE_JOURNAL_SEMANA la fija (S1 entero en 2026-W47); si no, su semana ISO (vibeSemanaISO, que sigue siendo la semana ISO pura). */
+ *  proyecto si VIBE_JOURNAL_SEMANA la fija (v7.03: ninguno, cada paso en la semana de su día: S1 = 2026-W52 y 2026-W53); si no, su semana ISO (vibeSemanaISO, que sigue siendo la semana ISO pura). */
 export function vibeJournalSemanaDe(fechaISO: string): string {
   const pc = vibePCDomingo(fechaISO);
   const s = vibeDiaDe(fechaISO)?.semana ?? (pc.length ? pc[pc.length - 1].s : undefined);
-  // v6.10w: la semana ISO del DÍA REAL en que se hace (con la corrida, la fecha de plan del mié 18 se hace el lun 23: S1 entero en 2026-W48)
+  // v6.10w: la semana ISO del DÍA REAL en que se hace (la de plan, si ese día no corre)
   return (s !== undefined ? VIBE_JOURNAL_SEMANA[s] : undefined) ?? vibeSemanaISO(fechaRealDe(fechaISO, 'vibecoding'));
 }
 /** Ruta del journal de la semana y su URL vscode:// (VS Code instalado en el PC de Joseph; en móvil no abre). v6.10q: semana = vibeJournalSemanaDe. */
@@ -875,6 +880,18 @@ if (FASES_BC.length) md.push(`- **Base cero (v6.10, fases PRIMM)**: ${CAT._meta.
 md.push(`- **Taper S13-S20**: ${CAT._meta.taper_regla}`);
 md.push('- **Cero inventos**: ' + CAT._meta.urls_verificadas + ' Lo que exija credenciales o decisión de Joseph está marcado "A VERIFICAR".');
 md.push('- Cada día cierra con la entrada del journal (`node DATA/_scripts/journal_hoy.js` → `D:/synapse-journal/journal/<semana ISO>.md`: objetivo · qué construí · commit/URL · qué aprendí · % del código que entiendo · bloqueo). El domingo de SHIP se corre `verify` ANTES de marcar el proyecto como shipped.');
+// v7.03 (chat VIBE): la semana ISO es la del DÍA → un proyecto que cruza de semana se anota en más de un fichero
+{
+  const V6j = require('./gen_fechas_v6'), F6j = V6j.cargarFechasV6();
+  const isoW = (f) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3); const fy = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); const w = 1 + Math.round(((d.getTime() - fy.getTime()) / 86400000 - 3 + ((fy.getUTCDay() + 6) % 7)) / 7); return d.getUTCFullYear() + '-W' + String(w).padStart(2, '0'); };
+  const semDe = (f, s) => JOURNAL_SEM[s] ?? isoW(V6j.fechaRealDe(f, F6j, 'vibecoding'));
+  const journalReparto = [...new Set(dias.filter((x) => x.semana <= 12).map((x) => x.semana))].map((s) => {
+    const g = new Map(); for (const x of dias.filter((y) => y.semana === s)) { const w = semDe(x.fecha, s); if (!g.has(w)) g.set(w, []); g.get(w).push(x.k); }
+    const ship = semDe(semanas.find((w) => w.s === s).ship, s); if (!g.has(ship)) g.set(ship, []);
+    return `S${s}: ` + [...g].map(([w, ks]) => `${[ks.length > 1 ? `pasos ${ks[0]}-${ks[ks.length - 1]}` : ks.length ? `paso ${ks[0]}` : '', w === ship ? 'SHIP' : ''].filter(Boolean).join(' y ')} → ${w}.md`).join(' · ');
+  });
+  md.push(`- **Fichero del journal** = la semana ISO del DÍA (nunca «todo el proyecto en uno»): ${journalReparto.join(' | ')}.`);
+}
 md.push('');
 md.push('## Calendario');
 md.push('');

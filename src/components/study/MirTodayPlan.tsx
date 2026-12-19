@@ -479,7 +479,7 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, onPick, hoyISO, bump, sy
   }, [dia.d, dia.fecha, dia.capId, entries.length, poolOK, esTema, cierre, din]);
   const qIdsQuiz = pool.quiz;
   // v6.09b · lote 1-ter: minutos del pre-test y de la lectura y hora de fin del pre-test = los de la guía del día (en F1, D2-D32: 7′ y 16′, fin 15:37;
-  //   desde el D33 —fase 2; v7.02b: vie 29-ene-2027— siguen 8′ y 15′, fin 15:38)
+  //   desde el D33 —fase 2; v7.03: vie 5-feb-2027— siguen 8′ y 15′, fin 15:38)
   const gDia = useMemo(() => mirGuiaPlan(dia), [dia.d, dia.fecha]);
   const pasoDe = (re: RegExp) => gDia.pasos.find((p) => re.test(p.que.replace(/^\d{2}:\d{2}–\d{2}:\d{2} · /, '')));
   const minPre = pasoDe(/^PRE-TEST/)?.min ?? 8;

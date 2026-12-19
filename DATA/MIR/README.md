@@ -355,7 +355,7 @@ cobertura por bloque ≥ 90 % del óptimo top-N · todo `peso` a ±0,05 de MIR_D
 temas) · capIds reales de `mirTemarioData` · fechas L-V · D1-D4 = Epi×3 + Bioética×1 · (v3b) los capIds
 de `DELTA_CAPIDS` existen y sus filas llevan `delta:true`.
 
-> ⚡ **v7.02b (sáb 12-dic-2026 · VIGENTE · orden de Joseph vía el chat de plan: el MIR es también la vía para el ENAM).** D1 lun 14-dic →
+> ⚡ **v7.02b (sáb 12-dic-2026 · VIGENTE · orden de Joseph vía el chat de plan: el MIR es también la vía para el ENAM).** **v7.03 (19-dic, todo desde cero): mismas filas y orden, D1 lun 21-dic → D78 jue 15-abr-2027; banqueo vie 16-abr → lun 27-dic-2027 (212 sesiones).** En la v7.02b: D1 lun 14-dic →
 > D78 jue 8-abr-2027, mismos 78 días. Orden **ENAM-primero**: Epidemiología D1-D3 · Bioética D4 · **Infecciosas D5-D12** (8) · **Pediatría D13-D19**
 > (7, Neonatología primero) · **GO D20-D27** (8, obstetricia primero) · Gastro D28-D35 (8) · Cardiología D36-D42 (7) · Endocrino D43-D48 (6) ·
 > Neumología D49-D53 (5) · Hematología D54-D58 (5) · Neurología D59-D65 (7) · Nefrología D66-D70 (5) · Psiquiatría D71-D73 (3) · Reumatología D74-D76 (3).

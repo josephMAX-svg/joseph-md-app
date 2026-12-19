@@ -45,6 +45,7 @@ import GuiaBloqueCard from './GuiaBloqueCard';
 import { guiaEncapsDe, guiaEncapsSabadoDe, sabadoEncapsCuadra } from '../lib/encapsGuia'; // v6.06 (fix): + guía del carril SÁBADO
 import { sesionGuiaDe, subtemaCiego } from '../lib/encapsPlan'; // v6.10p (auditoría c18 · #11): subtemaCiego = el sub-eje sin las cifras-respuesta del pre-test / banco ciego
 import { esCorreccion } from '../lib/encapsPlan'; // v7.02e: la 16:15 que CORRIGE los pre-tests de arranque (sesión 'correccion' de encapsGuia.ts; tipo comparado como texto)
+import { registroSoloPcEncaps, carrilFindeConRunner } from '../lib/encapsPlan'; // v7.02h-A3: banco con runner desde el 14-dic → registro SOLO por PC (sin el formulario CIERRE)
 import { fechaPlanDe, fechaRealDe, extraDePlan } from '../lib/fechasV6';
 import { fechasRealesEnTexto, reemplazosCorrida } from '../lib/corridaTexto'; // v6.10d: los textos del Horario (study_metrics.extra.horarios) citan fechas de PLAN → día real
 import { franjaCorrSimDe, franjaCierreSemanalDe, ultimoHabilDeSemana } from '../lib/encapsFranjasF2'; // v6.07 (fix rev. e5fd4bd): corrección de TODO simulacro + cierre semanal = Home (plantillasV6.bloqueCorrSim / bloqueCierreSemanal) = ítems
@@ -442,6 +443,10 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
   //   del sub-eje ni el secundario de cola larga del banco, y SIN el CIERRE DE SESIÓN (lo prellenaba como banco_dia del código de la fila): el registro son los JSON de
   //   los runners al chat ENCAPS (--registrar … --append). esCorreccion compara el tipo como texto: vale también con un encapsGuia.ts anterior a la v7.02e
   const esCorr = esCorreccion(ses);
+  // v7.02h-A3 (lote A · chat de plan 13-dic): los días de BANCO con runner (desde el 14-dic) el CIERRE DE SESIÓN no se usa: preseleccionaba banco_dia y hacía upsert a
+  //   study_progress sin las preguntas ni el REPASO de cifras (el Cockpit lo contaba como ciego). Banco y eval, solo por PC → chat ENCAPS; la tarjeta, en modo soloSync
+  // revisión del lote A (ui-ts-2 · APP-R1): la fila anfitriona del carril de HOY (sáb/dom) → el CIERRE del carril, sí; cualquier otra fila con runner, solo por PC
+  const soloPc = esMant && !esCorr && !sabEsHoy && registroSoloPcEncaps(today);
   const guiaCorr = esCorr && guia ? reemplazosCorrida(guia, fPlanHoy) : null;
   const corrJson: string[] = esCorreccion(ses) ? [...((ses as { corrige?: { f: string }[] }).corrige ?? []).map((r) => r.f), ...(ses.eval ? [ses.eval.f] : [])] : [];
 
@@ -509,7 +514,7 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
             </Text>
             {/* v6.10l (auditoría c15 · diffs #33): ▲ SIM solo guarda la nota; la RONDA entra al registro por UNA vía: --registrar <JSON> --append en el PC (con las 25
                 preguntas, preferida) o este CIERRE + --pull antes del cierre semanal (gen_encaps_semana.js). Antes: «también vale ▲ SIM», como si fueran equivalentes */}
-            <Text style={styles.recetaHint}>Al terminar: nota /25 en ▲ SIM (solo guarda la nota) y la RONDA por UNA vía: en el PC, «Descargar .json» del runner → node DATA/_scripts/gen_encaps_minisim.js --registrar &lt;JSON&gt; --append (preferida: guarda las 25 preguntas); o el CIERRE DE SESIÓN tipo mini_sim al final de la cola (nota /25 → study_sim_scores + % ciego → study_progress) y, en el PC, node DATA/_scripts/gen_encaps_semana.js --pull antes del cierre semanal. Alerta: &lt;{receta.alerta}/25 dos mini-sims seguidos → re-ponderar la semana siguiente.</Text>
+            <Text style={styles.recetaHint}>{String(today.fecha).slice(0, 10) >= '2026-12-14' && ses?.principal ? 'Al terminar: nota /25 en ▲ SIM (solo guarda la nota) y la RONDA solo por PC: «Descargar .json» del runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo (guarda las 25 preguntas; el CIERRE mini_sim no).' : 'Al terminar: nota /25 en ▲ SIM (solo guarda la nota) y la RONDA por UNA vía: en el PC, «Descargar .json» del runner → node DATA/_scripts/gen_encaps_minisim.js --registrar <JSON> --append (preferida: guarda las 25 preguntas); o el CIERRE DE SESIÓN tipo mini_sim al final de la cola (nota /25 → study_sim_scores + % ciego → study_progress) y, en el PC, node DATA/_scripts/gen_encaps_semana.js --pull antes del cierre semanal.'} Alerta: &lt;{receta.alerta}/25 dos mini-sims seguidos → re-ponderar la semana siguiente.</Text>
           </View>
         )}
         {/* Lun-jue de MANTENIMIENTO: el sub-eje concreto de esta sesión (para no repetir POI/PEI/FODA 11 veces) */}
@@ -561,7 +566,7 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
           )}
           {esCorr && (
             // v7.02e (stopgap): el registro de la corrección son los JSON de los runners que corrige + el de la eval de las 16:15 (encapsGuia › corrige + eval), al chat ENCAPS
-            <Text style={styles.groupHint}>Hoy el registro son {corrJson.length ? `los ${corrJson.length} JSON (${corrJson.join(' → ')})` : 'los JSON de los runners que corriges y el de la eval'} en el chat ENCAPS: «Descargar .json» en cada runner y el chat ENCAPS los registra con node DATA/_scripts/gen_encaps_minisim.js --registrar &lt;export.json&gt; --append, uno por JSON. No el formulario CIERRE DE SESIÓN: guardaría los pre-tests como un «banco del día»{today.codigo ? ` ${today.codigo}` : ''} que hoy no hay (pasó a F2); por eso hoy no sale abajo.</Text>
+            <Text style={styles.groupHint}>Hoy el registro son {corrJson.length ? `los ${corrJson.length} JSON (${corrJson.join(' → ')})` : 'los JSON de los runners que corriges y el de la eval'} por PC: «Descargar .json» en cada runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo, uno por JSON. No el formulario CIERRE DE SESIÓN: guardaría los pre-tests como un «banco del día»{today.codigo ? ` ${today.codigo}` : ''} que hoy no hay (pasó a F2); por eso hoy no sale abajo.</Text>
           )}
         </View>
       )}
@@ -683,12 +688,18 @@ function HoyView({ plan }: { plan: ReturnType<typeof useEncapsPlan> }) {
 
       {/* CIERRE DE SESIÓN al final de la cola (MANTENIMIENTO): % ciego real → study_progress (+ study_sim_scores el viernes) */}
       {/* v6.00: también en INTENSIVO (cierre del loop / SIM y, con el chip «Carril B 16:15», el del carril B → APP_CARRIL_B_…) */}
-      {(esMant || today.modo === 'INTENSIVO') && !esCorr && <CierreSesionCard plan={plan} />}
+      {(esMant || today.modo === 'INTENSIVO') && !esCorr && !soloPc && <CierreSesionCard plan={plan} />}
+      {soloPc && (
+        <>
+          <Text style={styles.groupHint}>{(sesionGuiaDe(today) as { tipo?: string } | null)?.tipo === 'minisim' ? '◈ CIERRE DE SESIÓN: hoy no se usa. La ronda del mini-sim, solo por PC: «Descargar .json» del runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo (ver «📊 Corrección + registro» arriba). El CIERRE mini_sim no guarda las 25 preguntas; la nota /25, en ▲ SIM.' : '◈ CIERRE DE SESIÓN: hoy no se usa. Lo que tiene runner se registra solo por PC: «Descargar .json» (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo (qué JSON, el 📝 REGISTRO de arriba). Este formulario no trae las preguntas ni separa el REPASO de cifras (lo contaría como ciego).'} Abajo, si los hay, solo sincronizar o exportar los cierres ya guardados.</Text>
+          <CierreSesionCard plan={plan} soloSync motivo={(sesionGuiaDe(today) as { tipo?: string } | null)?.tipo === 'minisim' ? 'mini-sim con runner: la ronda es su JSON, por el chat ENCAPS; la nota /25, en ▲ SIM' : 'banco con runner: el registro es su JSON, por el chat ENCAPS'} />
+        </>
+      )}
       {/* v7.02e (stopgap): el día de CORRECCIÓN de los pre-tests de arranque no hay CIERRE (lo prellenaba como banco_dia del código de la fila, un banco que pasó a F2) */}
       {/* v7.02e (revisión 2): …pero «⟳ Sincronizar N pendientes» y «⎘ exportar todos» solo existen en esa tarjeta → en modo soloSync (sin formulario; nada si no hay cierres) */}
       {esCorr && (
         <>
-          <Text style={styles.groupHint}>◈ CIERRE DE SESIÓN: hoy no se usa (corrección de los pre-tests de arranque; el banco{today.codigo ? ` ${today.codigo}` : ' del día'} pasó a F2). El registro de hoy son {corrJson.length ? `los ${corrJson.length} JSON` : 'los JSON de los runners'} en el chat ENCAPS (--registrar … --append), no este formulario. Abajo, si los hay, solo sincronizar o exportar los cierres ya guardados.</Text>
+          <Text style={styles.groupHint}>◈ CIERRE DE SESIÓN: hoy no se usa (corrección de los pre-tests de arranque; el banco{today.codigo ? ` ${today.codigo}` : ' del día'} pasó a F2). El registro de hoy son {corrJson.length ? `los ${corrJson.length} JSON` : 'los JSON de los runners'} por PC: «Descargar .json» (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo. No este formulario. Abajo, si los hay, solo sincronizar o exportar los cierres ya guardados.</Text>
           <CierreSesionCard plan={plan} soloSync />
         </>
       )}
@@ -1340,7 +1351,7 @@ function NumField({ label, value, onChange, width = 56, placeholder = '–', hin
 
 // v7.02e (revisión 2): soloSync = el día de CORRECCIÓN de los pre-tests (HoyView › esCorr): sin formulario, solo «⟳ Sincronizar N pendientes» y «⎘ exportar todos»
 //   (no existen en otro sitio) con su estado; nada si no hay cierres. Los hooks, arriba y sin condición; sin soloSync, la tarjeta de siempre
-function CierreSesionCard({ plan, soloSync = false }: { plan: ReturnType<typeof useEncapsPlan>; soloSync?: boolean }) {
+function CierreSesionCard({ plan, soloSync = false, motivo = 'corrección de los pre-tests de arranque: el registro son los JSON en el chat ENCAPS' }: { plan: ReturnType<typeof useEncapsPlan>; soloSync?: boolean; motivo?: string }) {
   const { today, prevDay, evalHoy, cierres, refetch } = plan;
   const [open, setOpen] = useState(true);
   const [tipo, setTipo] = useState<TipoRonda>('banco_dia');
@@ -1377,8 +1388,10 @@ function CierreSesionCard({ plan, soloSync = false }: { plan: ReturnType<typeof 
     // v6.06: el SÁBADO del carril SÁBADO (la vista abre la fila del viernes host) el cierre por defecto es el del sábado: carril_b o mini_sim
     const sabHoy = carrilFinDeHoy(today); // v7.00: + carril DOMINGO
     const hoyLimaSab = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
-    const tp: TipoRonda = sabHoy && sabHoy.fecha === hoyLimaSab ? (sabHoy.cb.tipo === 'mini_sim' ? 'mini_sim' : 'carril_b') : tipoRondaDe(today);   // v5.14: mini_sim · pretest · simulacro (sim100/dress) · repaso · banco_dia
-    setTipo(tp); prefill(tp); setSeg(''); setDud(''); setT(''); setFallos(fallosVacios()); setEstado(null); setUltimo(null);
+    // revisión del lote A (R2-3): con el banco del carril YA en runner, su registro es solo por PC → el formulario propone la eval del carril («Eval anclada»)
+    const sabRun = !!sabHoy && sabHoy.fecha === hoyLimaSab && sabHoy.cb.tipo !== 'mini_sim' && carrilFindeConRunner(sabHoy.fecha);
+    const tp: TipoRonda = sabHoy && sabHoy.fecha === hoyLimaSab ? (sabHoy.cb.tipo === 'mini_sim' ? 'mini_sim' : sabRun ? 'eval_anclada' : 'carril_b') : tipoRondaDe(today);   // v5.14: mini_sim · pretest · simulacro (sim100/dress) · repaso · banco_dia
+    setTipo(tp); prefill(tp); if (sabRun && sabHoy) { setCodigo(sabHoy.cb.codigo || 'MIX'); setTema(`eval anclada · carril ${sabHoy.cb.codigo || ''}`.trim()); } setSeg(''); setDud(''); setT(''); setFallos(fallosVacios()); setEstado(null); setUltimo(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [today?.dia]);
 
@@ -1469,7 +1482,7 @@ function CierreSesionCard({ plan, soloSync = false }: { plan: ReturnType<typeof 
     return (
       <View style={styles.cBox}>
         <Text style={styles.cTitle}>■ CIERRES GUARDADOS · solo sincronizar / exportar</Text>
-        <Text style={styles.cHint}>Hoy sin formulario (corrección de los pre-tests de arranque: el registro son los JSON en el chat ENCAPS). Solo los cierres ya guardados: reintentar los que quedaron en este dispositivo (jmd-encaps-cierres) y exportarlos.</Text>
+        <Text style={styles.cHint}>Hoy sin formulario ({motivo}). Solo los cierres ya guardados: reintentar los que quedaron en este dispositivo (jmd-encaps-cierres) y exportarlos.</Text>
         {botonesSync}
         {!!estado && <Text style={[styles.cEstado, { color: estadoColor }]}>{estado.msg}</Text>}
         {/* sin portapapeles (copiar → verExport): el JSON de todos, para seleccionarlo a mano */}

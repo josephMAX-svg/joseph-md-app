@@ -86,7 +86,7 @@ const SUBTIPOS = {
 const TIPO_DE = {}; for (const [t, arr] of Object.entries(SUBTIPOS)) for (const s of arr) TIPO_DE[s] = t;
 const EXAMENES = ['ENCAPS', 'USMLE', 'MIR', 'DERMA'];
 const TIPOS_RONDA = ['banco_dia', 'eval_anclada', 'mini_sim', 'pretest', 'simulacro', 'repaso', 'warmup', 'carril_b']; // v6.00: + carril_b (16:15 de la intensiva F2)
-const F6S = require('./gen_fechas_v6').cargarFechasV6(); // v6.01: D1 por defecto = f1.inicio (antes constante)
+const F6S = require('./encaps_fechas').cargarF6E(); // v6.01: D1 por defecto = f1.inicio (antes constante)
 const F1_FIN = F6S.f1.fin; // v6.00: fin del mantenimiento (2026-12-30) para la línea de override
 // código del pool/registro (taxonomía v3 del banco) → código del CICLO sembrado (columna codigo de study_schedule)
 const CICLO_CODE = { 'IV-1+IV-2': 'IV-1', 'IV-2': 'IV-1', 'IV-6+IV-7': 'IV-6', 'IV-7': 'IV-6', 'V-MED': 'V-7', 'V-7+V-10': 'V-7', 'V-10': 'V-7' };

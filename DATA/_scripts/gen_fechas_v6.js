@@ -56,7 +56,7 @@
  *     diasStepF1 = 0, esDiaStepF1 = false, esDiaPlan(·, 'usmle') = false y enPausaStep1 = true desde el D1 hasta el reinicio; las semanas del Step en F1
  *     = 0, así que la del reinicio es la S1). Validación: f1.inicio ≤ pausa_desde ≤ transicion.desde (= el día siguiente a f1.fin, que es lo de la v6.12).
  *     `f1_dias_semana` solo cuenta antes de pausa_desde (v7.00: ningún día).
- *   · `mantenimiento` = sesiones USMLE de mantenimiento durante la pausa: { f1: { dias_semana, hora }, f2: { dias_semana, hora, hasta } } — f1 = hábiles
+ *   · `mantenimiento` = sesiones USMLE de mantenimiento durante la pausa: { f1: { dias_semana, hora, horas_dia? }, f2: { dias_semana, hora, hasta } } — f1 = hábiles
  *     (L-V sin SKIP ni protegidos) de pausa_desde → transicion.hasta en esos días (v7.00: mar · jue 18:00-18:45, 10 sesiones: mar 1-dic → jue 31-dic) · f2 =
  *     días de encaps.intensiva_desde → f2.hasta en esos días, sin SKIP ni protegidos (v7.00: sábados 04:15-05:45, la franja del antiguo «STEP 1 VIVO»: 8
  *     sesiones, sáb 9-ene → sáb 27-feb; desde el 1-mar, solo Anki). usmleMantDe(iso) / USMLE_MANT_SESIONES (con su nº de sesión) = el HOOK de la guía del
@@ -302,7 +302,8 @@ function comprobarForma(F) {
 /** v7.02 (sáb 12-dic-2026, orden de Joseph «todo inicia el 14»): `frentes` = { decidido, version, motivo, inicio, perdidos[], frentes[] } → D1 PROPIO de los
  *  frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO), re-fechados de forma nativa por sus generadores con START = inicio.
  *  ENCAPS y el USMLE siguen en f1.inicio (no se re-fechan). No entra en `corrimientos` a propósito: los generadores de ENCAPS cuentan los hábiles perdidos de
- *  esa bitácora (gen_encaps_intensivo_2027 / gen_encaps_mantenimiento_2027) y toman de su último elemento la versión de su META (gen_encaps_guia). */
+ *  esa bitácora (gen_encaps_intensivo_2027 / gen_encaps_mantenimiento_2027) y toman de su último elemento la versión de su META (gen_encaps_guia).
+ *  v7.03 (sáb 19-dic-2026, rebase nativo): frentes.inicio = f1.inicio = lun 21-dic (todo arranca el mismo día) → perdidos = [] y el corrimiento sí va en la bitácora. */
 function comprobarFrentes(F) {
   const err = [], x = F.frentes, q = '«frentes»';
   if (!x || typeof x !== 'object' || Array.isArray(x)) return [`${q} debe ser un objeto { decidido, version, motivo, inicio, perdidos[], frentes[] }`];
@@ -328,11 +329,20 @@ function comprobarMantenimiento(F) {
     if (!t || typeof t !== 'object' || Array.isArray(t)) { err.push(`${qq} debe ser un objeto`); continue; }
     const ks = k === 'f1' ? ['dias_semana', 'hora'] : ['dias_semana', 'hora', 'hasta'];
     for (const kk of ks) if (!(kk in t)) err.push(`falta «step1.mantenimiento.${k}.${kk}»`);
-    for (const kk of Object.keys(t)) if (!ks.includes(kk)) err.push(`${qq}: clave no prevista «${kk}»`);
+    for (const kk of Object.keys(t)) if (!ks.includes(kk) && !(k === 'f1' && kk === 'horas_dia')) err.push(`${qq}: clave no prevista «${kk}»`);
     const ds2 = t.dias_semana;
     if (!Array.isArray(ds2) || !ds2.length || !ds2.every((x, i) => Number.isInteger(x) && x >= 1 && x <= 6 && (i === 0 || x > ds2[i - 1]))) err.push(`${qq}.dias_semana: lista no vacía de días 1-6 (1 = lun … 6 = sáb), sin repetir y en orden`);
     const mm = typeof t.hora === 'string' ? /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(t.hora) : null;
     if (!mm || !(hm(mm[1]) < hm(mm[2]))) { err.push(`${qq}.hora «${t.hora}» inválida (HH:MM-HH:MM)`); continue; }
+    // v7.03 (19-dic-2026): f1.horas_dia = { fecha: 'HH:MM-HH:MM' } = sesiones sueltas más cortas (mar 22 y mar 29-dic, 30′); la regla general sigue en `hora`
+    if (t.horas_dia !== undefined) {
+      if (!t.horas_dia || typeof t.horas_dia !== 'object' || Array.isArray(t.horas_dia)) err.push(`${qq}.horas_dia debe ser un objeto { fecha: franja }`);
+      else for (const [f0, h0] of Object.entries(t.horas_dia)) {
+        const m0 = /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(h0);
+        if (!esISO(f0) || f0 < F.step1.pausa_desde || f0 > F.transicion.hasta || !Array.isArray(ds2) || !ds2.includes(wd(f0))) err.push(`${qq}.horas_dia: ${f0} no es un día de sesión de ${k}`);
+        if (!m0 || m0[1] !== mm[1] || !(hm(m0[1]) < hm(m0[2]) && hm(m0[2]) < hm(mm[2]))) err.push(`${qq}.horas_dia[${f0}] «${h0}»: debe empezar como ${t.hora} y acabar antes`);
+      }
+    }
     // un sábado de mantenimiento va dentro de las ventanas fijas del sábado (gimnasio 08:30-14:00, baile 17:00-20:00, rutina 05:45-07:15)
     if (Array.isArray(ds2) && ds2.includes(6) && !VENTANAS_FINDE[6].some(([i, f2]) => hm(mm[1]) >= hm(i) && hm(mm[2]) <= hm(f2))) err.push(`${qq}.hora ${t.hora}: fuera de las ventanas fijas del sábado (${VENTANAS_FINDE[6].map((y) => y.join('-')).join(' · ')})`);
   }
@@ -893,7 +903,7 @@ const semanasStepF1De = (F) => (F.step1.pausa_desde <= F.f1.inicio ? 0 : semanas
 function usmleMantBase(s, F) {
   const m = F.step1.mantenimiento, skip = new Set(F.skip), w = wd(s);
   if (F.protegidos.some((p) => p.fecha === s) || skip.has(s)) return null;
-  if (s >= F.step1.pausa_desde && s <= F.transicion.hasta && w >= 1 && w <= 5 && m.f1.dias_semana.includes(w)) { const [a, b] = m.f1.hora.split('-'); return { tramo: 'f1', ini: a, fin: b }; }
+  if (s >= F.step1.pausa_desde && s <= F.transicion.hasta && w >= 1 && w <= 5 && m.f1.dias_semana.includes(w)) { const [a, b] = ((m.f1.horas_dia || {})[s] || m.f1.hora).split('-'); return { tramo: 'f1', ini: a, fin: b }; } // v7.03: horas_dia = sesión suelta más corta
   if (s >= F.encaps.intensiva_desde && s <= m.f2.hasta && m.f2.dias_semana.includes(w)) { const [a, b] = m.f2.hora.split('-'); return { tramo: 'f2', ini: a, fin: b }; }
   return null;
 }
@@ -1128,7 +1138,7 @@ function emitirTS(F, d) {
     ...Object.entries(F.corrida_s1.alias_frente || {}).map(([fr, a]) => ` * ${fy(a.decidido)} · alias propio de «${fr}» (manda sobre el global en su consulta): ` +
       [...(a.sin_sesion || []).map((r) => `${f(r)} sin sesión`), ...Object.entries(a.alias).map(([r, de]) => `${f(r)} = plan del ${f(de)}`),
         ...Object.entries(a.en_ship || {}).map(([r, v]) => `${f(r)} = ${enShipLista(v).map((de) => `el plan del ${f(de)}`).join(' y ')} dentro del SHIP`)].join(' · ') + '.'),
-    ...(F.frentes ? [` * ${F.frentes.version} (${fy(F.frentes.decidido)}): los frentes de tarde (${F.frentes.frentes.join(' · ')}) re-arrancan su D1 el ${fy(F.frentes.inicio)} (frentes.inicio; perdidos: ${F.frentes.perdidos.map(f).join(' · ')}); ENCAPS y el USMLE siguen por fecha (f1.inicio ${fy(F.f1.inicio)}).`] : []), // v7.02
+    ...(F.frentes ? [` * ${F.frentes.version} (${fy(F.frentes.decidido)}): los frentes de tarde (${F.frentes.frentes.join(' · ')}) re-arrancan su D1 el ${fy(F.frentes.inicio)} ${F.frentes.inicio === F.f1.inicio ? '(frentes.inicio = f1.inicio: el mismo D1 para todo, también ENCAPS y el mantenimiento USMLE; los días perdidos, en corrimientos).' : `(frentes.inicio; perdidos: ${F.frentes.perdidos.map(f).join(' · ')}); ENCAPS y el USMLE siguen por fecha (f1.inicio ${fy(F.f1.inicio)}).`}`] : []), // v7.02 · v7.03: frentes.inicio = f1.inicio (rebase nativo)
     ` * Versión vigente del JSON: ${F.version} (decidida el ${fy(F.decidido)}).`,
     // v7.00: sin mañanas de Step en F1 (step1.pausa_desde) y sesiones USMLE de mantenimiento (step1.mantenimiento)
     ` * Step 1 en PAUSA desde el ${fy(F.step1.pausa_desde)} (step1.pausa_desde; ${d.diasStepF1} mañanas de Step en F1) hasta el reinicio · mantenimiento: ${d.sesionesMant} sesiones USMLE (${diasSemanaTxt(F.step1.mantenimiento.f1.dias_semana)} ${F.step1.mantenimiento.f1.hora} de F1 y la transición · ${diasSemanaTxt(F.step1.mantenimiento.f2.dias_semana)} ${F.step1.mantenimiento.f2.hora} de la intensiva hasta el ${f(F.step1.mantenimiento.f2.hasta)}).`,
@@ -1164,7 +1174,7 @@ export interface FechasV6 {
     pausa_desde: string;
     /** v7.00: sesiones USMLE de MANTENIMIENTO durante la pausa (usmleMantDe / USMLE_MANT_SESIONES): f1 = hábiles de pausa_desde → transicion.hasta en esos días ·
      *  f2 = días de la intensiva (encaps.intensiva_desde → hasta) en esos días; 1 = lun … 6 = sáb */
-    mantenimiento: { f1: { dias_semana: number[]; hora: string }; f2: { dias_semana: number[]; hora: string; hasta: string } };
+    mantenimiento: { f1: { dias_semana: number[]; hora: string; horas_dia?: Record<string, string> }; f2: { dias_semana: number[]; hora: string; hasta: string } };
   };
   serums: { inicio: string; supuesto: boolean; dias_plan: string; domingo: string; adaptacion_hasta: string };
   skip: string[];

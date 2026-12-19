@@ -1,8 +1,8 @@
 {
- "id": "BANCO_2026-12-09",
- "titulo": "Banco del día ENCAPS · Mié 2026-12-09 · V-2 · planeamiento",
+ "id": "BANCO_2026-12-22",
+ "titulo": "Banco del día ENCAPS · Mar 2026-12-22 · V-2 · planeamiento",
  "tipoRonda": "banco_dia",
- "fecha": "2026-12-09",
+ "fecha": "2026-12-22",
  "codigo": "V-2",
  "sub_eje": "planeamiento",
  "tema": "Gestión/planeamiento · Planeamiento estratégico: PEI/POI/FODA, objetivos estratégicos, ciclo CEPLAN",
@@ -13,11 +13,11 @@
  "alerta": 60,
  "mostrar_codigo": true,
  "correccion_inmediata": true,
- "instrucciones": "20Q CIEGAS de V-2 (sub-eje: planeamiento) + 1Q del secundario de cola larga V-6. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. Al terminar: «Descargar .json» (en Exportar) → node DATA/_scripts/gen_encaps_minisim.js --registrar <export.json> --append --inicio «AAAA-MM-DD HH:MM» (entre comillas: el día REAL y la hora en que empezaste, Lima; este runner no la exporta). Ni la línea de cierre ni el CIERRE de la app: no separan el REPASO de cifras (v7.02g).",
+ "instrucciones": "20Q CIEGAS de V-2 (sub-eje: planeamiento) + 1Q del secundario de cola larga V-6. Corrección INMEDIATA al marcar respuesta + confianza (Palmerton: intenta primero, luego lee la clave y recalibra). Meta crucero ≥75 % ciego. Al terminar: «Descargar .json» (en Exportar; queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo --inicio «AAAA-MM-DD HH:MM» (entre comillas: el día REAL y la hora en que empezaste, Lima; este runner no la exporta). Ni la línea de cierre ni el CIERRE de la app: no separan el REPASO de cifras (v7.02g).",
  "_meta": {
   "generado": "2026-11-18",
   "fila_sql": {
-   "dia": 3,
+   "dia": 2,
    "tipo": "banqueo1h",
    "codigo": "V-2",
    "sub_eje": "planeamiento",
@@ -104,6 +104,12 @@
     "a": "2026-12-09",
     "el": "2026-12-05",
     "motivo": "v7.01 (sáb 5-dic-2026, orden de Joseph: «no hemos avanzado nada; todo empieza desde cero el lunes 7 de diciembre»; rebase nativo con D1 = lun 7-dic): la sesión pasa del 2026-12-02 al 2026-12-09; ítems intactos, sin regenerar"
+   },
+   {
+    "de": "2026-12-09",
+    "a": "2026-12-22",
+    "el": "2026-12-19",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo»): la sesión pasa del 2026-12-09 al 2026-12-22; ítems intactos, sin regenerar"
    }
   ],
   "plantilla": 2

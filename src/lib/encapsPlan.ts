@@ -133,7 +133,7 @@ export { subtemaCiego };
 // v5.14 (19-sep): SOLO FALLBACK. El valor vivo es study_metrics.extra.d1 (lo escribe gen_encaps_mantenimiento_2027.js en cada
 // corrimiento); la app lo lee en useEncapsPlan → regimenDe(). Si Supabase no responde, se usa esta constante.
 export const STUDY_D1: Record<string, string> = {
-  ENCAPS: '2026-12-07',   // v7.01 (5-dic): D1 = lun 7-dic (rebase nativo «todo empieza desde cero el lunes 7»; MANTENIMIENTO dia 1-18 = lun 7 → jue 31-dic, con el carril SÁBADO de F1 en las filas del vie 11, vie 18, jue 24 y jue 31; INTENSIVA dia 19-68, mismas fechas) · v7.00 (28-nov): D1 = lun 30-nov (rebase nativo «todo arranca el lun 30-nov»; MANTENIMIENTO dia 1-23 = lun 30-nov → jue 31-dic; INTENSIVA dia 24-73, mismas fechas) · v6.10c (17-nov): D1 = mié 18-nov (el mar 17 tampoco se estudió; la 16:15 corre una ranura y su dia 32 va el sáb 2-ene 04:30; desde el dia 33, lun 4-ene, todo · v6.10: dom 29-nov 07:15 = dia 9, sin efecto igual) · v6.09 (16-nov): D1 = mar 17-nov (el lun 16 no se estudió; el jue 31-dic deja de ser SKIP y recupera el día) · MANTENIMIENTO 1-32 → jue 31-dic + INTENSIVA 33-82 sin cambio · v6.08 (14-nov): D1 = lun 16-nov (la semana del lun 9-nov no se estudió; semanas corridas v6.07a-e sin efecto) · MANTENIMIENTO 1-32 → mié 30-dic + INTENSIVA 33-82 (mismas fechas lun 4-ene → vie 12-mar) · v6.07 (8-nov): D1 = lun 9-nov (la semana del lun 2-nov no se estudió; corrida v6.06a-e sin efecto) · MANTENIMIENTO 1-37 → mié 30-dic + INTENSIVA 38-87 (mismas fechas lun 4-ene → vie 12-mar; contenido cerrado vie 26-feb + quincena final de SIM 100Q) + carril SÁBADO 09:30 (9) + carril VIERNES 16:15 (vie 5-mar) · (histórico) v6.06 (31-oct): D1 = lun 2-nov (corrimiento rígido; la semana del lun 26 al vie 30-oct no se estudió) · MANTENIMIENTO 1-42 → mié 30-dic + INTENSIVA 43-92 (mismas fechas lun 4-ene → vie 12-mar) + carril SÁBADO 09:30 (5 pendientes F1, 9-ene → 6-feb) · (histórico) v6.05 (24-oct): D1 = lun 26-oct (corrimiento rígido; la semana del 19 —mié 21, jue 22 y vie 23-oct— no se estudió; la corrida por alias v6.04a queda sin efecto) · MANTENIMIENTO 1-47 → mié 30-dic + INTENSIVA 48-97 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.03 (20-oct): D1 = mié 21-oct (corrimiento rígido; lun 19 y mar 20-oct no estudiados; la capa de alias v6.02d queda inerte) · MANTENIMIENTO 1-50 → mié 30-dic + INTENSIVA 51-100 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.02 (17-oct): D1 = lun 19-oct (corrimiento rígido; lun 12 → vie 16-oct no estudiados) · MANTENIMIENTO 1-52 → mié 30-dic + INTENSIVA 53-102 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.01 (10-oct): D1 = lun 12-oct (corrimiento rígido; mié 7, jue 8 y vie 9-oct no estudiados) · MANTENIMIENTO 1-57 → mié 30-dic + INTENSIVA 58-107 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.00 (6-oct): D1 sin cambio (mié 7-oct); MANTENIMIENTO 1-60 → mié 30-dic + INTENSIVA 61-110 lun 4-ene → vie 12-mar · examen dom 14-mar-2027 PROVISIONAL · (histórico) v6.18 MANTENIMIENTO 2027-I (D1=mié 7-oct; 31-ago→6-oct no estudiados; examen ENCAPS mié 10-mar-2027, intensiva mar 23-feb → mar 9-mar): examen 2026-II rendido el 9-ago (Joseph NO lo dio; análisis real en DATA/ENCAPS/ANALISIS_EXAMEN_2026-2_REAL.md). Meta: examen ENCAPS 2027-I = MIÉ 10-MAR-2027 (FIJADO por Joseph el 6-oct; antes «fines de marzo»). 1h/día (16:15-17:15 L-V): banqueo puro guiado por el PRONÓSTICO v3 (II 30 · I 27 · V 21 · III 13 · IV 9 · 8 críticos: I-3 V-2 II-3 III-5 I-4 II-5 II-4 IV-1/2). Feb-mar 2027: vuelve a bloque principal (fase intensiva mar 23-feb → mar 9-mar, días 97-107, YA sembrada el 6-oct; se regenera con --pretest tras el pre-test del vie 26-feb). Ciclo sembrado por gen_encaps_mantenimiento_2027.js (05-sep: sub-ejes por instancia + cola larga como secundario + receta del mini-sim en extra) · backup study_schedule_bk_1006 (v5.20 · régimen v6.18; v5.19: bk_1005 · v6.17 · v5.18: bk_1003 · v6.16 · v5.17: bk_0930 · v6.15).
+  ENCAPS: '2026-12-21',   // v7.03 (19-dic): D1 = lun 21-dic (primera pasada 21-dic → 15-ene) · v7.01 (5-dic): D1 = lun 7-dic (rebase nativo «todo empieza desde cero el lunes 7»; MANTENIMIENTO dia 1-18 = lun 7 → jue 31-dic, con el carril SÁBADO de F1 en las filas del vie 11, vie 18, jue 24 y jue 31; INTENSIVA dia 19-68, mismas fechas) · v7.00 (28-nov): D1 = lun 30-nov (rebase nativo «todo arranca el lun 30-nov»; MANTENIMIENTO dia 1-23 = lun 30-nov → jue 31-dic; INTENSIVA dia 24-73, mismas fechas) · v6.10c (17-nov): D1 = mié 18-nov (el mar 17 tampoco se estudió; la 16:15 corre una ranura y su dia 32 va el sáb 2-ene 04:30; desde el dia 33, lun 4-ene, todo · v6.10: dom 29-nov 07:15 = dia 9, sin efecto igual) · v6.09 (16-nov): D1 = mar 17-nov (el lun 16 no se estudió; el jue 31-dic deja de ser SKIP y recupera el día) · MANTENIMIENTO 1-32 → jue 31-dic + INTENSIVA 33-82 sin cambio · v6.08 (14-nov): D1 = lun 16-nov (la semana del lun 9-nov no se estudió; semanas corridas v6.07a-e sin efecto) · MANTENIMIENTO 1-32 → mié 30-dic + INTENSIVA 33-82 (mismas fechas lun 4-ene → vie 12-mar) · v6.07 (8-nov): D1 = lun 9-nov (la semana del lun 2-nov no se estudió; corrida v6.06a-e sin efecto) · MANTENIMIENTO 1-37 → mié 30-dic + INTENSIVA 38-87 (mismas fechas lun 4-ene → vie 12-mar; contenido cerrado vie 26-feb + quincena final de SIM 100Q) + carril SÁBADO 09:30 (9) + carril VIERNES 16:15 (vie 5-mar) · (histórico) v6.06 (31-oct): D1 = lun 2-nov (corrimiento rígido; la semana del lun 26 al vie 30-oct no se estudió) · MANTENIMIENTO 1-42 → mié 30-dic + INTENSIVA 43-92 (mismas fechas lun 4-ene → vie 12-mar) + carril SÁBADO 09:30 (5 pendientes F1, 9-ene → 6-feb) · (histórico) v6.05 (24-oct): D1 = lun 26-oct (corrimiento rígido; la semana del 19 —mié 21, jue 22 y vie 23-oct— no se estudió; la corrida por alias v6.04a queda sin efecto) · MANTENIMIENTO 1-47 → mié 30-dic + INTENSIVA 48-97 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.03 (20-oct): D1 = mié 21-oct (corrimiento rígido; lun 19 y mar 20-oct no estudiados; la capa de alias v6.02d queda inerte) · MANTENIMIENTO 1-50 → mié 30-dic + INTENSIVA 51-100 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.02 (17-oct): D1 = lun 19-oct (corrimiento rígido; lun 12 → vie 16-oct no estudiados) · MANTENIMIENTO 1-52 → mié 30-dic + INTENSIVA 53-102 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.01 (10-oct): D1 = lun 12-oct (corrimiento rígido; mié 7, jue 8 y vie 9-oct no estudiados) · MANTENIMIENTO 1-57 → mié 30-dic + INTENSIVA 58-107 (mismas fechas lun 4-ene → vie 12-mar) · (histórico) v6.00 (6-oct): D1 sin cambio (mié 7-oct); MANTENIMIENTO 1-60 → mié 30-dic + INTENSIVA 61-110 lun 4-ene → vie 12-mar · examen dom 14-mar-2027 PROVISIONAL · (histórico) v6.18 MANTENIMIENTO 2027-I (D1=mié 7-oct; 31-ago→6-oct no estudiados; examen ENCAPS mié 10-mar-2027, intensiva mar 23-feb → mar 9-mar): examen 2026-II rendido el 9-ago (Joseph NO lo dio; análisis real en DATA/ENCAPS/ANALISIS_EXAMEN_2026-2_REAL.md). Meta: examen ENCAPS 2027-I = MIÉ 10-MAR-2027 (FIJADO por Joseph el 6-oct; antes «fines de marzo»). 1h/día (16:15-17:15 L-V): banqueo puro guiado por el PRONÓSTICO v3 (II 30 · I 27 · V 21 · III 13 · IV 9 · 8 críticos: I-3 V-2 II-3 III-5 I-4 II-5 II-4 IV-1/2). Feb-mar 2027: vuelve a bloque principal (fase intensiva mar 23-feb → mar 9-mar, días 97-107, YA sembrada el 6-oct; se regenera con --pretest tras el pre-test del vie 26-feb). Ciclo sembrado por gen_encaps_mantenimiento_2027.js (05-sep: sub-ejes por instancia + cola larga como secundario + receta del mini-sim en extra) · backup study_schedule_bk_1006 (v5.20 · régimen v6.18; v5.19: bk_1005 · v6.17 · v5.18: bk_1003 · v6.16 · v5.17: bk_0930 · v6.15).
   // MIR / USMLE se agregan cuando se construyan sus cronogramas.
 };
 // Fechas SIN actividad (bloqueadas por Joseph) — no cuentan como día de plan.
@@ -473,11 +473,11 @@ function itemsCarrilFinde(day: StudyScheduleDay, k: CarrilFinde): PlanItem[] {
   const dom = k === 'carril_domingo', nom = dom ? 'DOMINGO' : 'SÁBADO', dia = dom ? 'domingo' : 'sábado';
   const pre = `${fechaSabTxt(s.fecha)} ${s.ini} CARRIL ${nom} · `;
   // v7.02g (3.ª revisión): con el banco del carril YA en runner (sesionEncapsSabadoDe › principal), su registro es solo por PC; la eval del carril, sin runner, por CIERRE
-  const ssP = sesionEncapsSabadoDe(s.fecha)?.principal, conRun = !!ssP && estadoRunnerEncaps(ssP.f)?.estado !== 'anulado';
+  const conRun = carrilFindeConRunner(s.fecha);
   return itemsCarrilB(f, esSimIntensivo(day) ? day : null).map((it) => conRun && /:b_log$/.test(it.key) ? {
     ...it,
     key: it.key.replace(/^D(\d+):b_/, dom ? 'D$1:o_' : 'D$1:s_'),
-    label: `${pre}📝 REGISTRO: banco solo por PC («Descargar .json» → node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append) · eval por CIERRE «Eval anclada», uno por código fallado (sin runner) + 1-3 APEX`,
+    label: `${pre}📝 REGISTRO: banco solo por PC: ${REGISTRO_CHAT_1} · eval por CIERRE «Eval anclada», uno por código fallado (sin runner) + 1-3 APEX`, // v7.02h-A1
     detail: `El CIERRE «Carril B 16:15» del banco no separa el REPASO de cifras (el --pull semanal lo rechaza con runner) · la eval del carril sí va por CIERRE «Eval anclada», con la fecha del ${dia} (${s.fecha})`,
     hora: horaASabado(it.hora, s.ini),
   } : ({
@@ -669,7 +669,13 @@ function deAyerTxt(day: StudyScheduleDay, prev: StudyScheduleDay): string {
   return `del código de la última sesión (${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getUTCDay()]} ${d.getUTCDate()}-${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][d.getUTCMonth()]})`;
 }
 /** v6.10h: fuente REAL de los bancos de F2 sin runner (pre-test 10Q · consolidación · eval 20Q · banco del día del carril B) */
-export const FUENTE_REAL_F2 = 'QX · App Banqueo → área → tema del sub-eje (preguntas reales de academia, con su clave; primero las que no hayas visto) o el runner del día si trae ítems de examen oficial; si QX no trae el tema, el PosTest de DR LOPEZ del área';
+// revisión del lote A (APP-R7): la App Banqueo de QX está vetada para todas las áreas (v7.01l, sin fin: sin auditar frente a los runners ciegos) → fuera de la fuente
+export const FUENTE_REAL_F2 = 'el runner del día si trae ítems de examen oficial; si no, DR LOPEZ · PosTest del área → tema del sub-eje (preguntas reales con su clave; primero las que no hayas visto, con su «sáltate» de la guía; la App Banqueo de QX, no)';
+const FUENTE_SIN_RUNNER = 'DR LOPEZ · PosTest del área'; // revisión del lote A (APP-R7): fuente/etiqueta sin runner (sin botón a la App Banqueo)
+// revisión del lote A (R2-2): el «banco» por defecto de la intensiva / reposiciones, sin la App (antes ENCAPS_BANCOS[0] = App BANQUEO QX): sin botón
+const BANCO_SIN_APP: { url: string | null; fuente: string } = { url: null, fuente: FUENTE_SIN_RUNNER };
+const esAppBanqueo = (b: { url?: string | null }) => /banqueapp/.test(b.url || '');
+const SIM_VIRTUAL = ENCAPS_BANCOS.find((b) => /Simulacros Virtuales/.test(b.label));
 /** v6.10h: la eval anclada tras un simulacro = re-test de las MISMAS preguntas reales que fallaste (nada «rehecho con otro enfoque») */
 export const RETEST_SIM = 're-test de 5 de las MISMAS preguntas que fallaste (las de su corrección), sin la clave a la vista, y la regla de cada una en 1 línea, contrastada con la norma · de memoria, sin material';
 export const EVAL_ANCLADA_REGLA = 'si fallas ≥2 → el código queda CALIENTE para el override del viernes (no desplaza al tema de mañana)';
@@ -715,7 +721,8 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
     return {
       modo: 'lunes', codigo: 'MIX',
       label: `🎯 EVAL ANCLADA: 5Q REALES de tus fallos de los pre-tests de arranque (corregidos el ${diaRealTxt(prev)}, D${prev.dia}) en RE-TEST`,
-      detail: `preguntas reales: las de tu runner de hoy (sale de los fallos que registró la corrección; examen oficial con clave); sin runner, ${RETEST_SIM} · ${regla}`, regla,
+      // revisión del lote A (ui-ts-1 · A2): desde el 14-dic, con el banco por runner, la eval va SOLO por su runner (sin él, no se hace: ni CIERRE ni re-test a mano)
+      detail: `preguntas reales: las de tu runner de hoy (sale de los fallos que registró la corrección; examen oficial con clave); ${registroSoloPcEncaps(day) ? 'sin runner, la eval no se hace (sale tras registrar la corrección; avisa en el chat ENCAPS)' : `sin runner, ${RETEST_SIM}`} · ${regla}`, regla,
     };
   }
   if (!prev) {
@@ -1046,6 +1053,25 @@ export function sesionGuiaDe(day: StudyScheduleDay | null | undefined): EncapsSe
   const f = String(day.fecha || '').slice(0, 10);
   return sesionEncapsCuadra(f, day.dia, day.codigo ?? null) ? sesionEncapsDe(f) : null;
 }
+// v7.02h-A1 (lote A · chat de plan 13-dic): el registro de lo que tiene runner, como instrucción que Joseph puede seguir (el texto acordado; el mismo que la
+//   guía de la hora, gen_encaps_guia.js › REG_1 / REG_2, y la nota del runner, gen_encaps_minisim.js › html)
+const REGISTRO_CHAT_1 = '«Descargar .json» del runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo';
+const REGISTRO_CHAT_2 = '«Descargar .json» en cada runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo';
+// v7.02h-A4: ¿los post-tests de Theomed ya se auditaron contra los runners? Mientras no, HOY no ofrece el «Postest alternativo» (itemsMantenimiento)
+const ENCAPS_POSTEST_THEOMED_AUDITADO: boolean = false;
+/** v7.02h-A3 (lote A · chat de plan 13-dic): ¿la 16:15 de esta fila es un BANCO con runner, desde el 14-dic? Entonces banco y eval se registran SOLO por PC
+ *  («Descargar .json» → chat ENCAPS → --registrar): el CIERRE DE SESIÓN no trae preguntas[] ni separa el REPASO de cifras, y el Cockpit contaría ese REPASO
+ *  como ciego. Mismo criterio que el ítem m_log de itemsMantenimiento; la vista (EncapsPlanView) deja la tarjeta solo para sincronizar o exportar. */
+/** revisión del lote A (R2-3): ¿el banco del carril del fin de semana de esa fecha ya tiene runner vivo? (su registro, solo por PC; la eval del carril, por CIERRE) */
+export function carrilFindeConRunner(fecha: string): boolean {
+  const ssP = sesionEncapsSabadoDe(fecha)?.principal;
+  return !!ssP && estadoRunnerEncaps(ssP.f)?.estado !== 'anulado';
+}
+export function registroSoloPcEncaps(day: StudyScheduleDay | null | undefined): boolean {
+  const ses = sesionGuiaDe(day);
+  // revisión del lote A (APP-R1): + el MINI-SIM con runner (el CIERRE mini_sim no guarda las 25 preguntas; la guía y su runner ya dicen «solo por PC»)
+  return !!day && (ses?.tipo === 'banco' || ses?.tipo === 'minisim') && !!ses.principal && String(day.fecha).slice(0, 10) >= '2026-12-14' && estadoRunnerEncaps(ses.principal.f)?.estado !== 'anulado';
+}
 /** v7.02e: ¿es la 16:15 que CORRIGE los pre-tests de arranque (gen_encaps_guia.js › guiaCorreccion)? Compara como texto: vale también con un encapsGuia.ts
  *  generado antes de la v7.02e (sin 'correccion' en el tipo) */
 export function esCorreccion(s: EncapsSesionGuia | null | undefined): s is EncapsSesionGuia {
@@ -1088,12 +1114,12 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
       key: `D${N}:msim`, kind: 'sim',
       label: `🔥 MINI-SIMULACRO SEMANAL: 25Q mixtas cronometradas (${rec?.segPorQ ?? 72}s/Q)`,
       detail: `${rec ? `Receta v3: ${miniSimRecetaTexto(rec)} · modo examen estricto, sin pausa` : 'Mezcla de las 5 áreas ponderada por el pronóstico v3 · modo examen estricto, sin pausa'}${run ? ` · runner ${ses?.principal?.f} (BANCO_PROPIO, clave verificada)` : ''}`,
-      url: run ?? ENCAPS_BANCOS[0]?.url, source: run ? 'BANCO_PROPIO · runner' : (ENCAPS_BANCOS[0]?.fuente || 'Banco'), dur: 30, hora: ses ? '16:17–16:47' : '16:15–16:45',
+      url: run ?? SIM_VIRTUAL?.url, source: run ? 'BANCO_PROPIO · runner' : (SIM_VIRTUAL?.fuente || 'Simulacro'), dur: 30, hora: ses ? '16:17–16:47' : '16:15–16:45', // revisión del lote A (R2-2): sin runner, QX · Simulacros Virtuales (lo que dice la guía), no la App
     });
     items.push({
       key: `D${N}:msim_corr`, kind: 'eval',
-      label: '📊 Corrección + CIERRE DE SESIÓN tipo mini_sim (nota /25 → study_sim_scores + % ciego → study_progress)',
-      detail: `Cada fallo: ¿área? ¿tipo knowledge/transfer/proceso (CONCEPTO·OLVIDO·CRONOLOGIA / CCSN·CONTEXTO / CAMBIO·TIEMPO·LECTURA)? → formulario al final de la cola (o gen_encaps_semana.js --cerrar) → override de la semana siguiente${rec ? ` · umbral ${rec.umbral}/25 · alerta <${rec.alerta}/25 dos mini-sims seguidos` : ''}`,
+      label: registroSoloPcEncaps(day) ? '📊 Corrección + registro: nota /25 en ▲ SIM; la ronda, solo por PC: «Descargar .json» del runner (queda en Descargas) → avisa en el chat ENCAPS' : '📊 Corrección + CIERRE DE SESIÓN tipo mini_sim (nota /25 → study_sim_scores + % ciego → study_progress)', // revisión del lote A: con runner, solo por PC
+      detail: `Cada fallo: ¿área? ¿tipo knowledge/transfer/proceso (CONCEPTO·OLVIDO·CRONOLOGIA / CCSN·CONTEXTO / CAMBIO·TIEMPO·LECTURA)? → ${registroSoloPcEncaps(day) ? 'en su JSON (el --registrar lo corro yo; el formulario CIERRE, hoy no)' : 'formulario al final de la cola (o gen_encaps_semana.js --cerrar)'} → override de la semana siguiente${rec ? ` · umbral ${rec.umbral}/25 · alerta <${rec.alerta}/25 dos mini-sims seguidos` : ''}`,
       dur: ses ? 28 : 30, hora: ses ? '16:47–17:15' : '16:45–17:15',
     });
     return items;
@@ -1135,23 +1161,27 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     // v7.01j (revisión): App Banqueo de QX vetada para el área del principal (guía de la hora: ses.vetoApp) → el relleno y el plan B salen de su sustituto, que es
     //   REPASO (fuera de n y del % ciego); nunca la App ni el «Postest alternativo» de Theomed (sin auditar)
     const veto = ses?.vetoApp;
+    // v7.02h (chat de plan 13-dic, decisión (a)): con el sustituto aún reservado (sus PosTest van a ciegas en su banqueo: guía › vetoApp.sinRelleno), SIN relleno
+    const sinRel = !!(veto as { sinRelleno?: boolean } | undefined)?.sinRelleno;
     items.push({
       key: `D${N}:m_banco`, kind: 'theomed',
-      label: `🎯 BANCO DEL DÍA: ${day.codigo} — ${subtemaCiego(day.subtema)} (${ses?.principal ? `${ses.principal.n}Q con el secundario` : secCL ? '16-20Q' : '20-25Q'} ${veto ? 'ciegas; el relleno, REPASO' : 'ciegas'})`,
-      detail: `Prioridad ${day.prioridad || 'MEDIA'}${se ? ` · sub-eje ${se.n}/${se.total} (sesión ${se.instancia}/${se.de} del código)` : ''} · ~50% viñeta / 50% recall de cifras · pregunta-por-pregunta con corrección inmediata · pronóstico v3${runBanco ? ` · runner ${ses?.principal?.f}` : veto ? ` · runner por generar (plan B: ${veto.sustituto} = REPASO, fuera de n; la App Banqueo de QX, no para ${veto.area})` : ses ? ' · runner por generar (plan B: QX App Banqueo)' : ` · fuente: ${FUENTE_REAL_F2}`}${veto ? ` · 20Q en 30′ (90 s/Q): las que el runner no traiga, de ${veto.sustituto}, mismo tema = REPASO, fuera de n (la guía de la hora dice cuántas); la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : ses ? ' · 20Q en 30′ (90 s/Q): las que el runner no traiga, de QX App Banqueo, mismo tema (la guía de la hora dice cuántas)' : ''}`,
-      url: runBanco ?? (veto ? veto.url : ENCAPS_BANCOS[0]?.url), source: runBanco ? 'BANCO_PROPIO · runner' : veto ? `${veto.sustituto} (REPASO)` : (ENCAPS_BANCOS[0]?.fuente || 'Banco'), code: day.codigo,
-      dur: ses ? 30 : (secCL ? 32 : 40), hora: ses ? '16:25–16:55' : (secCL ? '16:30–17:02' : '16:30–17:10'),
+      label: `🎯 BANCO DEL DÍA: ${day.codigo} — ${subtemaCiego(day.subtema)} (${ses?.principal ? `${ses.principal.n}Q con el secundario` : secCL ? '16-20Q' : '20-25Q'} ${veto ? (sinRel ? 'ciegas, sin relleno' : 'ciegas; el relleno, REPASO') : 'ciegas'})`,
+      detail: `Prioridad ${day.prioridad || 'MEDIA'}${se ? ` · sub-eje ${se.n}/${se.total} (sesión ${se.instancia}/${se.de} del código)` : ''} · ~50% viñeta / 50% recall de cifras · pregunta-por-pregunta con corrección inmediata · pronóstico v3${runBanco ? ` · runner ${ses?.principal?.f}` : veto ? ` · runner por generar (plan B: ${veto.sustituto} = REPASO, fuera de n; la App Banqueo de QX, no para ${veto.area})` : ses ? ' · runner por generar (plan B: DR LOPEZ · PosTest del área, con el «sáltate» de la guía de la hora; la App Banqueo de QX, no)' : ` · fuente: ${FUENTE_REAL_F2}`}${veto && sinRel ? ` · hoy SIN relleno: las del runner y para (${veto.sustituto.replace(/,.*$/, '')}: reservados para su banqueo a ciegas); los minutos que sobran, al material / a releer tus dudosas; la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : veto ? ` · 20Q en 30′ (90 s/Q): las que el runner no traiga, de ${veto.sustituto}, mismo tema = REPASO, fuera de n (la guía de la hora dice cuántas); la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : ses ? ' · 20Q en 30′ (90 s/Q): las que el runner no traiga, de DR LOPEZ · PosTest del área, mismo tema, con su «sáltate» (la guía de la hora dice cuántas; la App Banqueo de QX, no)' : ''}`,
+      url: runBanco ?? (veto ? veto.url : null), source: runBanco ? 'BANCO_PROPIO · runner' : veto ? `${veto.sustituto} (REPASO)` : FUENTE_SIN_RUNNER, code: day.codigo, // revisión del lote A (APP-R7): sin botón a la App
+      dur: ses ? (sinRel ? 24 : 30) : (secCL ? 32 : 40), hora: ses ? (sinRel ? '16:25–16:49' : '16:25–16:55') : (secCL ? '16:30–17:02' : '16:30–17:10'), // revisión del lote A: sin relleno, 16Q = 24′
     });
     if (secCL) {
       items.push({
         key: `D${N}:m_sec`, kind: 'theomed',
         label: `▶ SECUNDARIO (cola larga): ${secCL.codigo} — ${subtemaCiego(secCL.subtema)} (${(secCL as { q?: string }).q || '4-5Q'})`,
-        detail: `Código fuera de la rotación principal (≈30 pp del vector v3 repartidos en 17 códigos) · ${ses ? '5Q ciegas en 8′ (90 s/Q)' : '4-5Q ciegas'} dentro de la misma hora${runBanco ? ' · las últimas del mismo runner' : ''}${ses ? ' · si trae menos de 5, las que falten de QX App Banqueo (la guía de la hora dice cuántas)' : ' · fuente: QX · App Banqueo, mismo tema (preguntas reales, con su clave)'}`,
-        url: runBanco ?? ENCAPS_BANCOS[0]?.url, source: runBanco ? 'BANCO_PROPIO · runner' : (ENCAPS_BANCOS[0]?.fuente || 'Banco'), code: secCL.codigo, dur: 8, hora: ses ? '16:55–17:03' : '17:02–17:10',
+        detail: `Código fuera de la rotación principal (≈30 pp del vector v3 repartidos en 17 códigos) · ${ses ? '5Q ciegas en 8′ (90 s/Q)' : '4-5Q ciegas'} dentro de la misma hora${runBanco ? ' · las últimas del mismo runner' : ''}${ses ? ' · si trae menos de 5, las que falten de DR LOPEZ · PosTest del área, con su «sáltate» (la guía de la hora dice cuántas)' : ' · fuente: DR LOPEZ · PosTest del área, mismo tema, con su «sáltate» (la App Banqueo de QX, no)'}`,
+        url: runBanco ?? (veto ? veto.url : null), source: runBanco ? 'BANCO_PROPIO · runner' : FUENTE_SIN_RUNNER, code: secCL.codigo, dur: 8, hora: ses ? (sinRel ? '16:49–16:57' : '16:55–17:03') : '17:02–17:10', // revisión del lote A (APP-R7): sin botón a la App
       });
     }
   }
-  if (!pre && !ses?.vetoApp) (area ? (ENCAPS_POSTESTS[area] || []).slice(0, 1) : []).forEach((q, i) => { // v7.01j: con la App vetada, tampoco el Postest de Theomed (sin auditar)
+  // v7.02h-A4 (lote A · chat de plan 13-dic): los post-tests de Theomed NO están auditados contra los runners de BANCO_PROPIO (los de las mañanas se cruzan a
+  //   posteriori, tras enviarlos): hasta que lo estén, HOY no ofrece el «Postest alternativo» (ENCAPS_POSTEST_THEOMED_AUDITADO, arriba)
+  if (ENCAPS_POSTEST_THEOMED_AUDITADO && !pre && !ses?.vetoApp) (area ? (ENCAPS_POSTESTS[area] || []).slice(0, 1) : []).forEach((q, i) => { // v7.01j: con la App vetada, tampoco el Postest de Theomed (sin auditar)
     items.push({
       key: `D${N}:m_postest:${i}`, kind: 'theomed',
       label: `🎯 Postest alternativo: ${q.label}`,
@@ -1166,9 +1196,14 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     dur: 9, hora: '17:06–17:15',
   } : ses?.principal && String(day.fecha).slice(0, 10) >= '2026-12-14' && estadoRunnerEncaps(ses.principal.f)?.estado !== 'anulado' ? {
     // v7.02g (3.ª revisión): con runner, desde el 14-dic, SOLO por PC: el CIERRE no trae las preguntas y no separa el REPASO de cifras (gen_encaps_semana --pull lo rechaza)
+    // v7.02h (lote A · chat de plan 13-dic) · A1: la instrucción que Joseph puede seguir (no el comando a secas) · A2: la eval sin runner todavía, por PC cuando
+    //   salga (nunca por CIERRE: no trae preguntas[] y la vista lo oculta los días con runner, A3) · B1: con la eval BLOQUEADA, solo el banco y el aviso DELANTE.
+    //   Empieza siempre por «📝 REGISTRO: banco» (el carril B 16:15 lo conserva así, itemsCarrilB)
     key: `D${N}:m_log`, kind: 'material',
-    label: `📝 REGISTRO: banco${ses.eval && !evAnulada ? ' y eval' : ''} solo por PC («Descargar .json» → node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append, un comando por JSON)${ses.eval || evAnulada ? '' : ' · la eval sin runner, por CIERRE «Eval anclada»'} + 1-3 APEX de errores de conocimiento`,
-    detail: 'El CIERRE DE SESIÓN no trae las preguntas y no separa el REPASO de cifras: no lo uses para lo que tiene runner (el --pull semanal lo rechaza) · los APEX caen en la nota Obsidian del código fallado',
+    label: evBloq
+      ? `📝 REGISTRO: banco, y la eval NO (sigue BLOQUEADA) · solo por PC: ${REGISTRO_CHAT_1} + 1-3 APEX de errores de conocimiento`
+      : `📝 REGISTRO: banco${ses.eval && !evAnulada ? ' y eval' : ''} solo por PC: ${ses.eval && !evAnulada ? REGISTRO_CHAT_2 : REGISTRO_CHAT_1}${ses.eval || evAnulada ? '' : ' · la eval, cuando salga su runner, igual (por PC)'} + 1-3 APEX de errores de conocimiento`,
+    detail: `${evBloq && ses.eval ? `La eval ${ses.eval.f} sigue BLOQUEADA hasta registrar ${evBloq.previo.join(' + ')}: ni su JSON ni el CIERRE · ` : ''}El CIERRE DE SESIÓN no trae las preguntas y no separa el REPASO de cifras: hoy no se usa (abajo solo sincroniza o exporta) · el chat ENCAPS corre node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append, uno por JSON · los APEX caen en la nota Obsidian del código fallado`,
     dur: 5, hora: '17:10–17:15',
   } : {
     key: `D${N}:m_log`, kind: 'material',
@@ -1198,7 +1233,7 @@ function itemsBase(day: StudyScheduleDay, focusByCode: Record<string, number>, p
     // v6.00: la fila ya no trae extra.dias_a_examen (era estático): se calcula contra study_metrics.extra.exam_date desde la fecha de la fila
     const diasAExamen = metrics ? diasAExamenDe(metrics, day.fecha) : (Number.isFinite(Number(ex.dias_a_examen)) ? Number(ex.dias_a_examen) : null);
     const sufijo = diasAExamen != null ? ` · faltan ${diasAExamen} d` : '';
-    const banco = ENCAPS_BANCOS[0];
+    const banco = BANCO_SIN_APP; // revisión del lote A (R2-2): antes ENCAPS_BANCOS[0] (App Banqueo, vetada)
     if (sim) {
       const titulo = sim.tipo === 'pretest' ? '🔥 PRE-TEST 2026-II' : sim.tipo === 'dress_rehearsal' ? '🔥 DRESS REHEARSAL (D-2)' : '🔥 SIMULACRO COMPLETO';
       items.push({
@@ -1406,6 +1441,7 @@ function itemsBase(day: StudyScheduleDay, focusByCode: Record<string, number>, p
     const _areaBanco = ENCAPS_AREA_PREFIJO[(day.codigo.match(/^[IVX]+/) || [''])[0]];
     // 🎯 BANCOS DE PREGUNTAS — el centro del método: se banquea PRIMERO, el mapa se revisa después.
     ENCAPS_BANCOS.forEach((b, i) => {
+      if (esAppBanqueo(b)) return; // revisión del lote A (R2-2): la App Banqueo de QX, vetada en todas las áreas (el índice de las claves no cambia)
       items.push({
         key: `D${N}:banco:${i}`, kind: 'theomed',
         label: `🎯 BANQUEO: ${b.label}`,
@@ -1700,7 +1736,7 @@ function itemsCarrilB(day: StudyScheduleDay, prev: StudyScheduleDay | null): Pla
   const cb = carrilBDe(day);
   if (!cb) return [];
   const N = day.dia;
-  const banco = ENCAPS_BANCOS[0];
+  const banco = BANCO_SIN_APP; // revisión del lote A (R2-2): antes ENCAPS_BANCOS[0] (App Banqueo, vetada)
   if (cb.tipo === 'reposicion') {
     return [{
       key: `D${N}:b_repo`, kind: 'theomed',

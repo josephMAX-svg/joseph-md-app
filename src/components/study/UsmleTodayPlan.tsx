@@ -906,7 +906,7 @@ export default function UsmleTodayPlan() {
   const iso = fechaPlanDe(hoyReal, 'usmle'); // v6.02d: semana 1 corrida → fila de la fecha de plan
   // v6.00: PAUSA (jue 31-dic → lun 15-mar) → sin «hoy» (planHoyD mostraría T1); si no, planHoyD sobre los 2 tramos.
   const pausa = enPausaStep1(iso);
-  // v7.02b: semana del mantenimiento (S1-S12) que toca esta semana (lun-dom de hoy; si no hay, la próxima) + el bloque MIR de la semana
+  // v7.02b: semana del mantenimiento (S1-S10) que toca esta semana (lun-dom de hoy; si no hay, la próxima) + el bloque MIR de la semana
   const lunIso = addDiasISO(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7)), domIso = addDiasISO(lunIso, 6);
   const mantSem = pausa ? (GUIA_USMLE_META.mantenimientoSemanas.find((w) => w.fechas.some((f) => f >= lunIso && f <= domIso)) || GUIA_USMLE_META.mantenimientoSemanas.find((w) => w.fechas.some((f) => f > iso)) || null) : null;
   const mirSem = pausa ? usmleMirParalelo(iso) : null;

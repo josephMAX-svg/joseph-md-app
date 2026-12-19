@@ -1,8 +1,8 @@
 {
- "id": "MINISIM_2026-12-18",
- "titulo": "Mini-simulacro ENCAPS · viernes 2026-12-18",
+ "id": "MINISIM_2026-12-31",
+ "titulo": "Mini-simulacro ENCAPS · jueves 2026-12-31",
  "tipoRonda": "mini_sim",
- "fecha": "2026-12-18",
+ "fecha": "2026-12-31",
  "codigo": "MIX",
  "tema": "mini-sim v3 · cola larga V-6+II-6",
  "fuente_preguntas": "BANCO_PROPIO (set_reales_otros_1.json, set_I-4_1.json, set_IV-1+IV-2_1.json, set_I-3_1.json) · moldes 2024-2A→2026-1 · claves verificadas por ítem",
@@ -186,6 +186,12 @@
     "a": "2026-12-18",
     "el": "2026-12-05",
     "motivo": "v7.01 (sáb 5-dic-2026, orden de Joseph: «no hemos avanzado nada; todo empieza desde cero el lunes 7 de diciembre»; rebase nativo con D1 = lun 7-dic): la sesión pasa del 2026-12-11 al 2026-12-18; ítems intactos, sin regenerar"
+   },
+   {
+    "de": "2026-12-18",
+    "a": "2026-12-31",
+    "el": "2026-12-19",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo»): la sesión pasa del 2026-12-18 al 2026-12-31; ítems intactos, sin regenerar"
    }
   ],
   "plantilla": 2

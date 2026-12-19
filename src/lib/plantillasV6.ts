@@ -181,7 +181,7 @@ import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, enc
 import { mirSesionDe } from './mirDailyPlan'; // v6.05 (fix): F5 solo pinta el MIR si hay sesión
 import { MIR_MANT_DIAS } from './mirMantenimiento'; // v6.06 (fix): F5 — «el banqueo ya cerró» solo sin filas posteriores (repuestas hasta el vie 5-nov-2027)
 import { USMLE_FIJO, GUIA_USMLE_META } from './usmleGuia'; // bloque USMLE a hora fija de un sábado o domingo de F1 (vídeo FSRS + manual de una configuración que no se hizo: corrida_s1.config_anki)
-import { encapsSabadoDe, encapsF2De } from './encapsGuia'; // v6.06: carril SÁBADO 09:30 de la intensiva ENCAPS (pendientes F1 que no caben en el carril B lun-jue) · v6.07 (fix): índice F2 (fila sembrada del día)
+import { encapsSabadoDe, encapsF2De, sesionEncapsDe } from './encapsGuia'; // v6.06: carril SÁBADO 09:30 de la intensiva ENCAPS (pendientes F1 que no caben en el carril B lun-jue) · v6.07 (fix): índice F2 (fila sembrada del día)
 import type { EncapsF2Dia } from './encapsGuia';
 import { franjaCorrSimDe, franjaCierreSemanalDe, ultimoHabilDeSemana } from './encapsFranjasF2'; // v6.07 (fix rev. e5fd4bd): corrección de los simulacros y cierre semanal de F2 = Horario = ítems (fuente única)
 
@@ -302,7 +302,7 @@ function nombresStepF1(u: DiaUSMLEPlan | null): { am: string; pm: string } {
 function nombreMananaEncaps(am: ReturnType<typeof encapsMananaDe>): string {
   // v7.00 (D4): COLCHÓN k/N (jue 24 y jue 31-dic) = simulacro Theomed 100Q + corrección mientras no se gasta (si se perdió una mañana, ese día la recupera)
   if (am?.fase === 'colchon') return `ENCAPS · COLCHÓN ${am.colchon}/${am.colchones} · SIMULACRO THEOMED 100Q + corrección (o la mañana que se haya perdido)`;
-  return `ENCAPS · MAÑANA${am ? ` ${am.n}/${am.de}` : ''} ${am?.fase === 'cierre' ? '· SIMULACRO DE CIERRE DE AÑO 100Q + corrección' : '(teoría Theomed → post-test → banqueo → corrección → tarjetas)'}`;
+  return `ENCAPS · MAÑANA${am ? ` ${am.n}/${am.de}` : ''} ${am?.fase === 'cierre' ? '· SIMULACRO DE CIERRE 100Q + corrección' : '(teoría Theomed → post-test → banqueo → corrección → tarjetas)'}`;
 }
 /** v7.00 · bloque «USMLE · MANTENIMIENTO» de un día con sesión (fechasV6.usmleMantDe: mar · jue 18:00-18:45 en F1 y la transición · sáb 04:15-05:45 en F2 hasta el
  *  sáb 27-feb) o null. HOOK del agente USMLE: el contenido (un subtema por semana: Mehlman en Tutor si su System está leído, si no B&B + First Aid; ≤ 3 tarjetas;
@@ -311,11 +311,12 @@ function nombreMananaEncaps(am: ReturnType<typeof encapsMananaDe>): string {
 function bloqueUsmleMant(iso: string): BloqueV6 | null {
   const m = usmleMantDe(iso);
   if (!m) return null;
-  // v7.02b (12-dic): la semana de la sesión (usmleGuia › mantenimientoSemanas). Las semanas «(sin Qs)» (System de Mehlman aún sin leer: S2-S4, S6, S7, S9-S11)
+  // v7.02b (12-dic): la semana de la sesión (usmleGuia › mantenimientoSemanas). Las semanas «(sin Qs)» (System de Mehlman aún sin leer: S2-S4, S6, S7, S9, S10)
   //   son B&B + free recall + First Aid: ni «Mehlman» ni «preguntas REALES» en su nombre o detalle. Sin semana conocida, texto neutro (manda la guía).
   const sem = (GUIA_USMLE_META.mantenimientoSemanas as readonly { s: string; tema: string; conQs: boolean; fechas: readonly string[] }[]).find((w) => w.fechas.includes(iso)) || null;
-  const modo = sem ? (sem.conQs ? 'Mehlman en Tutor, sin reloj · ' : 'B&B + First Aid, sin Qs · ') : '';
-  const que = !sem ? 'el contenido lo da la guía de la sesión' : sem.conQs ? 'preguntas REALES con fuente (Mehlman)' : 'semana SIN preguntas (su System de Mehlman aún no está leído): vídeo B&B + free recall + First Aid';
+  const corta = !!FECHAS_V6.step1.mantenimiento.f1.horas_dia?.[iso]; // v7.03: mar 22 y mar 29-dic, 30′ (el 29 sin First Aid: va el jueves)
+  const modo = sem ? (sem.conQs ? 'Mehlman en Tutor, sin reloj · ' : `B&B + ${corta ? 'free recall' : 'First Aid'}, sin Qs · `) : '';
+  const que = !sem ? 'el contenido lo da la guía de la sesión' : sem.conQs ? 'preguntas REALES con fuente (Mehlman)' : 'semana SIN preguntas (su System de Mehlman aún no está leído): vídeo B&B + free recall' + (corta ? ' (First Aid, el jueves)' : ' + First Aid');
   return bloque('usmle-mant', m.ini, m.fin, `USMLE · MANTENIMIENTO ${m.n}/${DERIVADOS_V6.sesionesMant} (${modo}1 subtema por semana)`, 'usmle', 'usmle-principal',
     `Step 1 en PAUSA hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: sesión de mantenimiento ${m.n}/${DERIVADOS_V6.sesionesMant} (${m.tramo === 'f1' ? 'F1' : 'intensiva ENCAPS'})${sem ? ` · ${sem.s} ${sem.tema}` : ''} · ${que} · uWorld reservado para el reinicio · ≤ 3 tarjetas (APEX::USMLE + USMLE::Vocabulario)`);
 }
@@ -696,7 +697,10 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
   //   · SIM a la hora de la fila (07:15-09:15 · 11:00-13:00, extra.sim.hora) · su CORRECCIÓN (bloqueCorrSim) · CARRIL B / VIERNES si la fila lo trae;
   //   · CIERRE SEMANAL (bloqueCierreSemanal) si el día cierra la semana (encapsFranjasF2.ultimoHabilDeSemana: el viernes; el mié 24-mar en semana santa);
   //   · sin EVAL 18:00 (la fila del SIM no trae extra.loop).
-  const esSim = f2 ? f2.tipo === 'sim100' || f2.tipo === 'pretest' : w === 5 || SIM_QUINCENA.has(iso);
+  // v7.03 (sáb 19-dic-2026): del lun 4 al vie 15-ene van las mañanas 11-21 de la PRIMERA PASADA de ENCAPS (la intensiva empieza el lun 18): mañana de temas,
+  //   16:15 de F1 y 18:00 de F1; también los viernes (sin SIM)
+  const amF2 = encapsMananaDe(iso);
+  const esSim = amF2 ? false : f2 ? f2.tipo === 'sim100' || f2.tipo === 'pretest' : w === 5 || SIM_QUINCENA.has(iso);
   if (esSim) {
     const pretest = f2 ? f2.tipo === 'pretest' : iso === FECHAS_V6.encaps.pretest;
     const hora = f2?.simHora ?? (SIM_11.has(iso) ? '11:00' : '07:15');
@@ -720,14 +724,14 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
   // v6.08 (14-nov-2026): una MAÑANA ENCAPS de F1 que no cupo en F1 (encapsManana, diaExtra: mar 5-ene, la hoja de reglas del trimestre) va en lugar
   //   del LOOP (la fila de la intensiva trae esa mañana en extra.loop, sin el segmento de las 18:00) y las 18:00 son las suyas («cifras, normas y
   //   flashcards», como en F1): sin EVAL 18:00. El carril B de la tarde sigue.
-  const amF2 = encapsMananaDe(iso);
   if (amF2) {
     const bs = comunes();
     // v6.11 fase 2: la mañana 19/21 (fase «cierre», el plan del mié 30-dic) es el SIMULACRO DE CIERRE 100Q, sin banqueo aparte
-    bs.push(bloque('encaps-am', '07:15', '12:00', amF2.fase === 'cierre' ? `ENCAPS · MAÑANA ${amF2.n}/${amF2.de} · SIMULACRO DE CIERRE DE AÑO 100Q + corrección · la que no cupo en diciembre, en lugar del LOOP` : `ENCAPS · MAÑANA ${amF2.n}/${amF2.de} (${amF2.resumen.split(' · ')[0].replace(/:.*$/, '')} + banqueo ${amF2.banqueo.n}Q) · la que no cupo en diciembre, en lugar del LOOP`, 'encaps', 'encaps', amF2.diaExtra));
-    if (cb) bs.push(cb);
-    bs.push(bloque('encaps-pm', '18:00', '18:45', 'ENCAPS · cifras, normas y flashcards', 'encaps', 'encaps'));
-    return { id: 'F2', bs, titulo: `F2 · mañana ENCAPS ${amF2.n}/${amF2.de} (la que no cupo en diciembre) + carril B (Step 1 en PAUSA)` };
+    bs.push(bloque('encaps-am', '07:15', '12:00', amF2.fase === 'cierre' ? `ENCAPS · MAÑANA ${amF2.n}/${amF2.de} · SIMULACRO DE CIERRE 100Q + corrección` : `ENCAPS · MAÑANA ${amF2.n}/${amF2.de} (${amF2.resumen.split(' · ')[0].replace(/:.*$/, '')} + banqueo ${amF2.banqueo.n}Q)`, 'encaps', 'encaps', amF2.diaExtra));
+    if (!f2 && sesionEncapsDe(iso)) bs.push(bloque('encaps', '16:15', '17:15', 'ENCAPS · 1h banqueo (mantenimiento 2027-I)', 'encaps', 'encaps'));
+    else if (cb) bs.push(cb);
+    bs.push(bloque('encaps-pm', '18:00', '18:45', `ENCAPS · cifras, normas y flashcards${amF2.pendiente18.length ? ` (+ ${amF2.pendiente18.join(' + ')} en diferido)` : ''}`, 'encaps', 'encaps'));
+    return { id: 'F2', bs, titulo: `F2 · ENCAPS primera pasada, mañana ${amF2.n}/${amF2.de} + sesión de las 16:15 (Step 1 en PAUSA)` };
   }
   // v6.07 (fix H3): todo L-J cuya fila es repaso_final SIN loop (quincena: mar 2 · jue 4-mar · cola D-4 / D-3: mar 9 · mié 10-mar) = REPASO 07:15-12:00
   //   con el texto de la fila y sin EVAL 18:00 (el D-5 lun 8-mar, pasada profunda, trae loop y sigue como LOOP + EVAL). Sin índice: la regla (quincena +
@@ -930,6 +934,28 @@ function conAurumF4(iso: string, bs: BloqueV6[], notas: string[]): BloqueV6[] {
     : bloque('aurum', null, null, "AURUM · 30' en tiempo muerto de la guardia (cierre del plan · DJ-4)", 'aurum', 'aurum', undefined, 30, 'tiempo muerto');
   notas.push(`AURUM cierra el ${fCorta(AURUM_PLAN_META.fin)}: sus últimas sesiones van a 30′ ${v ? `desde las ${v.ini}` : 'en tiempo muerto'}, justo después del R↔D (nada se recorta).`); // v7.00: sin la etiqueta «corrimientos v6.05-v6.06»
   return [...bs, b];
+}
+/** v7.03 (sáb 19-dic-2026 · todo desde cero el lun 21-dic, sin comprimir): los CIERRES de SYNAPSE (→ vie 14-may-2027) y LIVIANO (D89 lun 3 y D90 vie 7-may) caen
+ *  en las 2 primeras semanas del SERUMS. La misma solución que AURUM: SYNAPSE = 30′ en el tiempo muerto del turno, tras los 30′ de AURUM (turno M: 08:00–13:00,
+ *  guía 08:00 = rutinaGuia.synFranjaDe; T · L · G: sin hora) · LIVIANO = su 17:15–18:00 de siempre si el turno la deja libre (M: entre el MIR y la cena); si no, sin hora. */
+function conCierresF4(iso: string, bs: BloqueV6[], notas: string[]): BloqueV6[] {
+  const extra: BloqueV6[] = [];
+  if (enRango(iso, SYN_PLAN_META.fin) && guiaSynapseDe(iso)) {
+    const ini = synFranjaDe(iso).franja.slice(0, 5); // 08:00 (turno M = PISO)
+    const v = ventanaAurumF4(bs.find((b) => b.plan === 'research-derma') ?? null);
+    const enM = !!v && v.tm && v.ini <= ini && aMin(v.fin) >= aMin(ini) + 30;
+    extra.push(enM
+      ? { ...bloque('syn', ini, v.fin, "SYNAPSE · 30' en tiempo muerto de la posta, tras el R↔D y el AURUM (cierre del plan)", 'synapse', 'synapse', undefined, 30, `${ini}–${v.fin} (tiempo muerto)`), min: 30 }
+      : bloque('syn', null, null, "SYNAPSE · 30' en tiempo muerto del turno (cierre del plan)", 'synapse', 'synapse', undefined, 30, 'tiempo muerto'));
+    notas.push(`SYNAPSE cierra el ${fCorta(SYN_PLAN_META.fin)}: sus últimas sesiones van a 30′ ${enM ? `desde las ${ini}` : 'en tiempo muerto del turno'} (nada se recorta).`);
+  }
+  if (enRango(iso, LIV_META.fin) && livDiaDe(iso)) {
+    const libre = !bs.some((b) => b.ini && b.fin && !/tiempo muerto/i.test(b.hora) && aMin(b.ini) < aMin('18:00') && aMin(b.fin) > aMin('17:15'));
+    extra.push(libre
+      ? bloque('liv', '17:15', '18:00', 'LIVIANO · Academia (cierre del plan, tras el ENCAPS)', 'liviano', 'liviano')
+      : bloque('liv', null, null, "LIVIANO · Academia 45' en tiempo muerto del turno (cierre del plan, tras el ENCAPS)", 'liviano', 'liviano', undefined, 45, 'tiempo muerto'));
+  }
+  return extra.length ? [...bs, ...extra] : bs;
 }
 /** v6.05 (fix 24-oct): R↔D de F4 en un día cuyo ciclo ya CERRÓ (v6.06: Derma c2 → mié 4-ago-2027 · Research c2 → sáb 11-sep-2027; v6.05: vie 30-jul ·
  *  sáb 4-sep; el examen pasó al lun 25-oct en la v6.04b y F4 llega al 22-oct; las fechas salen de DERMA_CICLO2_META / DAILY_META_2027, no de este
@@ -1264,7 +1290,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       //   SERUMS: la misma solución (30' en tiempo muerto tras el R↔D), sin cambio de código.
       // v6.05 (fix): el bloque ya no es «tiempo muerto» sin hora con la guía a 14:15 (chocaba con el almuerzo y el bloque B del turno M): lleva la
       //   ventana del tiempo muerto del turno tras los 30′ de R↔D (rutinaGuia.ventanaAurumF4) y su guía arranca ahí.
-      bs = conAurumF4(iso, bs, notas);
+      bs = conCierresF4(iso, conAurumF4(iso, bs, notas), notas); // v7.03: + SYNAPSE y LIVIANO (sus cierres, en las 2 primeras semanas del SERUMS)
       const taper = !!usmle && esFilaT2(usmle) && usmle.tipo === 'taper';
       if (taper) {
         const d95 = (usmle as DiaUSMLE_T2).dOrig === 95;
@@ -1323,7 +1349,8 @@ export function plantillaDelDia(iso: string, turno?: Turno): PlantillaDia {
   const extra = FECHAS_V6.corrida_s1.notas?.[iso];
   return extra?.length ? { ...p, notas: [...extra, ...p.notas] } : p;
 }
-/** v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): los frentes de tarde (_fechas_v6.json › frentes: IA/vibecoding, SYNAPSE, Business, Derma,
+/** v7.03 (sáb 19-dic-2026): f1.inicio y frentes.inicio vuelven a ser el mismo día (lun 21-dic) → esta regla no quita nada; queda por si se separan otra vez.
+ *  v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): los frentes de tarde (_fechas_v6.json › frentes: IA/vibecoding, SYNAPSE, Business, Derma,
  *  AURUM, MIR y LIVIANO) re-arrancan su D1 el FRENTES_INICIO (lun 14-dic) y ENCAPS sigue en f1.inicio (lun 7-dic). Del f1.inicio a la víspera del D1 de los
  *  frentes (la semana corrida de la v7.01n, que queda solo para ENCAPS) sus planes ya no tienen fila → sus bloques no se pintan (antes salían vacíos); el hueco
  *  libre del Research en suspenso, ENCAPS, USMLE, Anki y la revisión semanal siguen igual. Desde el D1 de los frentes, idéntica. */

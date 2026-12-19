@@ -91,9 +91,9 @@ que el manual no deja claro → en el plan es el **Shopping List** del día + el
 
 | Fase | Días · fechas | Pre-test | Lectura | Comentario del quiz (y de la eval) | APEX | Puerta para pasar |
 |---|---|---|---|---|---|---|
-| **1 · BASE · nivel 1** | D1-D32 · **lun 14-dic → jue 28-ene-2027** (v7.02, sin cambio en la v7.02b; v6.10: jue 19-nov → sáb 2-ene) | **línea base**: contesta las 5 aunque adivines; la regla del blanco va en la eval y el quiz | **LECTURA DE BASE** (§4b): las secciones que pregunta el MIR, **cada una entera** (nunca PARCIAL), en el orden del capítulo; ninguna de la lista se salta aunque aciertes su pregunta; el «cómo» declara la cobertura del día y manda el resto a la 2.ª vuelta | nivel 1 + proceso de respuesta de §3 | solo fallos de hoy (conceptos de nivel 1) | el **vie 29-ene (D33)** por calendario, si la media del neto de los 5 cierres de F1 (v7.02b: D4 Epidemiología · D5 Bioética · D13 Enfermedades Infecciosas · D20 Pediatría · D28 Ginecología y Obstetricia) es **≥ 55 %**; si no, el quiz sigue en nivel 1 hasta 2 cierres seguidos ≥ 55 % |
-| **2 · CONSOLIDACIÓN · niveles 1-2** | D33-D76 · vie 29-ene → mar 6-abr-2027 (v7.02b: Gastroenterología D33-D35 → Cardiología → … → Reumatología) | con la **regla del blanco** | LECTURA DIRIGIDA a las secciones más citadas, en orden y sin saltar ninguna | + 1 línea de permutación · en los fallos, por qué es falsa cada opción | fallos + fallos tontos | el **mié 7-abr-2027 (D77; v7.02b)**: neto del mini-MIR **≥ 50 %** (mínimo on-track del hito); si no, el banqueo sigue en niveles 1-2 hasta 2 semanas seguidas ≥ 50 % |
-| **3 · DISCRIMINATIVA · nivel 3** | D77-D78 (mié 7 y jue 8-abr-2027; v7.02b) + banqueo (vie 9-abr-2027 → Step 1) | — | corrección Whole-Page del apartado | cara B: cada opción incorrecta, también en las acertadas con duda | + conceptos discriminativos de nivel 3-4/5 | 2.ª vuelta (fase principal MIR, tras el handoff del mar 21-dic-2027) por calendario |
+| **1 · BASE · nivel 1** | D1-D32 · **lun 21-dic → jue 4-feb-2027** (v7.03; v7.02: lun 14-dic → jue 28-ene; v6.10: jue 19-nov → sáb 2-ene) | **línea base**: contesta las 5 aunque adivines; la regla del blanco va en la eval y el quiz | **LECTURA DE BASE** (§4b): las secciones que pregunta el MIR, **cada una entera** (nunca PARCIAL), en el orden del capítulo; ninguna de la lista se salta aunque aciertes su pregunta; el «cómo» declara la cobertura del día y manda el resto a la 2.ª vuelta | nivel 1 + proceso de respuesta de §3 | solo fallos de hoy (conceptos de nivel 1) | el **vie 29-ene (D33)** por calendario, si la media del neto de los 5 cierres de F1 (v7.02b: D4 Epidemiología · D5 Bioética · D13 Enfermedades Infecciosas · D20 Pediatría · D28 Ginecología y Obstetricia) es **≥ 55 %**; si no, el quiz sigue en nivel 1 hasta 2 cierres seguidos ≥ 55 % |
+| **2 · CONSOLIDACIÓN · niveles 1-2** | D33-D76 · vie 5-feb → mar 13-abr-2027 (v7.03; orden v7.02b: Gastroenterología D33-D35 → Cardiología → … → Reumatología) | con la **regla del blanco** | LECTURA DIRIGIDA a las secciones más citadas, en orden y sin saltar ninguna | + 1 línea de permutación · en los fallos, por qué es falsa cada opción | fallos + fallos tontos | el **mié 7-abr-2027 (D77; v7.02b)**: neto del mini-MIR **≥ 50 %** (mínimo on-track del hito); si no, el banqueo sigue en niveles 1-2 hasta 2 semanas seguidas ≥ 50 % |
+| **3 · DISCRIMINATIVA · nivel 3** | D77-D78 (mié 14 y jue 15-abr-2027; v7.03) + banqueo (vie 16-abr-2027 → Step 1) | — | corrección Whole-Page del apartado | cara B: cada opción incorrecta, también en las acertadas con duda | + conceptos discriminativos de nivel 3-4/5 | 2.ª vuelta (fase principal MIR, tras el handoff del mar 21-dic-2027) por calendario |
 
 Por qué así: el paso es **por calendario** (Ravi, §2.4) y la **puerta** se mide con instrumentos que el plan ya registra (cierres y mini-MIR, mismos
 umbrales del log: ≥ 70 % consolidada · 55-69 % intermedia · < 55 % a las anclas D-7; 50 % = hito on-track). Una puerta no cumplida **no mueve
@@ -171,7 +171,7 @@ Esta revisión **no cambia ningún minuto** (comprobado: 0 de 81 bloques con min
 
 ## 6. F1 día a día (lo que ve Joseph del jue 19-nov al sáb 2-ene)
 
-> **v7.02b (12-dic-2026) · tabla HISTÓRICA (orden v6.10).** La F1 vigente: D1 lun 14-dic → D32 jue 28-ene-2027 · Epidemiología D1-D3 ·
+> **v7.02b (12-dic-2026) · tabla HISTÓRICA (orden v6.10).** La F1 vigente (fechas v7.03): D1 lun 21-dic → D32 jue 4-feb-2027 · Epidemiología D1-D3 ·
 > Bioética D4 · Enfermedades Infecciosas D5-D12 (cierre D13) · Pediatría D13-D19 (cierre D20) · Ginecología y Obstetricia D20-D27
 > (cierre D28) · Gastroenterología D28-D32 (sigue en F2 hasta el D35). El día a día lo dan la app y `mirDailyPlan.ts`.
 
@@ -280,10 +280,10 @@ y otras conectivopatías van a la 2.ª vuelta.
 
 | Tramo | Fase | Ajuste (solo texto; minutos y preguntas iguales) |
 |---|---|---|
-| D33-D76 · vie 29-ene → mar 6-abr (v7.02b) | 2 · CONSOLIDACIÓN | aviso de fase · pre-test con la regla del blanco · lectura sin saltar secciones (antes: «las secciones cuyas preguntas acertaste se saltan») · comentario de niveles 1-2 (antes, en los 76 días: «por qué es falsa cada incorrecta + detalles de nivel 3-4/5») · APEX sin nivel 3-4/5 · **fix 18-nov:** reserva en el orden del capítulo; «cada apartado de la lista entero, salvo el marcado PARCIAL» cuando lo hay (antes «cada apartado entero»); evals de **D33, D35, D36 y D39**: las anclas D-1/D-3/D-7 que vienen de D29, D30 y D32 son ahora de lo que se lee ese día (6 preguntas MIR citadas cambian; el resto de 2027, idéntico) |
-| D77 · mié 7-abr (mini-MIR; v7.02b) | puerta 2 → 3 | aviso de fase (el neto ≥ 50 % abre la fase 3) |
-| D78 · jue 8-abr (corrección) | 3 | aviso de fase |
-| banqueo · vie 9-abr → Step 1 (v7.02b: 214 sesiones hasta el mar 21-dic-2027) | 3 · DISCRIMINATIVA | aviso de fase · respaldo de preguntas solo MIR oficial con año-número (antes «test por asignatura ProMIR») · **fix 18-nov:** Anki «0,90 en la fase principal MIR, tras el handoff del mar 21-dic-2027» (antes «oct-2027») |
+| D33-D76 · vie 5-feb → mar 13-abr (v7.03) | 2 · CONSOLIDACIÓN | aviso de fase · pre-test con la regla del blanco · lectura sin saltar secciones (antes: «las secciones cuyas preguntas acertaste se saltan») · comentario de niveles 1-2 (antes, en los 76 días: «por qué es falsa cada incorrecta + detalles de nivel 3-4/5») · APEX sin nivel 3-4/5 · **fix 18-nov:** reserva en el orden del capítulo; «cada apartado de la lista entero, salvo el marcado PARCIAL» cuando lo hay (antes «cada apartado entero»); evals de **D33, D35, D36 y D39**: las anclas D-1/D-3/D-7 que vienen de D29, D30 y D32 son ahora de lo que se lee ese día (6 preguntas MIR citadas cambian; el resto de 2027, idéntico) |
+| D77 · mié 14-abr (mini-MIR; v7.03) | puerta 2 → 3 | aviso de fase (el neto ≥ 50 % abre la fase 3) |
+| D78 · jue 15-abr (corrección) | 3 | aviso de fase |
+| banqueo · vie 16-abr → Step 1 (v7.03: 212 sesiones hasta el lun 27-dic-2027) | 3 · DISCRIMINATIVA | aviso de fase · respaldo de preguntas solo MIR oficial con año-número (antes «test por asignatura ProMIR») · **fix 18-nov:** Anki «0,90 en la fase principal MIR, tras el handoff del mar 21-dic-2027» (antes «oct-2027») |
 
 ---
 

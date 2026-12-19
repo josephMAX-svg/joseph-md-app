@@ -10,7 +10,8 @@
     "alcance2027": "sin medir en la guía (otro lote)",
     "v700": "v7.00 (28-nov-2026): las sesiones se re-fechan POR d con el remap de Derma del lun 30-nov (d6 mié 2-dic → lun 14-dic … d17 jue 31-dic → vie 15-ene); medidas y textos idénticos.",
     "v701": "v7.01 (5-dic-2026): sesiones re-fechadas POR d (d1 Derma = mar 8-dic; las medidas no cambian)",
-    "v702": "v7.02 (12-dic-2026, frentes D1 = lun 14-dic): sesiones re-fechadas POR d (d1 Derma = lun 14-dic … d17 = vie 29-ene; las medidas no cambian)"
+    "v702": "v7.02 (12-dic-2026, frentes D1 = lun 14-dic): sesiones re-fechadas POR d (d1 Derma = lun 14-dic … d17 = vie 29-ene; las medidas no cambian)",
+    "v703": "v7.03 (19-dic-2026, todo desde cero el lun 21-dic): sesiones re-fechadas POR d (d1 Derma = mar 22-dic; el lun 21 es día-Research, en suspenso … d17 = lun 8-feb; las medidas no cambian)"
   },
   "paginas": {
     "dermoscopy": {
@@ -675,7 +676,7 @@
     }
   },
   "sesiones": {
-    "2026-12-28": {
+    "2027-01-07": {
       "atlas": "dermoscopy",
       "min": 6,
       "lee": [
@@ -690,7 +691,7 @@
       ],
       "motivo": "la página no tiene «clinical features» ni diferencial: su equivalente son los patrones dermatoscópicos; se lee entera (también «Dermatoscopes»: con qué se mira)"
     },
-    "2026-12-30": {
+    "2027-01-11": {
       "atlas": "psoriasis",
       "min": 9,
       "lee": [
@@ -704,7 +705,7 @@
         }
       ],
       "aOtroDia": {
-        "fecha": "2027-01-07",
+        "fecha": "2027-01-15",
         "pag": "psoriasis",
         "texto": [
           "How is psoriasis classified?",
@@ -712,9 +713,9 @@
           "How is psoriasis diagnosed?"
         ]
       },
-      "motivo": "la página no tiene «differential diagnosis» ni complicaciones (su sustituto, el diagnóstico, va con la clasificación y la piel de color al jue 7-ene); la franja deja 9′ (uWorld 12′ + B&B «Skin Disorders I» 19′): hoy no queda hueco para el paso de casos reales"
+      "motivo": "la página no tiene «differential diagnosis» ni complicaciones (su sustituto, el diagnóstico, va con la clasificación y la piel de color al vie 15-ene); la franja deja 9′ (uWorld 12′ + B&B «Skin Disorders I» 19′): hoy no queda hueco para el paso de casos reales"
     },
-    "2027-01-05": {
+    "2027-01-13": {
       "atlas": "atopic-dermatitis",
       "min": 16,
       "lee": [
@@ -734,7 +735,7 @@
       ],
       "motivo": "con la variación en piel de color y las complicaciones visibles; hoy no queda hueco para el paso de casos reales"
     },
-    "2027-01-07": {
+    "2027-01-15": {
       "atlas": "acne",
       "min": 9,
       "lee": [
@@ -750,7 +751,7 @@
         },
         {
           "pag": "psoriasis",
-          "de": "2026-12-30",
+          "de": "2027-01-11",
           "texto": [
             "How is psoriasis classified?",
             "How do clinical features vary in differing types of skin?",
@@ -760,7 +761,7 @@
       ],
       "motivo": "acné sin «differential diagnosis» ni complicaciones: entra «What tests…» (con sus 3 imágenes); el átomo es «mecanismo → tratamiento»: causa + clínica + tratamiento"
     },
-    "2027-01-11": {
+    "2027-01-19": {
       "atlas": "pemphigus-vulgaris",
       "min": 9,
       "lee": [
@@ -776,7 +777,7 @@
       ],
       "motivo": "sin «differential diagnosis»: «How is … diagnosed?» (inmunofluorescencia, biopsia) es lo que separa pénfigo de penfigoide"
     },
-    "2027-01-13": {
+    "2027-01-21": {
       "atlas": "urticaria-an-overview",
       "min": 7,
       "lee": [
@@ -791,7 +792,7 @@
         }
       ]
     },
-    "2027-01-15": {
+    "2027-01-25": {
       "atlas": "stevens-johnson-syndrome-toxic-epidermal-necrolysis",
       "min": 8,
       "lee": [
@@ -812,7 +813,7 @@
       ],
       "motivo": "«What causes SJS/TEN?» entra: los fármacos culpables son el átomo («farmacodermias graves, no errar»)"
     },
-    "2027-01-19": {
+    "2027-01-27": {
       "atlas": "cutaneous-lupus-erythematosus",
       "min": 13,
       "lee": [
@@ -828,7 +829,7 @@
       ],
       "motivo": "sin «differential diagnosis»"
     },
-    "2027-01-21": {
+    "2027-01-29": {
       "atlas": "cellulitis",
       "min": 5,
       "lee": [
@@ -845,7 +846,7 @@
       ],
       "motivo": "«How is the diagnosis … made?» entra: el átomo pide «cuándo NO es celulitis»"
     },
-    "2027-01-25": {
+    "2027-02-02": {
       "atlas": "syphilis",
       "min": 13,
       "lee": [
@@ -859,7 +860,7 @@
         }
       ]
     },
-    "2027-01-27": {
+    "2027-02-04": {
       "atlas": "herpes-simplex",
       "min": 12,
       "lee": [
@@ -876,7 +877,7 @@
       ],
       "motivo": "sin «differential diagnosis»: complicaciones (eccema herpético, queratitis), diagnóstico y causa (HSV-1 / HSV-2) son lo que el átomo pide"
     },
-    "2027-01-29": {
+    "2027-02-08": {
       "atlas": "fungal-skin-infections",
       "min": 14,
       "lee": [

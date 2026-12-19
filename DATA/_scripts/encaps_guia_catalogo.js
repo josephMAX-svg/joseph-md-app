@@ -323,13 +323,9 @@ const PREVISTO_ORIGEN = 'composición prevista';
 // v7.02e (sáb 12-dic-2026, chat ENCAPS): sin el lun 14-dic: sus 16:15 son la CORRECCIÓN de los pre-tests de arranque (_runners_estado.json › programados) y el
 //   banco II-5 de la D6 va a la reposición de F2 (fecha por fijar) · el mar 15 sin eval_retest: su eval anclada es el re-test de 5 de los fallos de los dos
 //   pre-tests (corregidos el lun 14), no el banco de ayer (no lo hubo)
-const PREVISTO_SEMANA2 = {
-  '2026-12-15': { codigo: 'I-4', secundario: 'I-5+I-6', principal: 16, secundario_n: 4, comp: [4, 7, 5], nota: 'principal: 4Q de I-4 sin usar + 7 de I-4 en RE-TEST (las mismas preguntas reales, sin la clave) + 5 libres de la cola larga del área I · tras este banco quedan 0Q libres de I-4', eval: 're-test de 5 de los fallos de los dos pre-tests de arranque (corregidos el lun 14-dic): su runner se arma después del registro del lun 14' },
-  '2026-12-16': { codigo: 'IV-1', secundario: 'II-EMG', principal: 16, secundario_n: 2, comp: [10, 6, 0], nota: 'principal: 10Q de IV-1+IV-2 sin usar + 6 en RE-TEST (las mismas preguntas reales, sin la clave) · secundario II-EMG: solo 2Q en el pool (receta 4-5)', eval: 'código de ayer I-4: 5Q (las del banco del mar 8-dic, en RE-TEST si no quedan libres)' },
-  '2026-12-17': { codigo: 'II-4', secundario: 'I-OCC', principal: 16, secundario_n: 2, comp: [0, 6, 10], eval_retest: 'banco', nota: 'principal: 0Q de II-4 sin usar en el pool → 6 de II-4 en RE-TEST (las mismas preguntas reales, sin la clave) + 10 libres de la cola larga del área II · secundario I-OCC: solo 2Q en el pool (receta 4-5)', eval: 'código de ayer IV-1: 5Q en RE-TEST (las del banco del mié 9-dic)' },
-  '2026-12-21': { codigo: 'II-1', secundario: 'III-3', principal: 16, secundario_n: 2, comp: [1, 9, 6], nota: 'principal: 1Q de II-1 sin usar + 9 de II-1 en RE-TEST (las mismas preguntas reales, sin la clave) + 6 libres de la cola larga del área II · secundario III-3: solo 2Q en el pool (receta 4-5)', eval: 'día siguiente al mini-sim: 5Q REALES de fallos previos del registro (depende de las rondas registradas)' },
-  '2026-12-22': { codigo: 'I-3', secundario: 'I-11+I-12', principal: 16, secundario_n: 5, comp: [3, 13, 0], eval_retest: 'banco', nota: 'principal: 3Q de I-3 sin usar + 13 de I-3 en RE-TEST (las mismas preguntas reales, sin la clave)', eval: 'código de ayer II-1: 5Q en RE-TEST (las del banco del lun 14-dic)' },
-};
+// v7.03 (sáb 19-dic-2026): vacío. Los bancos con runner traen su composición en su _meta; los de la primera pasada sin runner (5 al 15-ene) cambiaron de orden
+//   y la simulación de la v7.01 ya no vale: su guía dice solo la receta
+const PREVISTO_SEMANA2 = {};
 
 /**
  * v6.03b (20-oct-2026) · TÉCNICA DE SIMULACRO (DATA/ENCAPS/METODO_SIMULACRO_ENCAPS.md): la de RaviMedTest («Cómo hacer un simulacro MIR de
@@ -352,7 +348,7 @@ const TECNICA_SIM = {
     return `Técnica de simulacro (${this.doc}; adaptada de RaviMedTest): ① reloj del runner cada 10 preguntas — ${this.reloj(n, min, formal)}; si vas tarde, recupera en las siguientes, no al final · ② en orden, de la 1 a la ${n}; las ${Math.max(3, Math.round(n / 5))} primeras con atención extra (los nervios del arranque dan los fallos tontos) · ③ una sola decisión por pregunta: si una pasa de ${2 * seg} s (el doble de su tiempo), marca la mejor opción con confianza «adivinada» y avanza; ninguna sin responder (el runner la cuenta como fallo) · ④ últimos ${formal}′: revisión FORMAL de la 1 a la ${n} — ¿la letra es la que querías?, ¿leíste bien «NO · EXCEPTO · incorrecta»?, ¿todas con confianza? — y NUNCA cambies una respuesta por dudar del contenido: solo se corrige la forma.`;
   },
   /** Corrección del mini-sim en el orden de Ravi, con la taxonomía del protocolo. */
-  CORRECCION: 'Orden (RaviMedTest adaptado): ① fallos que marcaste «segura» (falsa certeza: el error más caro) → ② resto de fallos → ③ aciertos NO ciegos («dudosa» o «adivinada»: un acierto por suerte se corrige como un fallo) → ④ fallos de forma (LECTURA · CAMBIO). Por ítem: área → código → tipo de fallo (knowledge: CONCEPTO · OLVIDO · CRONOLOGIA / transfer: CCSN · CONTEXTO / proceso: CAMBIO · TIEMPO · LECTURA) → la regla correcta en 1 línea + por qué es falso el distractor (suele ser el concepto vecino). Un código con ≥2 fallos queda CALIENTE: entra en el override de la semana siguiente (máx. 2 sustituciones; I-3 y V-2 nunca se ceden).',
+  CORRECCION: 'Orden (RaviMedTest adaptado): ① fallos que marcaste «segura» (falsa certeza: el error más caro) → ② resto de fallos → ③ aciertos NO ciegos («dudosa» o «adivinada»: un acierto por suerte se corrige como un fallo) → ④ fallos de forma (LECTURA · CAMBIO). Por ítem: área → código → tipo de fallo (knowledge: CONCEPTO · OLVIDO · CRONOLOGIA / transfer: CCSN · CONTEXTO / proceso: CAMBIO · TIEMPO · LECTURA) → la regla correcta en 1 línea + por qué es falso el distractor (suele ser el concepto vecino). Un código con ≥2 fallos queda CALIENTE: le sumo preguntas en los bancos de la semana siguiente (el orden de las sesiones no cambia).',
   /** Lectura de la nota (Ravi: percentiles y comparaciones solo dentro del mismo instrumento). */
   COMPARA: 'La nota se compara SOLO con tus mini-sims anteriores (misma receta), nunca con notas de QX, Theomed u otro instrumento; una bajada aislada no dice nada: manda la regla de dos mini-sims seguidos.',
   /** Qué genera tarjeta (Ravi: pocas tarjetas, solo fallos «tontos» y detalles discriminativos; nunca la norma entera). */
@@ -390,8 +386,8 @@ const RECETA_F1 = {
  * ensayo general con el 2026-I (fila dress_rehearsal de _encaps_intensivo_2027.sql); los generadores abortan si dejan de coincidir. Desde el pre-test
  * hasta el ensayo general solo queda la reserva del 2026-I (reservaDe, por el día REAL de la sesión); después, nada.
  */
-const RESERVA_FECHAS = { pretest: '2027-01-08', ensayo: '2027-03-11' };
-const RESERVA = 'Cuarentena: nada del 2026-II de ninguna carrera antes del vie 8-ene. Reservados: el ENCAPS 2026-II real (pre-test ciego del vie 8-ene) y el 2026-I (ensayo general del jue 11-mar).';
+const RESERVA_FECHAS = { pretest: '2027-01-22', ensayo: '2027-03-11' };
+const RESERVA = 'Cuarentena: nada del 2026-II de ninguna carrera antes del vie 22-ene. Reservados: el ENCAPS 2026-II real (pre-test ciego del vie 22-ene) y el 2026-I (ensayo general del jue 11-mar).';
 const RESERVA_2026_I = 'Reservado: el ENCAPS 2026-I (ensayo general del jue 11-mar).';
 const reservaDe = (realISO) => (realISO < RESERVA_FECHAS.pretest ? RESERVA : realISO < RESERVA_FECHAS.ensayo ? RESERVA_2026_I : '');
 
@@ -509,6 +505,8 @@ const ESTADO = (() => {
   return {
     FICHERO, norm, pendiente, finReal, anulado, programado, hastaHecho, retiene, HH_DESDE, hhImplicitos: () => [...leer().hhImpl].sort(), // v7.02g
     motivoAnulado: (f) => leer().anul.get(norm(f)) || null,
+    /** v7.03: el día que NOMBRAN los textos de un pendiente: el de su línea de «programados» (los 2 pre-tests, lun 21-dic), no la fecha de su fichero */
+    diaProg: (f, plan) => (pendiente(f) && (/^\d{4}-\d\d-\d\d/.exec(programado(f) || '') || [])[0]) || plan,
     programados: () => Object.fromEntries(leer().prog),
     pendientes: () => [...leer().pend].sort(),
     /** el runner de una lista (hechos · pendientes · anulados) con esa fecha de PLAN (y un tipoRonda de `tipos`, si se da: el 9-dic tiene banco y eval) →
@@ -597,8 +595,8 @@ const PIZARRA = {
    *  vie 11-dic». Fechas de PLAN; sin hora ni punto (RX_LIN de gen_encaps_manana.js: la línea acaba en su primer «.») */
   pendTxt: (x, corta) => {
     const ps = x.pendTodos && x.pendTodos.length ? x.pendTodos : [x];
-    if (ps.length === 1) return `solo queda el ${PIZARRA.nombre(ps[0])} del ${corta(ps[0].plan)}`;
-    const ds = ps.map((y) => y.plan).sort(), a = ds[0], b = ds[ds.length - 1];
+    if (ps.length === 1) return `solo queda el ${PIZARRA.nombre(ps[0])} del ${corta(ESTADO.diaProg(ps[0].f, ps[0].plan))}`;
+    const ds = ps.map((y) => ESTADO.diaProg(y.f, y.plan)).sort(), a = ds[0], b = ds[ds.length - 1];
     return `${ps.length}, ${a === b ? `del ${corta(a)}` : `del ${corta(a)} al ${corta(b)}`}`;
   },
   /** número del runner: el de su JSON (_meta.parte/_meta.de: pre-test de arranque 1/2 y 2/2) · el de un mini-sim de F1, su orden entre las filas mini_sim del
@@ -815,7 +813,7 @@ const PIZARRA = {
     const rango = (l) => (l.length === 1 ? `la del ${corta(l[0])}` : `del ${corta(l[0])} al ${corta(l[l.length - 1])}`);
     const txt = [...(sin.length ? [`${sin.length} sin «Pizarra tapada entera hasta ${PIZARRA.PEND} (…)» (${rango(sin)})`] : []), ...(des.length ? [`${des.length} con «${PIZARRA.DESTAPA}» (${rango(des)})`] : [])];
     if (!txt.length) return [];
-    return [`pizarra: ${ps.map((x) => `${/^\(/.test(x.f) ? x.f : `BANCO_PROPIO/${x.f}`} (${PIZARRA.nombre(x)} del ${corta(x.plan)})`).join(' · ')} ${(() => { const nH = ps.filter((x) => x.hh).length; return nH === ps.length ? (ps.length > 1 ? 'siguen en «hasta_hecho» (si su día pasa sin «hechos», retienen como pendientes)' : 'sigue en «hasta_hecho» (si su día pasa sin «hechos», retiene como pendiente)') : nH ? `siguen PENDIENTES (${nH} de ellos en «hasta_hecho»: si su día pasa sin «hechos», retienen como pendientes)` : ps.length > 1 ? 'siguen PENDIENTES' : 'sigue PENDIENTE'; })()} (DATA/ENCAPS/_runners_estado.json) y la pizarra va tapada sin fecha de fin, pero de las filas de DATA/_scripts/_encaps_intensivo_2027.sql sin guía local (las de la intensiva, desde el ${corta(F6.encaps.intensiva_desde)}) hay ${txt.join(' y ')}: se ponen al fijar las fechas de la reposición de F2 (aviso, no aborto)`];
+    return [`pizarra: ${ps.map((x) => `${/^\(/.test(x.f) ? x.f : `BANCO_PROPIO/${x.f}`} (${PIZARRA.nombre(x)} del ${corta(ESTADO.diaProg(x.f, x.plan))})`).join(' · ')} ${(() => { const nH = ps.filter((x) => x.hh).length; return nH === ps.length ? (ps.length > 1 ? 'siguen en «hasta_hecho» (si su día pasa sin «hechos», retienen como pendientes)' : 'sigue en «hasta_hecho» (si su día pasa sin «hechos», retiene como pendiente)') : nH ? `siguen PENDIENTES (${nH} de ellos en «hasta_hecho»: si su día pasa sin «hechos», retienen como pendientes)` : ps.length > 1 ? 'siguen PENDIENTES' : 'sigue PENDIENTE'; })()} (DATA/ENCAPS/_runners_estado.json) y la pizarra va tapada sin fecha de fin, pero de las filas de DATA/_scripts/_encaps_intensivo_2027.sql sin guía local (las de la intensiva, desde el ${corta(F6.encaps.intensiva_desde)}) hay ${txt.join(' y ')}: se ponen al fijar las fechas de la reposición de F2 (aviso, no aborto)`];
   },
 };
 

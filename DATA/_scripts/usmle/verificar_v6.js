@@ -681,7 +681,7 @@ if (CERO) {
   const P0 = DIAS.length ? `PLAN:D${DIAS[0].d}` : 'PLAN:T1';
   // v7.00 (CERO): pausa desde el D1 (lun 30-nov) → antes del D1, la siguiente fila es T1 (no exacta); del 30-nov al 15-mar, PAUSA; el resto, por las filas T
   const tSig = (iso) => { const x = DIAS_T2.find((y) => y.fecha >= iso); return x ? `PLAN:T${x.t}${x.fecha === iso ? '' : '~'}` : 'FIN'; };
-  const casos = CERO ? { '2026-11-27': 'PLAN:T1~', '2026-11-29': 'PLAN:T1~', [F.step1.pausa_desde]: 'PAUSA', [F.version === 'v7.01' ? '2026-12-08' : '2026-12-01']: 'PAUSA', ...(F.version === 'v7.01' ? { '2026-12-01': 'PLAN:T1~' } : {}), '2026-12-25': 'PAUSA', '2026-12-31': 'PAUSA', '2027-02-10': 'PAUSA', '2027-03-15': 'PAUSA', '2027-03-16': 'PLAN:T1',
+  const casos = CERO ? { '2026-11-27': 'PLAN:T1~', '2026-11-29': 'PLAN:T1~', [F.step1.pausa_desde]: 'PAUSA', [F.version === 'v7.01' ? '2026-12-22' : '2026-12-01']: 'PAUSA', ...(F.version === 'v7.01' ? { '2026-12-01': 'PLAN:T1~', '2026-12-18': 'PLAN:T1~' } : {}), '2026-12-25': 'PAUSA', '2026-12-31': 'PAUSA', '2027-02-10': 'PAUSA', '2027-03-15': 'PAUSA', '2027-03-16': 'PLAN:T1',
     '2027-05-09': tSig('2027-05-09'), '2027-09-27': tSig('2027-09-27'), '2027-12-06': tSig('2027-12-06'), [F.step1.ritual]: `PLAN:T${DIAS_T2.length}`, [F.step1.viaje_d1]: 'FIN', [F.step1.examen]: 'FIN' } : { '2026-10-06': P0 + '~', '2026-10-10': P0 + '~', '2026-10-12': DIAS[0].fecha === '2026-10-12' ? P0 : P0 + '~', '2026-10-17': P0 + '~',
     '2026-10-19': DIAS[0].fecha === '2026-10-19' ? P0 : P0 + '~', '2026-10-20': DIAS[0].fecha === '2026-10-20' ? P0 : DIAS[0].fecha < '2026-10-20' ? 'PLAN:D2' : P0 + '~', [DIAS[0].fecha]: P0,
     ...Object.fromEntries(['2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25', '2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01', '2026-11-03'].map((iso) => [iso, planF1(iso)])),
@@ -719,8 +719,8 @@ if (CERO) {
   const ESP_V700 = { step: 1, version: 'v7.00', inicio: '2027-03-16', fin: '2027-12-18', totalDias: 230, tramos: [{ n: 1, inicio: '2026-11-30', fin: '2026-12-30', dias: 0 }, { n: 2, inicio: '2027-03-16', fin: '2027-12-18', dias: 230, provisional: true }],
     pausa: { desde: '2026-11-30', hasta: '2027-03-15', motivo: 'ENCAPS primero (F1 + transición + intensiva) + lunes libre · mantenimiento: Anki ≤10′ L-V + sesión USMLE' }, examenTarget: '2027-12-20',
     examenVentana: 'eligibility oct-nov-dic 2027 · adelanto 2027-12-20 · base 2027-12-20 · plan B 2027-12-27', gonogo: '2027-11-01', descansoD1: '2027-12-19', serumsInicio: '2027-05-03', viernesN4DesdeSemana: 11 };
-  // v7.01 (5-dic-2026): lo mismo con el D1 (y la pausa) en el lun 7-dic
-  const ESP_V701 = { ...ESP_V700, version: 'v7.01', tramos: [{ n: 1, inicio: '2026-12-07', fin: '2026-12-30', dias: 0 }, ESP_V700.tramos[1]], pausa: { ...ESP_V700.pausa, desde: '2026-12-07' } };
+  // v7.01 (5-dic-2026): lo mismo con el D1 (y la pausa) en el lun 7-dic · v7.03 (19-dic-2026; la version del JSON sigue en v7.01): en el lun 21-dic
+  const ESP_V701 = { ...ESP_V700, version: 'v7.01', tramos: [{ n: 1, inicio: '2026-12-21', fin: '2026-12-30', dias: 0 }, ESP_V700.tramos[1]], pausa: { ...ESP_V700.pausa, desde: '2026-12-21' } };
   const ESPERADO = F.version === 'v7.01' ? ESP_V701 : F.version === 'v7.00' ? ESP_V700 : F.version === 'v6.10' ? ESP_V610 : F.version === 'v6.08' || F.version === 'v6.09' ? ESP_V608 : F.version === 'v6.07' ? ESP_V607 : { step: 1, version: 'v6.06', inicio: '2026-11-02', fin: '2027-10-23', totalDias: 224, tramos: [{ n: 1, inicio: '2026-11-02', fin: '2026-12-30', dias: 42 }, { n: 2, inicio: '2027-03-16', fin: '2027-10-23', dias: 182, provisional: true }], pausa: { desde: '2026-12-31', hasta: '2027-03-15', motivo: 'ENCAPS intensiva + lunes libre' }, examenTarget: '2027-10-25', examenVentana: 'eligibility ago-sep-oct 2027 · examen 2027-10-25 en todos los escenarios ENCAPS (DJ-1 v6.04: sin adelanto; plan B = base → un NO-GO pasa a la extensión de la elegibilidad)', gonogo: '2027-09-06', descansoD1: '2027-10-24', serumsInicio: '2027-05-03', viernesN4DesdeSemana: 11 };
   const mMal = Object.keys(ESPERADO).filter((k) => !eq(M[k], ESPERADO[k]));
   ok(mMal.length === 0 && typeof M.bloque === 'string' && typeof M.metodo === 'string', `API · DAILY_META = literal de §F (escenario base, ${F.version})`, mMal.length ? 'distinto: ' + mMal.join(', ') : `version ${M.version} · inicio ${M.inicio} · tramo 1 ${M.tramos[0].dias} días · examenTarget ${M.examenTarget} · totalDias ${M.totalDias} (informativo)`);
@@ -865,11 +865,11 @@ if (CERO) {
     // v7.02b (12-dic, chat de plan): lista INDEPENDIENTE del generador (rejilla S1-S12 aprobada) de las semanas que DEBEN llevar Mehlman y sus Systems del TSV.
     //   Si el generador o el catálogo pierden un System, esas semanas no pueden pasar a «(sin Qs)» en silencio. Cuando se lean en Qbankly los Systems de
     //   Micro/ID, Pharm, Biostat y Repro, las semanas que ganen Qs se AÑADEN aquí (las que no están en la lista pueden ir con o sin Qs).
+    //   v7.03 (19-dic): rejilla S1-S10 con el D1 en el lun 21-dic; la S12 (anemia) y la S11 (bioestadística) van a su día del tramo 2 (GUIA_USMLE_META.mantenimientoReinicio).
     const MANT_CON_MEHLMAN = {
       1: ['Pathology (General Principles) (Cellular pathology)'],
       5: ['Immunology (General Cell function)', 'Immunology (Cell-mediated immunity and disorders)', 'Immunology (Humoral immunity and disorders)'],
       8: ['Gastroenterology (Hepatic disorders)'],
-      12: ['Hematology & Oncology (Disorders of RBCs and hemoglobin)'],
     };
     const conMh = new Set();
     for (const [k, ns] of Object.entries(MANT_CON_MEHLMAN)) for (const n of ns) if (!MHN.has(n)) malM.push(`S${k}: el System «${n}» ya no está en el catálogo (qbankly_mehlman_step1_sistemas.tsv)`);
@@ -889,13 +889,36 @@ if (CERO) {
         const exp = sem && MANT_CON_MEHLMAN[Number(sem)];
         if (exp) { conMh.add(String(Number(sem))); if (/ \(sin Qs\)$/.test(g.titulo) || exp.some((n) => !sys.includes(n))) malM.push(`${x.fecha} ${g.franja}: S${sem} debe llevar Mehlman (${exp.join(' + ')}) y no lo arma`); }
         if (g.pasos.some((q) => /uWorld - USMLE Step 1/.test(`${q.que} ${q.como}`))) malM.push(`${x.fecha} ${g.franja}: usa uWorld (reservado para el reinicio)`);
-        if (!g.pasos.some((q) => /^1-3 tarjetas/.test(q.que))) malM.push(`${x.fecha} ${g.franja}: sin el paso de ≤3 tarjetas`);
+        if (!g.pasos.some((q) => (x.fecha === '2026-12-22' ? /^1-2 tarjetas/ : /^1-3 tarjetas/).test(q.que))) malM.push(`${x.fecha} ${g.franja}: sin el paso de ≤3 tarjetas`);
       }
+    }
+    // v7.03: rejilla INDEPENDIENTE (orden de Joseph «reestructura a partir del 21… desde 0»): fecha → semana, la última con el CHECK, y los 2 subtemas que salen
+    const REJILLA_V703 = { '2026-12-22': 1, '2026-12-24': 1, '2026-12-29': 2, '2026-12-31': 2, '2027-01-09': 3, '2027-01-16': 4, '2027-01-23': 5, '2027-01-30': 6, '2027-02-06': 7, '2027-02-13': 8, '2027-02-20': 9, '2027-02-27': 10 };
+    if (F.version === 'v7.01') {
+      const tit = (iso) => G.guiaUsmleDe(iso).filter((g) => /^USMLE MANT /.test(g.titulo));
+      if (SES.map((x) => x.fecha).join() !== Object.keys(REJILLA_V703).join()) malM.push(`fechas de las sesiones ≠ rejilla v7.03: ${SES.map((x) => x.fecha).join(' ')}`);
+      for (const [iso, s] of Object.entries(REJILLA_V703)) if (!tit(iso).length || tit(iso).some((g) => !g.titulo.includes(` · S${s} `))) malM.push(`${iso}: no es la S${s}`);
+      if (!tit('2027-02-27').some((g) => g.pasos.some((q) => /CHECK del mantenimiento/.test(q.que)))) malM.push('sáb 27-feb: sin el CHECK del mantenimiento');
+      // v7.03 (chat USMLE): los 2 martes de F1 son de 30′ (18:00-18:30), con sus pasos literales; los jueves siguen en 18:00-18:45
+      const CORTAS = { '2026-12-22': ['USMLE MANT 1/12 · S1 Lesión celular · 1Q a fondo', [1, 19, 7, 3], /^$/], '2026-12-29': ['USMLE MANT 3/12 · S2 TB y micobacterias · B&B + free recall (sin Qs)', [14, 5, 8, 3], /^B&B Step 1 › Infectious Disease › Bacteria › 08 - Mycobacteria/] };
+      for (const x of SES.filter((y) => y.tramo === 'f1')) {
+        const c = CORTAS[x.fecha], g = tit(x.fecha)[0], fr = c ? '18:00–18:30' : '18:00–18:45';
+        if (`${x.ini}–${x.fin}` !== fr || !g || g.franja !== fr) { malM.push(`${x.fecha}: la sesión no es ${fr}`); continue; }
+        const vid = g.pasos.filter((q) => /^B&B /.test(q.que)).map((q) => q.que);
+        if (c && (g.titulo !== c[0] || !eq(g.pasos.map((q) => q.min), c[1]) || vid.length !== (c[2].test('') ? 0 : 1) || !c[2].test(vid[0] || '') || g.pasos.some((q) => /^First Aid/.test(q.que)))) malM.push(`${x.fecha}: título o pasos ≠ la sesión de 30′`);
+      }
+      // el B&B que sale del mar 22 (02 - Cell Injury) está en la cola del reinicio, que sigue acabando el jue 1-abr y valida Fundamentos el vie 2-abr
+      if (!(M.mantenimientoPendientes || []).some((t) => /02 - Cell Injury entero → T11 jue 1-abr 07:15$/.test(t))) malM.push('02 - Cell Injury: no está en la cola del reinicio (jue 1-abr 07:15)');
+      if (!(M.reentradasCiegas || []).length || M.reentradasCiegas.some((r) => r.sis === 'Fundamentos' && (r.fin !== '2027-04-01' || r.validaEl !== '2027-04-02'))) malM.push('la cola de Fundamentos no acaba el 1-abr o no se valida el 2-abr');
+      const REI = M.mantenimientoReinicio || [];
+      if (REI.length !== 2 || !/^Bioestadística.* D79 .*T84-T85, jue 1-jul → vie 2-jul/.test(REI[0]) || !/^Anemia.* D51 .*T68-T69, sáb 12-jun → lun 14-jun .*D52 .*T70-T71, mar 15-jun → mié 16-jun/.test(REI[1])) malM.push('mantenimientoReinicio: faltan la bioestadística (D79) o la anemia (D51 + D52) con sus fechas');
+      // ningún texto de la pausa promete la bioestadística ni la anemia en el mantenimiento (solo la línea de la última sesión que dice su día del tramo 2)
+      for (const iso of V6.rango(F.step1.pausa_desde, V6.add(F.step1.reinicio, 0))) for (const g of G.guiaUsmleDe(iso)) { const tx = JSON.stringify(g).replace(/Fuera del mantenimiento, en su día del tramo 2: [^"]*/, ''); if (/bioestad|anemia|\bS1[12]\b/i.test(tx)) malM.push(`${iso} ${g.franja}: promete bioestadística / anemia / S11-S12`); }
     }
     for (const k of Object.keys(MANT_CON_MEHLMAN)) if (!conMh.has(k)) malM.push(`S${k}: ninguna sesión de esa semana (debía llevar Mehlman)`);
     const domF1 = V6.rango(F.f1.inicio, F.f1.fin).filter((iso) => new Date(iso + 'T12:00:00Z').getUTCDay() === 0 && SES[0] && iso > SES[0].fecha);
     const sinDom = domF1.filter((iso) => !G.guiaUsmleDe(iso).some((g) => g.franja === '16:45–17:00'));
-    ok(malM.length === 0 && sinDom.length === 0 && semanas.size === (F.version === 'v7.01' ? 12 : 13), 'guía USMLE (v7.00) · mantenimiento: Anki 05:00-05:10 L-V de la pausa (el D1 = preset; los mar · jue con sesión, 05:10-05:13), sin vídeo · las sesiones de step1.mantenimiento dentro de su franja, solo Mehlman (System real, Unused; nunca uWorld; v7.02b: «(sin Qs)» sin Mehlman y con su aviso; S1 · S5 · S8 · S12 con sus Systems de la lista independiente), ≤3 tarjetas · 13 semanas (v7.01: 12) · domingos de F1 con Anki opcional',
+    ok(malM.length === 0 && sinDom.length === 0 && semanas.size === (F.version === 'v7.01' ? 10 : 13), 'guía USMLE (v7.00) · mantenimiento: Anki 05:00-05:10 L-V de la pausa (el D1 = preset; los mar · jue con sesión, 05:10-05:13), sin vídeo · las sesiones de step1.mantenimiento dentro de su franja, solo Mehlman (System real, Unused; nunca uWorld; v7.02b: «(sin Qs)» sin Mehlman y con su aviso; S1 · S5 · S8 con sus Systems de la lista independiente), ≤3 tarjetas · 13 semanas (v7.01 con el D1 del lun 21-dic: 10) · domingos de F1 con Anki opcional',
       [...malM, ...sinDom.map((d) => `domingo ${d} sin Anki opcional`)].slice(0, 8).join(' · ') || `${nA} Anki AM · ${nS} sesiones · ${semanas.size} semanas · ${domF1.length} domingos`);
     // v7.00 (fix, 28-nov) · (1) USMLE::Vocabulario es un mazo APARTE (el Study Now de APEX::USMLE no lo trae): cada Anki AM desde el día siguiente a la 1.ª sesión de
     //   mantenimiento le da su propio Study Now (pausa 05:00-05:10: vencidas o nuevas; tramo 2 05:00-05:45: vencidas) · (2) el 1.er «Optimize» FSRS de reglaAnki es

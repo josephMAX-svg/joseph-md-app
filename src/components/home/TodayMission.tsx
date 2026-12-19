@@ -32,7 +32,7 @@ import { aurumDiaDe } from '../../lib/aurumDailyPlan';
 import { livDiaDe } from '../../lib/livianoStudyPlan';
 import { synDiaDe } from '../../lib/synapseDailyPlan';
 // v6.02c (E4 · ENCAPS 16:15 + Research): guías «qué · cuánto · cómo» + botones directos (runner BANCO_PROPIO · recurso del átomo · Obsidian)
-import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe, estadoRunnerEncaps, evalBloqueadaEncaps } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
+import { guiaEncapsDe, sesionEncapsDe, encapsSabadoDe, guiaEncapsSabadoDe, sesionEncapsSabadoDe, estadoRunnerEncaps, evalBloqueadaEncaps, ENCAPS_F2_FECHAS } from '../../lib/encapsGuia'; // v6.06: + carril SÁBADO de la intensiva · v6.06 (fix): + su guía y sus runners
 import {
   encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, guiaEncapsCifrasAmDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
@@ -679,7 +679,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       }
       return {
         tema: b.detalle ?? (faseV6(iso) === 'F1' ? 'Banco del día según pronóstico v3 (rotación II·I·V·III·IV) · viernes = mini-simulacro 25Q' : 'tipo del día en ENCAPS → Plan (Supabase)'),
-        sub: `registro de errores en TRACKING_ERRORES · intensiva ${FECHAS_V6.encaps.intensiva_desde.slice(8)}-ene → D-1 · examen ${FECHAS_V6.encaps.examen}${FECHAS_V6.encaps.provisional ? ' PROVISIONAL' : ''}`,
+        sub: `registro de errores en TRACKING_ERRORES · intensiva ${([...ENCAPS_F2_FECHAS].sort()[0] ?? FECHAS_V6.encaps.intensiva_desde).slice(8)}-ene → D-1 · examen ${FECHAS_V6.encaps.examen}${FECHAS_V6.encaps.provisional ? ' PROVISIONAL' : ''}`,
         acciones: [{ lbl: '◆ Obsidian', color: OBS, url: encapsObsUrl('salud_publica') || OBS_MAPA_URL }],
       };
     }
@@ -777,7 +777,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       if (b.id === 'syn-cola') {
         const gC = guiaSynapseColaDe(iso);
         const url = gC?.pasos.find((p) => p.enlace)?.enlace?.url;
-        return { tema: gC ? gC.titulo : 'SYNAPSE · cola', sub: 'audio y lectura que no cupieron en su día (tramo exacto)', acciones: url ? [{ lbl: '▶ abrir', color: OBS, url, fill: true }] : [], ...(gC ? { guias: [gC] } : {}) };
+        return { tema: gC ? gC.titulo : 'SYNAPSE · cola', sub: 'audio que no cupo en su día (tramo exacto)', acciones: url ? [{ lbl: '▶ abrir', color: OBS, url, fill: true }] : [], ...(gC ? { guias: [gC] } : {}) };
       }
       const s = synDiaDe(iso);
       // v6.02c (E5): A/B/C con qué y cuánto exactos; el día del UWSA1 (v6.06: lun 2-nov · v6.05: lun 26-oct · v6.03: mié 21-oct · v6.02: lun 19-oct) se hace a las 07:25 · días de NBME a las 13:00

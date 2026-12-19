@@ -59,7 +59,7 @@ const path = require('path');
 //   (_fechas_v6.json › step1.examen: lun 20-dic-2027 PROVISIONAL → el LUNES SIGUIENTE, lun 27-dic-2027, el mismo margen de una semana que antes —lun 13-dic con el
 //   examen del 6-dic—: corrector v7.00, el día siguiente al examen es el regreso a la posta y no lleva cola). Sin capas de corrida_s1.
 const F6T = JSON.parse(fs.readFileSync(path.join(__dirname, '_fechas_v6.json'), 'utf8'));
-const DESDE = '2026-12-14', HASTA = '2027-01-31', /* v7.02 (12-dic-2026, frentes D1 = lun 14-dic): las mismas 7 semanas, una semana después (v7.01: 7-dic → 24-ene · v7.00: 30-nov → 17-ene) */ COLA_DESDE = (() => { const d = new Date(F6T.step1.examen + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); })(), COLA_MIN = 30;
+const DESDE = '2026-12-21', HASTA = '2027-02-07', /* v7.03 (19-dic-2026, frentes D1 = lun 21-dic): las mismas 7 semanas, una semana después (v7.02: 14-dic → 31-ene · v7.01: 7-dic → 24-ene · v7.00: 30-nov → 17-ene) */ COLA_DESDE = (() => { const d = new Date(F6T.step1.examen + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); })(), COLA_MIN = 30;
 /** v6.09b lote 1-ter: hora del bloque de la cola post-Step 1 (F5, L-V). */
 const COLA_INI = '04:15';
 /** v6.09b lote 1-ter: huecos REALES de F1 (con hora) para lo que no cabe en los comodines del sábado (hallazgo 1 de R: el final del deep dive). */
@@ -70,17 +70,20 @@ const SAB_HABIL = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, '_fec
 const F1_EXTRA = [{ fecha: '2027-01-02', ini: '14:45', id: 'deepDivePE' }] /* v7.01: sáb 2-ene 14:45 (tras la revisión y el cierre Business; 07:45-08:32 pisaba el gimnasio · v7.00: sáb 26-dic 07:45) */.map((x) => (SAB_HABIL.has(x.fecha) ? { ...x, ini: '04:15' } : x));
 /** v6.09b lote 1-quater (QS · hallazgo a de R2): fechas de 2027 cuyo bloque este módulo SÍ reescribe (y solo esas): el vie 8-ene «termina los tramos
  *  pendientes» recibe dos restos de F1 y su paso B dice cuáles. gen_synapse_plan.js aborta si llega cualquier otra fecha fuera de F1. */
-const EXTRA_2027 = ['2027-02-05']; // v7.02: vie 5-feb (sem 8) · v7.01: vie 29-ene (sem 8) // v7.00: vie 22-ene (sem 8) · v6.09b-v6.12: vie 8-ene
+const EXTRA_2027 = ['2027-02-12']; // v7.03: vie 12-feb (sem 8) · v7.02: vie 5-feb (sem 8) · v7.01: vie 29-ene (sem 8) // v7.00: vie 22-ene (sem 8) · v6.09b-v6.12: vie 8-ene
+/** v7.03 (D1 = lun 21-dic): A-unit cuyo vídeo está MEDIDO y cae justo tras HASTA (3Blue1Brown «But what is a neural network?», 18:40: con el sáb 19-dic perdido pasa del vie 29-ene
+ *  al lun 8-feb) → solo su A lleva también sus minutos y velocidad medidos; el B y el C de ese día siguen como en el plan. */
+const A_EXTRA = ['2027-02-08'];
 const VEL = 1.5, PPM = 100, OBJ = 500, MIN_W = 425, MAX_W = 575;
 const RAT = [0.85, 1.15];
 /** corte del volcado del Calendar (lib_txt.js: «qué» 150 · «cómo» 110) con margen: una fecha de destino nunca después de estos caracteres */
 const CORTE_QUE = 140, CORTE_COMO = 100;
 // curaduría del lote 1 que sigue mandando (rutinaGuia SYN_SERIES): el episodio de Greg Brockman (No Priors) del dom 22 al lun 30-nov
 // v7.00: el de Greg Brockman = lun 30-nov (0:00-10:00) · comodín del sáb 5-dic · lun 7 y lun 14-dic (rutinaGuia.SYN_SERIES; antes dom 22, lun 23, sáb 28 y lun 30-nov)
-const RESERVADO_B = new Set(['2026-12-14', '2026-12-19', '2026-12-21', '2026-12-28']); // v7.02: +7 días (v7.01: 7, 12, 14 y 21-dic · v7.00: 30-nov, 5, 7 y 14-dic)
+const RESERVADO_B = new Set(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11']); // v7.03 (D1 = lun 21-dic): los 4 lunes; el sáb 26-dic y el sáb 2-ene llevan la pieza del viernes feriado (25-dic, 1-ene), así que el episodio no tiene comodín de sábado (v7.02: 14, 19, 21 y 28-dic · v7.01: 7, 12, 14 y 21-dic · v7.00: 30-nov, 5, 7 y 14-dic)
 // v6.10: PIEZAS FIJAS DEL PRIMER MARTES DE F1 (antes HECHO_17, «ya hecho el mar 17-nov, en curso»): Dwarkesh × Dario 0:00-10:00 a 1,0× · «Prompt injection
 //   attacks against GPT-3» las primeras ≈500 palabras → el mar 24-nov (la 1.ª sesión del carril del martes desde que el mar 17 quedó sin sesión)
-const PRIMER_MARTES = { fecha: '2026-12-15', /* v7.02: mar 15-dic · v7.01: mar 8-dic */ dario: 600, velDario: 1, pi1: 500 }; // v7.00: mar 1-dic (la 1.ª sesión del carril del martes) · v6.10-v6.12: mar 24-nov
+const PRIMER_MARTES = { fecha: '2026-12-22', /* v7.03: mar 22-dic · v7.02: mar 15-dic · v7.01: mar 8-dic */ dario: 600, velDario: 1, pi1: 500 }; // v7.00: mar 1-dic (la 1.ª sesión del carril del martes) · v6.10-v6.12: mar 24-nov
 // v6.10 · tanda C (17-nov-2026 · CORRECCIÓN DE HECHO del chat SYNAPSE, leída en las páginas): CORTES LIMPIOS — un tramo de lectura nunca termina DENTRO
 //   de una lista o de un blockquote. [sección (índice de medidas_f1.json), párrafo inicial, párrafo final] (párrafos 1-based, como loc()); `txt` = cómo
 //   lo nombra el localizador cuando el corte cae al final del grupo. py1 §1: el párrafo 8 («…for several reasons:») abre la lista de 3 puntos (p. 9-11):
@@ -145,13 +148,15 @@ function crear(MED, ctx) {
     const r = bestSec || best;
     return r ? { a, b: r.b, w: r.w } : { a, b: a, w: 0 };
   }
+  /** v7.03 (chat SYNAPSE): la sección `si` es una subsección numerada de la anterior (2.1.1 dentro de 2.1) → «hasta el final de 2.1» sería falso */
+  const esHijaDeLaAnterior = (L, si) => { const n = (t) => (/^(\d+(?:\.\d+)*)\.? /.exec(t) || [])[1], p = n(tSec(L, si - 1)), h = n(tSec(L, si)); return !!p && !!h && h.startsWith(p + '.'); };
   /** localizador «desde … hasta …» de los párrafos [a, b) */
   function loc(L, a, b) {
     const ini = L.flat[a];
     const d = ini.pi === 0 ? `desde «${tSec(L, ini.si)}»` : `desde «${tSec(L, ini.si)}», párrafo ${ini.pi + 1}`;
     if (b >= L.flat.length) return `${d} hasta el final`;
     const fin = L.flat[b];
-    if (fin.pi === 0) return fin.si - 1 === ini.si && ini.pi === 0 ? `«${tSec(L, ini.si)}» entera` : `${d} hasta el final de «${tSec(L, fin.si - 1)}»`;
+    if (fin.pi === 0) return fin.si - 1 === ini.si && ini.pi === 0 ? `«${tSec(L, ini.si)}» entera` : esHijaDeLaAnterior(L, fin.si) ? `${d} hasta justo antes de «${tSec(L, fin.si)}»` : `${d} hasta el final de «${tSec(L, fin.si - 1)}»`;
     const g = L.finGrupo && L.finGrupo.get(b); // v6.10 · tanda C: el corte cae al final de una lista nombrada
     if (g && g.txt) return `${d} hasta el final de ${g.txt} de «${tSec(L, fin.si)}» (párrafo ${fin.pi}, incluido)`;
     return `${d} hasta el párrafo ${fin.pi} de «${tSec(L, fin.si)}» (incluido)`;
@@ -431,7 +436,7 @@ function crear(MED, ctx) {
     let it = null, pre2027 = '';
     const ultimaF1 = !(sigMismo && enF1(sig.dia.fecha));
     if (ultimaF1) {
-      if (id === 'sholto' && sig && sig.dia.fecha <= '2027-01-31') {
+      if (id === 'sholto' && sig && sig.dia.fecha <= addD(HASTA, 28)) { // v7.03: relativo a HASTA (antes fijo en el 31-ene, HASTA + 28 de la v6.09b: en la v7.02 el tramo 4/4, mar 2-feb, quedaba fuera)
         // mar 5-ene: «Tramo 4/4 (10')… Exactamente 10′ desde donde quedaste» a 1,0× → 10 min de audio
         const a5 = posA.sholto, b5 = Math.min(A.seg, a5 + 600); posA.sholto = b5; pre2027 = `Tramo 4/4 → ${fC(sig.dia.fecha)} (min ${ts(a5)}-${ts(b5)}, 1,0×). `;
         addDest(keyRes(id) + '#5ene', sig.dia.fecha, 'x');
@@ -581,7 +586,7 @@ function crear(MED, ctx) {
 
   // ── recorrido de F1 ──
   dias.forEach((dia, idx) => {
-    if (!enF1(dia.fecha)) return;
+    if (!enF1(dia.fecha)) { if (A_EXTRA.includes(dia.fecha)) for (const b of dia.bloques) if (b.tag === 'A' && bloqueA(dia, b, false) !== b.min) throw new Error(`v7.03: la A medida del ${dia.fecha} no cabe en sus ${b.min}′`); return; }
     curRec = dia.rec ? dia : null; // v6.10
     const sab = dowOf(dia.fecha) === 6;
     let minC = 5;
@@ -742,7 +747,8 @@ function crear(MED, ctx) {
     const o = JSON.parse(JSON.stringify(p.base));
     const pre0 = p.pre || '';
     if (p.resto) {
-      const hR = p.key && p.key.includes('@') ? p.key.split('@')[1] : null;
+      // v7.03 (D1 = lun 21-dic): el sábado la sesión va a las 07:15 → cuenta también el hueco de ESE sábado a una hora posterior (sáb 2-ene: el final del deep dive, F1_EXTRA 14:45)
+      const hR = p.key && p.key.includes('@') ? p.key.split('@')[1] : dowOf(p.fecha) === 6 ? '07:15' : null;
       let pre = `Resto → ${destTxt(p.resto, p.fecha, CORTE_COMO - pre0.length - 10, hR)}. `;
       // v6.10c: si el «cómo» base ya empieza por un destino con fecha («Siguiente artículo de la serie → mar 8-dic.» / «Sigue → …»), el «Resto» se
       //   acorta lo justo para que esa fecha también quede antes del corte del Calendar (mar 1-dic: el resto de «Prompt injection…» va a 2 comodines)
@@ -778,4 +784,4 @@ function crear(MED, ctx) {
   return { sesiones: res.sesiones, cola: colaOut, colaF1, extra2027, ajusteMin };
 }
 
-module.exports = { crear, DESDE, HASTA, COLA_DESDE, COLA_MIN, COLA_INI, F1_EXTRA, EXTRA_2027, fechasEn };
+module.exports = { crear, DESDE, HASTA, COLA_DESDE, COLA_MIN, COLA_INI, F1_EXTRA, EXTRA_2027, A_EXTRA, fechasEn };

@@ -209,6 +209,8 @@ const ACUMULADO = path.join(ROOT, 'DATA', 'ENCAPS', 'TRACKING_ERRORES', 'SEMANAS
 
 // ── argumentos ──
 const argv = process.argv.slice(2);
+// v7.03: el orden de las 16:15 de la primera pasada (21-dic → 15-ene) es fijo, no la rotación: este generador lo pisaría
+if (!argv.includes('--out') && /v7\.03 .*re-fechadas/.test(require('fs').readFileSync(require('path').join(__dirname, '_encaps_mantenimiento_2027.sql'), 'utf8').slice(0, 400))) { console.error('✗ v7.03: _encaps_mantenimiento_2027.sql lleva el orden fijo de la primera pasada: no se regenera ni admite overrides (usa --out para una prueba)'); process.exit(1); }
 // v6.01: la fecha posicional es la que NO es valor de una opción (antes «--hasta 2026-12-30» sin D1 delante se leía como D1)
 const OPCIONES_CON_VALOR = new Set(['--bk', '--override', '--hasta', '--de-hasta', '--out', '--pendientes-de', '--minisim-en', '--carril-sabado-f1']);
 const fechasArg = argv.filter((a, i) => /^20\d\d-\d\d-\d\d$/.test(a) && !OPCIONES_CON_VALOR.has(argv[i - 1]));

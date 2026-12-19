@@ -171,24 +171,24 @@ trae). **Cuotas = adaptación propia** (Ravi no da nuevas/día): con 5′ de Ank
 `DATA/_scripts/anki_telemetria.js --query "deck:APEX::MIR*"`: guarda por fecha en `DATA/USMLE/_anki_telemetria.json` y **pisaría la
 entrada USMLE de ese día** (necesita un fichero por mazo o un `--no-guardar`; pendiente fuera de este ámbito).
 
-### Calendario de reactivación y repasos relacionales (1.ª vuelta, plan v7.02b · ENAM-primero, 12-dic-2026)
+### Calendario de reactivación y repasos relacionales (1.ª vuelta, orden v7.02b ENAM-primero · fechas v7.03: D1 lun 21-dic-2026)
 
 | Asignatura | Empieza (relacional ANTES + reactivar mazo Ravi) | Termina (relacional AL TERMINAR) | Cierre 10Q | Fichas de Ravi en el Drive |
 |---|---|---|---|---|
-| Epidemiología | D1 lun 14-dic (solo reactivar: sin relacional «antes») | D3 mié 16-dic | D4 jue 17-dic | no hay carpeta |
-| Medicina Legal y Bioética | D4 jue 17-dic (2′) | D4 jue 17-dic (2′) | D5 vie 18-dic | no hay carpeta |
-| Enfermedades Infecciosas | D5 vie 18-dic | D12 mié 30-dic | D13 jue 31-dic | INFECCIOSAS |
-| Pediatría | D13 jue 31-dic | D19 lun 11-ene | D20 mar 12-ene | PEDIATRÍA (+ «PEDIA» propia) |
-| Ginecología y Obstetricia | D20 mar 12-ene | D27 jue 21-ene | D28 vie 22-ene | GINECOLOGÍA (+ «GINECO» propia) |
-| Gastroenterología | D28 vie 22-ene | D35 mar 2-feb | D36 mié 3-feb | DIGESTIVO + CIRUGÍA |
-| Cardiología | D36 mié 3-feb | D42 jue 11-feb | D43 vie 12-feb | CARDIOLOGÍA |
-| Endocrinología y Nutrición | D43 vie 12-feb | D48 vie 19-feb | D49 lun 22-feb | no hay carpeta |
-| Neumología | D49 lun 22-feb | D53 vie 26-feb | D54 lun 1-mar | NEUMOLOGÍA |
-| Hematología | D54 lun 1-mar | D58 vie 5-mar | D59 lun 8-mar | HEMATOLOGÍA |
-| Neurología | D59 lun 8-mar | D65 jue 18-mar | D66 vie 19-mar | NEUROLOGÍA (+ «NEUROLO» propia) |
-| Nefrología | D66 vie 19-mar | D70 lun 29-mar | D71 mar 30-mar | no hay carpeta |
-| Psiquiatría | D71 mar 30-mar | D73 jue 1-abr | D74 vie 2-abr | no hay carpeta |
-| Reumatología | D74 vie 2-abr | D76 mar 6-abr | (mini-MIR D77) | no hay carpeta |
+| Epidemiología | D1 lun 21-dic (solo reactivar: sin relacional «antes») | D3 mié 23-dic | D4 jue 24-dic | no hay carpeta |
+| Medicina Legal y Bioética | D4 jue 24-dic (2′) | D4 jue 24-dic (2′) | D5 lun 28-dic | no hay carpeta |
+| Enfermedades Infecciosas | D5 lun 28-dic | D12 jue 7-ene | D13 vie 8-ene | INFECCIOSAS |
+| Pediatría | D13 vie 8-ene | D19 lun 18-ene | D20 mar 19-ene | PEDIATRÍA (+ «PEDIA» propia) |
+| Ginecología y Obstetricia | D20 mar 19-ene | D27 jue 28-ene | D28 vie 29-ene | GINECOLOGÍA (+ «GINECO» propia) |
+| Gastroenterología | D28 vie 29-ene | D35 mar 9-feb | D36 mié 10-feb | DIGESTIVO + CIRUGÍA |
+| Cardiología | D36 mié 10-feb | D42 jue 18-feb | D43 vie 19-feb | CARDIOLOGÍA |
+| Endocrinología y Nutrición | D43 vie 19-feb | D48 vie 26-feb | D49 lun 1-mar | no hay carpeta |
+| Neumología | D49 lun 1-mar | D53 vie 5-mar | D54 lun 8-mar | NEUMOLOGÍA |
+| Hematología | D54 lun 8-mar | D58 mar 16-mar | D59 mié 17-mar | HEMATOLOGÍA |
+| Neurología | D59 mié 17-mar | D65 lun 29-mar | D66 mar 30-mar | NEUROLOGÍA (+ «NEUROLO» propia) |
+| Nefrología | D66 mar 30-mar | D70 lun 5-abr | D71 mar 6-abr | no hay carpeta |
+| Psiquiatría | D71 mar 6-abr | D73 jue 8-abr | D74 vie 9-abr | no hay carpeta |
+| Reumatología | D74 vie 9-abr | D76 mar 13-abr | (mini-MIR D77) | no hay carpeta |
 
 *(Hasta la v7.02 el orden era Cardiología D5 → Neumología → Nefrología → Gastro → Endocrino → Neurología → Hematología → Infecciosas → GO → Reumatología → Pediatría → Psiquiatría D74-D76, con las fechas de la v6.03; la v7.02b lo cambia a ENAM-primero, orden de Joseph del 12-dic.)*
 
@@ -276,11 +276,11 @@ El registro mide la técnica: `blancosAcertables`, `fallosEntreDos`, `cambiadas`
 | Paso Anki (días con eval) | «Anki APEX::MIR::<asignatura>» · deuda a cero | «Anki · ① APEX::MIR (todas las asignaturas mezcladas) → ② mazo Ravi (lo reactivado)» · aleatorio · el personal primero y a cero; el de Ravi hasta el final del paso; regla de 60 vencidas |
 | Paso APEX (todos) | ≤4 APEX desde el Shopping List, creados directamente en Anki | criterio Ravi (solo fallos y nivel 3-4/5, pregunta → respuesta breve, no duplicar el mazo de Ravi) + envío APEX 1-TAP (directo en Anki hasta verificar n8n) |
 | Quiz 8-10Q (todos) | Rule-In → Rule-Out, registro | + exprimir cada fallo (por qué es falsa cada incorrecta) y apuntar solo fallos tontos/nivel 3-4/5 |
-| D1 lun 14-dic · arranque 5′ | crear `APEX::MIR::epidemiologia` | + importar «1ºVUELTA 2MIR21» todo suspendido y reactivar Epidemiología (preset RAVI-1V, ≤3 nuevas/día) |
+| D1 lun 21-dic · arranque 5′ | crear `APEX::MIR::epidemiologia` | + importar «1ºVUELTA 2MIR21» todo suspendido y reactivar Epidemiología (preset RAVI-1V, ≤3 nuevas/día) |
 | 13 días de inicio de asignatura (v7.02b: D4, D5, D13, D20, D28, D36, D43, D49, D54, D59, D66, D71, D74) | cierre 15 · pre-test 15:30 · lectura 15:38 · quiz 15:53 · APEX 16:05 (10′, ≤4) | cierre 15 · Anki 15:30–15:35 · **REPASO RELACIONAL ANTES 15:35–15:38** · pre-test 15:38–15:45 (15:46 desde el D36) · lectura 15:45/15:46–16:01 · quiz 16:01–16:08 · APEX 16:08–16:15 (7′, ≤3) — en D4 (inicio y fin a la vez): relacional 15:35–15:37 (2′) · pre-test 15:37 · lectura 15:44 · quiz 16:00 · APEX 16:07–16:13 (6′) · relacional AL TERMINAR 16:13–16:15 (2′) |
 | 14 días de fin de asignatura (v7.02b: D3, D4, D12, D19, D27, D35, D42, D48, D53, D58, D65, D70, D73, D76) | … APEX 16:05–16:15 (10′) | … APEX 16:05–16:12 (7′, ≤3) · **REPASO RELACIONAL AL TERMINAR 16:12–16:15** |
-| D77 mié 7-abr · mini-MIR | 51′ de test + 9′ de plantilla y neto | 47′ de pasada con reloj cada 10Q + **4′ de revisión formal** + 9′ de plantilla, neto y táctica −1/3 |
-| D78 jue 8-abr · corrección | 40′ Whole-Page + 20′ tabla de neto | 25′ falladas · 10′ blancos y aciertos dudosos · 10′ ≤8 APEX + flechas · 15′ tabla de neto + 3 errores |
+| D77 mié 14-abr · mini-MIR | 51′ de test + 9′ de plantilla y neto | 47′ de pasada con reloj cada 10Q + **4′ de revisión formal** + 9′ de plantilla, neto y táctica −1/3 |
+| D78 jue 15-abr · corrección | 40′ Whole-Page + 20′ tabla de neto | 25′ falladas · 10′ blancos y aciertos dudosos · 10′ ≤8 APEX + flechas · 15′ tabla de neto + 3 errores |
 | Banqueo · Anki | «Anki APEX::MIR (todas las asignaturas)» | dos mazos, aleatorio, ≤10 nuevas/día del de Ravi |
 | Banqueo · bloque ≥20Q | 77 s/Q, en blanco si no descartas 2 | + reloj cada 10Q con la hora del turno y 2-3′ de revisión formal |
 | Banqueo · corrección | Whole-Page de cada fallo + log | orden de Ravi (falladas → blancos → dudosas) + tarjeta solo de fallos tontos/nivel 3-4/5 |

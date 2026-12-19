@@ -118,7 +118,7 @@ import type { GuiaBloque, GuiaPaso, GuiaRecurso } from './guia';
 import { minutosFranja } from './guia';
 import {
   VIBE_META, VIBE_DIAS, vibeDiaDe, vibeProyectoDe, vibeTaperDe, vibePCDomingo, vibeJournalPath, vibeJournalUrl, vibeSemanaISO, VIBE_TIPO_LABEL,
-  vibeJournalSemanaDe, // v6.10q: semana del journal por proyecto (S1 entero en 2026-W47)
+  vibeJournalSemanaDe, // v6.10q: semana del journal de cada día (v7.03: S1 = pasos 1-4 en 2026-W52 · paso 5 y SHIP en 2026-W53)
   VIBE_FASES_BC, vibeFaseBCDe, // v6.10 · base cero: fases PRIMM del vibecoding
 } from './vibecodingPlan';
 import type { DiaVibe, VibeProyecto } from './vibecodingPlan';
@@ -133,7 +133,7 @@ import { BIZ_DIAS, bizDiaDe, bizModo } from './businessStudyPlan';
 import type { DiaBiz } from './businessStudyPlan';
 import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from './usmleStep1Daily';
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
-import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
+import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe, ENCAPS_MANANA_FECHAS } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
 import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS, estadoRunnerEncaps, ENCAPS_GUIA_META } from './encapsGuia'; // v7.02e (revisión 2): + ENCAPS_GUIA_META (su evalDiaHasta: la receta de runners de la revisión S01 pide la entrada eval_dia de las evals que genera) · v7.02e: + estadoRunnerEncaps (estado REAL de los runners ciegos, _runners_estado.json: la métrica 4 ENCAPS de la revisión) · v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
 import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
 
@@ -194,6 +194,8 @@ const SIM100_F2: string[] = ENCAPS_F2_FECHAS.filter((f) => encapsF2De(f)?.tipo =
  *  hecha; anulada o sin estado → null) va en `ev` con su propio día (fin real · día de «programados» · null = sin fecha) y su f2: encapsRevDe la junta con el
  *  principal si cae en la misma ventana y, si no, la mide (o la da por pendiente) APARTE, sin identidad propia en `fechas`. Con el principal pendiente, ev = null y
  *  todo como antes (la eval solo suma su día). */
+/** v7.03: último día de la PRIMERA PASADA de ENCAPS (vie 15-ene-2027: la última mañana de encapsManana; la F1 compartida acaba antes). */
+const FIN_ENC_F1 = [...ENCAPS_MANANA_FECHAS].sort().pop() ?? FECHAS_V6.transicion.hasta;
 const estRunEncaps = (f: string | null | undefined): ReturnType<typeof estadoRunnerEncaps> => (f && typeof estadoRunnerEncaps === 'function' ? estadoRunnerEncaps(f) : null);
 type RunEstEncaps = NonNullable<ReturnType<typeof estadoRunnerEncaps>>; // v7.02e (revisión 2)
 /** v7.02e (revisión 2): la eval de una sesión de F1 con el principal HECHO (estadoSesEncaps › ev). */
@@ -213,7 +215,7 @@ function estadoSesEncaps(s: ReturnType<typeof sesionEncapsDe>): { anulado: boole
 }
 /** v7.02e: fecha de PLAN de la sesión de CORRECCIÓN de F1 (tipo 'correccion', la 16:15 que corrige los runners ciegos: su corrige[] y su eval) del runner `f`, o null. */
 const corrEncapsDe = (f: string): string | null => {
-  for (let x = FECHAS_V6.f1.inicio; x <= FECHAS_V6.transicion.hasta; x = addDias(x, 1)) { const s = sesionEncapsDe(x); if (s && String(s.tipo) === 'correccion' && [...(s.corrige ?? []), ...(s.eval ? [s.eval] : [])].some((r) => r.f === f)) return x; }
+  for (let x = FECHAS_V6.f1.inicio; x <= FIN_ENC_F1; x = addDias(x, 1)) { const s = sesionEncapsDe(x); if (s && String(s.tipo) === 'correccion' && [...(s.corrige ?? []), ...(s.eval ? [s.eval] : [])].some((r) => r.f === f)) return x; }
   return null;
 };
 /** v6.10j (rev. c14: la S07 decía «sin mini-sim ni SIM» con el simulacro de cierre del jue 31-dic; la S16 contaba 1 SIM de 3 y 1 mini-sim de 2; la S05 no
@@ -257,7 +259,7 @@ export function encapsRevDe(sab: string): { items: string[]; proxima: string[]; 
     if (!es && s?.tipo === 'minisim') ev.push([real, `mini-sim /25 del ${fCorta(p)} (${ordenMiniSimF1(p)}${/CHECKPOINT/.test(guiaEncapsDe(p)?.titulo ?? '') ? ', CHECKPOINT' : ''})`]);
     // v7.00 (corrector): el COLCHÓN de F1 (jue 24 y jue 31-dic) = simulacro Theomed de 100Q mientras no recupere una mañana perdida
     if (m?.fase === 'colchon') ev.push([real, `SIMULACRO THEOMED 100Q del ${fCorta(p)} (colchón ${m.colchon ?? '?'}/${m.colchones ?? 2}${m.simulacro ? `, ${m.simulacro.label.replace(/^SIMULACRO MEDICINA /, 'Theomed ')}` : ''}; si ese día recuperó una mañana, el del domingo siguiente; nota = aciertos × 0,2)`]);
-    if (m?.fase === 'cierre') { const src = /\(([^()]+)\)/.exec(m.banqueo.area)?.[1]; ev.push([real, `SIMULACRO DE CIERRE DE AÑO 100Q del ${fCorta(p)} (${src ? `${src}, ` : ''}nota = aciertos × 0,2)`]); }
+    if (m?.fase === 'cierre') { const src = /\(([^()]+)\)/.exec(m.banqueo.area)?.[1]; ev.push([real, `SIMULACRO DE CIERRE 100Q del ${fCorta(p)} (${src ? `${src}, ` : ''}nota = aciertos × 0,2)`]); }
   }
   if (pre.length) ev.push([fechaRealDe(pre[0]!.p), `pre-test de arranque ${pre.map((x) => `${x.parte}/${x.de}`).join(' y ')} (${pre[0]!.n}Q${pre.length > 1 ? ' c/u' : ''}) del ${pre.map((x) => fCorta(x.p)).join(' y ')}`]);
   // v7.02e: lo de F1 con estado real y día (hecho = su fin real · pendiente = su día de «programados») se mide en la revisión cuya ventana contiene ESE día; en
@@ -266,8 +268,15 @@ export function encapsRevDe(sab: string): { items: string[]; proxima: string[]; 
   //   identidad · sin fecha → `pendientes` de la revisión que mide el principal, sin identidad · msMed = mini-sims de F1 medidos aquí por su estado, por su día
   //   (el bucle de F2 de abajo junta con él el mini-sim /25 del carril B o del sábado / domingo de ese día) · fechasJ = identidades de esos carriles juntados
   const msMed = new Map<string, ItemRev>(), fechasJ: string[] = [];
-  for (let p = FECHAS_V6.f1.inicio; p <= FECHAS_V6.transicion.hasta; p = addDias(p, 1)) {
+  for (let p = FECHAS_V6.f1.inicio; p <= FIN_ENC_F1; p = addDias(p, 1)) {
     const s = sesionEncapsDe(p);
+    // v7.03: los pre-tests de arranque se hacen a las 07:15 de la mañana 1/21 y la sesión de las 16:15 (tipo 'correccion') los corrige: se miden en la revisión de ese día
+    if (s && String(s.tipo) === 'correccion') {
+      const pts = (s.corrige ?? []).filter((r) => /^pretest_arranque_/.test(r.f)), e0 = pts[0] ? estRunEncaps(pts[0].f) : null;
+      const dia = e0 && e0.estado !== 'anulado' ? (e0.estado === 'hecho' ? e0.real ?? null : (/^\d{4}-\d{2}-\d{2}/.exec(e0.programado ?? '') || [])[0] ?? null) : null;
+      if (pts[0] && dia && enV(dia)) ev.push([dia, `pre-test de arranque ${pts.map((_, i) => `${i + 1}/${pts.length}`).join(' y ')} (${pts[0].n}Q${pts.length > 1 ? ' c/u' : ''}), el ${fCorta(dia)}`]);
+      continue;
+    }
     if (!s || (s.tipo !== 'pretest' && s.tipo !== 'minisim')) continue;
     const es = estadoSesEncaps(s);
     if (!es || es.anulado || !es.dia) continue;
@@ -341,7 +350,7 @@ function usmleRevDe(sab: string): string {
 /** v6.10i: ¿el ENCAPS de la fecha de PLAN `f` es un mini-sim de F1? · su orden en F1 («3/5»), como lo titula la guía de las 16:15. */
 const esMiniSimF1 = (f: string): boolean => sesionEncapsDe(f)?.tipo === 'minisim';
 const ordenMiniSimF1 = (f: string): string => {
-  const ms: string[] = []; for (let x = FECHAS_V6.f1.inicio; x <= FECHAS_V6.f1.fin; x = addDias(x, 1)) if (esMiniSimF1(x)) ms.push(x);
+  const ms: string[] = []; for (let x = FECHAS_V6.f1.inicio; x <= FIN_ENC_F1; x = addDias(x, 1)) if (esMiniSimF1(x)) ms.push(x);
   return `${ms.indexOf(f) + 1}/${ms.length}`;
 };
 /** v6.11 (lun 23-nov-2026): sábado que CIERRA el OUTPUT de Business con fecha de plan `plan` = el sábado siguiente a su día REAL (alias de corrida_s1: el
@@ -451,6 +460,30 @@ const DOC_BEST = 'https://code.claude.com/docs/en/best-practices';
 const JOURNAL_CMD = 'node DATA/_scripts/journal_hoy.js --abrir';
 /** remate v6.10q (revisión «calendar» #5): en S1 el 1.er comando del día va con ruta absoluta (el script usa __dirname: vale desde cualquier carpeta y unidad) */
 const JOURNAL_CMD_ABS = 'node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir';
+/** v7.03 (chat VIBE): un proyecto que cruza de semana se anota en más de un fichero (S1: pasos 1-4 → 2026-W52 · paso 5 y SHIP → 2026-W53). Pasos de S<s> por fichero, en
+ *  orden, y si la cabecera de ese fichero es la suya (journal_hoy.js pone la del proyecto del 1.er paso L-V de la semana: «Criterios de aceptación») */
+function journalRepartoDe(s: number): { sem: string; ks: number[]; cab: boolean }[] {
+  const out: { sem: string; ks: number[]; cab: boolean }[] = [];
+  for (const x of VIBE_DIAS.filter((y) => y.semana === s)) {
+    const sem = vibeJournalSemanaDe(x.fecha), r = out.find((y) => y.sem === sem);
+    if (r) r.ks.push(x.k); else out.push({ sem, ks: [x.k], cab: VIBE_DIAS.find((y) => vibeJournalSemanaDe(y.fecha) === sem)?.semana === s });
+  }
+  return out;
+}
+const journalPasosTxt = (ks: number[]): string => (ks.length > 1 ? `los pasos ${ks[0]}-${ks[ks.length - 1]}` : `el paso ${ks[0]}`);
+/** 1.er paso de un proyecto en un fichero nuevo: dónde quedaron los anteriores («» el resto de días) */
+function journalAntesTxt(dia: { semana: number; k: number; fecha: string }): string {
+  if (dia.semana > 12) return '';
+  const rep = journalRepartoDe(dia.semana), i = rep.findIndex((r) => r.ks[0] === dia.k);
+  return i > 0 ? ` Semana nueva, fichero nuevo: ${journalPasosTxt(rep[i - 1].ks)} de S${dia.semana} ${rep[i - 1].ks.length > 1 ? 'están' : 'está'} en ${rep[i - 1].sem}.md.` : '';
+}
+/** SHIP: qué cabecera trae los criterios del proyecto y en qué fichero está lo anotado en sus pasos de otras semanas */
+function journalShipTxt(s: number, n: number, iso: string): string {
+  const sem = vibeJournalSemanaDe(iso), rep = journalRepartoDe(s), hoy = rep.find((r) => r.sem === sem), otros = rep.filter((r) => r.sem !== sem);
+  const cab = hoy?.cab ? null : rep.filter((r) => r.cab).at(-1);
+  const de = cab ? ` de ${cab.sem}.md (la de ${sem}.md es la de S${VIBE_DIAS.find((y) => vibeJournalSemanaDe(y.fecha) === sem)?.semana ?? s + 1})` : '';
+  return `cabecera «Criterios de aceptación» (${n})${de}.${otros.length ? ` Lo anotado en ${otros.map((r) => `${journalPasosTxt(r.ks)} está en ${r.sem}.md`).join(' y en ')}.` : ''}`;
+}
 /** v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 8): el verify del vibecoding, siempre con ruta ABSOLUTA, como el journal (el script usa __dirname:
  *  vale desde cualquier carpeta y unidad); antes «node DATA/_scripts/verify_vibecoding.js», que solo funcionaba desde D:\joseph-md-app */
 const VERIFY_CMD = 'node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js';
@@ -790,14 +823,14 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
   //   franja de PLAN (04:15-05:00): plantillasV6 › bloqueCorrido + moverGuia la llevan a su hora real; los textos con hora dentro de esa franja se mueven
   //   con ella (04:55 → 05:40, 05:00 → 05:45) y los demás nombran la rutina y el Anki del sábado (21:30), que no se mueven.
   const fxV = franjaExtraDe(iso, 'vibecoding'); // v6.10w: por fecha de plan
-  const sem = vibeJournalSemanaDe(iso); // v6.10q: la del proyecto si la fija el plan (S1 entero en 2026-W47; antes la semana ISO de la fecha de plan)
+  const sem = vibeJournalSemanaDe(iso); // v6.10q: la del proyecto si la fija el plan (v7.03: ninguno); si no, la semana ISO del día
   const journal = { t: `📓 journal ${sem}`, url: vibeJournalUrl(iso) };
   const docs = p?.docs?.[0];
   const recursos: GuiaRecurso[] = [R(`journal ${sem}.md (D:/synapse-journal)`, vibeJournalUrl(iso)), ...(p ? p.docs.map((d) => R(d.label, d.url)) : [])];
   // v6.10u (auditoría c19 · dias-clave #2): ruta absoluta también de S2 en adelante en F1 (el 1.er comando del día, antes del «pushd» de S2 paso 3 o sin
   //   ninguno: desde otra carpeta «Cannot find module»); 2027 conserva su texto
   const objetivo = P(dia.min >= 45 ? 5 : dia.min >= 15 ? 2 : 1, `OBJETIVO del día (${VIBE_TIPO_LABEL[dia.tipo]})`,
-    `\`${dia.semana === 1 || textosQSDe(iso) ? JOURNAL_CMD_ABS : JOURNAL_CMD}\` (crea ${vibeJournalPath(iso)} con la sección de hoy si no existe y la abre) → escribe en 1 línea el objetivo = el paso de hoy.`, journal);
+    `\`${dia.semana === 1 || textosQSDe(iso) ? JOURNAL_CMD_ABS : JOURNAL_CMD}\` (crea ${vibeJournalPath(iso)} con la sección de hoy si no existe y la abre) → escribe en 1 línea el objetivo = el paso de hoy.${journalAntesTxt(dia)}`, journal);
   let pasos: GuiaPaso[];
   let commitPBv = ''; // v7.00a: la excepción del CIERRE («salvo el commit [S1] si el dom 6-dic no hubo PC»), también en el «Hecho»
   if (dia.min >= 45) {
@@ -1267,6 +1300,8 @@ function tardeSabadoF2Txt(sab: string, vivo: boolean): string {
  *  v6.05 (fix): ENCAPS 11:00-13:00 de F2 (SIM #7/#8 · D-2) → 13:00 (antes 12:30, solapado 30′ con el SIM). */
 // v6.11 fase 2: `hIso` = la fecha de plan GLOBAL del día real (planDelDiaReal) cuando la guía es de un frente con alias propio: el formato (NBME) es el del día real
 export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja: string; aviso?: string } {
+  // v7.03 (sáb 19-dic-2026): el cierre del SYNAPSE (lun 3 → vie 14-may-2027) cae en el SERUMS → 30′ en el tiempo muerto del turno, tras los 30′ de AURUM (M: 08:00)
+  if (faseV6(iso) === 'F4') return { franja: franjaDesde(aHHMM(aMin(AURUM_F4_INI) + 30), min), aviso: 'SERUMS: los 30′ van en el tiempo muerto de la posta, tras el R↔D y el AURUM (turno M: 08:00; con otro turno, a la hora de su bloque). El A es en pantalla: en el móvil.' };
   // v6.07: el SÁBADO el SYNAPSE A/B/C ya no va dentro del PC (el PC pasó al domingo): 13:30-14:00 los sábados con la clase en vivo (antes de la
   //   revisión de las 14:00) · 15:00 en el resto (F2/F3: donde estaba dentro del PC)
   // v6.08 (rev. dia5): el aviso nombra «15:00-17:00 Theomed en vivo» solo si ese sábado HAY clase (theomedSabadoDe.vivo = el bloque theomed-vivo de
@@ -1615,7 +1650,7 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
   const abcMin = abc.reduce((a, b) => a + b.min, 0);
   const main = pcs[pcs.length - 1];
   const pasos: GuiaPaso[] = [];
-  const recursos: GuiaRecurso[] = [R(`journal ${vibeJournalSemanaDe(iso)}.md`, vibeJournalUrl(iso))]; // v6.10q: semana del journal del proyecto (SHIP S1 → 2026-W47)
+  const recursos: GuiaRecurso[] = [R(`journal ${vibeJournalSemanaDe(iso)}.md`, vibeJournalUrl(iso))]; // v6.10q: semana del journal del SHIP (v7.03: SHIP S1 → 2026-W53)
   const masABC = abc.length ? ' + SYNAPSE A/B/C' : '';
   // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (corrida_s1.reparto[dom].ship_hora: dom 6-dic) lo dice en el título, con la hora (plantillasV6
   //   quita este sufijo para el nombre del bloque PC); los demás, «sin hora fija» como siempre
@@ -1739,7 +1774,7 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
         const pbDest = shipPBDestDe(iso) ?? addDias(iso, 1);
         const ultSub = ((): string => { const d = vibeDiaDe(pbDest); const c = d?.semana === 2 ? vibeS2(d.k) : d?.semana === 3 ? vibeS3(d.k) : undefined; return (/^\p{Lu}{3,}(?![\p{L}])/u.exec(c?.at(-1)?.que ?? '') ?? [])[0] ?? 'último sub-paso'; })();
         pasos.push(
-          P(5, 'ABRIR el journal de la semana + leer los criterios de aceptación', `\`${JOURNAL_CMD_ABS}\` → cabecera «Criterios de aceptación» (${p.aceptacion.length}).`, journal),
+          P(5, `ABRIR el journal ${vibeJournalSemanaDe(iso)} + leer los criterios de aceptación`, `\`${JOURNAL_CMD_ABS}\` → ${journalShipTxt(p.s, p.aceptacion.length, iso)}`, journal),
           P(5, `VERIFY en seco: ${VERIFY_CMD} ${p.s} --dry`, `Lista los criterios ✓/✗ sin escribir nada. Con ${p.verificacion.length - manual.length}/${p.verificacion.length} (todo verde salvo el criterio manual ${m4}) hoy hay Feynman, dentro del CERRAR; con cualquier rojo, hoy no hay Feynman.`),
           P(mTest, `[TEST S${p.s}] → is_test (con tu OK; solo Supabase)`, `Claude Code, primero solo lectura: apex_blocks: frente o título con [TEST S${p.s}] · apex_reports: fecha ${rangoTest} + examen USMLE + especialidad y subtema de la tarjeta de prueba → cuántas → con tu OK, is_test = true solo en esas (nada se borra).`),
           P(mC, `CERRAR lo que el verify marque en rojo (tope ${tope}) + la tarjeta de la «segura»${fey ? ' (+ el Feynman, solo con 3/4)' : ''}`, `Tope ${tope}: lo que siga rojo es definitivo (VERIFY definitivo + JOURNAL con «no shipped»; nunca pasa a S${p.s + 1}), salvo lo que quepa en la compensación del lunes a las 04:15 (≤15′). Primero, la tarjeta de la «segura»: la predicción que marcaste «segura» y falló → 1 tarjeta en Anki (el mazo lo decides tú; se crea hoy, con esa 1.ª tarjeta). Luego, en orden: ${critTxt} El ${m4} (manual), en 10′ con lo que anotaste el ${d4 ? fCorta(d4) : 'paso 4'} (fecha, hora e ID de la versión publicada): el botón dice «Published» · Version History sin publicaciones posteriores · certutil de los 2 ficheros = SHA256 de _apex_e2e_prueba.json. Si las 3 cuadran, está visto; si algo no cuadra, la comparación completa es un rojo más de este CERRAR. ${fey ? `Con ${p.verificacion.length - manual.length}/${p.verificacion.length} en el verify en seco, el FEYNMAN (10′) va aquí, al final (${fey.ini}-${tope}); con cualquier rojo, hoy no hay Feynman. ` : ''}Si perdiste un día L-V de esta semana, avisa al chat de plan; por defecto, no shipped y S${p.s + 1} no se corre.`),
@@ -1749,7 +1784,7 @@ export function guiaShipDe(iso: string): GuiaBloque | null {
         hecho = `verify_vibecoding.js ${p.s} con SHIPPED ${p.verificacion.length}/${p.verificacion.length} (o «no shipped» y lo rojo, escritos en el journal)${masABC}`;
         planB = `Sin PC el domingo: el ${fCorta(pbDest)} a las 04:15, ≤15′ (se salta el ${ultSub} de S${p.s + 1}): lo rojo anotado, ≤10′, y cierra con \`${VERIFY_CMD} ${p.s}${okM}\`${manual.length ? ` (el ${manual.join(' y el ')} solo si lo viste; si no, quítalo y queda rojo)` : ''}, 5′. Un test rojo o lo publicado ≠ ficheros no caben: no shipped. Nunca se arrastra al proyecto siguiente.`;
       } else pasos.push(
-        P(5, 'ABRIR el journal de la semana + leer los criterios de aceptación', `\`${p.s === 1 ? JOURNAL_CMD_ABS : JOURNAL_CMD}\` → cabecera «Criterios de aceptación» (${p.aceptacion.length}).`, journal),
+        P(5, `ABRIR el journal ${vibeJournalSemanaDe(iso)} + leer los criterios de aceptación`, `\`${p.s === 1 ? JOURNAL_CMD_ABS : JOURNAL_CMD}\` → ${journalShipTxt(p.s, p.aceptacion.length, iso)}`, journal),
         P(10, `VERIFY en seco: node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${p.s} --dry`, 'Desde D:\\joseph-md-app. Lista los criterios ✓/✗ sin escribir nada.'),
         ...(mTest ? [P(mTest, '[TEST S1] → is_test (con tu OK) + la predicción «segura» fallada → 1 tarjeta', 'Primero, solo lectura: Claude Code hace un select de las filas «TEST S1» en apex_blocks y apex_reports y te enseña cuántas son. Con tu OK, un update de is_test = true SOLO en esas filas (nada se borra). La predicción que marcaste «segura» y falló → 1 tarjeta en Anki (el mazo lo decides tú; se crea hoy, con esa 1.ª tarjeta).')] : []),
         ...(mHig && p1 && lunHig ? [P(mHig, `HIGIENE de S${p1.s} (solo si el ${fCorta(p1.ship)} no hubo PC y el ${fCorta(lunHig)} no las hizo): [TEST S${p1.s}] → is_test + la «segura» → 1 tarjeta`, `Primero, ${mHig}′ de higiene de S${p1.s}: [TEST S${p1.s}] → is_test (con tu OK) y la «segura» → 1 tarjeta. No cuenta para el verify de S${p.s}.`)] : []),
@@ -1858,7 +1893,7 @@ export function guiaFeynmanDe(iso: string): GuiaBloque | null {
     P(r.min - Math.ceil(r.min / 2), 'Journal: línea «qué falta» + 3 líneas de Feynman', main?.tipo === 'avance' && main.s === sFey ? `«qué falta», en la sección «AVANCE S${sFey}» del journal; las 3 líneas de Feynman, en «Cierre de semana».` : 'Sección «Cierre de semana» del journal.', journal),
   ], [R(`journal ${vibeJournalSemanaDe(iso)}.md`, vibeJournalUrl(iso))], dentro?.paso === 'CERRAR'
     ? `la grabación hecha y la línea «qué falta» escrita (solo con ${vAuto} en el VERIFY en seco; con cualquier rojo, hoy no hay Feynman: márcalo ✓ igual)`
-    : 'la grabación hecha y la línea «qué falta» escrita (opcional: si descansas, márcalo ✓ igual)', {
+    : `la grabación hecha y la línea «qué falta» escrita (opcional: si descansas, ${main?.tipo === 'ship' ? 'el ✓ es el mismo del SHIP: una sola pulsación' /* v7.03: la misma fila de SYNAPSE › ⚡ run */ : 'márcalo ✓ igual'})`, {
     aviso: dentro
       ? (dentro.paso === 'CERRAR'
         ? `No es un bloque aparte: va DENTRO del CERRAR del SHIP, al final (${dentro.ini}-${dentro.fin}, antes del VERIFY definitivo), y solo si el VERIFY en seco dio ${vAuto} (todo verde salvo el criterio manual); con cualquier rojo, hoy no hay Feynman: esos 10′ son para lo rojo.`
