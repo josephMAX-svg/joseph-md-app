@@ -234,7 +234,7 @@ export function metodoRavi(g: GuiaBloque, dia: DiaMIR): GuiaBloque {
   const rv = M.raviPorCap[dia.capId];
   const reactivaTxt = yaReactiva ? '' : rv && rv.n === 0
     ? ` · Último minuto: el mazo «${M.mazoBase}» no tiene tarjetas de este subtema (contadas: 0): nada que reactivar`
-    : ` · Último minuto: reactiva en Anki las tarjetas de «${M.mazoBase}» de ESTE subtema (${rv ? `${rv.n}: ${rv.nota ?? rv.tema}` : `${dia.tema.split(' (')[0]}: búscalas por texto`}) — Navegador → «${M.mazoBase}» → Reactivar (Ctrl+J); entran en el repaso desde la próxima sesión, nunca antes de estudiarlo`;
+    : ` · Último minuto: reactiva en Anki las tarjetas de «${M.mazoBase}» de ESTE subtema (${rv ? `${rv.n}: ${rv.nota ?? rv.tema}` : `${dia.tema.split(' (')[0]}: búscalas por texto`}) — Navegador → «${M.mazoBase}» → Reactivar (Ctrl+J) → Restablecer (Ctrl+Alt+N: borra el historial viejo, parten de cero); entran como nuevas desde la próxima sesión, nunca antes de estudiarlo`;
   const deck = (sinHora(apex.p.que).split('APEX en ')[1] ?? M.mazoPersonal).trim();
   const fase = mirFaseDe(dia.d); // v6.10 · base cero
   const out: PasoOrig[] = [];

@@ -563,7 +563,7 @@
       "min": 3,
       "hora": "16:12–16:15",
       "que": "REPASO EN BLANCO + reactivar las 4 tarjetas de Ravi del ensayo clínico («1º VUELTA»)",
-      "como": "2′ en blanco, sin mirar: fases · aleatorización · intención de tratar vs por protocolo · no inferioridad (todo lo que recuerdes del capítulo). 1′ en Anki: Navegador → mazo «1º VUELTA» → busca el ensayo clínico → sus 4 tarjetas → Reactivar (Ctrl+J); entran en el repaso desde la próxima sesión (Anki solo repasa lo ya estudiado)."
+      "como": "2′ en blanco, sin mirar: fases · aleatorización · intención de tratar vs por protocolo · no inferioridad (todo lo que recuerdes del capítulo). 1′ en Anki: Navegador → mazo «1º VUELTA» → busca el ensayo clínico → sus 4 tarjetas → Reactivar (Ctrl+J) → Restablecer (Ctrl+Alt+N: borra el historial viejo, parten de cero); entran como nuevas desde la próxima sesión."
      }
     ],
     "recursos": [

@@ -50,7 +50,7 @@ export const ENCAPS_GUIA_META = {
   "runnersEstado": {
     "eval_2026-12-07": {
       "estado": "pendiente",
-      "programado": "2026-12-21 07:15 (corrección 16:15)"
+      "programado": "2026-12-21 05:12 (corrección 16:15)"
     },
     "eval_2026-12-08": {
       "estado": "pendiente",
@@ -64,11 +64,11 @@ export const ENCAPS_GUIA_META = {
     },
     "pretest_arranque_2026-12-07": {
       "estado": "pendiente",
-      "programado": "2026-12-21 07:15 (corrección 16:15)"
+      "programado": "2026-12-21 05:18 (corrección 16:15)"
     },
     "pretest_arranque_2026-12-08": {
       "estado": "pendiente",
-      "programado": "2026-12-21 07:47 (corrección 16:15)"
+      "programado": "2026-12-21 07:17 (corrección 16:15)"
     }
   },
   "evalBloqueada": {
@@ -96,7 +96,7 @@ export const ENCAPS_GUIA_META = {
     }
   },
   "evalDiaHasta": "2027-01-08",
-  "retenidasHuella": "08dcf59d85dcab6b"
+  "retenidasHuella": "3ae97db46e9d1638"
 };
 
 /** v7.02e: estado REAL de un runner ciego de BANCO_PROPIO (DATA/ENCAPS/_runners_estado.json › hechos · pendientes · anulados = ENCAPS_GUIA_META.runnersEstado):

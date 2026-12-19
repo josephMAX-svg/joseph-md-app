@@ -1216,7 +1216,7 @@ function pasoSyn(b: SynBloque, iso: string, origen?: string): GuiaPaso {
   //   GATE 3/6) lo dice así en el «cómo», no «para en el minuto 15» (que dejaba el recall sin tiempo)
   const rc = b.tag === 'A' ? /\((\d+)′\)\. Al cerrar, (\d+)′: /u.exec(b.leccion) : null;
   if (rc) return P(b.min, `A (pantalla) · ${b.material} › ${b.leccion}`,
-    `En el PC: ${rc[1]}′ de lectura (para en el minuto ${rc[1]} aunque no acabes) y ${rc[2]}′ de recall en blanco en el journal, sin mirar; después corrígelo contra el texto. ${SYN_A_CORRE}${b.audit ? ' Base cero: aunque ya la cursaras en jun-ago, se cursa entera (el ✓ es de hoy).' : ''}`, enl);
+    `En el PC: ${rc[1]}′ de lectura (para en el minuto ${rc[1]} aunque no acabes) y ${rc[2]}′ de recall en blanco en el journal, sin mirar; después corrígelo contra el texto. ${SYN_A_CORRE}${b.audit ? ' Base cero: se cursa entera.' : ''}`, enl);
   // v6.10 · BASE CERO (18-nov-2026): antes «F0 = auditoría: si ya la cursaste, márcala ✓ y adelanta la siguiente pendiente» (también en 2027: F0 llega al lun
   //   11-ene) · en F1 el cierre es recall en blanco (práctica de recuperación), no «anota 1 idea»
   // c47 (mar 24-nov · chat SYNAPSE, ítem 44): (1) una lección que no cabe en su A (Intro 15′ + Why 7′ = 22′ en 15′; «The 4D Framework», 45′) no se recorta ni
@@ -1233,7 +1233,7 @@ function pasoSyn(b: SynBloque, iso: string, origen?: string): GuiaPaso {
     const tipo = synATipoDe(b);
     const donde = faseV6(iso) === 'F4' ? 'el móvil' : 'el PC'; // v7.03b (chat SYNAPSE): en la inducción del SERUMS (3 → 14-may) el A va en el móvil, como dice su aviso
     const cierre = f1 ? ` ${r ? `Minutos ${para}-${b.min}` : 'Cierre'}: recall en blanco en el journal (sin mirar, lo que recuerdes).` : ' Anota 1 idea en el journal.';
-    const base0 = b.audit ? ' Base cero: aunque ya la cursaras en jun-ago, se cursa entera (el ✓ es de hoy).' : '';
+    const base0 = b.audit ? ' Base cero: se cursa entera.' : '';
     const que = `A (pantalla) · ${b.material} › ${b.leccion}`;
     if (tipo === 'tarea') return P(b.min, que,
       `Hoy no es una lección: ${b.min}′ en ${donde} para lo que dice el título, y lo que salga, al journal. ${SYN_A_CORRE}`, enl);
@@ -1244,6 +1244,9 @@ function pasoSyn(b: SynBloque, iso: string, origen?: string): GuiaPaso {
     const quizTxt = sinQuiz
       ? `${b.material.includes(' + ') ? 'Estos cursos no traen' : 'Este curso no trae'} quiz ni insignia (al terminar su última lección, recall en blanco de lo visto) y, hasta entonces, lo siguiente corre.`
       : 'El quiz del curso va al terminar su última lección (el GATE no es una fecha) y, hasta entonces, lo siguiente corre.';
+    // v7.04 (Joseph, 19-dic: «no hay ningún avance en ningún ámbito, todo desde 0 el 21»): la 1.ª A no tiene una A anterior
+    if (tipo === 'curso' && iso === SYN_DIAS[0].fecha) return P(b.min, que,
+      `Empieza el curso por su 1.ª lección, desde el minuto 0 (primera sesión: partes de cero); ${para0}. En ${donde}, 1,0× con subtítulos en inglés. Para en el minuto ${para} aunque la lección siga y anota en el journal la lección y el minuto: la próxima A sigue desde ahí; si la lección acaba antes, empieza la siguiente. ${quizTxt}${cierre}${base0}`, enl);
     if (tipo === 'curso') return P(b.min, que,
       `Sigue donde paró tu última A (no el «Continue» de la web); ${para0}. En ${donde}, 1,0× con subtítulos en inglés, en el orden del plan: aunque el título de hoy nombre otra lección u otro curso, empiezas donde quedó tu última A (un curso nuevo, desde su inicio), no donde te lleve el «Continue» de la plataforma (con el progreso importado salta lecciones). Para en el minuto ${para} aunque la lección siga y anota en el journal la lección y el minuto: la próxima A sigue desde ahí${f1 ? '; si la lección acaba antes, empieza la siguiente' : ''}. ${quizTxt}${cierre}${base0}`, enl);
     return P(b.min, que, tipo === 'video'
@@ -1519,7 +1522,7 @@ const SYN_PLAN_B = 'Sin PC: B y C en el móvil; hoy no hay A y la próxima A sig
 function synPlanBDe(iso: string): string {
   if (faseV6(iso) === 'F4') return 'Si el turno aprieta: solo A o solo B, en el móvil; lo que no hagas sigue donde paraste en la próxima sesión. Academy caída: B y C hoy y la A en la próxima sesión.'; // v7.03b (chat SYNAPSE)
   const aud = (synDiaDe(iso)?.bloques ?? []).some((b) => b.tag === 'A' && /^AUDITORÍA F0/.test(b.leccion));
-  return `${SYN_PLAN_B}${aud ? ' Skilljar ya cerrado: el import de la auditoría se salta (sin import) y la A sigue.' : ''}`;
+  return `${SYN_PLAN_B}${aud ? '' : ''}`;
 }
 /** v6.09b lote 1-ter (S3 · hallazgo 1 de la revisión R): COLA del SYNAPSE de F1 con FRANJA REAL (synapseDailyPlan.synColaDe, generada por
  *  gen_synapse_plan.js › synapse_f1_tramos.js) — (a) SYN_COLA_F1: hueco de F1 con hora (sáb 26-dic 07:15-07:42: los 26:42 finales del deep dive, que no

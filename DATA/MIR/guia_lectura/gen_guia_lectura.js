@@ -610,7 +610,7 @@ function pasosD1(d) {
     { min: mins[5], hora: H(5), que: `Anki ${deck}`, como: `${ANKI_MANT_COMO} Hoy: la 1.ª pasada de las ≤4 APEX que acabas de crear.` },
     { min: mins[6], hora: H(6), que: `REPASO EN BLANCO + reactivar las ${rv.n} tarjetas de Ravi del ${rv.tema} («${mazo}»)`,
       // v6.10j (auditoría c14, vetadas #6): los temas del repaso, fuera del paréntesis y antes del carácter 109 (el Calendar cortaba en «intención de tratar vs …»)
-      como: `2′ en blanco, sin mirar: fases · aleatorización · intención de tratar vs por protocolo · no inferioridad (todo lo que recuerdes del capítulo). 1′ en Anki: Navegador → mazo «${mazo}» → busca el ${rv.tema} → sus ${rv.n} tarjetas → Reactivar (Ctrl+J); entran en el repaso desde la próxima sesión (Anki solo repasa lo ya estudiado).` },
+      como: `2′ en blanco, sin mirar: fases · aleatorización · intención de tratar vs por protocolo · no inferioridad (todo lo que recuerdes del capítulo). 1′ en Anki: Navegador → mazo «${mazo}» → busca el ${rv.tema} → sus ${rv.n} tarjetas → Reactivar (Ctrl+J) → Restablecer (Ctrl+Alt+N: borra el historial viejo, parten de cero); entran como nuevas desde la próxima sesión.` },
   ];
   const totalMin = pasos.reduce((a, p) => a + p.min, 0);
   const preguntas = { pretest: pre, quiz, extraD1: extra };

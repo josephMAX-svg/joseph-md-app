@@ -353,10 +353,11 @@
       "fecha": "2026-12-21",
       "n": 1,
       "fase": "recuperacion",
-      "ciego_am": {
-        "fin": "08:11",
+      "ciego_05": {
+        "fin": "05:45",
         "correccion": "16:15",
         "arranque_min": 2,
+        "margen_min": 3,
         "runners": [
           {
             "f": "eval_2026-12-07",
@@ -370,7 +371,14 @@
             "parte": "1/2",
             "n": 20,
             "min": 24
-          },
+          }
+        ]
+      },
+      "ciego_am": {
+        "fin": "07:41",
+        "correccion": "16:15",
+        "arranque_min": 2,
+        "runners": [
           {
             "f": "pretest_arranque_2026-12-08",
             "tipo": "pretest",
@@ -403,12 +411,15 @@
             "II-2",
             "II-10",
             "II-12"
-          ],
-          "partir": {
-            "min": 17,
-            "p": 8,
-            "post_test_min": 15
-          }
+          ]
+        },
+        {
+          "item": "Theoesencial CI",
+          "area": "CI",
+          "duracion": "17 p",
+          "modo": "theoesencial",
+          "paginas": 17,
+          "de": "las ≈17 p de los temas de CI S1 (la sesión en vídeo)"
         }
       ],
       "banqueo": {
@@ -416,10 +427,7 @@
         "n": 30
       },
       "norma": null,
-      "destinos_18": {
-        "flash": "2026-12-27"
-      },
-      "extra": "07:15: eval 12-07 + pre-tests 1/2 y 2/2 en ciego (corrección a las 16:15). CI S2: el resto y su post-test → 18:00 de hoy; flashcards que no quepan → dom 27-dic 04:15. Theoesencial de CI S1 → dom 27-dic (13 p) y mié 13-ene (4 p)."
+      "extra": "La eval 12-07 y el pre-test 1/2 ya van a las 05:10: ahora el 2/2 y la teoría entera (CI S1 + CI S2 con su post-test + Theoesencial de CI S1). Nada pasa a las 18:00."
     },
     {
       "fecha": "2026-12-22",
@@ -1112,10 +1120,10 @@
         {
           "item": "Theoesencial CI",
           "area": "CI",
-          "duracion": "15 p",
+          "duracion": "11 p",
           "modo": "theoesencial",
-          "paginas": 15,
-          "de": "las 4 p que quedan de CI S1 + las 11 p que quedan de CI S4"
+          "paginas": 11,
+          "de": "las 11 p que quedan de CI S4"
         }
       ],
       "banqueo": {
@@ -1236,14 +1244,12 @@
         {
           "item": "Theoesencial CI",
           "area": "CI",
-          "duracion": "30 p",
+          "duracion": "17 p",
           "modo": "theoesencial",
-          "paginas": 30,
-          "de": "las ≈17 p de los temas de CI S6 + 13 de las ≈17 p de CI S1",
-          "resto": "las 4 p que quedan de CI S1",
-          "resto_a": "mié 13-ene (teoría 07:30)",
+          "paginas": 17,
+          "de": "las ≈17 p de los temas de CI S6",
           "origen": "2026-12-24",
-          "motivo": "No cupo en la mañana 4/21 (jue 24-dic): esa mañana lleva la CI S6 a 2× y la CI S8 (y la CI S1 del lun 21 tampoco dejó sitio). Va al bloque de las 04:15 del dom 27-dic."
+          "motivo": "No cupo en la mañana 4/21 (jue 24-dic): esa mañana lleva la CI S6 a 2× y la CI S8. Va al bloque de las 04:15 del dom 27-dic."
         }
       ],
       "nota_v703": "v7.03: domingo de plan (mañana 5/21)."

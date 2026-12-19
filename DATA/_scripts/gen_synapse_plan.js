@@ -214,7 +214,7 @@ const AUDIT_F0_V610 = {
   que: 'AUDITORÍA F0 (pendiente del mar 17)',
   // v7.00 · ítem 2 de la auditoría F0 (sáb 28-nov · FAQ oficial academy.claude.com/help/faq, leída el 28-nov): la página es «Your journey» (no «Your learning») y el
   //   import está en su banner «Import your Skilljar progress» o en Settings; Skilljar cierra «in early December» (sin fecha exacta) → si ya cerró, el paso 2 se salta
-  como: '1) SIN abrir nada, escribe en el journal qué certificados crees tener (AI Fluency · Claude 101 · Claude Code 101 · Platform 101). 2) Abre https://academy.claude.com → Sign in (cuenta Claude con el mismo correo que usaste en Skilljar) → «Your journey»; si sale el banner «Import your Skilljar progress» (o en Settings), púlsalo (sin eso no salen tus certificados viejos; si alguno aún no aparece y Skilljar sigue abierto, míralo en https://anthropic.skilljar.com). Si Skilljar ya cerró, este paso se salta (sin import). 3) Marca cada curso ✓ o pendiente. A las 12:33 pasa a la A aunque no hayas terminado.',
+  como: 'Partes de cero: los 4 cursos de F0 están pendientes (AI Fluency · Claude 101 · Claude Code 101 · Platform 101). 1) Abre https://academy.claude.com → Sign in → «Your journey» y apúntalos en el journal, los 4 como pendientes. 2) Si sale el banner «Import your Skilljar progress», NO lo pulses: así la web no te salta lecciones. A las 12:33 pasa a la A aunque no hayas terminado.' /* v7.04: antes pedía importar el progreso viejo */,
 };
 let DOM_RECUPERA = new Map(); // se fija tras leer el START (abajo)
 let REC = null; // v6.10: REC_V610 si la regla aplica (abajo)

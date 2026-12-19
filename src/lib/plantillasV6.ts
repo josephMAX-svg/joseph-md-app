@@ -380,7 +380,7 @@ function ultimoRealF1(): string {
  *  viejas (v6.10-v6.11: la CONFIGURACIÓN del 18-nov, el D2 del 19-nov y corrida_s1.config_anki). Con mañana de Step (rama genérica), el reparto de la v6.09b. */
 function ankiNombreF1(iso: string): string {
   if (stepMananaF1(iso)) return 'ANKI · USMLE 30′ + repasos ENCAPS 15′';
-  if (iso === FECHAS_V6.step1.pausa_desde && iso === FECHAS_V6.f1.inicio) return 'ANKI · PRESET «APEX USMLE» 10′ (una vez, engranaje de APEX::USMLE) + ENCAPS 35′';
+  if (iso === FECHAS_V6.step1.pausa_desde && iso === FECHAS_V6.f1.inicio) return 'ANKI · PRESET «APEX USMLE» 10′ (una vez, engranaje de APEX::USMLE) + ENCAPS 35′ (eval 5Q + pre-test 1/2 en ciego: aún no tienes tarjetas)'; // v7.04
   // v7.00 (28-nov): mar · jue con la sesión USMLE a las 18:00 y mañana ENCAPS (= encapsManana.guiaEncapsCifrasAmDe) → cifras ENCAPS 05:00-05:10, USMLE ≤3′, ENCAPS
   if (usmleMantDe(iso) && encapsMananaDe(iso)) return `ANKI · CIFRAS ENCAPS 10′ (${cifrasFilasTxt(iso)}) + USMLE ≤3′ (vencidas o nuevas) + ENCAPS 32′ (ENCAPS::Cifras + APEX::ENCAPS)`;
   return 'ANKI · USMLE ≤10′ (solo vencidas o nuevas) + ENCAPS 35′ (ENCAPS::Cifras + APEX::ENCAPS)';

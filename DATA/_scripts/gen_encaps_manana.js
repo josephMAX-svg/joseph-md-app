@@ -898,6 +898,11 @@ function unidades(it) {
 }
 const CAP_TEORIA = aMin('09:15') - aMin('07:30');
 const CAP_TARDE = 45;
+/** v7.04: tarjetas NUEVAS por mañana ENCAPS (antes 30, las del mazo de flashcards de una academia que no se importó): 5-10 tuyas + ≈10 de ENCAPS::Cifras (215 tarjetas en
+ *  21 mañanas) = 20, que es también el tope diario de Anki por defecto */
+const NUEVAS_DIA = 20;
+/** v7.04: lo que se hace si el Anki se acaba antes: siempre existe (el banqueo de la mañana anterior) */
+const SI_SOBRA = '¿Acabas antes? Rehaz en blanco las preguntas que fallaste en el último banqueo (tu registro).';
 /** Reparte la teoría del día en la franja de 105′ (en orden, unidades enteras) y lo que no cabe → 18:00.
  *  v6.09b: sin unidades elásticas (la clase en diferido tiene regla fija). Redondeo que conserva la suma: si una unidad no entra por ≤ 1′ de redondeo
  *  (Σ de lo que pide de verdad ≤ franja + 0,5′), la unidad más redondeada hacia arriba cede ese minuto (mié 25-nov: banqueo 57,6′ + CI S1 47,5′ =
@@ -944,14 +949,17 @@ function repartir(dia) {
 //   en lugar del ARRANQUE EN FRÍO (y del Banqueo 5/19, sin grabación): la eval primero, sin soluciones; los tres se corrigen en `correccion` (16:15, guía de las 16:15),
 //   en el mismo navegador (cada runner guarda en él lo hecho). La TEORÍA empieza a `ciego_am.fin` (repartir: cap = de ciego_am.fin a las 09:15)
 const WEB_BP = 'https://joseph-md-app.vercel.app/encaps/bp/'; // = WEB de gen_encaps_guia.js: los runners ya publicados (public/encaps/bp)
-function guiaCiegoAm(dia, tag) {
-  const ca = dia.ciego_am, rs = ca.runners || [];
+// v7.04 (sáb 19-dic-2026, Joseph: «yo el 21 parto de 0 y no tengo ninguna tarjeta Anki creada … reestructura bien»): `ciego_05` = la parte del bloque ciego que va en el
+//   hueco del Anki ENCAPS del D1 (05:10-05:45, sin tarjetas que repasar): la eval y el pre-test 1/2; a las 07:15 (ciego_am) queda el pre-test 2/2 y la teoría gana 30′
+function guiaCiegoAm(dia, tag, clave = 'ciego_am') {
+  const es05 = clave === 'ciego_05', ca = dia[clave], rs = ca.runners || [], INI = es05 ? gaIni(dia.fecha) : '07:15';
   const ev = rs.find((r) => r.tipo === 'eval'), pres = rs.filter((r) => r.tipo === 'pretest');
-  const tot = (ca.arranque_min || 0) + rs.reduce((a, r) => a + r.min, 0);
-  if (!/^\d\d:\d\d$/.test(ca.fin || '') || !/^\d\d:\d\d$/.test(ca.correccion || '') || !ev || rs.filter((r) => r.tipo === 'eval').length !== 1 || rs[0] !== ev || !pres.length || rs.length !== pres.length + 1
+  const tot = (ca.arranque_min || 0) + rs.reduce((a, r) => a + r.min, 0) + (ca.margen_min || 0);
+  const evMal = !es05 && dia.ciego_05 ? !!ev || rs.length !== pres.length : !ev || rs.filter((r) => r.tipo === 'eval').length !== 1 || rs[0] !== ev || rs.length !== pres.length + 1; // v7.04: con ciego_05, la eval va allí
+  if (!/^\d\d:\d\d$/.test(ca.fin || '') || !/^\d\d:\d\d$/.test(ca.correccion || '') || evMal || !pres.length
     || rs.some((r) => !/^[a-z_]+_20\d\d-\d\d-\d\d$/.test(r.f || '') || !(r.n > 0) || r.min !== Math.round(r.n * 72 / 60) || (r.tipo === 'pretest' && !/^\d\/\d$/.test(r.parte || ''))))
-    aborta(`${dia.fecha}: ciego_am { fin, correccion, arranque_min, runners [{ f, tipo eval (1.º) | pretest (parte k/N), n, min = n × 72 s }] } incompleto`);
-  if (tot !== aMin(ca.fin) - aMin('07:15')) aborta(`${dia.fecha}: ciego_am suma ${tot}′ y 07:15-${ca.fin} son ${aMin(ca.fin) - aMin('07:15')}′`);
+    aborta(`${dia.fecha}: ${clave} { fin, correccion, arranque_min, runners [{ f, tipo eval (1.º) | pretest (parte k/N), n, min = n × 72 s }] } incompleto`);
+  if (tot !== aMin(ca.fin) - aMin(INI)) aborta(`${dia.fecha}: ${clave} suma ${tot}′ y ${INI}-${ca.fin} son ${aMin(ca.fin) - aMin(INI)}′`);
   for (const r of rs) {
     let j = null;
     try { j = JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', 'BANCO_PROPIO', `${r.f}.json`), 'utf8')); } catch (e) { aborta(`${dia.fecha}: ciego_am ${r.f}: no está en BANCO_PROPIO o es ilegible (${e.message})`); }
@@ -962,15 +970,19 @@ function guiaCiegoAm(dia, tag) {
     const fR = ESTADO.finReal(`${r.f}.json`), pr = ESTADO.programado(`${r.f}.json`);
     if (ESTADO.anulado(`${r.f}.json`)) aborta(`${dia.fecha}: ciego_am ${r.f}: _runners_estado.json lo da por anulado (${ESTADO.motivoAnulado(`${r.f}.json`)}): quítalo del bloque ciego`);
     if (fR && fR.real !== realDe(dia.fecha)) AVISOS.push(`${dia.fecha}: ciego_am ${r.f}: _runners_estado.json lo da por hecho el ${fR.real} ${fR.fin}, no el ${realDe(dia.fecha)}: revisa el bloque ciego de esa mañana`);
-    if (!fR && (!pr || !String(pr).startsWith(realDe(dia.fecha)))) AVISOS.push(`${dia.fecha}: ciego_am ${r.f}: _runners_estado.json lo programa ${pr ? `«${pr}»` : 'sin fecha'}, no el ${realDe(dia.fecha)} a las 07:15`);
+    if (!fR && (!pr || !String(pr).startsWith(realDe(dia.fecha)))) AVISOS.push(`${dia.fecha}: ciego_am ${r.f}: _runners_estado.json lo programa ${pr ? `«${pr}»` : 'sin fecha'}, no el ${realDe(dia.fecha)} a las ${INI}`);
   }
   const enl = (r) => ({ t: `Runner · ${r.f}`, url: `${WEB_BP}${r.f}.html` });
-  return guia(fr('07:15', ca.fin), `${tag} · PRE-TESTS DE ARRANQUE (ciego primero) · eval ${ev.n}Q + ${pres.map((r) => `pre-test ${r.parte} ${r.n}Q`).join(' + ')} a 72 s/Q`, [
-    ...(ca.arranque_min ? [P(ca.arranque_min, `Abre los ${rs.length} runners en el navegador del PC, sin empezar ninguno`, `Material cerrado y pizarra tapada. «Empezar» primero en la eval; el «Empezar» de cada pre-test, solo al salir de lo anterior. Usa este mismo navegador a las ${ca.correccion}: cada runner guarda en él lo hecho.`)] : []),
+  const pre1 = pres.map((r) => `pre-test ${r.parte} ${r.n}Q`).join(' + ');
+  return guia(fr(INI, ca.fin), es05 ? `ENCAPS · DÍA 1 SIN ANKI (aún no tienes tarjetas) → eval ${ev.n}Q + ${pre1} en CIEGO`
+    : `${tag} · ${ev ? `PRE-TESTS DE ARRANQUE (ciego primero) · eval ${ev.n}Q + ` : 'PRE-TEST DE ARRANQUE (ciego primero) · '}${pre1} a 72 s/Q`, [
+    ...(ca.arranque_min ? [P(ca.arranque_min, `Abre ${rs.length > 1 ? `los ${rs.length} runners` : 'el runner'} en el navegador del PC, sin empezar ${rs.length > 1 ? 'ninguno' : 'todavía'}`, `Material cerrado y pizarra tapada. ${ev ? '«Empezar» primero en la eval; el «Empezar» de cada pre-test, solo al salir de lo anterior. ' : ''}Usa ${!es05 && dia.ciego_05 ? `el mismo navegador de las ${gaIni(dia.fecha)}, y también` : 'este mismo navegador'} a las ${ca.correccion}: cada runner guarda en él lo hecho.`)] : []),
     ...rs.map((r) => (r.tipo === 'eval'
       ? P(r.min, `EVAL ANCLADA · ${r.n}Q — ${r.f}`, `Sin «Ver soluciones»: la eval se corrige a las ${ca.correccion}. De memoria y sin material: 72 s/Q (${r.min}′), cada una con su confianza; al responder la ${r.n}.ª pulsa «Terminar» (guarda tus respuestas en este navegador sin enseñar nada) y pasa al pre-test.`, enl(r))
       : P(r.min, `PRE-TEST DE ARRANQUE parte ${r.parte} · ${r.n}Q CIEGAS — ${r.f}`, `MODO EXAMEN: 72 s/Q = ${r.min}′ sin pausa y sin material; marca la confianza real (es tu LÍNEA BASE ciega). Al responder la ${r.n}.ª pulsa «Terminar» (o se acaba el reloj): guarda tus respuestas en este navegador sin enseñar nada. La corrección («Ver soluciones») y el .json, a las ${ca.correccion}. ${TECNICA_SIM.como(r.n, r.min, 2, 72)}`, enl(r)))),
-  ], [], `la eval y los ${pres.length} pre-tests respondidos en ciego, con su confianza, y guardados con «Terminar», sin pulsar «Ver soluciones» (corrección y .json a las ${ca.correccion})`, { aviso: dia.extra || undefined });
+    ...(ca.margen_min ? [P(ca.margen_min, 'Pausa: agua y de pie, sin mirar nada del examen', `Ni soluciones ni apuntes: el pre-test 2/2 va a las 07:15 y todo se corrige a las ${ca.correccion}.`)] : []),
+  ], [], `${ev ? `la eval y ${pres.length > 1 ? `los ${pres.length} pre-tests respondidos` : `el pre-test ${pres[0].parte} respondidos`}` : `el pre-test ${pres[0].parte} respondido`} en ciego, con su confianza, y ${ev || pres.length > 1 ? 'guardados' : 'guardado'} con «Terminar», sin pulsar «Ver soluciones» (corrección y .json a las ${ca.correccion})`,
+    { aviso: es05 ? 'Hoy no hay Anki de ENCAPS: partes de cero. Tus primeras tarjetas nacen hoy a las 11:40 (las dictas al chat ENCAPS) y las estudias a las 18:00; el primer repaso ENCAPS de las 05:00 es el de mañana.' : dia.extra || undefined });
 }
 
 // ── textos comunes ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -1364,7 +1376,7 @@ for (const dia of J.mananas) {
       : 'cada fallo con su tipo y su regla de 1 línea en el registro; las de cifra o definición, contrastadas con la hoja de reglas', { planB: verif ? `Si la norma no está en el campus: ${RUTA.drLopezNorm}.` : 'Si la hoja de reglas no está a mano: tus notas de Obsidian de cada código (la regla y la cifra exacta); hoy no hay verificación en la norma.' }));
     // 11:40 tarjetas
     gs.push(guia(fr('11:40', '12:00'), `${tag} · TARJETAS de lo que fallaste`, [
-      P(15, '5-10 tarjetas nuevas', 'Solo cifra o definición textual de lo que fallaste. Nada de tarjetas de lo que ya sabes.'),
+      P(15, '5-10 tarjetas nuevas', 'Díctalas al chat ENCAPS con Anki abierto: las escribe en APEX::ENCAPS (de aquí salen tus repasos). Solo cifra o definición textual de lo que fallaste; nada de lo que ya sabes.'),
       P(5, 'Registro del día', `${pts.length ? 'Nota del post-test, n' : 'n'} y % ciego del banqueo, errores nuevos: lo usa la revisión del ${revSab(dia.fecha)}.`),
     ], [], '5-10 tarjetas creadas y el registro del día cerrado'));
     MD[dia.fecha] = { tarde: rep.tarde.map((u) => ({ min: u.min, que: typeof u.que === 'function' ? u.que(u.min) : u.que, como: u.como, postTest: u.postTest || null, ...(u.nombre ? { nombre: u.nombre } : {}) /* v7.02x */, ...(u.forzada ? { forzada: true } : {}), ...(u.cond ? { cond: true } : {}), ...(u.alt ? { alt: u.alt } : {}) })) };
@@ -1539,13 +1551,13 @@ for (const dia of J.mananas) {
     // v6.09b: las nuevas que caben en los minutos (≈50 s por tarjeta nueva, máx. 30); antes «15 nuevas» también en 10′ (12,5′ de material)
     // v6.09b lote 1-quater FX1 (revisión V1 · flashcards): «30 nuevas + vencidas» en 25′ dejaba 0′ a las vencidas (30 × 0,83′ = 25′) → VENCIDAS PRIMERO y las nuevas
     //   hasta llenar los minutos (≈30 si no hay vencidas); las nuevas que no quepan esperan en la cola del mazo y abren la próxima 18:00 (la misma regla que APEX::USMLE)
-    : dia.n === 1 || dia.fecha >= F6.encaps.intensiva_desde ? P(m, dia.n === 1 ? `Flashcards ENCAPS::Cifras · ${Math.min(30, Math.floor(m * 60 / 50))} nuevas, las primeras del mazo (aún no hay vencidas)` : `Flashcards APEX::ENCAPS · ${Math.min(30, Math.floor(m * 60 / 50))} nuevas del tema de hoy + vencidas`, dia.n === 1 ? 'Anki, mazo ENCAPS::Cifras: lo cargo yo a las 17:15, cuando escribes «importa» en el chat ENCAPS. Si aún no está, usa estos minutos en las cifras del anexo.' : 'Anki, desde el mazo padre APEX::ENCAPS, en el orden del temario. Sin el mazo de DR LOPEZ importado (decisión tuya): nuevas de ENCAPS::Cifras.') // remate v6.10m (rev. c16 · visibilidad #1): la regla de DR LOPEZ entera dentro de los 110 del Calendar (antes «Si aún no importaste el mazo de DR LOPEZ …», sin su consecuencia); «del área de hoy» ya va en el «qué» («nuevas del tema de hoy»)
+    : dia.n === 1 || dia.fecha >= F6.encaps.intensiva_desde ? P(m, dia.n === 1 ? `Flashcards APEX::ENCAPS · tu 1.er Anki: las tarjetas que has hecho hoy → ENCAPS::Cifras, nuevas hasta ${m}′` : `Flashcards APEX::ENCAPS (las tuyas) + ENCAPS::Cifras · vencidas → nuevas hasta ${m}′`, dia.n === 1 ? `Las tuyas: 5-10 de las 11:40 + 1-3 de las 16:15 (≈8′). Después, ≈${Math.floor((m - 8) * 60 / 50)} de ENCAPS::Cifras: las cargo yo a las 17:15, cuando escribes «importa» en el chat ENCAPS. ¿No están? Esos minutos, al anexo de cifras. Los demás mazos de Anki siguen suspendidos: no se tocan.` : `Nuevas: primero las que hiciste hoy; después, las siguientes de ENCAPS::Cifras. ${SI_SOBRA}`) // remate v6.10m (rev. c16 · visibilidad #1): la regla de DR LOPEZ entera dentro de los 110 del Calendar (antes «Si aún no importaste el mazo de DR LOPEZ …», sin su consecuencia); «del área de hoy» ya va en el «qué» («nuevas del tema de hoy»)
       // v6.10p (auditoría c18 · dias-clave #1): la alternativa sin el mazo de DR LOPEZ, en el «qué» compactado (≤150: lo que se veía + DR LOPEZ); antes solo al final
       //   del «cómo» y el Calendar la cortaba del 23-nov al 29-dic. El «cómo», igual (sus fechas de destino, en los primeros 100: check_rutina_guia 26h)
       // remate v6.10p (revisión «verdad» BAJA): «sin mazo DR LOPEZ → ENCAPS::Cifras» (con «:» se leía como si ENCAPS::Cifras FUERA el mazo de DR LOPEZ) ·
       //   (revisión «visibilidad» BAJA) el destino con la hora real de su bloque (destPm: el dom 27-dic, a las 10:30)
-      : P(m, `Flashcards APEX::ENCAPS (sin mazo DR LOPEZ → ENCAPS::Cifras) · vencidas → nuevas del tema de hoy hasta ${m}′ (≈${Math.min(30, Math.floor(m * 60 / 50))} sin vencidas · 0,83′/nueva)`,
-        `${sigFm ? `Las nuevas que no quepan → ${destPm(sigF)}, por delante de las de ese día (esperan en la cola del mazo).` : `Las nuevas que no quepan esperan en la cola del mazo y abren ${proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki'}.`} Anki, desde el mazo padre APEX::ENCAPS, en el orden del temario. Si aún no importaste el mazo de DR LOPEZ (decisión tuya), haz las nuevas de ENCAPS::Cifras.`));
+      : P(m, `Flashcards APEX::ENCAPS (las tuyas) + ENCAPS::Cifras · vencidas → nuevas, hasta ${m}′ (≈${Math.min(NUEVAS_DIA, Math.floor(m * 60 / 50))} nuevas · 0,83′ c/u)`,
+        `${sigFm ? `Las nuevas que no quepan → ${destPm(sigF)}, por delante de las de ese día (esperan en la cola del mazo).` : `Las nuevas que no quepan esperan en la cola del mazo y abren ${proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki'}.`} Nuevas: primero las que hiciste hoy; después, las siguientes de ENCAPS::Cifras. ${SI_SOBRA}`));
   const cifras = (m) => (cierre
     ? P(m, 'Cifras de lo que fallaste en el simulacro', `Las que no salgan → ★ para ${proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki'}. Busca cada cifra fallada en DATA/ENCAPS/CIFRAS_CRITICAS_2027-I.md (= mazo ENCAPS::Cifras): tapa el valor y dilo.`) // remate v6.10w: el destino delante (check 26h: «lun 4-ene» quedaba en la pos. 161)
     : P(m, `Cifras y plazos de ${codTxt}`, `Las filas de esos códigos en DATA/ENCAPS/CIFRAS_CRITICAS_2027-I.md (= mazo ENCAPS::Cifras): tapa el valor y dilo. Las que no salgan → ★ para ${proxAnkiTxt(dia.fecha, GA_FECHAS) || 'la próxima sesión de Anki'}.`));
@@ -1590,7 +1602,7 @@ for (const dia of J.mananas) {
     if (u.min !== CAP_TARDE || pend.length !== 1 || cierre) aborta(`${dia.fecha} 18:00: la clase «si no la viste en vivo» tiene que llenar sola los ${CAP_TARDE}′ (su rama «vista en vivo» = las 18:00 normales)`);
     const nrm = normaTxt(dia);
     const mA0 = /^Si el (dom \d+) fue con el plan B/.exec(u.alt || '');
-    pasosP[i].como = pasosP[i].como.replace('{{SI_EN_VIVO}}', `¿La viste EN VIVO el sábado${mA0 ? ` y el ${mA0[1]} no fue con el plan B` : ''}? Entonces estos ${CAP_TARDE}′ son las 18:00 normales de hoy (30 flashcards nuevas 25′ + cifras y plazos de hoy 10′ + ${nrm ? `una tabla más de la ${nrm.replace(/\s*\(.*$/, '')}` : 'la pizarra del mes'} 10′) y los traslados del aviso no van. `);
+    pasosP[i].como = pasosP[i].como.replace('{{SI_EN_VIVO}}', `¿La viste EN VIVO el sábado${mA0 ? ` y el ${mA0[1]} no fue con el plan B` : ''}? Entonces estos ${CAP_TARDE}′ son las 18:00 normales de hoy (flashcards 25′ + cifras y plazos de hoy 10′ + ${nrm ? `una tabla más de la ${nrm.replace(/\s*\(.*$/, '')}` : 'la pizarra del mes'} 10′) y los traslados del aviso no van. `);
   }
   // v6.09b lote 1-bis (hallazgo 2): NADA SALE EN SILENCIO — cifras y norma necesitan destino en el JSON (mananas[].destinos_18); la pizarra (repaso del mes,
   //   no material propio) vuelve en la próxima pizarra; las flashcards: las vencidas, el próximo Anki ENCAPS; las nuevas, primeras de la cola del mazo
@@ -1608,13 +1620,13 @@ for (const dia of J.mananas) {
     } else if (ds.norma) aborta(`${dia.fecha}: destinos_18.norma sobra (${normaTxt(dia) ? 'la norma cabe' : 'el día no tiene norma'})`);
     // v6.09b lote 1-ter (hallazgo 3): la pizarra no «vuelve»: es repaso sin material propio → no se hace hoy; su hueco lo usa lo que va primero a las 18:00
     if (!kExtra && !normaTxt(dia)) DESPL.push({ tipo: 'pizarra', de: dia.fecha, usa: pend.map((u) => u.nombre || u.postTest || u.que).join(' + ') || 'lo pendiente' }); // v7.02x: + nombre (sesión partida)
-    const nuevas = pFlash ? Math.min(30, Math.floor(kFlash * 60 / 50)) : 0;
+    const nuevas = pFlash ? Math.min(NUEVAS_DIA, Math.floor(kFlash * 60 / 50)) : 0;
     // v6.09b lote 1-ter (hallazgo 2): las nuevas que faltan para las 30 van con MINUTOS a un domingo con ENCAPS (destinos_18.flash), primer paso NO opcional
     //   (≈50 s por tarjeta nueva); antes «primeras de la cola» de una 18:00 que ya hacía sus 30 nuevas en sus 25′ (sin hueco)
-    if (nuevas < 30) {
-      if (!ds.flash) aborta(`${dia.fecha} 18:00: faltan ${30 - nuevas} flashcards nuevas y no tienen destino: pon mananas[].destinos_18.flash (un domingo con ENCAPS)`);
-      DESPL.push({ tipo: 'flash', de: dia.fecha, paso: pFlash, faltan: 30 - nuevas, dest: ds.flash });
-    } else if (ds.flash) aborta(`${dia.fecha}: destinos_18.flash sobra (las 30 nuevas caben a las 18:00)`);
+    if (nuevas < NUEVAS_DIA) {
+      if (!ds.flash) aborta(`${dia.fecha} 18:00: faltan ${NUEVAS_DIA - nuevas} flashcards nuevas y no tienen destino: pon mananas[].destinos_18.flash (un domingo con ENCAPS)`);
+      DESPL.push({ tipo: 'flash', de: dia.fecha, paso: pFlash, faltan: NUEVAS_DIA - nuevas, dest: ds.flash });
+    } else if (ds.flash) aborta(`${dia.fecha}: destinos_18.flash sobra (las ${NUEVAS_DIA} nuevas caben a las 18:00)`);
     // v6.09b lote 1-quater (R2 · N6): si lo pendiente es una clase «si no la viste en vivo», cada traslado de hoy es condicional (lo dice el día que lo recibe)
     // v6.09b lote 1-quater FX1 (revisión V3): la condición nombra las DOS ramas que desplazan las 18:00 normales: la clase «si no la viste en vivo» (CI 2/8) y la
     //   clase del plan B del domingo de llegada (ET 2/3: su `alternativa`). Antes solo la primera: en la rama del plan B los traslados decían «no va» y se perdían.
@@ -1655,6 +1667,7 @@ for (const d of DIAS_GA) {
   //   tarjeta ENCAPS estudiada (las primeras se hacen el mié 18 a las 11:40 y a las 18:00) → sin repasos: los 15′ se dicen (mazos listos + USMLE)
   const ini = gaIni(d), minGA = aMin('05:45') - aMin(ini); // v6.09b: 25′ (lun · mié · vie y jue 31-dic) o 15′ (mar · jue)
   if (d <= PRIMERA_M && EN_PAUSA(d)) {
+    if (d === PRIMERA_M && J.mananas[0].ciego_05) { GA[d] = guiaCiegoAm(J.mananas[0], 'ENCAPS', 'ciego_05'); continue; } // v7.04
     // v7.00: el D1 (lun 30-nov) aún no hay tarjetas ENCAPS (ENCAPS::Cifras se importa hoy antes de las 18:00; las primeras de APEX::ENCAPS nacen a las 11:40)
     GA[d] = guia(fr(ini, '05:45'), `ANKI · repasos ENCAPS ${minGA}′ (después del USMLE) · hoy aún sin tarjetas ENCAPS`, [
       P(5, 'Sin repasos ENCAPS: aún no hay tarjetas', `Las primeras tarjetas ENCAPS se hacen ${d === PRIMERA_M ? 'hoy' : `el ${corta(PRIMERA_M)}`} (11:40 y 18:00) y ENCAPS::Cifras se importa hoy antes de las 18:00. Estos 5′: comprueba que el mazo padre APEX::ENCAPS está en Anki, con FSRS.`),
@@ -1699,10 +1712,12 @@ for (const d of DIAS_GA) {
     const resto = sig18 ? `Las nuevas que no quepan → ${destPm(sig18)}, por delante de las de ese día` : 'Las nuevas que no quepan esperan en la cola del mazo';
     GA[d] = guia(fr(ini, '05:45'), `ANKI · repasos ENCAPS ${minGA}′ (después del USMLE)`, [
       cif,
-      fa ? P(minGA - 10, `APEX::ENCAPS · vencidas → las nuevas del ${corta(fa.de)}${fa.cierre ? ' (los errores de su simulacro)' : ''} (sus 18:00 fueron USMLE) hasta ${minGA - 10}′${vencTxt}`, `${resto} (esperan en la cola del mazo) · desde el mazo padre APEX::ENCAPS: primero las vencidas y después las nuevas del ${corta(fa.de)} (≈50 s c/u). Sin el mazo de DR LOPEZ importado (decisión tuya): las nuevas de ENCAPS::Cifras.`)
+      fa ? P(minGA - 10, `APEX::ENCAPS · vencidas → las nuevas del ${corta(fa.de)}${fa.cierre ? ' (los errores de su simulacro)' : ''} (sus 18:00 fueron USMLE) hasta ${minGA - 10}′${vencTxt}`, `${resto} (esperan en la cola del mazo) · primero las vencidas; después las tuyas del ${corta(fa.de)} y, si queda tiempo, las siguientes de ENCAPS::Cifras (≈50 s c/u). ${SI_SOBRA}`)
         : d >= F6.encaps.intensiva_desde // v7.00 (corrector): F2 — las tarjetas son las de la intensiva (no hay mañana con 11:40)
-          ? P(minGA - 10, `APEX::ENCAPS · vencidas (las tarjetas de la intensiva: repaso de la mañana, 16:15 y 18:00)${vencTxt}`, 'Desde el mazo padre APEX::ENCAPS, FSRS: Good / Again. Si hoy no hay vencidas, estos minutos van a las nuevas de ENCAPS::Cifras (sin el mazo de DR LOPEZ importado, decisión tuya).')
-          : P(minGA - 10, `APEX::ENCAPS · vencidas (las tarjetas de las 11:40, de las 18:00 y de las 16:15)${vencTxt}`, 'Desde el mazo padre APEX::ENCAPS, FSRS: Good / Again. Si hoy no hay vencidas, estos minutos van a las nuevas de ENCAPS::Cifras (sin el mazo de DR LOPEZ importado, decisión tuya).'),
+          ? P(minGA - 10, `APEX::ENCAPS · vencidas (las tarjetas de la intensiva: repaso de la mañana, 16:15 y 18:00)${vencTxt}`, `Desde el mazo padre APEX::ENCAPS, FSRS: Good / Again. ${SI_SOBRA}`)
+          : P(minGA - 20, `APEX::ENCAPS (las tuyas: 11:40, 16:15 y 18:00) · vencidas → ENCAPS::Cifras, nuevas hasta ${minGA - 20}′${vencTxt}`, 'FSRS: Good / Again. Anki solo enseña lo que ya estudiaste: si hoy te tocan pocas, el resto son cifras nuevas (≈50 s c/u).'),
+      // v7.04: los días sin nuevas de la víspera, 10′ de re-test con material que siempre existe (antes, 25′ de «vencidas» que la 1.ª semana no hay)
+      ...(!fa && d < F6.encaps.intensiva_desde ? [P(10, 'RE-TEST de tus fallos: 8 preguntas que fallaste en el último banqueo, en blanco', 'Tu registro de errores: respóndelas otra vez a 72 s/Q sin mirar la clave; la que vuelva a caer → ★ para el arranque de las 07:15. ¿Fallaste menos? Las dudosas.')] : []),
     ], [], '0 vencidas en ENCAPS::Cifras y APEX::ENCAPS', { aviso: GT_FECHAS.includes(d) ? (cifrasAm(d) ? 'Hoy la mañana 07:15-12:00 es de ENCAPS (sus cifras, a las 05:00) y las 18:00, de la sesión USMLE de mantenimiento.' : 'Hoy la mañana 07:15-12:00 y las 18:00 son de ENCAPS.') : undefined });
     continue;
   }
@@ -1788,14 +1803,14 @@ const condCorta = (x) => `si las 18:00 del ${corta(x.de)} no fueron las normales
       desc: `las ${x.faltan} flashcards nuevas (${minN}′)${conVenc ? ` y las vencidas (${VENC_DOM}′)` : ''} ${SIN_18.has(x.de) ? SIN_18_TXT(x.de) : `que no cupieron ${H18_DEL(x.de)}`}${x.cond ? ' (solo si esas 18:00 no fueron las normales)' : ''}`, // v7.00e: + HORA_18 · v7.00d (revisión): + SIN_18
       // v6.10p (auditoría c18 · dias-clave #1): sin vencidas, la alternativa sin el mazo de DR LOPEZ en el «qué», detrás del nombre del mazo (en el «cómo» iba al
       //   final y el Calendar la cortaba; «(no cupieron …)» para caber en los 150 con «· NO opcional»). Con vencidas, ya se ve en el «cómo» («Primero las vencidas … (sin el mazo de DR LOPEZ: …»)
-      paso: P(min, `Flashcards APEX::ENCAPS${conVenc ? '' : ' (sin mazo DR LOPEZ → ENCAPS::Cifras)'} · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron ${HORA_18.has(x.de) ? `en las 18:00 del ${corta(x.de)}, a las ${HORA_18.get(x.de).hora}` : `a las ${H18P(x.de) || '18:00'} del ${corta(x.de)}`}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
-        `${x.cond ? `${condDe(x)}; si fueron las normales, ya las hiciste ese día: este paso no va y el bloque ${acortaDom(f, min)}. ` : ''}Anki, ≈50 s por tarjeta nueva: son las siguientes de la cola del mazo, en el orden del temario.${conVenc ? ` Primero las vencidas de APEX::ENCAPS (sin mazo DR LOPEZ → ENCAPS::Cifras; ${VENC_DOM}′, ≈20 a 15 s); después, las nuevas del ${corta(x.de)}.` : ''} Si aún no importaste el mazo de DR LOPEZ (decisión tuya), haz las nuevas de ENCAPS::Cifras.`) }); // v6.10o (auditoría c17 · diffs #17): la condición de DR LOPEZ, también en las vencidas (la fecha de las nuevas alarga el corte del Calendar hasta ahí)
+      paso: P(min, `Flashcards APEX::ENCAPS + ENCAPS::Cifras · ${conVenc ? `vencidas (${VENC_DOM}′) + ` : ''}${x.faltan} nuevas (${conVenc ? 'las que ' : ''}no cupieron ${HORA_18.has(x.de) ? `en las 18:00 del ${corta(x.de)}, a las ${HORA_18.get(x.de).hora}` : `a las ${H18P(x.de) || '18:00'} del ${corta(x.de)}`}) → ${conVenc ? `${minN}′ · ${min}′ en total` : `${min}′`} · NO opcional`,
+        `${x.cond ? `${condDe(x)}; si fueron las normales, ya las hiciste ese día: este paso no va y el bloque ${acortaDom(f, min)}. ` : ''}Anki, ≈50 s por tarjeta nueva: las siguientes de la cola, primero las tuyas y después ENCAPS::Cifras.${conVenc ? ` Antes, las vencidas (${VENC_DOM}′, ≈20 a 15 s); después, las nuevas del ${corta(x.de)}.` : ''}`) }); // v6.10o (auditoría c17 · diffs #17): la condición de DR LOPEZ, también en las vencidas (la fecha de las nuevas alarga el corte del Calendar hasta ahí)
     if (x.paso) {
       // FX1: el destino al principio del «cómo» (en el «qué», tras «vencidas primero…», quedaba en la pos. 164 y el Calendar lo cortaba)
       const mNq = /^Las nuevas que no quepan → la 18:00 del ([^,]+), por delante de las de ese día \(esperan en la cola del mazo\)\. /.exec(x.paso.como);
       x.paso.como = mNq ? `Las otras ${x.faltan} nuevas → ${corta(f)}, ${min}′ (su ENCAPS) · las que hoy no quepan → ${mNq[1]} 18:00. ${x.paso.como.slice(mNq[0].length)}` : `Las otras ${x.faltan} nuevas → ${corta(f)}, ${min}′ (su ENCAPS). ${x.paso.como}`;
-      add(x.de, `${x.faltan} de las 30 flashcards nuevas → ${corta(f)} (su ENCAPS, ${min}′)`);
-    } else add(x.de, `30 flashcards nuevas${conVenc ? ' y vencidas' : ''} → ${corta(f)} (su ENCAPS, ${min}′)${fV ? `; vencidas → ${corta(fV)} ${gaIni(fV)}` : ''}`);
+      add(x.de, `${x.faltan} de las ${NUEVAS_DIA} flashcards nuevas → ${corta(f)} (su ENCAPS, ${min}′)`);
+    } else add(x.de, `${NUEVAS_DIA} flashcards nuevas${conVenc ? ' y vencidas' : ''} → ${corta(f)} (su ENCAPS, ${min}′)${fV ? `; vencidas → ${corta(fV)} ${gaIni(fV)}` : ''}`);
   }
   // la pizarra del mes que no cabe: no se hace (repaso sin material propio); va al final de los destinos y dice quién usa su hueco
   for (const x of DESPL.filter((y) => y.tipo === 'pizarra')) add(x.de, `la pizarra de hoy no se hace: es repaso sin material propio; su hueco lo usa ${x.usa}`);
@@ -3570,7 +3585,7 @@ const RESUMEN = {};
 for (const dia of J.mananas) {
   const r = RES_T[dia.fecha] || null; // v6.10l: como el título de la TEORÍA (sin lo que va entero a las 18:00; el rango partido, por lo que queda)
   const t = dia.teoria.length ? dia.teoria.map((x, k) => [x, k]).filter(([, k]) => !(r && r.fueraK.has(k))).map(([x, k]) => (x.modo === 'preguntas' ? `${x.n}Q cronometradas` : r ? r.nombres[k] : x.item.replace(/\s*\(.*\)$/, ''))).join(' + ') + (r ? r.cola : '') : dia.banqueo.area.replace(/\s*\+ corrección$/, '');
-  RESUMEN[dia.fecha] = esColchon(dia) ? `COLCHÓN ${dia.colchon}/${NC} · ${dia.simulacro.label} (Theomed, curso 105) · simulacro 100Q + corrección` : `${dia.ciego_am ? 'pre-tests de arranque 07:15 + ' : ''}${t} · ${dia.fase === 'cierre' ? 'simulacro 100Q' : `banqueo ${dia.banqueo.n}Q ${dia.banqueo.area}`}`;
+  RESUMEN[dia.fecha] = esColchon(dia) ? `COLCHÓN ${dia.colchon}/${NC} · ${dia.simulacro.label} (Theomed, curso 105) · simulacro 100Q + corrección` : `${dia.ciego_am ? (dia.ciego_05 ? 'pre-test 2/2 a las 07:15 + ' : 'pre-tests de arranque 07:15 + ') : ''}${t} · ${dia.fase === 'cierre' ? 'simulacro 100Q' : `banqueo ${dia.banqueo.n}Q ${dia.banqueo.area}`}`;
 }
 const M = Object.fromEntries(J.mananas.map((d) => [d.fecha, { fecha: d.fecha, n: d.n ?? 0, de: NM, fase: d.fase, ...(esColchon(d) ? { colchon: d.colchon, colchones: NC, simulacro: d.simulacro } : {}), teoria: d.teoria, banqueo: d.banqueo, norma: d.norma, extra: d.extra, resumen: RESUMEN[d.fecha], pendiente18: (MD[d.fecha] && MD[d.fecha].tarde.map((u) => u.nombre || u.postTest || u.que)) || [], ...(EXTRA.has(d.fecha) ? { diaExtra: EXTRA.get(d.fecha) } : {}), ...(DOM_PLAN.has(d.fecha) ? { domingoPlan: DOM_PLAN.get(d.fecha) } : {}), ...(DOM_PLAN_H.has(d.fecha) ? { domingoPlanHoras: { manana: DOM_PLAN_H.get(d.fecha).manana, que: QUE_TRAMOS[d.fecha], tarde: DOM_PLAN_H.get(d.fecha).tarde, compromiso: DOM_PLAN_H.get(d.fecha).compromiso, ...(DOM_PLAN_H.get(d.fecha).fijo ? { fijo: DOM_PLAN_H.get(d.fecha).fijo } : {}) } } : {}) }]));
 const META = {
