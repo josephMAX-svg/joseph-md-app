@@ -1,11 +1,9 @@
 -- ENCAPS MANTENIMIENTO 2027-I · v7.03 (2026-12-19) · filas de gen_encaps_mantenimiento_2027.js (v7.01, 2026-12-05) re-fechadas y reordenadas para la PRIMERA PASADA; nada se regenera
--- 18 días L-V · 2026-12-21 → 2027-01-15 (25-dic y 1-ene sin sesión) · primero las que ya tienen runner (21-dic → 31-dic + mini-sim 3/3 el 8-ene), luego las demás · backup study_schedule_bk_v703_mant_20261219
+-- 18 días L-V · 2026-12-21 → 2027-01-15 (25-dic y 1-ene sin sesión) · primero las que ya tienen runner (21-dic → 31-dic + mini-sim 3/3 el 8-ene), luego las demás · sin tabla de copia (Joseph, 19-dic): las filas anteriores están en git 7e8cf96
 -- 2026-12-21 (II-5) = CORRECCIÓN de los dos pre-tests de arranque: su banco, sin fecha (reposición en la intensiva) · carril del sábado: 26-dic II-8 · 2-ene V-2 · 9-ene II-3 · 16-ene I-3
--- seguridad: (1) aborta si el backup ya existe · (2) DELETE filtrado por modo = 'MANTENIMIENTO' · (3) aborta si hay filas INTENSIVO con dia ≤ 18: se ejecuta con el SQL de la intensiva v7.03 (dia 19-58) en la MISMA tanda (_encaps_v703_supabase.sql)
+-- YA SEMBRADO en Supabase el sáb 19-dic-2026 (chat de plan, sin copia de las filas viejas): no volver a ejecutarlo · DELETE filtrado por modo = 'MANTENIMIENTO'
 BEGIN;
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM study_schedule WHERE examen='ENCAPS' AND modo <> 'MANTENIMIENTO' AND dia <= 18) THEN RAISE EXCEPTION 'hay filas INTENSIVO en el rango del mantenimiento'; END IF; END $$;
-DO $$ BEGIN IF to_regclass('public.study_schedule_bk_v703_mant_20261219') IS NOT NULL THEN RAISE EXCEPTION 'el backup study_schedule_bk_v703_mant_20261219 YA EXISTE: no se pisa'; END IF; END $$;
-CREATE TABLE study_schedule_bk_v703_mant_20261219 AS SELECT * FROM study_schedule;
 DELETE FROM study_schedule WHERE examen = 'ENCAPS' AND modo = 'MANTENIMIENTO';
 INSERT INTO study_schedule (examen, dia, fecha, weekday, tipo, codigo, subtema, prioridad, modo, videos, theomed, material_comp, temas_secundarios, extra) VALUES
 ('ENCAPS',1,'2026-12-21','Lun','banqueo1h','II-5','APS/adolescente (MCI) · NTS cuidado integral del adolescente: áreas de riesgo, factores protectores, consejería, continuidad IE→EESS','CRITICA','MANTENIMIENTO','[]'::jsonb,'[]'::jsonb,'[]'::jsonb,'[{"codigo":"II-10","subtema":"Cáncer: tamizaje de mama (mamografía por edad, rol del I-2) y signos de alarma de cáncer infantil","prioridad":"MEDIA","rol":"cola_larga","q":"4-5Q"}]'::jsonb,'{"instancia":1,"de":5,"sub_eje":"nts_adolescente","sub_eje_label":"NTS cuidado integral del adolescente: áreas de riesgo, factores protectores, consejería, continuidad IE→EESS","sub_eje_n":1,"sub_ejes_total":2,"secundario":"II-10"}'::jsonb),
@@ -30,4 +28,3 @@ COMMIT;
 -- VERIFICACIÓN (pegar tras execute_sql):
 -- select modo, tipo, count(*) from study_schedule where examen = 'ENCAPS' group by 1, 2 order by 1, 2;
 -- esperado: MANTENIMIENTO | banqueo1h | 15 · MANTENIMIENTO | mini_sim | 3 (= 18 filas 2026-12-21 → 2027-01-15)
--- select count(*) from study_schedule_bk_v703_mant_20261219 where examen = 'ENCAPS';   -- = filas ENCAPS que había antes de la siembra

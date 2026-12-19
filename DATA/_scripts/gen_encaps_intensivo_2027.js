@@ -300,6 +300,7 @@ const OUT = OUT_ARG ? path.resolve(OUT_ARG) : path.join(__dirname, '_encaps_inte
 const OUT_METRICS = OUT.replace(/\.sql$/i, '') + '.metrics.sql';
 for (const [k, v] of [['D1', D1], ['EXAMEN', EXAMEN], ['--base', BASE], ['--nucleo-hasta', NUCLEO_HASTA]]) if (!ISO_RE.test(v)) throw new Error(`${k} inválido: ${v}`);
 if (DESDE && !ISO_RE.test(DESDE)) throw new Error('--desde inválido: ' + DESDE);
+const COPIA = INI_ENC && !process.argv.includes('--bk') ? 'sin tabla de copia (Joseph, 19-dic-2026) · las filas anteriores (v7.01) están en git 7e8cf96' : null; // v7.03
 if (!/^[a-z_][a-z0-9_]*$/.test(BK) || !/^[a-z_][a-z0-9_]*$/.test(BK_BASE)) throw new Error('--bk / --bk-base inválido');
 if (SLOTS_ARG != null && (!Number.isInteger(Number(SLOTS_ARG)) || Number(SLOTS_ARG) < 1)) throw new Error('--slots-barrido inválido: ' + SLOTS_ARG);
 if (D1 >= EXAMEN) throw new Error(`D1 (${D1}) debe ser anterior al examen (${EXAMEN})`);
@@ -1108,7 +1109,7 @@ const ULT_E = INI_ENC ? addDays(INI_ENC, -3) : ULT_MANT; // v7.03: vie 15-ene
 const metricsExtra = {
   d1: BASE, dias_ciclo: N_MANT,
   regimen: `MANTENIMIENTO_2027-1 ${MANT_V} (${N_MANT} d) + INTENSIVA ${VERSION_V6} (núcleo ${fDia(INI_ENC || D1)} → ${fDia(NUCLEO_HASTA)} + cola anclada)`,
-  exam_date: EXAMEN, examen_target: examenTarget, backup: BK_BASE,
+  exam_date: EXAMEN, examen_target: examenTarget, backup: COPIA ? 'study_schedule_v703_20261219' : BK_BASE, /* v7.03: copia única de las filas NUEVAS (chat de plan) */
   // v6.01: la nota estática de días al examen decía «2027-03-10 (v5.20)»: la app y el daemon ya lo calculan con exam_date
   dias_a_examen_nota: `vivo: la app (diasAExamenDe) y el daemon calculan exam_date − hoy (Lima); study_metrics.dias_a_examen es solo el fallback estático. ${VERSION_V6} (${hoyLima()}): exam_date = ${EXAMEN}${provisional ? ' PROVISIONAL' : ''}.`,
   ...(ultCorr ? { corrimiento: {
@@ -1148,7 +1149,7 @@ const metricsExtra = {
     ...(nPendVie ? { carril_viernes: { franja: '16:15-17:15', campo: 'extra.carril_b.pendiente_f1 (reposicion.carril VIE 16:15)', claves: 'D{dia}:b_*',
       regla: `pendientes F1 que no caben en los ${REPO_FECHAS.length} días lun-jue del carril B: re-flujo por fecha en la lista de desborde (sábados ${SAB_INI}-${SAB_FIN} + viernes 16:15 tras el SIM / pre-test de las 07:15 del núcleo y tras el SIM de la quincena final); el viernes nunca recibe un mini-sim; se usan los primeros huecos (libres: ${DESBORDE_LIBRES.map((d) => fCorta(d.fecha)).join(', ') || 'ninguno'})`,
       pendientes_f1: Object.entries(PEND_VIE_POR_FECHA).filter(([f]) => !fueraPend(f)).map(([f, p]) => `${f} (dia ${p.reposicion.dia}): ${descPend(p)}`) } } : {}),
-    backup: BK,
+    backup: COPIA || BK,
     regenerar: `tras el PRE-TEST (${fCorta(PRETEST_FECHA)}): gen_encaps_intensivo_2027.js --pretest <export.json> --desde ${SLOTS_BARRIDO.find((f) => f > PRETEST_FECHA)}; tras la convocatoria: con la fecha real --desde ${trasNucleo} (filas > ${NUCLEO_HASTA}); --carril-b siempre`,
   },
 };
@@ -1308,7 +1309,7 @@ COMMIT;
 `;
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, sql, 'utf8');
-if (SIN_TX) fs.writeFileSync(OUT_METRICS, `-- study_metrics.extra (ENCAPS) · ${VERSION_V6} · gen_encaps_intensivo_2027.js (${hoyLima()}) · examen ${EXAMEN} · va DESPUÉS del INSERT de ${path.basename(OUT)} (Lote 4, misma transacción)\n-- intensiva.backup = ${BK}: con --sin-tx este SQL NO crea esa tabla; la CREA el orquestador en la transacción de siembra (CREATE TABLE ${BK} AS SELECT * FROM study_schedule WHERE examen = 'ENCAPS', antes del DELETE), como en v6.00\n${horarioTextos ? `-- v6.02: + horarios ${horarioTextos.rutas.map((x) => `${x.ruta[0]}[${x.ruta[1]}]`).join(' · ')} pasos[0].d reescritos por ruta desde las filas F1 (D1 ${horarioTextos.r1.fecha} · D2 ${horarioTextos.r2.fecha} · D3 ${horarioTextos.r3.fecha} · 1.er mini-sim ${horarioTextos.vie1.fecha}); la guarda DO de antes del UPDATE aborta si el texto fijo vivo no es la plantilla HORARIO_*\n` : ''}${sqlMetrics}\n`, 'utf8');
+if (SIN_TX) fs.writeFileSync(OUT_METRICS, `-- study_metrics.extra (ENCAPS) · ${VERSION_V6} · gen_encaps_intensivo_2027.js (${hoyLima()}) · examen ${EXAMEN} · va DESPUÉS del INSERT de ${path.basename(OUT)} (Lote 4, misma transacción)\n${COPIA ? `-- backup: ${COPIA}` : `-- intensiva.backup = ${BK}: con --sin-tx este SQL NO crea esa tabla; la CREA el orquestador en la transacción de siembra (CREATE TABLE ${BK} AS SELECT * FROM study_schedule WHERE examen = 'ENCAPS', antes del DELETE), como en v6.00`}\n${horarioTextos ? `-- v6.02: + horarios ${horarioTextos.rutas.map((x) => `${x.ruta[0]}[${x.ruta[1]}]`).join(' · ')} pasos[0].d reescritos por ruta desde las filas F1 (D1 ${horarioTextos.r1.fecha} · D2 ${horarioTextos.r2.fecha} · D3 ${horarioTextos.r3.fecha} · 1.er mini-sim ${horarioTextos.vie1.fecha}); la guarda DO de antes del UPDATE aborta si el texto fijo vivo no es la plantilla HORARIO_*\n` : ''}${sqlMetrics}\n`, 'utf8');
 // v6.01: _pendientes_f1.json registra dónde quedó repuesta cada fila (destino + reposicion), idéntico a la copia embebida en el SQL.
 // Solo en la siembra versionada (escenario de _fechas_v6.json, sin --out): una prueba en seco no reescribe el JSON.
 if (pendF1Doc && ESCENARIO_JSON && !OUT_ARG && !has('--no-persistir')) {

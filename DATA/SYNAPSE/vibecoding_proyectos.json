@@ -91,7 +91,7 @@
         },
         {
           "tipo": "manual",
-          "como": "abrir Anki y n8n; comparar el código PUBLICADO de los 2 nodos con sus ficheros; pegar captura en el journal del SHIP"
+          "como": "abrir Anki y n8n con lo anotado en el paso 4: allí salió «idéntico» en los 2 nodos · n8n dice «Published», sin publicaciones posteriores en Version History · certutil de los 2 ficheros = SHA256 de _apex_e2e_prueba.json · la tarjeta muestra el REVERSO completo; si algo no cuadra, comparar entero el código PUBLICADO de los 2 nodos con sus ficheros; pegar captura en el journal del SHIP"
         }
       ],
       "repo": "D:/agente_estudio/scripts (n8n_parser_v2_3.js · node_parsear_tarjeta_v2_3.js · node_crear_nota_v2_3.js · _mapping_slim.json · ensure_anki_subdecks.py · n8n_flow_4_destinos.json) · n8n (instancia propia) · DATA/USMLE/_apex_e2e_prueba.json",
@@ -117,7 +117,7 @@
         "Verificar en vivo: Anki (REVERSO + CCSN completos) y vault (caso clínico y fisiopatología expandida); lo publicado en n8n = los 2 ficheros; escribir DATA/USMLE/_apex_e2e_prueba.json con noteId, subdeck, ruta relativa de la nota, SHA256 de los 2 ficheros e is_test: true.",
         "Commit [S1] en joseph-md-app (evidencia + doc del redeploy con fecha y hash; opcional: git init LOCAL en D:/agente_estudio con .gitignore — decisión de Joseph) + node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js 1 + entrada del journal (node DATA/_scripts/journal_hoy.js). Lo que quede (T1/T2/T3 Palmerton = P1-6) NO entra: es otra semana."
       ],
-      "ship": "SHIP S1: verify 1 → 4/4 (test verde · commit [S1] · fichero de evidencia · redeploy confirmado). Si falla algo, el PC del domingo se usa para cerrarlo; no se arrastra a S2."
+      "ship": "SHIP S1: verify 1 → 4/4 (test verde · commit [S1] · fichero de evidencia · redeploy confirmado). Lo que quede sin cerrar tras el paso 5 va PRIMERO en la 1.ª sesión de S2 (S2 espera) y, si no, en el SHIP; después, no shipped."
     },
     {
       "s": 2,

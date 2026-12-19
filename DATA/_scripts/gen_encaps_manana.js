@@ -1656,7 +1656,7 @@ for (const d of DIAS_GA) {
     // v7.00: el D1 (lun 30-nov) aún no hay tarjetas ENCAPS (ENCAPS::Cifras se importa hoy antes de las 18:00; las primeras de APEX::ENCAPS nacen a las 11:40)
     GA[d] = guia(fr(ini, '05:45'), `ANKI · repasos ENCAPS ${minGA}′ (después del USMLE) · hoy aún sin tarjetas ENCAPS`, [
       P(5, 'Sin repasos ENCAPS: aún no hay tarjetas', `Las primeras tarjetas ENCAPS se hacen ${d === PRIMERA_M ? 'hoy' : `el ${corta(PRIMERA_M)}`} (11:40 y 18:00) y ENCAPS::Cifras se importa hoy antes de las 18:00. Estos 5′: comprueba que el mazo padre APEX::ENCAPS está en Anki, con FSRS.`),
-      P(minGA - 5, `Libres: aún no hay vencidas ENCAPS (los repasos empiezan mañana)`, 'Termina antes o prepara la mañana: el campus (curso 99) abierto en la sesión INV S1 y el registro a mano.'),
+      P(minGA - 5, `Libres: aún no hay vencidas ENCAPS (los repasos empiezan mañana)`, `Termina antes o prepara la mañana: el campus (curso 99) abierto en la sesión ${((/^[A-Z]{2,3} S\d+/.exec(((J.mananas[0].teoria || [])[0] || {}).item || '') || [])[0]) || 'de hoy'} y el registro a mano.`),
     ], [], 'el mazo APEX::ENCAPS listo en Anki (aún sin repasos)', { aviso: GT_FECHAS.includes(d) ? 'Hoy la mañana 07:15-12:00 y las 18:00 son de ENCAPS.' : undefined });
     continue;
   }

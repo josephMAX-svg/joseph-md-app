@@ -86,9 +86,9 @@ una sección «Practice Questions» real (10 en el capítulo 1, verificado el 18
 
 | Fase | Proyectos | Días reales | Qué se hace | Gate |
 |---|---|---|---|---|
-| 1 · Guiado: predice → corre → investiga | S1 APEX end-to-end · S2 telemetría Anki · S3 espejo `plan_checks` | jue 19-nov → SHIP S3 dom 13-dic | Lo que piden ya está escrito (S1: los 2 nodos del redeploy; S2: `anki_telemetria.js` v2 y el KPI de la 1.ª review en `CockpitStatusBar`; S3: `plan_checks` aplicada el 12-sep-2026, `studyProgressSync.ts` y el panel «Exportar / Importar progreso»). Cada paso de 35′ = PREDICE (lo escribes antes) · CORRE (comando exacto) · INVESTIGA (Claude Code te explica la línea; hoy no se cambia código) | SHIP S3 con `verify_vibecoding.js 3` → 4/4 y las predicciones escritas en el journal |
-| 2 · Modificar | S4 revisión semanal · S5 puente VITALS · S6 RLS de la tesis | jue 10-dic → SHIP S6 dom 3-ene | Cambios acotados en ficheros que ya existen, en modo plan; cada diff explicado en 2 líneas antes del commit | SHIP S6 4/4 y «% del código que entiendo» ≥ 70 % en el journal |
-| 3 · Crear | S7-S12 (2027) | vie 1-ene → SHIP S12 dom 14-feb | Proyectos nuevos: Claude te entrevista → SPEC.md → construir con un test que Claude pueda correr | SHIP S12 4/4 y la demo de 5′ explicada sin mirar el código |
+| 1 · Guiado: predice → corre → investiga | S1 APEX end-to-end · S2 telemetría Anki · S3 espejo `plan_checks` | lun 21-dic → SHIP S3 dom 17-ene | Lo que piden ya está escrito (S1: los 2 nodos del redeploy; S2: `anki_telemetria.js` v2 y el KPI de la 1.ª review en `CockpitStatusBar`; S3: `plan_checks` aplicada el 12-sep-2026, `studyProgressSync.ts` y el panel «Exportar / Importar progreso»). Cada paso de 35′ = PREDICE (lo escribes antes) · CORRE (comando exacto) · INVESTIGA (Claude Code te explica la línea; hoy no se cambia código) | SHIP S3 con `verify_vibecoding.js 3` → 4/4 y las predicciones escritas en el journal |
+| 2 · Modificar | S4 revisión semanal · S5 puente VITALS · S6 RLS de la tesis | mié 13-ene → SHIP S6 dom 7-feb | Cambios acotados en ficheros que ya existen, en modo plan; cada diff explicado en 2 líneas antes del commit | SHIP S6 4/4 y «% del código que entiendo» ≥ 70 % en el journal |
+| 3 · Crear | S7-S12 (2027) | mié 3-feb → SHIP S12 dom 28-mar | Proyectos nuevos: Claude te entrevista → SPEC.md → construir con un test que Claude pueda correr | SHIP S12 4/4 y la demo de 5′ explicada sin mirar el código |
 
 S1 conserva sus textos (corregidos con el chat de vibecoding el 17-nov); S2 y S3 reciben sub-pasos guiados de 10/10/15′ o 10/15/10′ (mismos 35′; el
 último sub-paso del paso 4 se salta si el plan B del domingo manda allí el verify). Las fases 2 y 3 siguen con la guía genérica (explorar → planificar →
@@ -101,7 +101,7 @@ codificar → commit), que ya es la de *Best practices*.
 | SYNAPSE F1 | «Course quiz» oficial de AI Fluency, Claude 101, Claude Code 101 y «Claude Platform 101 quiz» | Nada inventado había en F1; se nombran los quizzes como gate (antes «evaluación final → CERTIFICADO»: la Academy da insignia) |
 | SYNAPSE 2027 | Quizzes de módulo y finales de *Building with the Claude API*, *Introduction to MCP*, *Claude Code in Action*, *AI Capabilities and Limitations* | sáb 27-mar-2027 «10 preguntas propias por dominio» → recall en blanco por dominio + las preguntas reales del simulacro de esa semana |
 | CCA-F | No hay banco oficial público verificado (las preguntas que circulan son de terceros, no de Anthropic) | No se usan |
-| VIBECODING S7 (jue 31-dic → mié 6-ene) | Exámenes ENCAPS reales con clave oficial (`DATA/ENCAPS/BANCO_PROPIO/_examenes_reales_2024-2A_2026-1.json` + `_etiquetas_examenes_reales_v3.json`; nunca el examen reservado como pre-test) | La skill ya no «genera nuevas si no hay stock»: sin stock real del subtema lo dice y sirve del más cercano; ningún ítem espejo ni generado |
+| VIBECODING S7 (mié 3-feb → mar 9-feb) | Exámenes ENCAPS reales con clave oficial (`DATA/ENCAPS/BANCO_PROPIO/_examenes_reales_2024-2A_2026-1.json` + `_etiquetas_examenes_reales_v3.json`; nunca el examen reservado como pre-test) | La skill ya no «genera nuevas si no hay stock»: sin stock real del subtema lo dice y sirve del más cercano; ningún ítem espejo ni generado |
 
 ## 5. Síntesis NLM
 
