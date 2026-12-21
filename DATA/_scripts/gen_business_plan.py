@@ -100,11 +100,11 @@ SKIP_FIJOS = set()  # v6.09 (16-nov-2026): antes {25-dic, 31-dic, 1-ene} a mano;
 def _fechas_v6_extra():
     import subprocess
     js = ("const V6=require('./gen_fechas_v6');const F=V6.cargarFechasV6();const D1=V6.derivar(F).d1HabilEncaps;"
-          "process.stdout.write(JSON.stringify({skip:F.skip,prot:F.protegidos,d2:V6.ultimoHabilAntes(D1,F.skip),sin:V6.sinSesionPlan(F),th:F.transicion.hasta,ex:Object.fromEntries([...V6.extraHabilesDe('business',F)].map(([f,h])=>[f,{business:h}]))}))")
+          "process.stdout.write(JSON.stringify({skip:F.skip,prot:F.protegidos,d2:V6.ultimoHabilAntes(D1,F.skip),sin:V6.sinSesionPlan(F),th:F.transicion.hasta,ex:Object.fromEntries([...V6.extraHabilesDe('business',F)].map(([f,h])=>[f,{business:h}])),co:[...V6.cortesDe('business',F)]}))")
     try:
         r = subprocess.run(['node', '-e', js], cwd=str(Path(__file__).resolve().parent), capture_output=True, text=True, encoding='utf-8', check=True)
         j = json.loads(r.stdout)
-        return set(j['skip']), {p['fecha']: p['motivo'] for p in j['prot']}, j['d2'], set(j['sin']), j['th'], {f: x['business'] for f, x in j['ex'].items() if x.get('business')}
+        return set(j['skip']), {p['fecha']: p['motivo'] for p in j['prot']}, j['d2'], set(j['sin']), j['th'], {f: x['business'] for f, x in j['ex'].items() if x.get('business')}, set(j['co'])
     except Exception:
         F = json.loads((Path(__file__).resolve().parent / '_fechas_v6.json').read_text(encoding='utf-8'))
         skip = set(F['skip'])
@@ -112,14 +112,17 @@ def _fechas_v6_extra():
             x = dt.date.fromisoformat(s) - dt.timedelta(days=1)
             while x.weekday() >= 5 or x.isoformat() in skip: x -= dt.timedelta(days=1)
             return x.isoformat()
-        return skip, {p['fecha']: p['motivo'] for p in F['protegidos']}, habil_antes(habil_antes(F['encaps']['examen'])), set(F['corrida_s1']['sin_sesion']) - set((F['corrida_s1'].get('alias') or {}).values()) - {p['de'] for x in (F['corrida_s1'].get('reparto') or {}).values() for p in (x.get('partes') or [])}, F['transicion']['hasta'], {f: x['business'] for f, x in (F['corrida_s1'].get('extra') or {}).items() if x.get('business')}
+        return skip, {p['fecha']: p['motivo'] for p in F['protegidos']}, habil_antes(habil_antes(F['encaps']['examen'])), set(F['corrida_s1']['sin_sesion']) - set((F['corrida_s1'].get('alias') or {}).values()) - {p['de'] for x in (F['corrida_s1'].get('reparto') or {}).values() for p in (x.get('partes') or [])}, F['transicion']['hasta'], {f: x['business'] for f, x in (F['corrida_s1'].get('extra') or {}).items() if x.get('business')}, {c['fecha'] for c in ((F.get('frentes') or {}).get('cortes') or []) if 'business' in (c.get('frentes') or [])}
 # v6.09 (16-nov-2026): SIN_SESION_V6 = días sin sesión de corrida_s1 (lun 16-nov; sáb 21 y dom 22, viaje) → filas DESCANSO con su motivo ·
 #   TRANS_HASTA = último día de la transición (dom 3-ene-2027): hasta ahí rige la regla «el OUTPUT nunca antes de su última lectura» (ver gen_v3)
 # v6.10 (17-nov-2026): EXTRA_BIZ_V6 = días de FIN DE SEMANA con Business a hora fija (_fechas_v6.json › corrida_s1.extra[fecha].business = franja; dom
 #   29-nov 05:00-05:25: recupera el mar 17, que pasa a SIN SESIÓN) → fila de TRABAJO (no DESCANSO); la lectura de ese día es la que toca en orden.
 # v6.10d (18-nov-2026): SIN_SESION_V6 = gen_fechas_v6.sinSesionPlan → sin los días cuyo plan hace otro día real por ALIAS de corrida_s1 (mié 18-nov →
 #   jue 19): no son DESCANSO del plan (las fechas de plan no cambian; la app pinta cada lectura en su día real)
-SKIP_V6, PROTEGIDOS_V6, D2_ENCAPS, SIN_SESION_V6, TRANS_HASTA, EXTRA_BIZ_V6 = _fechas_v6_extra()
+# v7.05a (lun 21-dic-2026): CORTES_BIZ = días reales en que Business se CORTÓ (_fechas_v6.json › frentes.cortes, orden de corte del 📌) → fila DESCANSO;
+#   su lectura pasa a la próxima sesión y el plan se corre una sesión (solo se alarga la fecha de fin, salvo que un corrida_s1.extra de fin de semana recupere
+#   la sesión: sáb 26-dic 04:30 → desde el lun 28-dic, las fechas de siempre). El día protegido / D-2 del ENCAPS manda sobre el corte (rama anterior)
+SKIP_V6, PROTEGIDOS_V6, D2_ENCAPS, SIN_SESION_V6, TRANS_HASTA, EXTRA_BIZ_V6, CORTES_BIZ = _fechas_v6_extra()
 
 def ts_str(s): return json.dumps(s, ensure_ascii=False)
 
@@ -201,6 +204,12 @@ def gen_v3(start_iso):
         elif iso in PROTEGIDOS_V6 or iso == D2_ENCAPS:  # v6.08: PROTEGIDOS y D-2 del ENCAPS (ver arriba)
             motivo = PROTEGIDOS_V6.get(iso) or 'D-2 del ENCAPS (dress rehearsal)'
             rows.append(fila(d, iso, wd, 'DESCANSO', 'DÍA PROTEGIDO (%s · %s): sin Business. Sin lectura ni output; el plan sigue el siguiente día hábil.' % (iso, motivo), '', 0, None, None, 'DESCANSO'))
+        elif iso in CORTES_BIZ:  # v7.05a: corte del día (orden del 📌): DESCANSO; su lectura va a la próxima sesión
+            _dc = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']; _mc = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+            _fc = lambda x: '%s %d-%s' % (_dc[dt.date.fromisoformat(x).weekday()], int(x[8:]), _mc[int(x[5:7]) - 1])
+            _rx = sorted(x for x in EXTRA_BIZ_V6 if x > iso)  # el día extra que recupera la sesión cortada (corrida_s1.extra › business), si lo hay
+            _rec = (' y la sesión que falta se recupera el %s a las %s' % (_fc(_rx[0]), EXTRA_BIZ_V6[_rx[0]].split('-')[0])) if _rx else ''
+            rows.append(fila(d, iso, wd, 'DESCANSO', 'CORTADO hoy (orden de corte del 📌: el día no dio): no hay Business; su lectura va en la próxima sesión%s. Sin lectura ni output.' % _rec, '', 0, None, None, 'DESCANSO'))
         else:
             # viernes → OUTPUT (si quedan); L-J → lectura (si quedan); si una cola se agota, sigue la otra
             # v6.09: en F1 / transición el OUTPUT nunca antes de su última lectura (req): viernes corto → lectura y el OUTPUT al siguiente hábil

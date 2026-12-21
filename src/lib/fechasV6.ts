@@ -97,7 +97,7 @@ export interface FechasV6 {
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string }[] };
 }
 export const FECHAS_V6: FechasV6 = {
   "version": "v7.01",
@@ -435,7 +435,7 @@ export const FECHAS_V6: FechasV6 = {
   "corrida_s1": {
     "decidido": "2026-12-19",
     "version": "v7.03",
-    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo… desde 0»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 21-dic (f1.inicio = frentes.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 20-dic. Sin alias, sin reparto, sin sábado hábil, sin días extra ni recortes: la semana corrida de la v7.01n (lun 7 → sáb 12-dic) se retira (su historia queda en git y en la bitácora corrimientos).",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo… desde 0»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 21-dic (f1.inicio = frentes.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 20-dic. Sin alias, sin reparto, sin sábado hábil, sin días extra ni recortes: la semana corrida de la v7.01n (lun 7 → sáb 12-dic) se retira (su historia queda en git y en la bitácora corrimientos). v7.05a (lun 21-dic-2026): + un día extra, el sáb 26-dic 04:30-05:40 (Business y LIVIANO recuperan la sesión cortada del lun 21-dic: frentes.cortes).",
     "sin_sesion": [
       "2026-10-19",
       "2026-10-20",
@@ -502,7 +502,13 @@ export const FECHAS_V6: FechasV6 = {
       "2026-12-20"
     ],
     "alias": {},
-    "reparto": {}
+    "reparto": {},
+    "extra": {
+      "2026-12-26": {
+        "business": "04:30-04:55",
+        "liviano": "04:55-05:40"
+      }
+    }
   },
   "frentes": {
     "decidido": "2026-12-19",
@@ -518,6 +524,16 @@ export const FECHAS_V6: FechasV6 = {
       "aurum",
       "mir",
       "liviano"
+    ],
+    "cortes": [
+      {
+        "fecha": "2026-12-21",
+        "frentes": [
+          "business",
+          "liviano"
+        ],
+        "motivo": "Orden de corte del 📌 (lun 21-dic-2026, decidido por el chat de plan por delegación de Joseph): la mañana ENCAPS se corrió a las 09:15 (Joseph, chat ENCAPS) y acaba a las 12:45; con el almuerzo de 12:45 a 13:15 la tarde no da (225′ libres, 265′ de plan). Se cortan Business 13:00 y LIVIANO 17:15, en ese orden: su D1 pasa a su próxima sesión (mar 22-dic) y la sesión que falta la recuperan el sáb 26-dic a primera hora (corrida_s1.extra: Business 04:30-04:55 · LIVIANO 04:55-05:40), así desde el lun 28-dic cada plan vuelve a sus fechas y los OUTPUT y los casos del viernes siguen detrás de sus lecturas. SYNAPSE va al hueco de LIVIANO (17:15-17:45, solo en el Calendar)."
+      }
     ]
   }
 };
@@ -906,6 +922,11 @@ export function planSabadoHabilDe(iso: string): string | null {
   const hasta = next ? (c.alias[next] as string) : _add(iso, 2);
   for (let d = _add(c.alias[prev] as string, 1); d < hasta; d = _add(d, 1)) { const w = _wd(d); if (w >= 1 && w <= 5 && !SKIP_V6.has(d) && !FERIADOS_V6.has(d)) return d; }
   return null;
+}
+/** v7.05a (lun 21-dic-2026) · ¿está CORTADO `frente` el día `iso`? (frentes.cortes: el orden de corte del 📌 de un día que no dio; ese día el frente no tiene
+ *  sesión y su plan sigue en la próxima: lo hacen los generadores de Business y LIVIANO). Gemelo de cortesDe de gen_fechas_v6.js. */
+export function corteFrenteDe(iso: string, frente: string): boolean {
+  return (FECHAS_V6.frentes?.cortes ?? []).some((c) => c.fecha === iso && c.frentes.includes(frente));
 }
 /** v6.10 · bloques que un día de fin de semana recupera a hora fija (corrida_s1.extra): [{ frente, ini, fin, plan }] por hora; [] si ninguno.
  *  v6.10w: `plan` = la fecha de PLAN cuya fila de ese frente se hace a esa hora (la propia fecha si la entrada es solo la franja). */

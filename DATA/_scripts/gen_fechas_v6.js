@@ -309,14 +309,43 @@ function comprobarFrentes(F) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return [`${q} debe ser un objeto { decidido, version, motivo, inicio, perdidos[], frentes[] }`];
   const ks = ['decidido', 'version', 'motivo', 'inicio', 'perdidos', 'frentes'];
   for (const k of ks) if (!(k in x)) err.push(`falta «frentes.${k}»`);
-  for (const k of Object.keys(x)) if (!ks.includes(k)) err.push(`${q}: clave no prevista «${k}»`);
+  for (const k of Object.keys(x)) if (!ks.includes(k) && k !== 'cortes') err.push(`${q}: clave no prevista «${k}»`); // v7.05a: + cortes (opcional)
   if (!esISO(x.decidido) || typeof x.version !== 'string' || typeof x.motivo !== 'string') err.push(`${q}: decidido (fecha), version y motivo (texto)`);
   if (!esISO(x.inicio) || wd(x.inicio) !== 1) err.push(`${q}.inicio (${x.inicio}) debe ser un lunes AAAA-MM-DD`);
   else if (!(x.inicio >= F.f1.inicio && x.inicio <= F.f1.fin)) err.push(`${q}.inicio (${x.inicio}) debe caer dentro de F1 (${F.f1.inicio} → ${F.f1.fin})`);
   if (!Array.isArray(x.perdidos) || !x.perdidos.every(esISO) || x.perdidos.some((d) => !(d >= F.f1.inicio && d < x.inicio))) err.push(`${q}.perdidos: fechas de f1.inicio (${F.f1.inicio}) al día anterior a frentes.inicio`);
   if (!Array.isArray(x.frentes) || !x.frentes.length || !x.frentes.every((s) => typeof s === 'string' && s)) err.push(`${q}.frentes: lista no vacía de frentes`);
+  if ('cortes' in x) err.push(...comprobarCortes(F));
   return err;
 }
+/** v7.05a (lun 21-dic-2026, orden de corte del 📌 «si un día no da»): `frentes.cortes` = [{ fecha, frentes[], motivo }] → ese día real esos frentes NO tienen
+ *  sesión y su fila pasa a su próxima sesión: el generador de cada frente salta la fecha como un día sin plan y el plan entero se corre una sesión (solo se
+ *  alarga su fecha de fin). Solo para los frentes cuyo generador lo lee (FRENTES_CON_CORTES): otro frente aquí sería un corte que nadie aplica. */
+const FRENTES_CON_CORTES = ['business', 'liviano'];
+function comprobarCortes(F) {
+  const err = [], x = F.frentes, q = '«frentes.cortes»', skip = new Set(F.skip || []), prot = new Set((F.protegidos || []).map((p) => p.fecha)), visto = new Set();
+  if (!Array.isArray(x.cortes)) return [`${q} debe ser una lista de { fecha, frentes[], motivo }`];
+  for (const c of x.cortes) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) { err.push(`${q}: cada corte es un objeto { fecha, frentes[], motivo }`); continue; }
+    for (const k of Object.keys(c)) if (!['fecha', 'frentes', 'motivo'].includes(k)) err.push(`${q} ${c.fecha}: clave no prevista «${k}»`);
+    if (!esISO(c.fecha) || wd(c.fecha) === 0 || wd(c.fecha) === 6) err.push(`${q} ${c.fecha}: debe ser un L-V AAAA-MM-DD`);
+    else if (c.fecha < x.inicio) err.push(`${q} ${c.fecha}: anterior a frentes.inicio (${x.inicio})`);
+    if (skip.has(c.fecha) || prot.has(c.fecha)) err.push(`${q} ${c.fecha}: es SKIP o protegido (ese día ya no hay plan)`);
+    // v7.05a (revisión): el D-2 del ENCAPS tampoco tiene Business ni LIVIANO (sus generadores lo saltan): un corte ahí diría que se perdió una sesión que no había
+    else if (esISO(c.fecha)) { let d2 = null; try { d2 = ultimoHabilAntes(derivar(F).d1HabilEncaps, F.skip || []); } catch (e) { /* lo avisa otra comprobación */ } if (c.fecha === d2) err.push(`${q} ${c.fecha}: es el D-2 del ENCAPS (ese día no hay Business ni LIVIANO)`); }
+    if (typeof c.motivo !== 'string' || !c.motivo) err.push(`${q} ${c.fecha}: motivo (texto)`);
+    if (!Array.isArray(c.frentes) || !c.frentes.length) { err.push(`${q} ${c.fecha}: frentes, lista no vacía`); continue; }
+    for (const fr of c.frentes) {
+      if (!FRENTES_CON_CORTES.includes(fr)) err.push(`${q} ${c.fecha}: «${fr}» no admite cortes (solo ${FRENTES_CON_CORTES.join(' · ')}: su generador es el que lo aplica)`);
+      if (Array.isArray(x.frentes) && !x.frentes.includes(fr)) err.push(`${q} ${c.fecha}: «${fr}» no está en frentes.frentes`);
+      if (visto.has(`${c.fecha}|${fr}`)) err.push(`${q} ${c.fecha}: «${fr}» repetido`);
+      visto.add(`${c.fecha}|${fr}`);
+    }
+  }
+  return err;
+}
+/** v7.05a · días reales en que `frente` se cortó (frentes.cortes): su generador no les pone fila de trabajo. */
+const cortesDe = (frente, F = fechasPorDefecto()) => new Set(((F.frentes && F.frentes.cortes) || []).filter((c) => (c.frentes || []).includes(frente)).map((c) => c.fecha));
 /** v7.02: D1 de los frentes de tarde (frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo f1.inicio. */
 const frentesInicioDe = (F = fechasPorDefecto()) => (F.frentes && F.frentes.inicio) || F.f1.inicio;
 /** v7.00 · `step1.mantenimiento` = { f1: { dias_semana, hora }, f2: { dias_semana, hora, hasta } }: sesiones USMLE de mantenimiento durante la pausa del Step 1. */
@@ -1210,7 +1239,7 @@ export interface FechasV6 {
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string }[] };
 }
 export const FECHAS_V6: FechasV6 = ${JSON.stringify(F, null, 2)};
 /** v7.02: D1 de los frentes de tarde (FECHAS_V6.frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo FECHAS_V6.f1.inicio. */
@@ -1596,6 +1625,11 @@ export function planSabadoHabilDe(iso: string): string | null {
   for (let d = _add(c.alias[prev] as string, 1); d < hasta; d = _add(d, 1)) { const w = _wd(d); if (w >= 1 && w <= 5 && !SKIP_V6.has(d) && !FERIADOS_V6.has(d)) return d; }
   return null;
 }
+/** v7.05a (lun 21-dic-2026) · ¿está CORTADO \`frente\` el día \`iso\`? (frentes.cortes: el orden de corte del 📌 de un día que no dio; ese día el frente no tiene
+ *  sesión y su plan sigue en la próxima: lo hacen los generadores de Business y LIVIANO). Gemelo de cortesDe de gen_fechas_v6.js. */
+export function corteFrenteDe(iso: string, frente: string): boolean {
+  return (FECHAS_V6.frentes?.cortes ?? []).some((c) => c.fecha === iso && c.frentes.includes(frente));
+}
 /** v6.10 · bloques que un día de fin de semana recupera a hora fija (corrida_s1.extra): [{ frente, ini, fin, plan }] por hora; [] si ninguno.
  *  v6.10w: \`plan\` = la fecha de PLAN cuya fila de ese frente se hace a esa hora (la propia fecha si la entrada es solo la franja). */
 export function extraCorridaDe(iso: string): { frente: string; ini: string; fin: string; plan: string }[] {
@@ -1778,7 +1812,7 @@ module.exports = {
   // JSON
   cargarFechasV6, validar, derivar, ctxDe, comprobarForma,
   // fases y predicados (F opcional = el JSON validado)
-  fasesV6, faseV6, esProtegido, enPausaStep1, esDiaPlan, semanaStep1, extraListaDe, extraNorm, extraHabilesDe, // v6.10w: + extraListaDe, extraNorm, extraHabilesDe
+  fasesV6, faseV6, esProtegido, enPausaStep1, esDiaPlan, semanaStep1, extraListaDe, extraNorm, extraHabilesDe, cortesDe, FRENTES_CON_CORTES, // v6.10w: + extraListaDe, extraNorm, extraHabilesDe · v7.05a: + cortesDe, FRENTES_CON_CORTES
   // v6.02d: semana 1 corrida (alias en la consulta)
   comprobarCorridaS1, corridaS1De, fechaPlanDe, fechaRealDe, BLOQUES_POR_FRENTE,
   // v7.02: D1 propio de los frentes de tarde (frentes.inicio)

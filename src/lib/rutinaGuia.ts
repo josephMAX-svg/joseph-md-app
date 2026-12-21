@@ -155,6 +155,13 @@ const WD_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 /** «mié 21-oct» (v6.03: los textos de la semana 1 citan días calculados del plan, no fijos). */
 const fCorta = (iso: string): string => `${WD_C[dow(iso)]} ${Number(iso.slice(8, 10))}-${MES_C[Number(iso.slice(5, 7)) - 1]}`;
+/** v7.05a (lun 21-dic-2026): el CORTE (frentes.cortes) de `frente` que recupera un día extra (`real`): el último anterior a `real`, o null (entonces es el día
+ *  perdido de siempre: el mar 17-nov de la v6.10). Sáb 26-dic 04:30 Business / 04:55 LIVIANO = el corte del lun 21-dic. */
+const corteQueRecuperaDe = (real: string, frente: string): string | null => {
+  const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < real && c.frentes.includes(frente)).map((c) => c.fecha).sort();
+  return cs.length ? (cs[cs.length - 1] as string) : null;
+};
+const corteRecTxt = (c: string, que: string): string => `la ${que} que toca en orden: es la sesión que se cortó el ${fCorta(c)} (orden de corte del 📌); cada ${que} siguió en orden en su próxima sesión y con esta, desde el lunes, vuelven a sus fechas`;
 /** Siguiente día de la semana `wd` (0 = dom … 6 = sáb) estrictamente posterior a `iso`. */
 const siguienteDow = (iso: string, wd: number): string => addDias(iso, ((wd - dow(iso) + 6) % 7) + 1);
 /** v6.07: sábado de F1 o de la transición = sábado con la clase EN VIVO de Theomed 15:00-17:00 (14:00 revisión · 14:30 Business · 13:30 SYNAPSE).
@@ -2749,6 +2756,8 @@ export function guiaLivianoDe(iso: string): GuiaBloque | null {
     ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la sesión que toca en orden; desde ${dow(fxL.real) === 0 ? 'mañana' : 'el lunes'}, una por día. Mismo paso a paso que entre semana.` // v6.11 fase 2
     : extraOtroDia(iso, fxL)
     ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la lección que toca en orden (su día de plan ya tiene otra lección de LIVIANO: nada se compacta). Mismo paso a paso que entre semana.`
+    : corteQueRecuperaDe(fxL.real, 'liviano') // v7.05a
+    ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): ${corteRecTxt(corteQueRecuperaDe(fxL.real, 'liviano') as string, 'lección')}. Mismo paso a paso que entre semana.`
     : `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la lección que toca en orden (el mar 17-nov fue sin sesión y cada lección de F1 corrió un día; desde el D${l.d + 1}, las fechas de siempre). Mismo paso a paso que entre semana.`);
   // v6.10e (18-nov-2026 · BASE CERO): en F1 la fase de LIVIANO (fisiología → farmacología → casos integrados) y el criterio de paso, AL FINAL del aviso
   if (iso <= FECHAS_V6.transicion.hasta) {
@@ -3102,6 +3111,7 @@ export function guiaBusinessDe(iso: string): GuiaBloque | null {
   // v6.11 fase 2: el OUTPUT del sábado de F1 que recupera (sáb 28-nov 07:15: OUTPUT S1 1/2) va justo antes de su cierre del mismo sábado
   else if (fx && extraOtroDia(iso, fx) && faseV6(fx.real) !== 'TRANSICION') { const cX = bizCierreDe(fx.real); avisos.push(modo === 'OUTPUT' ? `Va a hora fija (${fx.ini}-${fx.fin})${cX && cX.fecha === fx.real ? `, justo antes de su cierre de las ${cX.ini}` : ''}; desde el lunes, una sesión por día.` : `Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}): la lectura que toca en orden; desde el lunes, una sesión por día.`); }
   else if (fx && extraOtroDia(iso, fx)) avisos.push(`Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}${dow(fx.real) === 6 && fx.ini >= '21:00' ? ', al terminar el SYNAPSE de las 21:00' : ''}): la lectura que toca en orden (su día de plan ya tiene otra lectura de Business: nada se compacta).`);
+  else if (fx && corteQueRecuperaDe(fx.real, 'business')) avisos.push(`Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}): ${corteRecTxt(corteQueRecuperaDe(fx.real, 'business') as string, 'lectura')}.`); // v7.05a
   else if (fx) avisos.push(dow(fx.real) === 6
     ? `Hoy sábado, a hora fija (${fx.ini}-${fx.fin}, al terminar el SYNAPSE de las 21:00): la lectura que toca en orden (el mar 17-nov fue sin sesión y cada lectura de F1 corrió un día hasta fin de año: hoy, la última de F1; desde el lunes, las fechas de siempre).`
     : `Hoy domingo, a hora fija (${fx.ini}-${fx.fin}, antes de la rutina de las 05:45): la lectura que toca en orden (el mar 17-nov fue sin sesión y cada lectura de F1 corrió un día; desde el lun 30-nov, las fechas de siempre).`);

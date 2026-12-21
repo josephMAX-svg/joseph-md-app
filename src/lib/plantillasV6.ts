@@ -160,7 +160,7 @@
  *  el nombre («tramo k/n (qué lleva)»); (2) un día con lo SUYO más PIEZAS SUELTAS (reparto[r].de = r, partes con resto: sáb 12 y dom 13) = su plantilla nativa
  *  (título, notas y bloques) + esas piezas, con la nota de corrida_s1 arriba.
  */
-import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
+import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, corteFrenteDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
 import { fechasRealesEnTexto, relativosReales } from './corridaTexto'; // v6.10d: títulos, notas y nombres de bloque con fechas de PLAN → su día real (como las guías)
 import { FRANJAS_F4, FRANJA_F3_REENTRADA, estadoUSMLE, esHito, esFilaT2, DIAS_TODOS } from './usmleStep1Daily'; // v6.09b: sin diaPorD (el domingo de llegada ya no lleva Anki) · v6.10b: + DIAS_TODOS (nombres de los bloques de Step del nivel 0-1)
@@ -353,7 +353,8 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
     bloque('aurum', '14:15', '15:15', "AURUM · closer de ventas (60')", 'aurum', 'aurum'),
     bloque('mir', '15:15', '16:15', mirNombreF1(iso), 'mir', 'mir'),
     bloque('encaps', '16:15', '17:15', 'ENCAPS · 1h banqueo (mantenimiento 2027-I)', 'encaps', 'encaps'),
-    bloque('liv', '17:15', '18:00', 'LIVIANO · Academia (obesidad/GLP-1/nutrición)', 'liviano', 'liviano'),
+    // v7.05a (lun 21-dic-2026): el día de su CORTE (frentes.cortes, orden de corte del 📌) LIVIANO no tiene bloque: su sesión sigue en la próxima
+    ...(corteFrenteDe(iso, 'liviano') ? [] : [bloque('liv', '17:15', '18:00', 'LIVIANO · Academia (obesidad/GLP-1/nutrición)', 'liviano', 'liviano')]),
     // v7.00 (D3): con la sesión USMLE de mantenimiento a las 18:00 (mar · jue) las flashcards de la mañana ENCAPS van al Anki del día siguiente. v7.00 (decisión
     //   de Joseph, sáb 28-nov): sus cifras, a las 05:00-05:10 dentro del bloque Anki (encapsManana.guiaEncapsCifrasAmDe; antes, un bloque 12:00-12:20 que dejaba
     //   el almuerzo en 10′) y la norma ya va en la mañana → sin bloque a mediodía: almuerzo 12:00-12:30 entero
@@ -447,10 +448,19 @@ const EXTRA_INI_LV: Record<string, string> = { vibecoding: '04:15', 'research-de
  *  frente llevado a la franja real con bloqueCorrido (fecha de plan = ese mismo día, donde el plan del frente ya tiene su fila; desfase = hora real − hora
  *  L-V): las guías se piden a su hora L-V y moverGuia las lleva a la real (v6.02d). El SYNAPSE es un bloque propio (syn-rec: rutinaGuia.guiaSynapseRecDe ya
  *  trae la franja real). [] si el día no trae nada. */
+/** v7.05a (lun 21-dic-2026): el CORTE (frentes.cortes) que recupera un día con bloques a hora fija = el último corte anterior a `iso` que corta TODOS los frentes de
+ *  su corrida_s1.extra (sáb 26-dic 04:30-05:40 Business + LIVIANO = el corte del lun 21-dic); null si no es eso (entonces, el día perdido de siempre). */
+function corteQueRecupera(iso: string): string | null {
+  const fr = extraCorridaDe(iso).map((x) => x.frente);
+  if (!fr.length) return null;
+  const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < iso && fr.every((f) => c.frentes.includes(f))).map((c) => c.fecha).sort();
+  return cs.length ? (cs[cs.length - 1] as string) : null;
+}
 function bloquesExtraDe(iso: string): BloqueV6[] {
   const out: BloqueV6[] = [];
   const perd = (CORR_REFECHA?.perdidos ?? [])[0] /* v6.10d: el último que re-fecha */;
-  const recPerd = perd ? ` · recupera el ${fCorta(perd)}` : '';
+  const cRec = corteQueRecupera(iso); // v7.05a
+  const recPerd = cRec ? ` · recupera el corte del ${fCorta(cRec)}` : perd ? ` · recupera el ${fCorta(perd)}` : '';
   for (const x of extraCorridaDe(iso)) {
     // v6.10w (dom 22-nov): cada entrada hace la fila de SU fecha de plan (x.plan): sáb 2-ene = la del jue 31-dic (sin día propio) · dom 3-ene = la del
     //   sáb 2-ene · lun 4-ene ENCAPS = la del sáb 2-ene. El nombre dice de qué día es (fCorta del plan; corridaTexto no la traduce: no es fecha de alias)
@@ -535,6 +545,9 @@ function notaExtraDe(iso: string): string | null {
   const perd = (CORR_REFECHA?.perdidos ?? [])[0] /* v6.10d: el último que re-fecha */;
   const lista = xs.map((x) => `${x.ini}-${x.fin} ${ETQ_EXTRA[x.frente] ?? x.frente}`).join(' · ');
   const pTxt = perd ? fCorta(perd) : 'día perdido';
+  // v7.05a (lun 21-dic-2026): el día que recupera un CORTE (frentes.cortes): su plan ya siguió en la próxima sesión (el corte no la deja sin hacer) y esta la vuelve a poner en sus fechas
+  const cRec = corteQueRecupera(iso);
+  if (cRec) return `Hoy, a hora fija, la sesión que se cortó el ${fCorta(cRec)} (orden de corte del 📌: el día no dio): ${lista}. Cada plan siguió en orden en su próxima sesión; con esta, desde el lunes cada uno vuelve a sus fechas.`;
   // v6.10c: el SÁBADO de la transición (sáb 2-ene) = la última sesión de F1 de cada plan · el domingo siguiente (dom 3-ene) = lo que ese sábado no tenía sitio
   if (faseV6(iso) === 'TRANSICION' && dow(iso) === 6) return `Hoy, a hora fija, la ÚLTIMA sesión de F1 de cada plan: ${lista} (el ${pTxt} fue sin sesión: cada plan corrió un día hasta fin de año y hoy cierra su F1; desde el lunes, las fechas de siempre).`;
   if (dow(iso) === 0 && extraCorridaDe(addDias(iso, -1)).length) return `Hoy, a hora fija, lo que recupera el ${pTxt} y ayer no tenía sitio: ${lista} (antes de la rutina de la mañana; desde el lunes, las fechas de siempre).`;
@@ -677,7 +690,7 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
     bs.push(bloqueRD(iso, '13:30', 45));
     if (enRango(iso, AURUM_PLAN_META.fin)) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum'));
     bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir'));
-    if (enRango(iso, LIV_META.fin)) bs.push(bloque('liv', '17:15', '18:00', 'LIVIANO · Academia', 'liviano', 'liviano'));
+    if (enRango(iso, LIV_META.fin) && !corteFrenteDe(iso, 'liviano')) bs.push(bloque('liv', '17:15', '18:00', 'LIVIANO · Academia', 'liviano', 'liviano')); // v7.05a: sin bloque el día de su corte (frentes.cortes)
     const biz = bloqueBiz(iso); // v6.02c (E5): Business hasta su fin (v6.05: mar 23-feb · v6.03: jue 18-feb · v6.02: mar 16-feb)
     if (biz) bs.push(biz);
     return bs;
@@ -838,7 +851,9 @@ function extrasSabado(iso: string, conAnki: boolean): BloqueV6[] {
   // v6.11 fase 2: solo en la TRANSICIÓN (sáb 2-ene) el Business a hora fija quita el cierre del sábado; en F1 (sáb 28-nov: OUTPUT S1 1/2 a las 07:15) el cierre
   //   sigue (07:45), con un id propio («biz-cierre»: dos bloques de Business el mismo día)
   const bizX = extraCorridaDe(iso).some((x) => x.frente === 'business');
-  const biz = bizX && faseV6(iso) === 'TRANSICION' ? null : bloqueBiz(iso); if (biz) bs.push(bizX ? { ...biz, id: 'biz-cierre' } : biz);
+  // v7.05a (lun 21-dic-2026): …y solo si ese sábado tiene de verdad el cierre (sáb 26-dic: Business 04:30 recupera el corte del lun 21 y no hay cierre; sin
+  //   esto bloqueBiz devolvía la franja L-V de plan, 13:00-13:25, dentro del gimnasio)
+  const biz = bizX && (faseV6(iso) === 'TRANSICION' || !bizFranjaDe(iso)?.cierre) ? null : bloqueBiz(iso); if (biz) bs.push(bizX ? { ...biz, id: 'biz-cierre' } : biz);
   if (conAnki) bs.push(bloque('anki-sab', '21:30', '22:00', /* v6.07b: sáb gimnasio 08:30-14:00 + baile 17:00-20:00 */ 'USMLE · ANKI del sábado (cola FSRS)', 'usmle', 'usmle-anki', 'Solo vencidas de APEX::USMLE (nuevas = 0 el sábado) · telemetría al terminar'));
   return bs;
 }
@@ -1055,7 +1070,14 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       const que31 = `mañana ENCAPS, 16:15, planes de la tarde y, a las 18:00, ${usmleMantDe(d31) ? 'la sesión USMLE de mantenimiento' : 'ENCAPS'}; el Step 1 sigue en pausa`;
       // v6.10c: si mañana es el sábado que recupera (corrida_s1.extra; vie 1-ene → sáb 2-ene), la nota lo anuncia con sus horas extremas
       const xMan = extraCorridaDe(addDias(iso, 1));
-      const manTxt = xMan.length && dow(addDias(iso, 1)) === 6 ? ` Mañana, ${fCorta(addDias(iso, 1))}: la última sesión de F1 de cada plan, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}; gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).` : '';
+      // v7.05a (revisión): el sábado que recupera un CORTE (frentes.cortes; sáb 26-dic: Business y LIVIANO del lun 21-dic) no es «la última sesión de F1 de cada plan»
+      //   (eso solo lo es el sábado de la TRANSICIÓN, sáb 2-ene de la v6.10c)
+      const mSab = addDias(iso, 1), cMan = xMan.length ? corteQueRecupera(mSab) : null;
+      const etqMan = ((xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? ''))(xMan.map((x) => ETQ_EXTRA[x.frente] ?? x.frente));
+      const manTxt = !xMan.length || dow(mSab) !== 6 ? ''
+        : cMan ? ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan}, la sesión que se cortó el ${fCorta(cMan)} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`
+        : faseV6(mSab) === 'TRANSICION' ? ` Mañana, ${fCorta(mSab)}: la última sesión de F1 de cada plan, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}; gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`
+        : ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`;
       // v6.10d (18-nov-2026): con el alias de corrida_s1 el 1-ene hace el plan del 31-dic → ya no es «sin sesión» (la nota no lo lista; «el jue 31-dic» se pinta «el vie 1-ene»)
       const uno = `${d31.slice(0, 4) === iso.slice(0, 4) && iso.slice(5, 7) === '12' ? Number(iso.slice(0, 4)) + 1 : iso.slice(0, 4)}-01-01`;
       const unoTxt = corridaS1De(uno)?.tipo === 'alias' ? '' : ' · 1-ene';

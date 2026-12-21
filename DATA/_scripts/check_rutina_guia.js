@@ -177,6 +177,9 @@ const SAB1R = sabConSesion(SAB1);
 //   f1.inicio (lun 7-dic) → las expectativas de los frentes (Business · AURUM · LIVIANO · IA del D1, SYNAPSE del 1.er sábado y SHIP del 1.er domingo) salen de
 //   D1F; la revisión semanal (global, numerada desde f1.inicio) sigue en SAB1R
 const D1F = FV.FRENTES_INICIO || D1;
+// v7.05a (lun 21-dic-2026): Business y LIVIANO pueden tener CORTADO el D1 (frentes.cortes) → su 1.ª sesión es la de su plan (mar 22-dic), no frentes.inicio
+const D1_BIZ = (B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO') || {}).fecha || D1F;
+const D1_LIV = (L.LIV_DIAS[0] || {}).fecha || D1F;
 const SAB1FR = sabConSesion(addDias(D1F, (6 - dow(D1F) + 7) % 7));
 const HITOS_F1 = U.DIAS.filter((x) => U.esHito(x));
 const UWSA1 = (HITOS_F1.find((x) => /Self-Assessment 1|UWSA1/.test(x.uw)) || {}).fecha;
@@ -216,7 +219,7 @@ const SAB_F2_ABC = (S.SYN_DIAS.find((d) => dow(d.fecha) === 6 && FV.faseV6(d.fec
 const enRealDe = (n, fr) => { const r = FV.fechaRealDe(n); return dow(r) >= 1 && dow(r) <= 5 ? FV.fechaPlanDe(r, fr) : n; };
 const esperado = [
   ...(UWSA1 ? [[UWSA1, RG.guiaSynapseDe, '07:25–07:55'], [habilSig(UWSA1), RG.guiaSynapseDe, '12:30–13:00']] : U.DIAS.length ? [[U.DIAS[0].fecha, RG.guiaSynapseDe, '12:30–13:00']] : []), ...NBMES.map((n) => [enRealDe(n, 'synapse'), RG.guiaSynapseDe, '13:00–13:30']),
-  [D1F, RG.guiaBusinessDe, '13:00–13:25'], [OUT1, RG.guiaBusinessDe, RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(OUT1) ? '13:00–13:40' : '13:00–13:25'] /* v6.11 (mar 24-nov): el OUTPUT S1 va ENTERO el dom 29-nov */,
+  [D1_BIZ, RG.guiaBusinessDe, '13:00–13:25'], [OUT1, RG.guiaBusinessDe, RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(OUT1) ? '13:00–13:40' : '13:00–13:25'] /* v6.11 (mar 24-nov): el OUTPUT S1 va ENTERO el dom 29-nov */,
   // v6.09 (rev. joseph 5): el cierre del 1.er OUTPUT va el sábado de SU semana (el OUTPUT S1 va el lun 23 → sáb 28); si el sábado anterior fue sin sesión y su
   //   semana no tuvo OUTPUT, ese sábado lleva además la fila del tracker de esa semana (10′ + 15′ = 25′ → 07:45-08:10, antes del gimnasio)
   // v6.11 (lun 23-nov): el cierre va el sábado siguiente a su día REAL (alias: el OUTPUT S1 del mar 24 de plan se hace el lun 30 → sáb 5-dic, 14:30-14:45); el
@@ -243,7 +246,7 @@ const esperado = [
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1FR, RG.guiaSynapseDe, '07:15–07:45'] /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
-  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1F, RG.guiaAurumDe, '14:15–15:15'], [D1F, RG.guiaLivianoDe, '17:15–18:00'],
+  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1F, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, '17:15–18:00'],
   [D1F, RG.guiaVibeDe, '04:15–05:00'],
 ];
 // Business en día de NBME (F1): lectura → audio 12:30-12:55 en el almuerzo · OUTPUT → entero el sábado 07:45-08:25 (v6.02: vie 30-oct)
@@ -1447,7 +1450,9 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const nombra = `${Number(sig.plan.slice(8))}-${MESES[Number(sig.plan.slice(5, 7)) - 1]}`;
       if (`${Number(m[1])}-${m[2]}` !== nombra || m[3] !== sig.a) secErr.push(`(v610-s3b) AURUM sáb ${t.real}: «Sigue → ${m[1]}-${m[2]}, desde ${m[3]}» ≠ siguiente tramo real ${sig.real} (plan ${nombra}) desde ${sig.a}`);
     });
-    if (hilo.length < 10) secErr.push(`(v610-s3b) AURUM Tracy: solo ${hilo.length} tramos (¿cambió el texto «tramo H:MM:SS–H:MM:SS»?)`);
+    // v7.05a (lun 21-dic-2026): el mínimo de 10 tramos es un ancla de la v6.10 (desde la v7.03 el AURUM empieza de cero y en F1 no lleva el audiolibro de Tracy:
+    //   0 tramos); con corrida_s1.extra vacío no corría y volvió con el extra del sáb 26-dic → solo con un JSON anterior a la v7.00. El orden del hilo sigue
+    if (ANCLAS_V610 && hilo.length < 10) secErr.push(`(v610-s3b) AURUM Tracy: solo ${hilo.length} tramos (¿cambió el texto «tramo H:MM:SS–H:MM:SS»?)`);
     // (s4) LIVIANO: caso diferido de F1 tras sus 4·k lecciones; pre-test solo en lunes
     for (const r of L.LIV_DIAS) {
       if (r.pretest && r.wd !== 'Lun') secErr.push(`(v610-s4) LIVIANO D${r.d} ${r.fecha}: pre-test fuera de lunes`);
@@ -1911,7 +1916,9 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   // v7.01: Derma alterna con Research (en suspenso) por paridad: con D1 = lun 7-dic (día-Research) su d1 es el hábil siguiente (mar 8-dic) · v7.02: el lun 14-dic es
   //   día-Derma → su d1 es el propio D1
   const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };
-  for (const [k, f] of Object.entries(d1s)) if (f !== D1F && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ frentes.inicio ${D1F})`);
+  // v7.05a (lun 21-dic-2026): con el D1 CORTADO (frentes.cortes › business / liviano) su D1 es el 1.er hábil sin corte desde frentes.inicio
+  const corte7 = (k) => { const fr = { Business: 'business', LIVIANO: 'liviano' }[k]; if (!fr) return D1F; let d = D1F; while (F7.corteFrenteDe && F7.corteFrenteDe(d, fr)) d = sigHab(d); return d; };
+  for (const [k, f] of Object.entries(d1s)) if (f !== corte7(k) && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ ${corte7(k) === D1F ? `frentes.inicio ${D1F}` : `${corte7(k)}, 1.er hábil tras su corte del ${D1F}`})`);
   const conA = S.SYN_DIAS.filter((x) => x.bloques.some((b) => b.tag === 'A'));
   const a1 = conA[0] && conA[0].bloques.find((b) => b.tag === 'A');
   if (!a1 || !/Introduction to AI Fluency/.test(a1.leccion)) fErr.push(`(v700-f2) SYNAPSE: la 1.ª A no es «Introduction to AI Fluency» (${a1 ? a1.leccion.slice(0, 60) : '—'})`);

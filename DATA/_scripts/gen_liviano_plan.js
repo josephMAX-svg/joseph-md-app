@@ -136,7 +136,9 @@ const TOTAL = CUR.totalDias || 90;
 // v6.07: + SKIP y PROTEGIDOS de _fechas_v6.json + el D-2 del ENCAPS (ver cabecera)
 const V6 = require('./gen_fechas_v6'); const F6 = V6.cargarFechasV6();
 const D2_ENCAPS = V6.ultimoHabilAntes(V6.derivar(F6).d1HabilEncaps, F6.skip);
-const SKIP = new Set([...(CUR.skipFijos || []), ...F6.skip, ...F6.protegidos.map((x) => x.fecha), D2_ENCAPS]);
+// v7.05a (lun 21-dic-2026): + los CORTES de LIVIANO (_fechas_v6.json › frentes.cortes, orden de corte del 📌): ese día no hay fila y el plan se corre una sesión
+const CORTES_LIV = V6.cortesDe('liviano', F6);
+const SKIP = new Set([...(CUR.skipFijos || []), ...F6.skip, ...F6.protegidos.map((x) => x.fecha), D2_ENCAPS, ...CORTES_LIV]);
 // v6.09 (rev. joseph 10): hasta aquí rige «el caso nunca antes de su lección» (ver cabecera); LECC_POR_CASO = lecciones por caso con un D1 en lunes
 const TRANS_HASTA = F6.transicion.hasta;
 const LECC_POR_CASO = 4;
