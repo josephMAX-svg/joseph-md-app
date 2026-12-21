@@ -623,12 +623,13 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
           return {
             tema: sab.tipo === 'mini_sim' ? `🔁 REPOSICIÓN F1 · 🔥 MINI-SIM 25Q · cola larga ${sab.colaLarga.join(' + ')} · sim_n ${sab.simN ?? sab.host.dia}`
               : `🔁 REPOSICIÓN F1 · 🎯 BANCO ${sab.codigo ?? ''} · ${sab.subEje ?? ''}${sab.secundarios.length ? ` + ${sab.secundarios.join(' + ')}` : ''}`,
-            sub: `carril ${new Date(iso + 'T12:00:00Z').getUTCDay() === 0 ? 'DOMINGO' : 'SÁBADO'} · sesión de F1 que no cupo · ${sab.tipo === 'mini_sim' ? `72 s/Q → corrección → nota /25 (cierre mini_sim del ${new Date(iso + 'T12:00:00Z').getUTCDay() === 0 ? 'domingo' : 'sábado'})` : `eval 5Q → banco ${sS?.principal ? `${sS.principal.n}Q` : '(runner por generar)'} → registro (cierre «Carril B» del sábado)`} · ítems D${sab.host.dia}:s_*`,
+            sub: `carril ${new Date(iso + 'T12:00:00Z').getUTCDay() === 0 ? 'DOMINGO' : 'SÁBADO'} · sesión de F1 que no cupo · ${sab.tipo === 'mini_sim' ? `72 s/Q → corrección → nota /25 (cierre mini_sim del ${new Date(iso + 'T12:00:00Z').getUTCDay() === 0 ? 'domingo' : 'sábado'})` : `eval 5Q → banco ${sS?.principal ? `${sS.principal.n}Q` : '(test por generar)'} → registro (cierre «Carril B» del sábado)`} · ítems D${sab.host.dia}:s_*`,
             acciones: [
-              ...(pri ? [{ lbl: sab.tipo === 'mini_sim' ? 'Mini-sim ↗' : 'Banco ↗', color: TEAL, url: pri, fill: true }] : []),
-              ...(ev ? [{ lbl: 'Eval ↗', color: TEAL, url: ev }] : []),
+              // v7.05 (21-dic): desde el 22-dic el test lo manda el chat ENCAPS → «Claude» es el botón principal y los runners, el plan B
+              ...(pri ? [{ lbl: iso >= '2026-12-22' ? `Plan B · ${sab.tipo === 'mini_sim' ? 'mini-sim' : 'banco'} ↗` : sab.tipo === 'mini_sim' ? 'Mini-sim ↗' : 'Banco ↗', color: TEAL, url: pri, fill: iso < '2026-12-22' }] : []),
+              ...(ev ? [{ lbl: iso >= '2026-12-22' ? 'Plan B · eval ↗' : 'Eval ↗', color: TEAL, url: ev }] : []),
               ...(sS?.obsidian ? [{ lbl: '◆ Obsidian', color: OBS, url: sS.obsidian }] : []),
-              ...(sS ? [{ lbl: 'Claude ↗', color: EDGE, url: sS.proyecto.url }] : []),
+              ...(sS ? [{ lbl: iso >= '2026-12-22' ? 'Claude · test ↗' : 'Claude ↗', color: EDGE, url: sS.proyecto.url, fill: iso >= '2026-12-22' }] : []),
             ],
             guias: [desf ? moverGuia(gS, desf) : gS],
           };
@@ -665,14 +666,15 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
           ? `D${ses.dia} · 🧪 PRE-TEST DE ARRANQUE ${ses.pretest.parte}/${ses.pretest.de} · ${ses.pretest.n}Q (${ses.pretest.codigos.join(' · ')}) · modo examen 72 s/Q`
           : ses.tipo === 'minisim' ? `D${ses.dia} · 🔥 MINI-SIM 25Q · cola larga ${ses.secundarios.join(' + ')}` : `D${ses.dia} · 🎯 BANCO ${ses.codigo} · ${ses.subEje ?? ''}${ses.secundarios.length ? ` + ${ses.secundarios.join(' + ')}` : ''}`;
         const sub = ses.tipo === 'pretest' ? 'eval 5Q → pre-test 24′ → corrección → --registrar --append (no el formulario) · NO es «banco del día»'
-          : ses.tipo === 'minisim' ? '72 s/Q · umbral 18/25 → corrección → nota /25 + cierre semanal' : `${estadoRunnerEncaps(`eval_${ses.fecha}`)?.estado === 'anulado' ? '' : evB ? `eval 5Q ⛔ BLOQUEADA (falta ${evB.previo.join(' + ')} en «hechos») → ` : 'eval 5Q → '}banco ${ses.principal ? `${ses.principal.n}Q` : '(runner por generar)'} → material solo si ≥2 fallos → registro`; // v7.02f: sin la eval ANULADA
+          : ses.tipo === 'minisim' ? '72 s/Q · umbral 18/25 → corrección → nota /25 + cierre semanal' : `${estadoRunnerEncaps(`eval_${ses.fecha}`)?.estado === 'anulado' ? '' : evB ? `eval 5Q ⛔ BLOQUEADA (falta ${evB.previo.join(' + ')} en «hechos») → ` : 'eval 5Q → '}banco ${ses.principal ? `${ses.principal.n}Q` : '(test por generar)'} → material solo si ≥2 fallos → registro`; // v7.02f: sin la eval ANULADA
         return {
           tema, sub,
           acciones: [
-            ...(pri ? [{ lbl: ses.tipo === 'pretest' ? 'Pre-test ↗' : ses.tipo === 'minisim' ? 'Mini-sim ↗' : 'Banco ↗', color: TEAL, url: pri, fill: true }] : []),
-            ...(ev ? [{ lbl: 'Eval ↗', color: TEAL, url: ev }] : []),
+            // v7.05 (21-dic): desde el 22-dic el test lo manda el chat ENCAPS → «Claude» es el botón principal y los runners, el plan B
+            ...(pri ? [{ lbl: ses.fecha >= '2026-12-22' ? `Plan B · ${ses.tipo === 'pretest' ? 'pre-test' : ses.tipo === 'minisim' ? 'mini-sim' : 'banco'} ↗` : ses.tipo === 'pretest' ? 'Pre-test ↗' : ses.tipo === 'minisim' ? 'Mini-sim ↗' : 'Banco ↗', color: TEAL, url: pri, fill: ses.fecha < '2026-12-22' }] : []),
+            ...(ev ? [{ lbl: ses.fecha >= '2026-12-22' ? 'Plan B · eval ↗' : 'Eval ↗', color: TEAL, url: ev }] : []),
             ...(ses.obsidian ? [{ lbl: '◆ Obsidian', color: OBS, url: ses.obsidian }] : []),
-            { lbl: 'Claude ↗', color: EDGE, url: ses.proyecto.url },
+            { lbl: ses.fecha >= '2026-12-22' ? 'Claude · test ↗' : 'Claude ↗', color: EDGE, url: ses.proyecto.url, fill: ses.fecha >= '2026-12-22' },
           ],
           guias: [gE],
         };

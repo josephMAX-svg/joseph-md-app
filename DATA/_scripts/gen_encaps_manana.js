@@ -3618,6 +3618,15 @@ const avisoTheo = (o, real) => {
   for (const [k, v] of Object.entries(o)) if (k !== 'pasos' && v && typeof v === 'object') avisoTheo(v, real);
 };
 for (const fam of [GM, GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GR_SAB]) for (const [f, v] of Object.entries(fam || {})) if (/^\d{4}-\d\d-\d\d$/.test(f)) avisoTheo(v, realDe(f));
+// v7.05 (lun 21-dic-2026, Joseph en el chat ENCAPS): MÉTODO «TODO EN EL CHAT ENCAPS» desde el mar 22-dic (fecha de plan) — última pasada sobre los textos:
+//   tests como widget del chat (el runner, plan B) · registro y tarjetas, los hace el chat · post-tests: la nota en captura (reglas en encaps_metodo_chat.js)
+const MC = require('./encaps_metodo_chat.js');
+let N_MC = 0; const MC_RESTOS = [];
+for (const fam of [GM, GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GR_SAB]) for (const [f, v] of Object.entries(fam || {})) if (/^\d{4}-\d\d-\d\d$/.test(f) && f >= MC.DESDE) {
+  N_MC += MC.aplica(v);
+  for (const x of MC.restos(v)) MC_RESTOS.push(`${f} · ${x.campo}: «${x.frase.slice(0, 160)}»`);
+}
+if (MC_RESTOS.length) aborta(`queda el método viejo en ${MC_RESTOS.length} frase(s) (añade sus reglas a encaps_metodo_chat.js):\n  ${[...new Set(MC_RESTOS)].slice(0, 60).join('\n  ')}`);
 const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GRS: GR_SAB }; // v7.01 (rev.): + GDT (domingo a hora fija en tramos) // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
 walk(GUIAS);
 const T = [...tabla].filter(([, n]) => n >= 2).map(([s]) => s);

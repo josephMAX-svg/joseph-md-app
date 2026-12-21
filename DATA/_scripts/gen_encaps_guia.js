@@ -1661,6 +1661,27 @@ for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) {
   if (!/^\d{4}-\d\d-\d\d$/.test(f) || !g || !Array.isArray(g.pasos)) continue;
   for (const p of g.pasos) { const m = DRL_LISTA_RX.exec(p.como || ''); if (m && m.index > 100 && !String(p.como).startsWith(DRL_PTR)) { p.como = DRL_PTR + p.como; N_DRL_PTR++; } }
 }
+// v7.05 (lun 21-dic-2026, Joseph en el chat ENCAPS): MÉTODO «TODO EN EL CHAT ENCAPS» desde el mar 22-dic (fecha de plan) — última pasada sobre los textos:
+//   tests como widget del chat (el runner, plan B) · registro y tarjetas, los hace el chat · post-tests: la nota en captura (reglas en encaps_metodo_chat.js)
+const MC = require('./encaps_metodo_chat.js');
+let N_MC = 0; const MC_RESTOS = [];
+for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(f) || f < MC.DESDE || !g || typeof g !== 'object') continue;
+  N_MC += MC.aplica(g);
+  for (const x of MC.restos(g)) MC_RESTOS.push(`${f} · ${x.campo}: «${x.frase.slice(0, 160)}»`);
+}
+// las tablas de sesiones también llevan texto que ve Joseph (vetoApp.motivo lo muestra ENCAPS → Plan)
+for (const SS of [SES, SES_SAB]) for (const [f, s] of Object.entries(SS)) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(f) || f < MC.DESDE || !s || !s.vetoApp || typeof s.vetoApp.motivo !== 'string') continue;
+  const r = MC.reescribe(s.vetoApp.motivo); if (r !== s.vetoApp.motivo) { s.vetoApp.motivo = r; N_MC++; }
+  for (const x of MC.restos({ que: s.vetoApp.motivo })) MC_RESTOS.push(`${f} · vetoApp.motivo: «${x.frase.slice(0, 160)}»`);
+}
+// la reescritura alarga frases: el aviso delante de la lista «sáltate» (pasada DRL_PTR de arriba) se vuelve a comprobar con el texto final
+for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(f) || !g || !Array.isArray(g.pasos)) continue;
+  for (const p of g.pasos) { const m = DRL_LISTA_RX.exec(p.como || ''); if (m && m.index > 100 && !String(p.como).startsWith(DRL_PTR)) { p.como = DRL_PTR + p.como; N_DRL_PTR++; } }
+}
+if (MC_RESTOS.length) aborta(`queda el método viejo en ${MC_RESTOS.length} frase(s) (añade sus reglas a encaps_metodo_chat.js):\n  ${[...new Set(MC_RESTOS)].slice(0, 60).join('\n  ')}`);
 // tabla de textos repetidos (≥24 caracteres y ≥2 apariciones) → el .ts pesa la mitad
 const _cnt = new Map();
 const _walk = (v) => { if (typeof v === 'string') { if (v.length >= 24) _cnt.set(v, (_cnt.get(v) || 0) + 1); } else if (Array.isArray(v)) v.forEach(_walk); else if (v && typeof v === 'object') Object.values(v).forEach(_walk); };

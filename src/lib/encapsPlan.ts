@@ -477,8 +477,8 @@ function itemsCarrilFinde(day: StudyScheduleDay, k: CarrilFinde): PlanItem[] {
   return itemsCarrilB(f, esSimIntensivo(day) ? day : null).map((it) => conRun && /:b_log$/.test(it.key) ? {
     ...it,
     key: it.key.replace(/^D(\d+):b_/, dom ? 'D$1:o_' : 'D$1:s_'),
-    label: `${pre}📝 REGISTRO: banco solo por PC: ${REGISTRO_CHAT_1} · eval por CIERRE «Eval anclada», uno por código fallado (sin runner) + 1-3 APEX`, // v7.02h-A1
-    detail: `El CIERRE «Carril B 16:15» del banco no separa el REPASO de cifras (el --pull semanal lo rechaza con runner) · la eval del carril sí va por CIERRE «Eval anclada», con la fecha del ${dia} (${s.fecha})`,
+    label: `${pre}📝 REGISTRO: banco · ${REGISTRO_CHAT_1} · eval por CIERRE «Eval anclada», uno por código fallado, con los números que te da el chat ENCAPS al corregirla · tarjetas: las saca el chat ENCAPS de tus fallos`, // v7.02h-A1
+    detail: `El CIERRE «Carril B 16:15» del banco no separa el REPASO de cifras (el --pull semanal lo rechaza si el test está generado) · la eval del carril sí va por CIERRE «Eval anclada», con la fecha del ${dia} (${s.fecha})`,
     hora: horaASabado(it.hora, s.ini),
   } : ({
     ...it,
@@ -684,7 +684,7 @@ export const EVAL_ANCLADA_REGLA = 'si fallas ≥2 → el código queda CALIENTE 
 export function fuenteRetestSim(sim: StudyScheduleDay | null | undefined): string {
   const ex = (sim?.extra || {}) as Record<string, unknown>;
   const s = (ex.sim && typeof ex.sim === 'object' ? ex.sim : null) as Record<string, unknown> | null;
-  if (sim?.tipo === 'pretest' || String(s?.clave ?? '') === 'oficial') return ' · en su runner (examen oficial con clave)';
+  if (sim?.tipo === 'pretest' || String(s?.clave ?? '') === 'oficial') return ' · en su test del chat (examen oficial con clave)';
   const lbl = String(s?.label ?? '').replace(/^SIM 100Q · /, '').split(/[;:(]/)[0].replace(/«[^»]*»\s*/g, '').replace(/\s+·\s*$/, '').trim();
   return s ? ` · en la plataforma del simulacro${lbl ? ` (${lbl})` : ''}` : '';
 }
@@ -722,7 +722,7 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
       modo: 'lunes', codigo: 'MIX',
       label: `🎯 EVAL ANCLADA: 5Q REALES de tus fallos de los pre-tests de arranque (corregidos el ${diaRealTxt(prev)}, D${prev.dia}) en RE-TEST`,
       // revisión del lote A (ui-ts-1 · A2): desde el 14-dic, con el banco por runner, la eval va SOLO por su runner (sin él, no se hace: ni CIERRE ni re-test a mano)
-      detail: `preguntas reales: las de tu runner de hoy (sale de los fallos que registró la corrección; examen oficial con clave); ${registroSoloPcEncaps(day) ? 'sin runner, la eval no se hace (sale tras registrar la corrección; avisa en el chat ENCAPS)' : `sin runner, ${RETEST_SIM}`} · ${regla}`, regla,
+      detail: `preguntas reales: las de tu test de hoy (sale de los fallos que registró la corrección; examen oficial con clave; te lo manda el chat ENCAPS); ${registroSoloPcEncaps(day) ? 'si el test no está generado, la eval no se hace (sale tras registrar la corrección; te la manda el chat ENCAPS cuando esté)' : `si el test no está generado, ${RETEST_SIM}`} · ${regla}`, regla,
     };
   }
   if (!prev) {
@@ -738,8 +738,8 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
   if (evRun && evRun.codigo && evRun.codigo !== 'MIX') {
     return {
       modo: 'ayer', codigo: evRun.codigo,
-      label: `🎯 EVAL ANCLADA: 5Q reales de ${evRun.codigo} (EXCEPCIÓN: no los fallos del mini-sim del ${diaRealTxt(prev)}; su runner ya estaba hecho)`,
-      detail: `preguntas reales: las del runner ${evRun.f} (examen oficial con clave) · de memoria, sin material, recall + corrección · ${regla}`, regla,
+      label: `🎯 EVAL ANCLADA: 5Q reales de ${evRun.codigo} (EXCEPCIÓN: no los fallos del mini-sim del ${diaRealTxt(prev)}; su test ya estaba hecho)`,
+      detail: `preguntas reales: las del test ${evRun.f} (examen oficial con clave) · de memoria, sin material, recall + corrección · ${regla}`, regla,
     };
   }
   if (prev.tipo === 'mini_sim' || !prev.codigo) {
@@ -748,7 +748,7 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
       // v6.10j (auditoría c14, dias-clave #8): el día REAL del mini-sim (alias de corrida_s1: hasta el 1-ene los mini-sims de F1 caen en lunes y esta eval, en
       //   martes); «(lunes) … del viernes» solo si de verdad fue así
       label: `🎯 EVAL ANCLADA (${trasMiniSimTxt(day, prev)}): 5Q REALES de los códigos que fallaste en el mini-sim del ${diaRealTxt(prev)} (D${prev.dia})`,
-      detail: `Examen oficial con clave (runner); sin runner, re-test de 5 de las MISMAS preguntas que fallaste en el mini-sim, sin la clave a la vista · de memoria, sin material · ${regla}`, regla,
+      detail: `Examen oficial con clave (test del chat); si el test no está generado, re-test de 5 de las MISMAS preguntas que fallaste en el mini-sim, sin la clave a la vista · de memoria, sin material · ${regla}`, regla,
     };
   }
   // v7.02g (punto 9b): con el runner de la eval armado, la etiqueta de HOY es la de SU guía (gen_encaps_guia.js cuenta el runner: código real, RE-TEST, otro
@@ -762,7 +762,7 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
       modo: 'ayer', codigo: cH,
       label: `🎯 ${pEvH.que.replace(/ ⛔ BLOQUEADA hasta registrar [a-z_]+_\d{4}-\d\d-\d\d(?:\.json)?(?: \+ [a-z_]+_\d{4}-\d\d-\d\d(?:\.json)?)*/, '')}`,
       ...(evalBloqueadaEncaps(sesH.eval.f) ? { bloqueada: evalBloqueadaEncaps(sesH.eval.f)!.previo.join(' + ') } : {}), // el Horario la marca igual que m_eval
-      detail: `preguntas reales: las del runner ${sesH.eval.f} (examen oficial con clave)${/RE-TEST/.test(pEvH.que) ? ' · las de RE-TEST, solo con la sesión anterior hecha y registrada (si no, no la abras y avisa al chat ENCAPS)' : ''} · de memoria, sin material, recall + corrección · ${regla}`, regla,
+      detail: `preguntas reales: las del test ${sesH.eval.f} (examen oficial con clave)${/RE-TEST/.test(pEvH.que) ? ' · las de RE-TEST, solo con la sesión anterior hecha y registrada (si no, el chat ENCAPS no te la manda: díselo)' : ''} · de memoria, sin material, recall + corrección · ${regla}`, regla,
     };
   }
   // v6.11 fase 2 (remate): la fila anterior por número puede hacerse DESPUÉS en orden real (D32, plan del sáb 2-ene → dom 24-ene: el carril B del lun 4-ene la
@@ -779,7 +779,7 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
       return {
         modo: 'ayer', codigo: s.codigo,
         label: `🎯 EVAL ANCLADA: 5Q del código de la última sesión (${r === rDay ? `hoy, ${fc(dr)}` : fc(dr)}) ${s.codigo} (D${s.dia}) · 3 cifras + 2 viñetas`,
-        detail: `preguntas reales: las del runner (examen oficial con clave); sin runner, re-test de tus fallos de ese código, sin la clave a la vista · de memoria, sin material, recall + corrección · ${regla} · la D${prev.dia} (${prev.codigo ?? 'MIX'}) va el ${fc(dp)}`, regla,
+        detail: `preguntas reales: las del test del chat (examen oficial con clave); si el test no está generado, re-test de tus fallos de ese código, sin la clave a la vista · de memoria, sin material, recall + corrección · ${regla} · la D${prev.dia} (${prev.codigo ?? 'MIX'}) va el ${fc(dp)}`, regla,
       };
     }
   }
@@ -789,7 +789,7 @@ export function evalAncladaDe(day: StudyScheduleDay, prev: StudyScheduleDay | nu
     label: `🎯 EVAL ANCLADA: 5Q ${deAyerTxt(day, prev)} ${prev.codigo} (D${prev.dia}) · 3 cifras + 2 viñetas`,
     // v6.10o (auditoría c17 · vetadas-cortes #11): la fuente de las 5Q delante (el Calendar corta el detalle a 160 y dejaba «· preguntas reales: …» sin decir
     //   cuáles); el subtema largo y el sub-eje, al final
-    detail: `preguntas reales: las del runner (examen oficial con clave); sin runner, re-test de tus fallos de ese código, sin la clave a la vista · de memoria, sin material, recall + corrección · ${regla} · ${subtemaCiego(prev.subtema) || prev.codigo}${se ? ` · sub-eje ${se.n}/${se.total}` : ''}`, regla,
+    detail: `preguntas reales: las del test del chat (examen oficial con clave); si el test no está generado, re-test de tus fallos de ese código, sin la clave a la vista · de memoria, sin material, recall + corrección · ${regla} · ${subtemaCiego(prev.subtema) || prev.codigo}${se ? ` · sub-eje ${se.n}/${se.total}` : ''}`, regla,
   };
 }
 
@@ -1055,8 +1055,8 @@ export function sesionGuiaDe(day: StudyScheduleDay | null | undefined): EncapsSe
 }
 // v7.02h-A1 (lote A · chat de plan 13-dic): el registro de lo que tiene runner, como instrucción que Joseph puede seguir (el texto acordado; el mismo que la
 //   guía de la hora, gen_encaps_guia.js › REG_1 / REG_2, y la nota del runner, gen_encaps_minisim.js › html)
-const REGISTRO_CHAT_1 = '«Descargar .json» del runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo';
-const REGISTRO_CHAT_2 = '«Descargar .json» en cada runner (queda en Descargas) → avisa en el chat ENCAPS; el --registrar lo corro yo';
+const REGISTRO_CHAT_1 = 'el registro lo hace el chat ENCAPS con tus respuestas del chat; tú no descargas nada';
+const REGISTRO_CHAT_2 = 'el registro (uno por test) lo hace el chat ENCAPS con tus respuestas del chat; tú no descargas nada';
 // v7.02h-A4: ¿los post-tests de Theomed ya se auditaron contra los runners? Mientras no, HOY no ofrece el «Postest alternativo» (itemsMantenimiento)
 const ENCAPS_POSTEST_THEOMED_AUDITADO: boolean = false;
 /** v7.02h-A3 (lote A · chat de plan 13-dic): ¿la 16:15 de esta fila es un BANCO con runner, desde el 14-dic? Entonces banco y eval se registran SOLO por PC
@@ -1098,7 +1098,7 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
         items.push({
           key: esEval ? `D${N}:m_eval` : `D${N}:m_corr:${i}`, kind: esEval ? 'eval' : 'material',
           label: esEval ? `🎯 ${p.que}` : p.que, detail: p.como,
-          ...(p.enlace ? { url: p.enlace.url, source: /^obsidian:/.test(p.enlace.url) ? 'Obsidian' : 'BANCO_PROPIO · runner' } : {}),
+          ...(p.enlace ? { url: p.enlace.url, source: /^obsidian:/.test(p.enlace.url) ? 'Obsidian' : 'Plan B · runner (BANCO_PROPIO)' } : {}),
           ...(esEval && ses.eval?.codigo && ses.eval.codigo !== 'MIX' ? { code: ses.eval.codigo } : {}),
           dur: p.min, hora: `${hh(t)}–${hh(t + p.min)}`,
         });
@@ -1113,13 +1113,13 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     items.push({
       key: `D${N}:msim`, kind: 'sim',
       label: `🔥 MINI-SIMULACRO SEMANAL: 25Q mixtas cronometradas (${rec?.segPorQ ?? 72}s/Q)`,
-      detail: `${rec ? `Receta v3: ${miniSimRecetaTexto(rec)} · modo examen estricto, sin pausa` : 'Mezcla de las 5 áreas ponderada por el pronóstico v3 · modo examen estricto, sin pausa'}${run ? ` · runner ${ses?.principal?.f} (BANCO_PROPIO, clave verificada)` : ''}`,
-      url: run ?? SIM_VIRTUAL?.url, source: run ? 'BANCO_PROPIO · runner' : (SIM_VIRTUAL?.fuente || 'Simulacro'), dur: 30, hora: ses ? '16:17–16:47' : '16:15–16:45', // revisión del lote A (R2-2): sin runner, QX · Simulacros Virtuales (lo que dice la guía), no la App
+      detail: `${rec ? `Receta v3: ${miniSimRecetaTexto(rec)} · modo examen estricto, sin pausa` : 'Mezcla de las 5 áreas ponderada por el pronóstico v3 · modo examen estricto, sin pausa'}${run ? ` · test ${ses?.principal?.f} (BANCO_PROPIO, clave verificada): te lo manda el chat ENCAPS como widget; al terminar, envía el mensaje que se escribe solo; la corrección, en el chat · plan B: el enlace del runner` : ''}`,
+      url: run ?? SIM_VIRTUAL?.url, source: run ? 'Plan B · runner (BANCO_PROPIO)' : (SIM_VIRTUAL?.fuente || 'Simulacro'), dur: 30, hora: ses ? '16:17–16:47' : '16:15–16:45', // revisión del lote A (R2-2): sin runner, QX · Simulacros Virtuales (lo que dice la guía), no la App
     });
     items.push({
       key: `D${N}:msim_corr`, kind: 'eval',
-      label: registroSoloPcEncaps(day) ? '📊 Corrección + registro: nota /25 en ▲ SIM; la ronda, solo por PC: «Descargar .json» del runner (queda en Descargas) → avisa en el chat ENCAPS' : '📊 Corrección + CIERRE DE SESIÓN tipo mini_sim (nota /25 → study_sim_scores + % ciego → study_progress)', // revisión del lote A: con runner, solo por PC
-      detail: `Cada fallo: ¿área? ¿tipo knowledge/transfer/proceso (CONCEPTO·OLVIDO·CRONOLOGIA / CCSN·CONTEXTO / CAMBIO·TIEMPO·LECTURA)? → ${registroSoloPcEncaps(day) ? 'en su JSON (el --registrar lo corro yo; el formulario CIERRE, hoy no)' : 'formulario al final de la cola (o gen_encaps_semana.js --cerrar)'} → override de la semana siguiente${rec ? ` · umbral ${rec.umbral}/25 · alerta <${rec.alerta}/25 dos mini-sims seguidos` : ''}`,
+      label: registroSoloPcEncaps(day) ? '📊 Corrección + registro: nota /25 en ▲ SIM; la ronda la registra el chat ENCAPS con tus respuestas del chat; tú no descargas nada' : '📊 Corrección + CIERRE DE SESIÓN tipo mini_sim (nota /25 → study_sim_scores + % ciego → study_progress)', // revisión del lote A: con runner, solo por PC
+      detail: `Cada fallo: ¿área? ¿tipo knowledge/transfer/proceso (CONCEPTO·OLVIDO·CRONOLOGIA / CCSN·CONTEXTO / CAMBIO·TIEMPO·LECTURA)? → ${registroSoloPcEncaps(day) ? 'en su registro (lo hace el chat ENCAPS; el formulario CIERRE, hoy no)' : 'formulario al final de la cola (o gen_encaps_semana.js --cerrar)'} → override de la semana siguiente${rec ? ` · umbral ${rec.umbral}/25 · alerta <${rec.alerta}/25 dos mini-sims seguidos` : ''}`,
       dur: ses ? 28 : 30, hora: ses ? '16:47–17:15' : '16:45–17:15',
     });
     return items;
@@ -1143,9 +1143,9 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     label: evBloq ? `⛔ ${ev.label} · BLOQUEADA` : ev.label,
     // v6.11 (lun 23-nov, chat ENCAPS · pendiente 23.2): con el pre-test detrás, la eval va SIN «Terminar y corregir» ni soluciones y se corrige después del
     //   pre-test (la guía de la hora: eval 6′ · corrección 19′ con la de la eval)
-    detail: `${evBloq ? `BLOQUEADA hasta que ${evBloq.previo.join(' + ')} esté registrado y en «hechos»${evBloq.n ? ` (re-testea ${evBloq.n} de sus preguntas)` : ''}: no la abras; sale sola tras el deploy · ` : ''}${pre ? 'Hoy hay pre-test: respóndela SIN «Terminar y corregir» ni mirar soluciones, cierra la pestaña y pasa al pre-test; se corrige después de él · ' : ''}${pre ? ev.detail.replace(' + corrección', '') : ev.detail}${runEval ? ` · runner ${ses?.eval?.f} (5Q, 72 s/Q)` : ''}`,
+    detail: `${evBloq ? `BLOQUEADA hasta que ${evBloq.previo.join(' + ')} esté registrado y en «hechos»${evBloq.n ? ` (re-testea ${evBloq.n} de sus preguntas)` : ''}: el chat ENCAPS no te la manda antes; no mires su solución · ` : ''}${pre ? 'Hoy hay pre-test: respóndela sin mirar soluciones y pasa al pre-test; el chat ENCAPS la corrige después de él · ' : ''}${pre ? ev.detail.replace(' + corrección', '') : ev.detail}${runEval ? ` · test ${ses?.eval?.f} (5Q, 72 s/Q): te lo manda el chat ENCAPS como widget; al terminar, envía el mensaje que se escribe solo; la corrección, en el chat · plan B: el enlace del runner` : ''}`,
     code: ev.codigo !== 'MIX' ? ev.codigo : undefined,
-    ...(runEval ? { url: runEval, source: 'BANCO_PROPIO · runner' } : {}),
+    ...(runEval ? { url: runEval, source: 'Plan B · runner (BANCO_PROPIO)' } : {}),
     dur: ses ? (pre ? minEvalPre : 8) : 15, hora: ses ? (pre ? `16:17–${hhPre(iniPre)}` : '16:17–16:25') : '16:15–16:30',
   });
   if (pre && ses) {
@@ -1153,7 +1153,7 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     items.push({
       key: `D${N}:m_banco`, kind: 'sim',
       label: `🧪 PRE-TEST DE ARRANQUE parte ${pre.parte}/${pre.de}: ${pre.n}Q CIEGAS (${pre.codigos.join(' · ')}) · modo examen 72 s/Q`,
-      detail: `Sustituye el banco del día (${day.codigo} · ${se?.key || ''}); ítems REALES con clave oficial 2024-2A / 2025-1A / 2025-2 · sin material ni pausa · solución al final · confianza 1-3 obligatoria = LÍNEA BASE ciega por crítico · «Empezar» solo al salir de la eval · luego ${minCorrPre}′ de corrección (también la de la eval)`,
+      detail: `Sustituye el banco del día (${day.codigo} · ${se?.key || ''}); ítems REALES con clave oficial 2024-2A / 2025-1A / 2025-2 · sin material ni pausa · te lo manda el chat ENCAPS como widget, sin claves; al terminar, envía el mensaje que se escribe solo · confianza 1-3 obligatoria = LÍNEA BASE ciega por crítico · pídeselo al chat solo al salir de la eval · luego ${minCorrPre}′ de corrección, en el chat (también la de la eval) · plan B: el enlace del runner`,
       url: runnerUrl(ses.principal), source: 'BANCO_PROPIO · pre-test de arranque', code: day.codigo, dur: 24, hora: `${hhPre(iniPre)}–${hhPre(iniPre + 24)}`,
     });
   } else {
@@ -1166,16 +1166,16 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     items.push({
       key: `D${N}:m_banco`, kind: 'theomed',
       label: `🎯 BANCO DEL DÍA: ${day.codigo} — ${subtemaCiego(day.subtema)} (${ses?.principal ? `${ses.principal.n}Q con el secundario` : secCL ? '16-20Q' : '20-25Q'} ${veto ? (sinRel ? 'ciegas, sin relleno' : 'ciegas; el relleno, REPASO') : 'ciegas'})`,
-      detail: `Prioridad ${day.prioridad || 'MEDIA'}${se ? ` · sub-eje ${se.n}/${se.total} (sesión ${se.instancia}/${se.de} del código)` : ''} · ~50% viñeta / 50% recall de cifras · pregunta-por-pregunta con corrección inmediata · pronóstico v3${runBanco ? ` · runner ${ses?.principal?.f}` : veto ? ` · runner por generar (plan B: ${veto.sustituto} = REPASO, fuera de n; la App Banqueo de QX, no para ${veto.area})` : ses ? ' · runner por generar (plan B: DR LOPEZ · PosTest del área, con el «sáltate» de la guía de la hora; la App Banqueo de QX, no)' : ` · fuente: ${FUENTE_REAL_F2}`}${veto && sinRel ? ` · hoy SIN relleno: las del runner y para (${veto.sustituto.replace(/,.*$/, '')}: reservados para su banqueo a ciegas); los minutos que sobran, al material / a releer tus dudosas; la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : veto ? ` · 20Q en 30′ (90 s/Q): las que el runner no traiga, de ${veto.sustituto}, mismo tema = REPASO, fuera de n (la guía de la hora dice cuántas); la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : ses ? ' · 20Q en 30′ (90 s/Q): las que el runner no traiga, de DR LOPEZ · PosTest del área, mismo tema, con su «sáltate» (la guía de la hora dice cuántas; la App Banqueo de QX, no)' : ''}`,
-      url: runBanco ?? (veto ? veto.url : null), source: runBanco ? 'BANCO_PROPIO · runner' : veto ? `${veto.sustituto} (REPASO)` : FUENTE_SIN_RUNNER, code: day.codigo, // revisión del lote A (APP-R7): sin botón a la App
+      detail: `Prioridad ${day.prioridad || 'MEDIA'}${se ? ` · sub-eje ${se.n}/${se.total} (sesión ${se.instancia}/${se.de} del código)` : ''} · ~50% viñeta / 50% recall de cifras · ${runBanco ? 'confianza en cada ítem; la corrección, en el chat al enviar' : 'pregunta-por-pregunta con corrección inmediata'} · pronóstico v3${runBanco ? ` · test ${ses?.principal?.f}: te lo manda el chat ENCAPS como widget; al terminar, envía el mensaje que se escribe solo; la corrección, en el chat (plan B: el enlace del runner)` : veto ? ` · test por generar (plan B: ${veto.sustituto} = REPASO, fuera de n; la App Banqueo de QX, no para ${veto.area})` : ses ? ' · test por generar (plan B: DR LOPEZ · PosTest del área, con el «sáltate» de la guía de la hora; la App Banqueo de QX, no)' : ` · fuente: ${FUENTE_REAL_F2}`}${veto && sinRel ? ` · hoy SIN relleno: las del test y para (${veto.sustituto.replace(/,.*$/, '')}: reservados para su banqueo a ciegas); los minutos que sobran, al material / a releer tus dudosas; la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : veto ? ` · 20Q en 30′ (90 s/Q): las que el test no traiga, de ${veto.sustituto}, mismo tema = REPASO, fuera de n (la guía de la hora dice cuántas); la App Banqueo de QX, no para ${veto.area}: ${veto.motivo}` : ses ? ' · 20Q en 30′ (90 s/Q): las que el test no traiga, de DR LOPEZ · PosTest del área, mismo tema, con su «sáltate» (la guía de la hora dice cuántas; la App Banqueo de QX, no)' : ''}`,
+      url: runBanco ?? (veto ? veto.url : null), source: runBanco ? 'Plan B · runner (BANCO_PROPIO)' : veto ? `${veto.sustituto} (REPASO)` : FUENTE_SIN_RUNNER, code: day.codigo, // revisión del lote A (APP-R7): sin botón a la App
       dur: ses ? (sinRel ? 24 : 30) : (secCL ? 32 : 40), hora: ses ? (sinRel ? '16:25–16:49' : '16:25–16:55') : (secCL ? '16:30–17:02' : '16:30–17:10'), // revisión del lote A: sin relleno, 16Q = 24′
     });
     if (secCL) {
       items.push({
         key: `D${N}:m_sec`, kind: 'theomed',
         label: `▶ SECUNDARIO (cola larga): ${secCL.codigo} — ${subtemaCiego(secCL.subtema)} (${(secCL as { q?: string }).q || '4-5Q'})`,
-        detail: `Código fuera de la rotación principal (≈30 pp del vector v3 repartidos en 17 códigos) · ${ses ? '5Q ciegas en 8′ (90 s/Q)' : '4-5Q ciegas'} dentro de la misma hora${runBanco ? ' · las últimas del mismo runner' : ''}${ses ? ' · si trae menos de 5, las que falten de DR LOPEZ · PosTest del área, con su «sáltate» (la guía de la hora dice cuántas)' : ' · fuente: DR LOPEZ · PosTest del área, mismo tema, con su «sáltate» (la App Banqueo de QX, no)'}`,
-        url: runBanco ?? (veto ? veto.url : null), source: runBanco ? 'BANCO_PROPIO · runner' : FUENTE_SIN_RUNNER, code: secCL.codigo, dur: 8, hora: ses ? (sinRel ? '16:49–16:57' : '16:55–17:03') : '17:02–17:10', // revisión del lote A (APP-R7): sin botón a la App
+        detail: `Código fuera de la rotación principal (≈30 pp del vector v3 repartidos en 17 códigos) · ${ses ? '5Q ciegas en 8′ (90 s/Q)' : '4-5Q ciegas'} dentro de la misma hora${runBanco ? ' · las últimas del mismo test' : ''}${ses ? ' · si trae menos de 5, las que falten de DR LOPEZ · PosTest del área, con su «sáltate» (la guía de la hora dice cuántas)' : ' · fuente: DR LOPEZ · PosTest del área, mismo tema, con su «sáltate» (la App Banqueo de QX, no)'}`,
+        url: runBanco ?? (veto ? veto.url : null), source: runBanco ? 'Plan B · runner (BANCO_PROPIO)' : FUENTE_SIN_RUNNER, code: secCL.codigo, dur: 8, hora: ses ? (sinRel ? '16:49–16:57' : '16:55–17:03') : '17:02–17:10', // revisión del lote A (APP-R7): sin botón a la App
       });
     }
   }
@@ -1191,8 +1191,8 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
   });
   items.push(pre ? {
     key: `D${N}:m_log`, kind: 'material',
-    label: '📝 REGISTRO del pre-test y de la eval: «Descargar .json» en cada runner → node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append (un comando por JSON) + 1-3 APEX',
-    detail: 'Las 2 rondas se reparten por código (pre-test: n = 5 por crítico; eval: ≥2 fallos de un código = CALIENTE). Hoy NO uses el formulario CIERRE DE SESIÓN: guardaría las 20Q como MIX · los APEX caen en la nota Obsidian del código fallado',
+    label: '📝 REGISTRO del pre-test y de la eval: el registro (uno por test) lo hace el chat ENCAPS con tus respuestas del chat; tú no descargas nada · tarjetas: las saca el chat ENCAPS de tus fallos',
+    detail: 'Las 2 rondas se reparten por código (pre-test: n = 5 por crítico; eval: ≥2 fallos de un código = CALIENTE). Hoy NO uses el formulario CIERRE DE SESIÓN: guardaría las 20Q como MIX · las tarjetas (APEX) y la nota Obsidian del código fallado, las saca el chat ENCAPS de tus fallos',
     dur: 9, hora: '17:06–17:15',
   } : ses?.principal && String(day.fecha).slice(0, 10) >= '2026-12-14' && estadoRunnerEncaps(ses.principal.f)?.estado !== 'anulado' ? {
     // v7.02g (3.ª revisión): con runner, desde el 14-dic, SOLO por PC: el CIERRE no trae las preguntas y no separa el REPASO de cifras (gen_encaps_semana --pull lo rechaza)
@@ -1201,14 +1201,14 @@ function itemsMantenimiento(day: StudyScheduleDay, prev: StudyScheduleDay | null
     //   Empieza siempre por «📝 REGISTRO: banco» (el carril B 16:15 lo conserva así, itemsCarrilB)
     key: `D${N}:m_log`, kind: 'material',
     label: evBloq
-      ? `📝 REGISTRO: banco, y la eval NO (sigue BLOQUEADA) · solo por PC: ${REGISTRO_CHAT_1} + 1-3 APEX de errores de conocimiento`
-      : `📝 REGISTRO: banco${ses.eval && !evAnulada ? ' y eval' : ''} solo por PC: ${ses.eval && !evAnulada ? REGISTRO_CHAT_2 : REGISTRO_CHAT_1}${ses.eval || evAnulada ? '' : ' · la eval, cuando salga su runner, igual (por PC)'} + 1-3 APEX de errores de conocimiento`,
-    detail: `${evBloq && ses.eval ? `La eval ${ses.eval.f} sigue BLOQUEADA hasta registrar ${evBloq.previo.join(' + ')}: ni su JSON ni el CIERRE · ` : ''}El CIERRE DE SESIÓN no trae las preguntas y no separa el REPASO de cifras: hoy no se usa (abajo solo sincroniza o exporta) · el chat ENCAPS corre node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append, uno por JSON · los APEX caen en la nota Obsidian del código fallado`,
+      ? `📝 REGISTRO: banco, y la eval NO (sigue BLOQUEADA) · ${REGISTRO_CHAT_1} · tarjetas: las saca el chat ENCAPS de tus fallos`
+      : `📝 REGISTRO: banco${ses.eval && !evAnulada ? ' y eval' : ''} · ${ses.eval && !evAnulada ? REGISTRO_CHAT_2 : REGISTRO_CHAT_1}${ses.eval || evAnulada ? '' : ' · la eval, cuando salga, la registra igual el chat ENCAPS'} · tarjetas: las saca el chat ENCAPS de tus fallos`,
+    detail: `${evBloq && ses.eval ? `La eval ${ses.eval.f} sigue BLOQUEADA hasta registrar ${evBloq.previo.join(' + ')}: ni su registro ni el CIERRE · ` : ''}El CIERRE DE SESIÓN no trae las preguntas y no separa el REPASO de cifras: hoy no se usa (abajo solo sincroniza o exporta) · el chat ENCAPS corre node DATA/_scripts/gen_encaps_minisim.js --registrar "<export.json>" --append, uno por JSON · las tarjetas (APEX) y la nota Obsidian del código fallado, las saca el chat ENCAPS de tus fallos`,
     dur: 5, hora: '17:10–17:15',
   } : {
     key: `D${N}:m_log`, kind: 'material',
-    label: '📝 CIERRE DE SESIÓN (formulario al final de la cola → study_progress) + 1-3 APEX de errores de conocimiento',
-    detail: `n · seguras · dudosas · fallos por subtipo · t medio → % ciego = correctas Y seguras ÷ n (fuente app:cierre) · equivale a ENCAPS|banco_dia|${day.fecha}|${day.codigo}|n=..|seg=..|dud=..|CONCEPTO:..|t=.. · los APEX caen en Obsidian ENCAPS${ses?.principal ? ' · o, en el PC, «Descargar .json» → --registrar "<export.json>" --append (UNA sola vía, nunca las dos)' : ''}`,
+    label: '📝 CIERRE DE SESIÓN (formulario al final de la cola → study_progress) · tarjetas: las saca el chat ENCAPS de tus fallos',
+    detail: `n · seguras · dudosas · fallos por subtipo · t medio → % ciego = correctas Y seguras ÷ n (fuente app:cierre) · equivale a ENCAPS|banco_dia|${day.fecha}|${day.codigo}|n=..|seg=..|dud=..|CONCEPTO:..|t=.. · las tarjetas (APEX) y la nota Obsidian ENCAPS, las saca el chat ENCAPS de tus fallos${ses?.principal ? ' · o, si el test fue en el chat, el registro lo hace el chat ENCAPS con tus respuestas del chat (UNA sola vía, nunca las dos)' : ''}`,
     dur: 5, hora: '17:10–17:15',
   });
   return items;
@@ -1304,7 +1304,7 @@ function itemsBase(day: StudyScheduleDay, focusByCode: Record<string, number>, p
       items.push({
         key: `D${N}:i_registro`, kind: 'eval',
         label: '🔁 REPASO FINAL · re-test de las MISMAS preguntas reales que fallaste (registro: CCSN · CONCEPTO · OLVIDO), sin la clave a la vista',
-        detail: `Repaso multi-temporal: ${repTxt} · las preguntas salen del registro (_registro_resoluciones.json) y de los runners y simulacros ya hechos; lo que no recuerdes, recall en blanco de la regla contrastado con la norma · sin material nuevo${sufijo}`, dur: 90,
+        detail: `Repaso multi-temporal: ${repTxt} · las preguntas salen del registro (_registro_resoluciones.json) y de los tests y simulacros ya hechos; lo que no recuerdes, recall en blanco de la regla contrastado con la norma · sin material nuevo${sufijo}`, dur: 90,
       });
       items.push({
         key: `D${N}:i_cifras`, kind: 'material',
@@ -1355,7 +1355,7 @@ function itemsBase(day: StudyScheduleDay, focusByCode: Record<string, number>, p
       const kind = kindDe(sg.seg);
       const t = sg.seg.toLowerCase();
       let label = sg.seg, detail: string | undefined;
-      if (/repaso/.test(t)) { detail = `Códigos: ${repTxt}${typeof ex.repaso_registro === 'string' ? ` · ${ex.repaso_registro}` : ''} · re-test de las MISMAS preguntas reales que fallaste esos días (registro y runners), sin la clave a la vista; lo que no recuerdes, recall en blanco de la regla contrastado con la norma`; }
+      if (/repaso/.test(t)) { detail = `Códigos: ${repTxt}${typeof ex.repaso_registro === 'string' ? ` · ${ex.repaso_registro}` : ''} · re-test de las MISMAS preguntas reales que fallaste esos días (registro y tests), sin la clave a la vista; lo que no recuerdes, recall en blanco de la regla contrastado con la norma`; }
       else if (/pre-test/.test(t)) { label = `🎯 ${sg.seg} · ${day.codigo || ''}`; detail = `10Q ciegas de ${temaTxt} · sin clave hasta responder · registro como pretest del día · fuente: ${FUENTE_REAL_F2}`; }
       else if (/deep prime/.test(t)) {
         label = `🔥 DEEP PRIME: ${temaTxt}`;
@@ -1802,7 +1802,7 @@ function itemsCarrilB(day: StudyScheduleDay, prev: StudyScheduleDay | null): Pla
       code = undefined;
     }
     if (/:m_log$/.test(it.key) && !/^📝 REGISTRO: banco/.test(label)) { // v7.02g (3.ª revisión): con runner, el registro solo por PC se queda
-      label = '📝 CIERRE DE SESIÓN tipo «Carril B 16:15» (formulario al final de la cola → study_progress) + 1-3 APEX de errores de conocimiento';
+      label = '📝 CIERRE DE SESIÓN tipo «Carril B 16:15» (formulario al final de la cola → study_progress) · tarjetas: las saca el chat ENCAPS de tus fallos';
       detail = (detail || '').replace('ENCAPS|banco_dia|', 'ENCAPS|carril_b|');
     }
     return { ...it, key: it.key.replace(/^D(\d+):m_/, 'D$1:b_'), label: `16:15 CARRIL B · ${cb.reposicionF1 ? 'REPOSICIÓN F1 · ' : ''}${label}`, detail, code };
