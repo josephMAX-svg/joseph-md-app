@@ -321,7 +321,7 @@ function comprobarFrentes(F) {
 /** v7.05a (lun 21-dic-2026, orden de corte del 📌 «si un día no da»): `frentes.cortes` = [{ fecha, frentes[], motivo }] → ese día real esos frentes NO tienen
  *  sesión y su fila pasa a su próxima sesión: el generador de cada frente salta la fecha como un día sin plan y el plan entero se corre una sesión (solo se
  *  alarga su fecha de fin). Solo para los frentes cuyo generador lo lee (FRENTES_CON_CORTES): otro frente aquí sería un corte que nadie aplica. */
-const FRENTES_CON_CORTES = ['business', 'liviano'];
+const FRENTES_CON_CORTES = ['business', 'liviano', 'aurum', 'synapse']; // v7.05b: + aurum (gen_aurum_plan lo salta y su sesión se recupera en un hábil extra) y synapse (gen_synapse_plan abre una CADENA hasta su sesión a hora fija)
 function comprobarCortes(F) {
   const err = [], x = F.frentes, q = '«frentes.cortes»', skip = new Set(F.skip || []), prot = new Set((F.protegidos || []).map((p) => p.fecha)), visto = new Set();
   if (!Array.isArray(x.cortes)) return [`${q} debe ser una lista de { fecha, frentes[], motivo }`];
@@ -332,7 +332,7 @@ function comprobarCortes(F) {
     else if (c.fecha < x.inicio) err.push(`${q} ${c.fecha}: anterior a frentes.inicio (${x.inicio})`);
     if (skip.has(c.fecha) || prot.has(c.fecha)) err.push(`${q} ${c.fecha}: es SKIP o protegido (ese día ya no hay plan)`);
     // v7.05a (revisión): el D-2 del ENCAPS tampoco tiene Business ni LIVIANO (sus generadores lo saltan): un corte ahí diría que se perdió una sesión que no había
-    else if (esISO(c.fecha)) { let d2 = null; try { d2 = ultimoHabilAntes(derivar(F).d1HabilEncaps, F.skip || []); } catch (e) { /* lo avisa otra comprobación */ } if (c.fecha === d2) err.push(`${q} ${c.fecha}: es el D-2 del ENCAPS (ese día no hay Business ni LIVIANO)`); }
+    else if (esISO(c.fecha)) { let d2 = null; try { d2 = ultimoHabilAntes(derivar(F).d1HabilEncaps, F.skip || []); } catch (e) { /* lo avisa otra comprobación */ } const sinD2 = (c.frentes || []).filter((fr) => fr === 'business' || fr === 'liviano'); if (c.fecha === d2 && sinD2.length) err.push(`${q} ${c.fecha}: es el D-2 del ENCAPS (ese día no hay ${sinD2.join(' ni ')}: AURUM y SYNAPSE sí tienen sesión y se pueden cortar)`); } // v7.05b (revisión): la regla es solo de Business y LIVIANO
     if (typeof c.motivo !== 'string' || !c.motivo) err.push(`${q} ${c.fecha}: motivo (texto)`);
     if (!Array.isArray(c.frentes) || !c.frentes.length) { err.push(`${q} ${c.fecha}: frentes, lista no vacía`); continue; }
     for (const fr of c.frentes) {

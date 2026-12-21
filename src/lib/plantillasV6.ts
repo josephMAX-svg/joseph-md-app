@@ -348,9 +348,10 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
       })()
       : bloque('encaps-am', '07:15', '12:00', nombreMananaEncaps(am), 'encaps', 'encaps', am?.diaExtra),
     // v6.02c (E5): en días de hito el SYNAPSE va donde lo pone la guía USMLE (UWSA1 → 07:25: v6.05 lun 26-oct · v6.03 mié 21-oct · v6.02 lun 19-oct · NBME → 13:00, en v6.05 los viernes 6-nov / 27-nov / 18-dic y el mié 30-dic · v6.03: martes 3-nov / 24-nov / 15-dic); Calendar alineado el 18-oct (CAL_V6 §12, re-fechar a v6.05)
-    (() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (A pantalla · B audio · C lectura)", 'synapse', 'synapse'); })(),
+    // v7.05b: sin bloque el día de su CORTE (frentes.cortes: el SYNAPSE corre en cadena hasta su sesión a hora fija; AURUM, al hábil extra)
+    ...(corteFrenteDe(iso, 'synapse') ? [] : [(() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (A pantalla · B audio · C lectura)", 'synapse', 'synapse'); })()]),
     bloqueRD(iso, '13:30', 45),
-    bloque('aurum', '14:15', '15:15', "AURUM · closer de ventas (60')", 'aurum', 'aurum'),
+    ...(corteFrenteDe(iso, 'aurum') ? [] : [bloque('aurum', '14:15', '15:15', "AURUM · closer de ventas (60')", 'aurum', 'aurum')]),
     bloque('mir', '15:15', '16:15', mirNombreF1(iso), 'mir', 'mir'),
     bloque('encaps', '16:15', '17:15', 'ENCAPS · 1h banqueo (mantenimiento 2027-I)', 'encaps', 'encaps'),
     // v7.05a (lun 21-dic-2026): el día de su CORTE (frentes.cortes, orden de corte del 📌) LIVIANO no tiene bloque: su sesión sigue en la próxima
@@ -525,7 +526,7 @@ function notaExtraDe(iso: string): string | null {
       : trans && dow(iso) === 0 && xs.some((x) => x.plan !== iso) ? `Es lo que ayer no tenía sitio (el sábado hizo a hora fija el plan del ${yL(planesDe(addDias(iso, -1)))}), a hora fija y antes del baile.`
       : dow(iso) === 0 && xs.some((x) => x.plan !== iso) && faseV6(iso) === 'F2' ? 'Es la última sesión de las 16:15 de F1 que quedaba, antes del resto del domingo.'
       : (dow(iso) === 6 || dow(iso) === 0) && xs.some((x) => x.plan !== iso) ? `Es la sesión que a cada uno le toca en orden, antes ${dow(iso) === 6 ? 'del gimnasio' : 'del baile'}.`
-      : dow(iso) === 0 ? 'Es la sesión del SYNAPSE de esta semana que no tuvo sitio, antes de la rutina.' // v6.11 (revisión c32): sin el porqué (bitácora)
+      : dow(iso) === 0 ? (corteQueRecupera(iso) ? `Es la sesión del SYNAPSE de esta semana que no tuvo sitio (corrió una por el corte del ${fCorta(corteQueRecupera(iso) as string)}), antes de la rutina.` : 'Es la sesión del SYNAPSE de esta semana que no tuvo sitio, antes de la rutina.') // v7.05b: + el corte // v6.11 (revisión c32): sin el porqué (bitácora)
       : `En la holgura de la mañana (el RE-SCAN usa 07:15-09:30)${(() => { const r = encapsRecuperaDe(iso); return r && !r.llegada ? `; detrás, ${r.ini}-${r.fin}, ${r.tema || r.nombre.replace(/^ENCAPS · /, '')} (fija)` : ''; })()}.`; // v6.10w (remate): + la clase en diferido fija del día (lun 4-ene: SP 6/11 10:45)
     // v6.11 (revisión c32): el domingo de la semana 1 (dom 29-nov) el alias sigue hasta el vie 1-ene: «desde el lunes, las fechas de siempre» se leía como si acabara
     const soloSyn = dow(iso) === 0 && !xs.some((x) => x.plan !== iso) && iso < FECHAS_V6.transicion.desde;
@@ -547,7 +548,11 @@ function notaExtraDe(iso: string): string | null {
   const pTxt = perd ? fCorta(perd) : 'día perdido';
   // v7.05a (lun 21-dic-2026): el día que recupera un CORTE (frentes.cortes): su plan ya siguió en la próxima sesión (el corte no la deja sin hacer) y esta la vuelve a poner en sus fechas
   const cRec = corteQueRecupera(iso);
-  if (cRec) return `Hoy, a hora fija, la sesión que se cortó el ${fCorta(cRec)} (orden de corte del 📌: el día no dio): ${lista}. Cada plan siguió en orden en su próxima sesión; con esta, desde el lunes cada uno vuelve a sus fechas.`;
+  // v7.05b (revisión): el sábado de una CADENA del SYNAPSE por ese corte (sáb 26-dic) su sesión de siempre lleva la que toca en orden y la suya va mañana a hora fija
+  const synSig = dow(iso) === 6 ? synRecsDe(addDias(iso, 1)).find((y) => y.cadena && y.plan === iso) : undefined;
+  const gSyn = synSig ? guiaSynapseDe(iso) : null, mSyn = gSyn ? /^(\d{2}:\d{2})–(\d{2}:\d{2})$/.exec(gSyn.franja) : null;
+  const synTxt = synSig && mSyn ? ` El SYNAPSE de las ${mSyn[1]} hace la sesión que toca en orden (corrió una por el mismo corte) y la de hoy va mañana a las ${synSig.ini}.` : '';
+  if (cRec) return `Hoy, a hora fija, la sesión que se cortó el ${fCorta(cRec)} (orden de corte del 📌: el día no dio): ${lista}. Cada plan siguió en orden en su próxima sesión; con esta, desde el lunes cada uno vuelve a sus fechas.${synTxt}`;
   // v6.10c: el SÁBADO de la transición (sáb 2-ene) = la última sesión de F1 de cada plan · el domingo siguiente (dom 3-ene) = lo que ese sábado no tenía sitio
   if (faseV6(iso) === 'TRANSICION' && dow(iso) === 6) return `Hoy, a hora fija, la ÚLTIMA sesión de F1 de cada plan: ${lista} (el ${pTxt} fue sin sesión: cada plan corrió un día hasta fin de año y hoy cierra su F1; desde el lunes, las fechas de siempre).`;
   if (dow(iso) === 0 && extraCorridaDe(addDias(iso, -1)).length) return `Hoy, a hora fija, lo que recupera el ${pTxt} y ayer no tenía sitio: ${lista} (antes de la rutina de la mañana; desde el lunes, las fechas de siempre).`;
@@ -686,9 +691,9 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
       `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: USMLE 05:00-05:10 solo si hay vencidas o nuevas (Good / Again, FSRS 90 %) · la sesión USMLE es la del sábado ${FECHAS_V6.step1.mantenimiento.f2.hora.split('-')[0]} (hasta el ${fCorta(FECHAS_V6.step1.mantenimiento.f2.hasta)})`));
     // v6.05 (fix 24-oct): la franja del SYNAPSE sale de rutinaGuia.synFranjaDe, como en F1 — los días con el ENCAPS a 11:00-13:00 (SIM 100Q #7/#8:
     //   vie 26-feb y vie 5-mar-2027 · D-2) va a 13:00-13:30; antes quedaba fija a 12:30-13:00, solapada 30′ con el SIM
-    if (enRango(iso, SYN_PLAN_META.fin)) { const [si, sf] = synFranjaDe(iso).franja.split('–'); bs.push(bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30'", 'synapse', 'synapse')); }
+    if (enRango(iso, SYN_PLAN_META.fin) && !corteFrenteDe(iso, 'synapse')) { const [si, sf] = synFranjaDe(iso).franja.split('–'); bs.push(bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30'", 'synapse', 'synapse')); } // v7.05b: + el corte
     bs.push(bloqueRD(iso, '13:30', 45));
-    if (enRango(iso, AURUM_PLAN_META.fin)) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum'));
+    if (enRango(iso, AURUM_PLAN_META.fin) && !corteFrenteDe(iso, 'aurum')) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum')); // v7.05b: + el corte
     bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir'));
     if (enRango(iso, LIV_META.fin) && !corteFrenteDe(iso, 'liviano')) bs.push(bloque('liv', '17:15', '18:00', 'LIVIANO · Academia', 'liviano', 'liviano')); // v7.05a: sin bloque el día de su corte (frentes.cortes)
     const biz = bloqueBiz(iso); // v6.02c (E5): Business hasta su fin (v6.05: mar 23-feb · v6.03: jue 18-feb · v6.02: mar 16-feb)
@@ -796,14 +801,14 @@ function bloquesF3(iso: string, usmle: DiaUSMLEPlan | null): BloqueV6[] {
     // v6.06 (fix): el bloque se titulaba «SYNAPSE · 30' (cierre F2)» —la F2 de SU currículo— y en F3 se leía como la fase F2 del régimen (la intensiva
     //   ENCAPS, ya cerrada) → «(cierre del plan, tras el ENCAPS)», como el vibecoding de al lado (check_rutina_guia: ningún bloque nombra otra fase)
     ...(enRango(iso, VIBE_META.finTaper) ? [bloque('vibe', '04:15', '05:00', 'IA · VIBECODING (taper: cierre del plan)', 'vibecoding', 'vibecoding')] : []),
-    ...(enRango(iso, SYN_PLAN_META.fin) ? (() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return [bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (cierre del plan, tras el ENCAPS)", 'synapse', 'synapse')]; })() : []),
+    ...(enRango(iso, SYN_PLAN_META.fin) && !corteFrenteDe(iso, 'synapse') ? (() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return [bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (cierre del plan, tras el ENCAPS)", 'synapse', 'synapse')]; })() : []), // v7.05b (revisión): + el corte
     bloque('anki', '05:00', '05:45', 'USMLE · ANKI AM', 'usmle', 'usmle-anki'),
     hito
       ? bloque('usmle', r ? (r[1] as string) : '07:00', r ? (r[2] as string) : '12:30', 'USMLE · HITO (sustituye al bloque de la mañana)', 'usmle', 'usmle-principal')
       : bloque('usmle', '07:15', '12:00', 'USMLE · BLOQUE PRINCIPAL (Anki → Pre-test → Deep Prime → 30Q)', 'usmle', 'usmle-principal'),
     bloqueRD(iso, '13:30', 45),
   ];
-  if (enRango(iso, AURUM_PLAN_META.fin)) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum'));
+  if (enRango(iso, AURUM_PLAN_META.fin) && !corteFrenteDe(iso, 'aurum')) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum')); // v7.05b (revisión): + el corte (como F2)
   bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir'));
   bs.push(bloque('reentrada', ri ?? '16:15', rf ?? '17:15', 'USMLE · 16:15 REENTRADA (20Q timed del sistema de la rotación)', 'usmle', 'usmle-principal', usmle?.franjaNota));
   // v6.07 (fix): LIVIANO llega a F3 (LIV_META.fin = lun 22-mar-2027: D86-D90 = mar 16 → lun 22-mar) → 17:15-18:00, su franja de F1/F2, entre la

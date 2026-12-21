@@ -1112,6 +1112,8 @@ let SYN_CUR_IDX: Map<string, SynCur> | null = null;
 //   ORIGINAL (DIAS_CUR: cada fila con el contenido que tenía) y sus textos dicen dónde está ahora cada sesión (CAD_SIG: fila original → fila actual o
 //   la sesión a hora fija); pasoSyn busca con la fila ORIGINAL del contenido (CAD_ORIG).
 const CAD_SIG = new Map<string, string>(), CAD_ORIG = new Map<string, string>();
+/** v7.05b: fecha de la 1.ª fila del SYNAPSE con bloque A (la 1.ª sesión de verdad: una fila cortada no tiene A). */
+const SYN_PRIMERA_A: string = (SYN_DIAS.find((d) => d.bloques.some((x) => x.tag === 'A')) ?? SYN_DIAS[0])!.fecha;
 for (const c of SYN_CADENAS) c.filas.forEach((f, k) => { const dest = k + 1 < c.filas.length ? c.filas[k + 1] as string : c.rec.fecha; CAD_SIG.set(f, dest); if (k + 1 < c.filas.length) CAD_ORIG.set(c.filas[k + 1] as string, f); });
 const recCadenaDe = (fecha: string, plan: string) => SYN_REC_F1.find((r) => !!r.cadena && r.fecha === fecha && r.plan === plan);
 const DIAS_CUR = SYN_DIAS.map((d) => {
@@ -1252,7 +1254,8 @@ function pasoSyn(b: SynBloque, iso: string, origen?: string): GuiaPaso {
       ? `${b.material.includes(' + ') ? 'Estos cursos no traen' : 'Este curso no trae'} quiz ni insignia (al terminar su última lección, recall en blanco de lo visto) y, hasta entonces, lo siguiente corre.`
       : 'El quiz del curso va al terminar su última lección (el GATE no es una fecha) y, hasta entonces, lo siguiente corre.';
     // v7.04 (Joseph, 19-dic: «no hay ningún avance en ningún ámbito, todo desde 0 el 21»): la 1.ª A no tiene una A anterior
-    if (tipo === 'curso' && iso === SYN_DIAS[0].fecha) return P(b.min, que,
+    // v7.05b (revisión): la 1.ª fila CON A (la del corte del lun 21-dic es «✂ Cortado», sin A; la 1.ª sesión es la del mar 22)
+    if (tipo === 'curso' && iso === SYN_PRIMERA_A) return P(b.min, que,
       `Empieza el curso por su 1.ª lección, desde el minuto 0 (primera sesión: partes de cero); ${para0}. En ${donde}, 1,0× con subtítulos en inglés. Para en el minuto ${para} aunque la lección siga y anota en el journal la lección y el minuto: la próxima A sigue desde ahí; si la lección acaba antes, empieza la siguiente. ${quizTxt}${cierre}${base0}`, enl);
     if (tipo === 'curso') return P(b.min, que,
       `Sigue donde paró tu última A (no el «Continue» de la web); ${para0}. En ${donde}, 1,0× con subtítulos en inglés, en el orden del plan: aunque el título de hoy nombre otra lección u otro curso, empiezas donde quedó tu última A (un curso nuevo, desde su inicio), no donde te lleve el «Continue» de la plataforma (con el progreso importado salta lecciones). Para en el minuto ${para} aunque la lección siga y anota en el journal la lección y el minuto: la próxima A sigue desde ahí${f1 ? '; si la lección acaba antes, empieza la siguiente' : ''}. ${quizTxt}${cierre}${base0}`, enl);
@@ -2179,6 +2182,8 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
     if (S.tracy && S.tracy.min <= 0) S.tracy = null;
     S.min = S.items.reduce((a, it) => a + it.min, 0) + (S.tracy ? S.tracy.min : 0);
     // v6.11 (mar 24-nov): detrás de la sesión de AURUM a hora fija del sábado (o del domingo siguiente, si el sábado ya no tiene sitio antes de las 05:45)
+    // v7.05b: también la de TARDE (sáb 26-dic 15:45-16:45, recupera el corte del lun 21-dic): la L va detrás (16:45-17:00), porque lleva el resto de la L de esa
+    //   misma sesión (a las 04:15 se leería el final del cap. 4 de Pink antes que su principio)
     const eS = exAurSab(S.sab), eD = eS ? exAurSab(addDias(S.sab, 1)) : null;
     if (esSabadoHabil(S.sab) && !eS) S.ini = L_SAB_HABIL[0]; // v6.12: sábado hábil → 12:30 (el Anki es a las 05:00)
     else if (eS && (aMin(eS.fin) + S.min <= aMin('05:45') || !eD)) S.ini = eS.fin;
@@ -2250,6 +2255,8 @@ export function guiaAurumSabadoDe(iso: string): GuiaBloque | null {
     { aviso: S.dia && S.dia !== S.sab ? `Domingo ${S.ini}, al terminar la sesión de AURUM de hoy y antes del baile (17:00): la lectura L de AURUM que no cupo en las 14:15 de esta semana ni en la sesión del sábado (el sábado ya no tenía sitio antes de la rutina de las 05:45). Ya no queda nada como «lectura de huecos» sin fecha.`
       // v6.12: el sábado hábil (día de estudio completo, sin gimnasio ni baile) la L va tras la mañana ENCAPS y el almuerzo, antes de la revisión de las 14:00
       : esSabadoHabil(S.sab) && S.ini === L_SAB_HABIL[0] ? `Sábado hábil ${S.ini}, tras la mañana ENCAPS y el almuerzo y antes de la revisión semanal (14:00): la lectura L de AURUM que no cupo ${aurumLCupoDe(S) === 'a las 14:15' ? 'en las 14:15 de esta semana' : 'en su sesión'} (hoy el Anki es a las 05:00). Ya no queda nada como «lectura de huecos» sin fecha.`
+      // v7.05b (revisión): detrás de una sesión de TARDE (sáb 26-dic 15:45-16:45) la L va antes del baile, no antes de la rutina ni del gimnasio
+      : aMin(S.ini) >= aMin('14:00') ? `Sábado ${S.ini}, al terminar la sesión de AURUM de hoy y antes del baile (17:00): la lectura L de AURUM que no cupo en las sesiones de esta semana (también la de hoy), en orden. Ya no queda nada como «lectura de huecos» sin fecha.`
       : `Sábado ${S.ini}, ${S.ini !== '04:15' ? 'al terminar la sesión de AURUM de hoy y ' : ''}antes de la rutina (05:45-07:15) y del gimnasio (08:30): la lectura L de AURUM que no cupo ${aurumLCupoDe(S) === 'a las 14:15' ? 'en las 14:15 de esta semana' : 'en su sesión'}${S.ini !== '04:15' ? ' ni en la sesión de hoy' : ''}${sabadoLibre(addDias(iso, -7)) && [...aurumF1().dias.values()].some((r) => { const x = fechaRealDe(r.fecha, 'aurum'); return x > addDias(iso, -13) && x < addDias(iso, -7); }) ? ` y de la anterior (el ${fCorta(addDias(iso, -7))} no hubo sesión: viaje)` : ''}. Ya no queda nada como «lectura de huecos» sin fecha.` });
 }
 /** v6.05 (fix 24-oct-2026): AURUM en F4 (SERUMS) = 30′ en el TIEMPO MUERTO del turno, justo DESPUÉS de los 30′ de R↔D (DJ-4), y no a la franja
@@ -2425,6 +2432,8 @@ export function guiaAurumDe(iso: string, ini?: string | null): GuiaBloque | null
       ? `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): la lección que toca en orden${(() => { const lS = aurumLSabadoDe(fxA.real); return lS ? (aMin(lS.ini) >= aMin(fxA.fin) ? ', antes de la L de la semana' : ', al terminar la L de la semana') : ''; })()}; desde el lunes, una por día. Mismo reparto que entre semana.` // v6.11 fase 2 · v6.11 (mar 24-nov): la L del sáb 28-nov va detrás
       : extraOtroDia(iso, fxA)
       ? `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): la lección que toca en orden (su día de plan ya tiene otra lección de AURUM: nada se compacta). Mismo reparto que entre semana.`
+      : corteQueRecuperaDe(fxA.real, 'aurum') // v7.05b: sáb 26-dic 15:45, recupera el corte del lun 21-dic
+      ? `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): ${corteRecTxt(corteQueRecuperaDe(fxA.real, 'aurum') as string, 'lección')}. Mismo reparto que entre semana.`
       : `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): la lección que toca en orden (el mar 17-nov fue sin sesión y cada lección de F1 corrió un día; desde el D${a.d + 1}, las fechas de siempre). Misma hora y mismo reparto que entre semana.`);
     franja = '14:15–15:15';
   } else {

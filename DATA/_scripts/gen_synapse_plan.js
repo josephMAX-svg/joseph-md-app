@@ -956,7 +956,28 @@ const ALIAS_INV = (() => {
 //   y la fila del lun 23, sin día real, abre la cadena «mar 24» (gen_fechas_v6.FILAS_FUERA_CORRIDA): su contenido, el sáb 28 a las 21:00, y el de la fila del sáb 28,
 //   el dom 29 05:00-05:30, como ya estaba. El sáb 28 hace dos sesiones (04:15 y 21:00), en orden de plan.
 // v7.00: sin efecto (corrida_s1 vacía: ninguna fila corre una sesión)
-const CADENAS_V610W = ES_V7 ? [] : [
+// v7.05b (lun 21-dic-2026, orden de Joseph a las 10:14 por el chat ENCAPS: «usa la hora de AURUM y de SYNAPSE… todo inicia 10:20»): un CORTE del SYNAPSE
+//   (_fechas_v6.json › frentes.cortes) abre una CADENA como las de la v6.10w: la fila cortada se queda sin sesión, su contenido lo hace la sesión siguiente y así
+//   hasta la sesión a hora fija del fin de semana (la 1.ª corrida_s1.extra › synapse posterior al corte), que hace el de la última fila. Lo demás, idéntico.
+function cadenasDeCortesV7() {
+  const G = require('./gen_fechas_v6'), F = G.cargarFechasV6();
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  const fC = (iso) => `${DOW[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${Number(iso.slice(8))}-${MES[Number(iso.slice(5, 7)) - 1]}`;
+  const exDias = Object.keys((F.corrida_s1 || {}).extra || {}).sort();
+  const cs = [...G.cortesDe('synapse', F)].filter((c) => c >= START_ISO && c <= FIN_PLAN).sort().map((c) => {
+    const rec = exDias.find((d) => d > c && G.extraListaDe(d, F).some((x) => x.frente === 'synapse'));
+    if (!rec) throw new Error(`v7.05b · corte del SYNAPSE ${c}: no hay sesión a hora fija posterior (corrida_s1.extra › synapse): decidir dónde se recupera`);
+    const x = G.extraListaDe(rec, F).find((y) => y.frente === 'synapse');
+    if (x.plan !== rec) throw new Error(`v7.05b · corte del SYNAPSE ${c}: la sesión a hora fija del ${rec} no puede hacer otra fecha de plan (${x.plan})`);
+    const filas = dias.filter((y) => y.fecha >= c && y.fecha < rec && y.bloques.some((b) => ['A', 'B', 'C'].includes(b.tag))).map((y) => y.fecha);
+    if (filas[0] !== c) throw new Error(`v7.05b · corte del SYNAPSE ${c}: ese día no tiene sesión en el plan`);
+    return { id: `corte ${c}`, deCorte: true, motivo: `el ${fC(c)} se cortó por el orden de corte del 📌`, filas, rec: { fecha: rec, ini: x.ini, fin: x.fin } };
+  });
+  // v7.05b (revisión): cada corte necesita SU sesión a hora fija y su cadena no pisa la de otro (una sesión de 30′ no absorbe dos cortes)
+  for (let i = 1; i < cs.length; i++) if (cs[i].filas[0] <= cs[i - 1].rec.fecha || cs[i].rec.fecha === cs[i - 1].rec.fecha) throw new Error(`v7.05b · cortes del SYNAPSE ${cs[i - 1].filas[0]} y ${cs[i].filas[0]}: comparten la sesión a hora fija del ${cs[i - 1].rec.fecha} o se solapan: el 2.º necesita otra corrida_s1.extra › synapse anterior a él y posterior al 1.º`);
+  return cs;
+}
+const CADENAS_V610W = ES_V7 ? cadenasDeCortesV7() : [
   { id: 'semana 1', motivo: 'el dom 22-nov fue sin sesión', filas: ['2026-11-22', '2026-11-18', '2026-11-19', '2026-11-20'], rec: { fecha: '2026-11-28', ini: '04:15', fin: '04:45' } },
   { id: 'mar 24', motivo: 'el mar 24-nov fue sin SYNAPSE', filas: ['2026-11-23', '2026-11-28'], rec: { fecha: '2026-11-29', ini: '05:00', fin: '05:30' } },
   // v6.11 fase 2: semana 2 — el SYNAPSE recupera el hábil que perdió con el lun 23: la fila del mar 1-dic (sin día real: el alias propio del SYNAPSE es el de la
@@ -969,7 +990,7 @@ const CADENAS_V610W = ES_V7 ? [] : [
 //   vez por frente): se comprueba en los dos sentidos
 {
   const FF = require('./gen_fechas_v6').FILAS_FUERA_CORRIDA.synapse || {};
-  const ab = CADENAS_V610W.filter((c) => { const w = new Date(c.filas[0] + 'T12:00:00Z').getUTCDay(); return w >= 1 && w <= 5; });
+  const ab = CADENAS_V610W.filter((c) => { if (c.deCorte) return false; /* v7.05b: la de un corte la declara frentes.cortes */ const w = new Date(c.filas[0] + 'T12:00:00Z').getUTCDay(); return w >= 1 && w <= 5; });
   for (const c of ab) if (!FF[c.filas[0]] || FF[c.filas[0]].real !== c.filas[1]) throw new Error(`v6.11 · cadena ${c.id}: la fila ${c.filas[0]} no está en gen_fechas_v6.FILAS_FUERA_CORRIDA.synapse con real = ${c.filas[1]}`);
   for (const p of Object.keys(FF)) if (!ab.some((c) => c.filas[0] === p)) throw new Error(`v6.11 · FILAS_FUERA_CORRIDA.synapse ${p}: no abre ninguna cadena`);
 }
@@ -1187,9 +1208,9 @@ const SYN_SESION_EN = {};
     for (let k = c.filas.length - 1; k >= 0; k--) { const dest = k + 1 < c.filas.length ? c.filas[k + 1] : c.rec.fecha; for (let i = 0; i < aDia.length; i++) if (aDia[i] === c.filas[k]) aDia[i] = dest; }
     for (let k = c.filas.length - 1; k >= 1; k--) filas[k].bloques = contenido[k - 1];
     const f0 = c.filas[0];
-    filas[0].bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `⏸ Sin sesión · ${f0.slice(8, 10)}-${f0.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (${c.motivo}): su sesión la hace el ${['dom','lun','mar','mié','jue','vie','sáb'][new Date(reales[1] + 'T12:00:00Z').getUTCDay()]} ${Number(reales[1].slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(reales[1].slice(5, 7)) - 1]} y cada sesión corre una, hasta la de ${['dom','lun','mar','mié','jue','vie','sáb'][w]} ${Number(c.rec.fecha.slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(c.rec.fecha.slice(5, 7)) - 1]} a las ${c.rec.ini}. Nada que marcar.`, real: true }];
+    filas[0].bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `${c.deCorte ? '✂ Cortado' : '⏸ Sin sesión'} · ${f0.slice(8, 10)}-${f0.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (${c.motivo}): su sesión la hace el ${['dom','lun','mar','mié','jue','vie','sáb'][new Date(reales[1] + 'T12:00:00Z').getUTCDay()]} ${Number(reales[1].slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(reales[1].slice(5, 7)) - 1]} y cada sesión corre una, hasta la de ${['dom','lun','mar','mié','jue','vie','sáb'][w]} ${Number(c.rec.fecha.slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(c.rec.fecha.slice(5, 7)) - 1]} a las ${c.rec.ini}. Nada que marcar.`, real: true }];
     SIN_SES_CAD.set(f0, filas[0].bloques[0].leccion); // v6.11 fase 2 (remate): su motivo no pasa por el remap de fechas de abajo
-    SYN_SESION_EN[f0] = reales[1]; // c45 (G): el día que cita el texto de arriba
+    if (!c.deCorte) SYN_SESION_EN[f0] = reales[1]; // c45 (G): el día que cita el texto de arriba · v7.05b (revisión): la fila de un CORTE tiene día real propio (el del corte): el hub la pinta ese día y ► va a la sesión siguiente
     const ult = contenido[contenido.length - 1];
     const minT = ult.reduce((a, b) => a + b.min, 0);
     if (minT !== 30) throw new Error(`v6.10w · cadena ${c.id}: la sesión que va a hora fija suma ${minT}′ (A + B + C debe ser 30′)`);
@@ -1205,12 +1226,13 @@ const SYN_SESION_EN = {};
     for (const c of CADENAS_V610W) c.filas.forEach((f, k) => MAPA.set(f, k + 1 < c.filas.length ? { a: c.filas[k + 1] } : { a: c.rec.fecha, h: c.rec.ini }));
     // remate v6.10w (revisión textos): + la hora entre paréntesis («del sáb 2-ene (21:00)»): con la fila movida a una sesión a hora fija, la hora vieja se va
     //   con la fecha (antes quedaba «del dom 3-ene 05:00 (21:00)»)
-    const RXr = /\b(lun|mar|mié|jue|vie|sáb|dom) (\d{1,2})-(nov|dic|ene)( \d{2}:\d{2}| \(\d{2}:\d{2}\))?/g;
+    // v7.05b (revisión): un corte puede caer en cualquier fecha del plan (21-dic → may-2027): todos los meses; una fecha con año («mar 28-dic-2027», cola post-Step 1) no es de F1
+    const RXr = ES_V7 ? /\b(lun|mar|mié|jue|vie|sáb|dom) (\d{1,2})-(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)(?!-\d)( \d{2}:\d{2}| \(\d{2}:\d{2}\))?/g : /\b(lun|mar|mié|jue|vie|sáb|dom) (\d{1,2})-(nov|dic|ene)( \d{2}:\d{2}| \(\d{2}:\d{2}\))?/g;
     // c43: `real` = texto de una fila SIN SESIÓN (solo bloques R de 0′: ✈ · ⏸ · 🎄), que la app pinta tal cual (sin la traducción de fechas de corridaTexto): sus
     //   fechas salen en día REAL (alias inverso de corrida_s1), también las que no son de una cadena. Antes el ✈ del lun 16 y del sáb 21 decía «se recupera el
     //   mié 18-nov» (fecha de PLAN de la fila que hoy lleva el contenido del dom 22, que se hace el mar 24)
     const remap = (t, real = false) => (typeof t !== 'string' ? t : t.replace(RXr, (m, dw, dd, mes, hh) => {
-      const iso = `${mes === 'ene' ? 2027 : 2026}-${String(MESr.indexOf(mes) + 1).padStart(2, '0')}-${String(Number(dd)).padStart(2, '0')}`;
+      const iso = `${mes === 'nov' || mes === 'dic' ? 2026 : 2027}-${String(MESr.indexOf(mes) + 1).padStart(2, '0')}-${String(Number(dd)).padStart(2, '0')}`;
       if (DOWr[new Date(iso + 'T12:00:00Z').getUTCDay()] !== dw) return m;
       const x = MAPA.get(iso);
       if (!x && !(real && ALIAS_INV.has(iso))) return m;
@@ -1218,7 +1240,7 @@ const SYN_SESION_EN = {};
       return `${fCr(real ? (ALIAS_INV.get(a) || a) : a)}${x && x.h ? ` ${x.h}` : hh || ''}`;
     }));
     const tocar = (b, real = false) => { for (const k of ['leccion']) if (b[k]) b[k] = remap(b[k], real); if (b.guia) for (const k of ['que', 'como']) if (b.guia[k]) b.guia[k] = remap(b.guia[k], real); };
-    const hasta = '2027-01-03';
+    const hasta = ES_V7 ? FIN_PLAN : '2027-01-03'; // v7.05b (revisión): en la v7, todas las filas (un corte de feb cita fechas de feb)
     for (const x of dias) if (x.fecha <= hasta) { const sinSes = x.bloques.every((b) => b.tag === 'R' && b.min === 0); for (const b of x.bloques) tocar(b, sinSes); }
     for (const r of REC_SES) for (const b of r.bloques) tocar(b);
     for (const c of [...COLA_F1, ...COLA_POST]) for (const k of Object.keys(c)) if (typeof c[k] === 'string') c[k] = remap(c[k]); else if (Array.isArray(c[k])) c[k].forEach((y) => y && typeof y === 'object' && tocar(y));
@@ -1283,13 +1305,17 @@ const FASES_BC_DEF = [
     gate: 'Sin quiz oficial (nada inventado): recall en blanco del pipeline del LLM contrastado con el «grand summary» de Karpathy (tramo 11/11) y, al cierre de F0, explicarlo en voz alta.',
     gate1: { hoy: 'recall en blanco del pipeline del LLM vs el «grand summary» de Karpathy (tramo 11/11; sin quiz oficial)', quiz: false, resto: 'explicarlo en voz alta (cierre de F0)' } },
 ];
+// v7.05b (revisión del orden de las fases): tras mover el contenido de una CADENA de corte, la fecha de una A-unit (aDia) es la fila que AHORA la lleva (o la
+//   sesión a hora fija); su día real es esa fila (realDe da el de su contenido VIEJO: el sáb 26 → dom 27 05:00, y ordenaba el dom 27 delante del sáb 26)
+const REAL_POST = new Map(CADENAS_V610W.filter((c) => c.deCorte).flatMap((c) => [...c.filas.slice(1).map((f) => [f, f]), [c.rec.fecha, `${c.rec.fecha}T${c.rec.ini}`]]));
+const realPostDe = (x) => REAL_POST.get(x) || realDe(x);
 const SYN_FASES_BC = FASES_BC_DEF.map((f) => {
   const fechaA = (i) => (i === 0 && REC ? AUDIT_F0_V610.fecha : aDia[i]);
   if (!fechaA(f.a[0]) || !fechaA(f.a[1]) || f.gates.some((g) => !fechaA(g))) throw new Error(`v6.10 · base cero: la fase ${f.id} tiene A-units sin fecha`);
   // fechas de PLAN de sus sesiones, en orden REAL (alias): desde = la 1.ª que Joseph ve · hasta = la última (las A-units de F1 ya van en orden real)
   const fechas = [];
   for (let i = f.a[0]; i <= f.a[1]; i++) if (!fechas.includes(fechaA(i))) fechas.push(fechaA(i));
-  fechas.sort((x, y) => (realDe(x) < realDe(y) ? -1 : realDe(x) > realDe(y) ? 1 : 0));
+  fechas.sort((x, y) => (realPostDe(x) < realPostDe(y) ? -1 : realPostDe(x) > realPostDe(y) ? 1 : 0)); // v7.05b: realPostDe
   if (f.gate1 && f.gates.length !== 2) throw new Error(`v6.10p: la fase ${f.id} trae gate1 sin 2 fechas de gate`);
   if (f.gate2 && !f.gate1) throw new Error(`v6.10u: la fase ${f.id} trae gate2 sin gate1`);
   return { id: f.id, corto: f.corto, desde: fechas[0], hasta: fechas[fechas.length - 1], fechas, gateFechas: f.gates.map(fechaA), que: f.que, gate: f.gate, gateCorto: f.gateCorto, ...(f.gate1 ? { gate1: f.gate1 } : {}), ...(f.gate2 ? { gate2: f.gate2 } : {}) };
@@ -1311,7 +1337,7 @@ const SYN_FASES_BC = FASES_BC_DEF.map((f) => {
       que: 'Building with the Claude API, MCP (intro y avanzado), agent skills, subagentes, AI Capabilities and Limitations, Cowork y 3 ensayos de ingeniería de contexto.',
       gate: 'Simulacro con los quizzes oficiales de la Academy (Final assessment de Building with the Claude API + Course Quiz de Claude Code in Action) en modo examen, % por dominio.' });
 }
-for (let i = 1; i < SYN_FASES_BC.length; i++) if (realDe(SYN_FASES_BC[i].desde) <= realDe(SYN_FASES_BC[i - 1].hasta)) throw new Error(`v6.10 · base cero: la fase ${SYN_FASES_BC[i].id} empieza antes de que acabe la ${SYN_FASES_BC[i - 1].id}`);
+for (let i = 1; i < SYN_FASES_BC.length; i++) if (realPostDe(SYN_FASES_BC[i].desde) <= realPostDe(SYN_FASES_BC[i - 1].hasta)) throw new Error(`v6.10 · base cero: la fase ${SYN_FASES_BC[i].id} empieza antes de que acabe la ${SYN_FASES_BC[i - 1].id}`);
 
 // ─── Emitir TypeScript ───
 const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -1336,8 +1362,9 @@ const ts = `/**
  * (v6.00: taper por el ENCAPS —hasta v5.20, taper del Step 1—; sem 17-19 con deload:true). Los días 1-81 son idénticos a v5.10.
 ${DOM_RECUPERA.size ? ` * v6.09: días SIN SESIÓN (corrida_s1) ${[...SIN_SESION_SYN].filter((f) => f >= START_ISO && f <= FIN_PLAN && !DOM_RECUPERA.has(f)).join(' · ')} = bloque R de 0′; el ${[...DOM_RECUPERA.keys()].join(' · ')} (domingo${RECUPERA_V609.llegada ? ' de llegada, v6.09b: 16:30-17:00, sin Feynman ni PC' : ''}) recupera
  * una A-unit + las piezas B/C del ${[...DOM_RECUPERA.values()].map((r) => r.wd.toLowerCase() + ' de la sem ' + r.semana).join(' · ')}. El \`d\` de cada fecha no cambia (START = lunes, como la v6.08).
-` : ''}${REC_SES.length ? ` * v6.10: el ${REC.pierde} (sin sesión): su A-unit (auditoría F0) abre la sesión del ${AUDIT_F0_V610.fecha} con ${AUDIT_F0_V610.min}′ (tanda C, decidido con Joseph) y sus piezas B/C
+` : ''}${REC && REC_SES.length ? ` * v6.10: el ${REC.pierde} (sin sesión): su A-unit (auditoría F0) abre la sesión del ${AUDIT_F0_V610.fecha} con ${AUDIT_F0_V610.min}′ (tanda C, decidido con Joseph) y sus piezas B/C
  * ${REC.cadena ? `del carril del martes CORREN UNA SEMANA (v6.10c, cadena): cada martes de F1 desde el ${REC.intercambia} lleva las de la semana anterior y las de la sem ${REC_SES[0].semana} (último martes de F1) van` : `del carril del martes de la sem ${REC_SES[0].semana} van`} a la sesión de recuperación del ${REC_SES.map((r) => r.fecha + ' ' + r.ini + '-' + r.fin).join(' · ')} (SYN_REC_F1; su A = 15′ medidos del vídeo que el comodín de la víspera dejó a medias —v6.10c FIX r1—)${REC.cadena ? '' : `; el ${REC.intercambia} lleva las de la sem ${REC.semana}`}. Desde el lun 4-ene, como la v6.09.
+` : ''}${!REC && REC_SES.length ? ` * v7.05b: CADENAS de los cortes (frentes.cortes): ${CADENAS_V610W.map((c) => `${c.filas.join(' → ')} → ${c.rec.fecha} ${c.rec.ini}-${c.rec.fin}`).join(' · ')} (la fila cortada, sin sesión; cada sesión hace la anterior)
 ` : ''} * GENERADO por DATA/_scripts/gen_synapse_plan.js desde DATA/SYNAPSE/curricula/_extracted.json
  * (temarios REALES extraídos con WebFetch/oEmbed + verificación adversarial, 10-jun-2026).
  * NO editar a mano — regenerar: node DATA/_scripts/gen_synapse_plan.js YYYY-MM-DD

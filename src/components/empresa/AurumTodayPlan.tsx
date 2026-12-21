@@ -19,8 +19,9 @@ import {
 import { Elevation, Motion, Hairline } from '../../theme/tokens';
 import { AurumChip, AurumLabel, AurumPanel, AurumProgressBar, AurumButton, AurumRise, useAurumHover, AurumRubricaPitch } from './aurumVisuals';
 import GuiaBloqueCard from '../GuiaBloqueCard';
+import { moverGuia, aMinutos } from '../../lib/guia'; // v7.05b (revisión): la sesión a hora fija (sáb 26-dic 15:45) a su hora real, como el Home
 import { reemplazosCorrida } from '../../lib/corridaTexto'; // v6.10g: la guía de un día de plan pintada en su día real («mañana», «ayer», corrida_s1.reemplazos), como el Home y el hub MIR
-import { guiaAurumDe } from '../../lib/rutinaGuia'; // v6.02c (E5): vídeo CONCRETO + drill + lectura L en los minutos libres, con minutos
+import { guiaAurumDe, franjaExtraDe } from '../../lib/rutinaGuia'; // v6.02c (E5): vídeo CONCRETO + drill + lectura L en los minutos libres, con minutos
 
 /**
  * AurumTodayPlan — motor día a día (130 días · 26 semanas, L-V), rediseño PREMIUM.
@@ -40,7 +41,19 @@ import { guiaAurumDe } from '../../lib/rutinaGuia'; // v6.02c (E5): vídeo CONCR
  * v6.01 (10-oct-2026 · D1 = lun 12-oct): fin mar 20-abr-2027 (AURUM_PLAN_META.fin), mismas 130 lecciones; min30 sigue desde el lun 4-ene.
  */
 /** v6.00: ventana y duración de la sesión de una fila (min30 → 30' núcleo, 14:15-14:45). */
-export function aurumVentanaDe(dia: { min30?: boolean }): string { return dia.min30 ? '14:15–14:45' : AURUM_PLAN_META.ventana; }
+export function aurumVentanaDe(dia: { min30?: boolean; fecha?: string }): string {
+  // v7.05b (revisión): una sesión a hora fija de fin de semana (corrida_s1.extra › aurum: sáb 26-dic 15:45-16:45) va a SU hora, no a la de entre semana
+  const fx = dia.fecha ? franjaExtraDe(dia.fecha, 'aurum') : null;
+  if (fx) return `${fx.ini}–${fx.fin}`;
+  return dia.min30 ? '14:15–14:45' : AURUM_PLAN_META.ventana;
+}
+/** v7.05b (revisión): la guía de AURUM la escribe rutinaGuia a la hora de PLAN (14:15) y el Home la mueve a la del bloque; el hub, igual en un día a hora fija. */
+function guiaAurumHubDe(fecha: string) {
+  const g = guiaAurumDe(fecha), fx = franjaExtraDe(fecha, 'aurum');
+  if (!g || !fx) return g;
+  const d = aMinutos(fx.ini) - aMinutos(g.franja.split('–')[0] ?? fx.ini);
+  return d ? moverGuia(g, d) : g;
+}
 export function aurumMinTxt(dia: { min: number; min30?: boolean }): string { return dia.min30 ? "30' (núcleo)" : `${dia.min} min`; }
 const isWeb = Platform.OS === 'web';
 function openUrl(u: string) { Linking.openURL(u).catch(() => {}); }
@@ -212,7 +225,7 @@ function HoyView({ dia, hoyD, done, onToggle, onGoBiblioteca, rubrica, onSaveRub
       </AurumRise>
 
       {/* v6.02c (E5) · guía de la hora: qué ver (vídeo concreto) · cuánto (minutos) · cómo (drill, lectura, cierre) */}
-      {(() => { const g = guiaAurumDe(dia.fecha); return g ? <AurumRise delay={20}><View style={{ marginTop: S.lg }}><GuiaBloqueCard g={reemplazosCorrida(g, dia.fecha)} color={C.gold} /></View></AurumRise> : null; })()}
+      {(() => { const g = guiaAurumHubDe(dia.fecha); return g ? <AurumRise delay={20}><View style={{ marginTop: S.lg }}><GuiaBloqueCard g={reemplazosCorrida(g, dia.fecha)} color={C.gold} /></View></AurumRise> : null; })()}
 
       {/* NÚCLEO */}
       <AurumLabel style={{ marginTop: S.lg }}>Núcleo de hoy · {aurumMinTxt(dia)} en {aurumVentanaDe(dia)} (ver + practicar tu pitch){dia.min30 ? ' · lo que exceda los 30\' es opcional (DJ-4)' : ''}</AurumLabel>

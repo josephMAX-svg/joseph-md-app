@@ -180,6 +180,7 @@ const D1F = FV.FRENTES_INICIO || D1;
 // v7.05a (lun 21-dic-2026): Business y LIVIANO pueden tener CORTADO el D1 (frentes.cortes) → su 1.ª sesión es la de su plan (mar 22-dic), no frentes.inicio
 const D1_BIZ = (B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO') || {}).fecha || D1F;
 const D1_LIV = (L.LIV_DIAS[0] || {}).fecha || D1F;
+const D1_AUR = (() => { const F7c = require('./gen_fechas_v6').cargarFechasV6(), cs = require('./gen_fechas_v6').cortesDe('aurum', F7c); let d = D1F; while (cs.has(d)) { d = require('./gen_fechas_v6').add(d, 1); while ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) d = require('./gen_fechas_v6').add(d, 1); } return d; })(); // v7.05b: el D1 de AURUM tras su corte (frentes.cortes)
 const SAB1FR = sabConSesion(addDias(D1F, (6 - dow(D1F) + 7) % 7));
 const HITOS_F1 = U.DIAS.filter((x) => U.esHito(x));
 const UWSA1 = (HITOS_F1.find((x) => /Self-Assessment 1|UWSA1/.test(x.uw)) || {}).fecha;
@@ -246,7 +247,7 @@ const esperado = [
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1FR, RG.guiaSynapseDe, '07:15–07:45'] /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
-  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1F, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, '17:15–18:00'],
+  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1_AUR, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, '17:15–18:00'],
   [D1F, RG.guiaVibeDe, '04:15–05:00'],
 ];
 // Business en día de NBME (F1): lectura → audio 12:30-12:55 en el almuerzo · OUTPUT → entero el sábado 07:45-08:25 (v6.02: vie 30-oct)
@@ -989,6 +990,27 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       else if (F62.faseV6(x.fecha) === 'F3') nLiv++;
     }
     if (LV2.LIV_META.fin > F62.FECHAS_V6.step1.reinicio && !nLiv) errores.push(`LIVIANO llega a F3 (fin ${LV2.LIV_META.fin}) y ninguna sesión de F3 tiene bloque`);
+    // (10b) v7.05b (revisión): AURUM y SYNAPSE (L-V) — cada sesión del plan con su bloque en su día real, y un día CORTADO (frentes.cortes) sin bloque ni sesión
+    //   (el corte llega a la plantilla por fechasV6.corteFrenteDe y al plan por su generador: si uno no se regenera, una lección desaparece en silencio)
+    let nAS = 0;
+    const cortes10b = ((F62.FECHAS_V6.frentes || {}).cortes || []);
+    for (const [fr, filas] of [['aurum', AU2.AURUM_DIAS], ['synapse', SY2.SYN_DIAS.filter((x) => x.bloques.some((b) => /^[ABC]$/.test(b.tag)))]]) {
+      for (const x of filas) {
+        const real = F62.fechaRealDe(x.fecha, fr), w = dow(real);
+        if (fr === 'synapse' && (w === 0 || w === 6)) continue; // el sábado y el domingo del SYNAPSE: su control propio (arriba)
+        if (F62.faseV6(real) === 'F4') continue; // F4 (SERUMS): la franja depende del turno
+        const pl = PL.plantillaDelDia(real);
+        if (pl.corrida) continue;
+        nAS++;
+        if (F62.corteFrenteDe(real, fr)) errores.push(`${real} ${fr.toUpperCase()} D${x.d}: la sesión cae en un día cortado (frentes.cortes): regenerar su plan`);
+        else if (!pl.bloques.some((b) => b.plan === fr)) errores.push(`${real} ${WDC[w]} ${pl.plantilla}: sesión ${fr.toUpperCase()} D${x.d} sin bloque en la plantilla`);
+      }
+    }
+    for (const c of cortes10b) for (const fr of (c.frentes || []).filter((y) => y === 'aurum' || y === 'synapse')) {
+      if (PL.plantillaDelDia(c.fecha).bloques.some((b) => b.plan === fr)) errores.push(`${c.fecha} (corte): la plantilla aún pinta ${fr.toUpperCase()}`);
+      if (fr === 'aurum' && AU2.AURUM_DIAS.some((x) => F62.fechaRealDe(x.fecha, 'aurum') === c.fecha)) errores.push(`${c.fecha} (corte): aurumDailyPlan aún tiene una sesión ese día`);
+    }
+    if (!nAS) errores.push('(10b) ninguna sesión de AURUM / SYNAPSE comprobada');
     // (11) bloques Business ⟂ SYNAPSE en la plantilla (el control general de solapes también lo cubre; aquí se cuenta)
     let nBS2 = 0;
     for (let iso = SIM_INI; iso <= FIN; iso = addDias(iso, 1)) {
@@ -1422,8 +1444,13 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const l = RG.aurumLSabadoDe(s); if (!l) continue; nSab++;
       // v6.12 (mar 24-nov-2026): en un SÁBADO HÁBIL (corrida_s1.sabado_habil; Anki a las 05:00) la L va de 12:30 a 14:00, tras la mañana ENCAPS y antes de la revisión
       if ((FVs.FECHAS_V6.corrida_s1.sabado_habil || []).includes(s)) { if (hm(l.ini) < hm('12:30') || hm(l.fin) > hm('14:00')) secErr.push(`(v610-s3) ${s} (sábado hábil): la L de AURUM ${l.ini}-${l.fin} fuera de 12:30-14:00`); continue; }
+      // v7.05b: detrás de una sesión de AURUM a hora fija de TARDE (sáb 26-dic 15:45-16:45) la L va justo después y dentro de la ventana 14:00-17:00 (baile a las 17:00)
+      // revisión v7.05b: el extra de fin de semana puede ser «HH:MM-HH:MM» o { hora, plan } (comprobarExtra admite los dos)
+      const horaEx = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' && !Array.isArray(v) ? String(v.hora || '') : '');
+      const exT = horaEx(((FVs.FECHAS_V6.corrida_s1.extra || {})[s] || {}).aurum).split('-');
+      if (exT[1] && hm(exT[0]) >= hm('14:00')) { if (l.ini !== exT[1] || hm(l.fin) > hm('17:00')) secErr.push(`(v610-s3) ${s}: la L de AURUM ${l.ini}-${l.fin} no va justo detrás de su sesión de tarde (${exT.join('-')}) o pasa de las 17:00`); continue; }
       if (hm(l.fin) > hm('05:45')) secErr.push(`(v610-s3) ${s}: la L de AURUM termina a las ${l.fin} (> 05:45, rutina)`);
-      const vx = EX[s] && EX[s].vibecoding;
+      const vx = EX[s] && horaEx(EX[s].vibecoding); // revisión v7.05b: también la forma { hora, plan }
       if (vx) { const [vi, vf] = vx.split('-'); if (hm(l.fin) > hm(vi)) secErr.push(`(v610-s3) ${s}: la L de AURUM (${l.ini}-${l.fin}) pisa el vibecoding ${vx}`); if (hm(vf) - Math.max(hm(vi), hm(l.fin)) < 39) secErr.push(`(v610-s3) ${s}: el vibecoding queda con < 39′`); }
     }
     // (s3b) v6.10 (c12, 18-nov): el audiolibro de Tracy de AURUM (F1) es UN hilo continuo en orden de día REAL (alias: el lunes real hace el plan del
@@ -1912,12 +1939,12 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   };
   const PL7 = cargar7(path.join(__dirname, '..', '..', 'src', 'lib', 'plantillasV6.ts'));
   const primeraTrabajo = B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO');
-  const d1s = { vibecoding: V.VIBE_DIAS[0].fecha, SYNAPSE: S.SYN_DIAS[0].fecha, Business: primeraTrabajo && primeraTrabajo.fecha, Derma: DD7.DERMA_DIAS[0].fecha, AURUM: A.AURUM_DIAS[0].fecha, MIR: MD7.MIR_DIAS[0].fecha, LIVIANO: L.LIV_DIAS[0].fecha };
+  const d1s = { vibecoding: V.VIBE_DIAS[0].fecha, SYNAPSE: (S.SYN_DIAS.find((x) => x.bloques.some((bq) => bq.tag !== 'R')) || S.SYN_DIAS[0]).fecha /* v7.05b: la 1.ª fila con sesión (la del corte, ✂ sin sesión) */, Business: primeraTrabajo && primeraTrabajo.fecha, Derma: DD7.DERMA_DIAS[0].fecha, AURUM: A.AURUM_DIAS[0].fecha, MIR: MD7.MIR_DIAS[0].fecha, LIVIANO: L.LIV_DIAS[0].fecha };
   // v7.01: Derma alterna con Research (en suspenso) por paridad: con D1 = lun 7-dic (día-Research) su d1 es el hábil siguiente (mar 8-dic) · v7.02: el lun 14-dic es
   //   día-Derma → su d1 es el propio D1
   const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };
   // v7.05a (lun 21-dic-2026): con el D1 CORTADO (frentes.cortes › business / liviano) su D1 es el 1.er hábil sin corte desde frentes.inicio
-  const corte7 = (k) => { const fr = { Business: 'business', LIVIANO: 'liviano' }[k]; if (!fr) return D1F; let d = D1F; while (F7.corteFrenteDe && F7.corteFrenteDe(d, fr)) d = sigHab(d); return d; };
+  const corte7 = (k) => { const fr = { Business: 'business', LIVIANO: 'liviano', AURUM: 'aurum', SYNAPSE: 'synapse' }[k]; if (!fr) return D1F; let d = D1F; while (F7.corteFrenteDe && F7.corteFrenteDe(d, fr)) d = sigHab(d); return d; };
   for (const [k, f] of Object.entries(d1s)) if (f !== corte7(k) && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ ${corte7(k) === D1F ? `frentes.inicio ${D1F}` : `${corte7(k)}, 1.er hábil tras su corte del ${D1F}`})`);
   const conA = S.SYN_DIAS.filter((x) => x.bloques.some((b) => b.tag === 'A'));
   const a1 = conA[0] && conA[0].bloques.find((b) => b.tag === 'A');

@@ -158,14 +158,16 @@ for (const f of EXTRA_AURUM.keys()) {
   if (w !== 0 && w !== 6) throw new Error(`corrida_s1.extra ${f}: el hábil extra de AURUM debe ser sábado o domingo`);
   if (SKIP_FIJOS.has(f) || PROTEGIDOS.has(f) || F6.corrida_s1.sin_sesion.includes(f)) throw new Error(`corrida_s1.extra ${f}: cae en SKIP / protegido / sin sesión`);
 }
+// v7.05b (lun 21-dic-2026): días CORTADOS (_fechas_v6.json › frentes.cortes): sin AURUM, como un feriado; su sesión la recupera un hábil extra (corrida_s1.extra)
+const CORTES_AUR = require('./gen_fechas_v6').cortesDe('aurum', F6);
 function nextBusinessDay(date) {
   const d = new Date(date);
-  do { d.setTime(d.getTime() + 86400000); } while (!EXTRA_AURUM.has(isoOf(d)) && (d.getDay() === 0 || d.getDay() === 6 || SKIP_FIJOS.has(isoOf(d)) || PROTEGIDOS.has(isoOf(d))));
+  do { d.setTime(d.getTime() + 86400000); } while (!EXTRA_AURUM.has(isoOf(d)) && (d.getDay() === 0 || d.getDay() === 6 || SKIP_FIJOS.has(isoOf(d)) || PROTEGIDOS.has(isoOf(d)) || CORTES_AUR.has(isoOf(d))));
   return d;
 }
 // primer día hábil ≥ START (si START cae en finde, se corre al lunes siguiente)
 let cursor = new Date(START);
-while (cursor.getDay() === 0 || cursor.getDay() === 6) cursor = nextBusinessDay(cursor);
+while (cursor.getDay() === 0 || cursor.getDay() === 6 || CORTES_AUR.has(isoOf(cursor))) cursor = nextBusinessDay(cursor); // v7.05b: + el START cortado
 
 // ─── título a Title Case suave (las fases vienen con mayúscula inicial en el JSON) ───
 function tituloCase(s) {
