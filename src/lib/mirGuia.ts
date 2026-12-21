@@ -67,6 +67,8 @@ import { mirMantDiaDe, mirMantFranjas, MIR_MANT_META, type DiaMIRMant } from './
 import { mirAnkiDeck } from './ankiLinks';
 import { MIR_GUIA_MEDIDA, MIR_POOL_POR_CAP, MIR_POOL_POR_ASIG, MIR_GUIA_DATOS_META, MIR_CAP_MEDIDO, MIR_METODO, type MirGuiaPreguntas, type MirMetodoAsig, type MirFase } from './mirGuiaDatos';
 import { extraDePlan, FECHAS_V6 } from './fechasV6'; // v6.10: domingo de recuperación a hora fija (corrida_s1.extra › mir) · v6.10w: por fecha de plan (extraDePlan)
+/** v7.05c: «lun 21-dic» (el día del corte que recupera una sesión a hora fija). */
+const fCortaMir = (iso: string): string => `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(iso + 'T12:00:00Z').getUTCDay()]} ${Number(iso.slice(8, 10))}-${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(iso.slice(5, 7)) - 1]}`;
 /** v6.10 · base cero (fix 18-nov): «vie 3-dic-2027» = handoff del banqueo → fase principal MIR (antes «oct-2027» escrito, de la v6.00). */
 const _HANDOFF_MIR = MIR_MANT_META.handoff.split(' (')[0];
 
@@ -495,10 +497,14 @@ export function mirGuiaDe(iso: string, ini?: string | null): GuiaBloque | null {
   const diaFx = fx ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(fx.real + 'T12:00:00Z').getUTCDay()] : '';
   // v6.11 fase 2: un fin de semana de F1 que hace a hora fija la fila de otra fecha de plan (sáb 5-dic 07:15 = D10, plan del mar 1-dic): sin el porqué de la transición
   const f1x = !!fx && fx.real !== iso && fx.real < FECHAS_V6.transicion.desde;
+  // v7.05c (lun 21-dic-2026): la sesión a hora fija que recupera un CORTE (frentes.cortes: sáb 2-ene 15:45 = D8, corte del lun 21-dic) dice ese porqué, no el del mar 17-nov
+  const corteMir = fx ? ((FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < fx.real && c.frentes.includes('mir')).map((c) => c.fecha).sort().pop() ?? null) : null;
   if (g && fx) g = { ...g, aviso: [f1x
     ? `Hoy ${diaFx}, a hora fija (${fx.ini}-${fx.fin}): la sesión que toca en orden; desde el lunes, una por día. Mismo reparto que entre semana.`
     : fx.real !== iso
     ? `Hoy ${diaFx}, a hora fija (${fx.ini}-${fx.fin}): la sesión que toca en orden (su día de plan ya tiene otra sesión MIR: nada se compacta; desde el lunes, las fechas de siempre). Mismo reparto que entre semana.`
+    // v7.05c: la hora real va tras su fecha («sáb 2-ene 15:45-16:45»): moverGuia no mueve una hora precedida de fecha, y 15:45 cae dentro de la franja de plan (15:15-16:15)
+    : corteMir ? `Hoy, ${fCortaMir(fx.real)} ${fx.ini}-${fx.fin}, a hora fija: la sesión que toca en orden (el ${fCortaMir(corteMir)} se cortó —orden de corte del 📌— y cada día MIR corrió uno; con esta, desde el lunes, las fechas de siempre). Mismo reparto que entre semana.` // v7.05c (sáb 2-ene = D8)
     : `Hoy ${diaFx}, a hora fija (${fx.ini}-${fx.fin}): la sesión que toca en orden (el mar 17-nov fue sin sesión y cada día MIR de F1 corrió uno; desde mañana, las fechas de siempre). Mismo reparto que entre semana.`, g.aviso].filter(Boolean).join(' · ') };
   return g;
 }

@@ -13,7 +13,7 @@ import { useDone } from '../../lib/useDone';
 // racha por día REAL y semana/fase/total con las filas sin sesión contadas como hechas al llegar su día (con el alias las filas no van en orden de días reales)
 import { synHoyReal, synFilaDeReal, synFilaSinSesion, synContarHechas, synDoneEfectivo, synGruposSemana, synRacha, synSinDiaPropio, synRunsDesde, synFilaVecina, synDiaRealDe, synSesionDeReal } from '../../lib/synapseProgreso';
 import { useHoyReal, useSelDeHoy } from '../../lib/useHoyReal'; // c45: la pestaña abierta de un día para otro vuelve a la fila de hoy
-import { FECHAS_V6, fechaPlanDe, fechaRealDe, enShipDe, shipHoraDe } from '../../lib/fechasV6'; // v6.10y: + FECHAS_V6 (alias propio del vibecoding, vibeFechaDe) y enShipDe (el paso que absorbe el SHIP del domingo)
+import { FECHAS_V6, fechaPlanDe, fechaRealDe, enShipDe, shipHoraDe, corteFrenteDe, extraCorridaDe } from '../../lib/fechasV6'; // v7.05c: + corteFrenteDe y extraCorridaDe (el corte del lun 21-dic y el paso del dom 27-dic) // v6.10y: + FECHAS_V6 (alias propio del vibecoding, vibeFechaDe) y enShipDe (el paso que absorbe el SHIP del domingo)
 import { theomedSabadoDe } from '../../lib/encapsManana'; // v7.01n: la clase en vivo del sábado solo si ese sábado la hay (sáb 12-dic: diferida a grabación)
 const sabVivoTxt = (f: string): string => (theomedSabadoDe(f)?.vivo ? ' (15:00-17:00 es la clase EN VIVO de Theomed)' : '');
 import { synObsUrl } from '../../lib/obsidianVaultMap';
@@ -25,7 +25,16 @@ import {
 import GuiaBloqueCard from '../GuiaBloqueCard';
 import { reemplazosCorrida } from '../../lib/corridaTexto'; // v6.10g: la guía de un día de plan pintada en su día real («mañana», «ayer», corrida_s1.reemplazos), como el Home y el hub MIR
 // v6.02c (E5): guías «qué · cuánto · cómo» del 04:15 (vibecoding), del SYNAPSE de L-V, del sábado PC (SHIP + A/B/C) y del Feynman del domingo
-import { guiaVibeDe, guiaSynapseDe, guiaShipDe, guiaFeynmanDe, shipVentanaTrasPmDe, feynmanDentroShipDe } from '../../lib/rutinaGuia'; // v7.01f: + shipVentanaTrasPmDe (PC del dom 13 y 27-dic) · v7.01g: + feynmanDentroShipDe
+import { guiaVibeDe, guiaSynapseDe, guiaShipDe, guiaFeynmanDe, shipVentanaTrasPmDe, feynmanDentroShipDe, franjaExtraDe } from '../../lib/rutinaGuia'; // v7.01f: + shipVentanaTrasPmDe (PC del dom 13 y 27-dic) · v7.01g: + feynmanDentroShipDe · v7.05c: + franjaExtraDe (el paso a hora fija del dom 27-dic)
+import { moverGuia, aMinutos } from '../../lib/guia'; // v7.05c: guiaVibeHubDe
+/** v7.05c (revisión): la guía del vibecoding la escribe rutinaGuia a la hora de PLAN (04:15) y el Home la mueve a la del bloque; aquí, igual en un paso a hora fija
+ *  (corrida_s1.extra › vibecoding: dom 27-dic 15:30-16:15), como guiaAurumHubDe en el hub de AURUM. */
+function guiaVibeHubDe(fecha: string) {
+  const g = guiaVibeDe(fecha), fx = franjaExtraDe(fecha, 'vibecoding');
+  if (!g || !fx) return g;
+  const d = aMinutos(fx.ini) - aMinutos(g.franja.split('–')[0] ?? fx.ini);
+  return d ? moverGuia(g, d) : g;
+}
 
 const OBS = '#A78BFA'; // mismo morado ◆ que el resto de planes
 
@@ -144,7 +153,7 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
   //   «14:45-16:45, a hora fija» en vez de «flexible» / «a la hora que puedas»; null = el domingo flexible de siempre
   // v7.01f (sáb 5-dic-2026, chat de plan): el domingo de plan con sus cifras ENCAPS al terminar un compromiso fijo (rutinaGuia.shipVentanaTrasPmDe: dom 13 y
   //   27-dic) → el PC va de 15:30 a 16:45 (75′), tras las cifras y antes del Anki del domingo, como su guía (antes la card decía «2 h, a la hora que puedas»)
-  const shipModo = (dom: string): string | null => { const h = shipHoraDe(fechaRealDe(dom, 'vibecoding')); if (h) return `${h.ini}-${h.fin}, a hora fija`; const v = shipVentanaTrasPmDe(dom); return v ? `${v.ini}-${v.fin}, tras las cifras ENCAPS` : null; };
+  const shipModo = (dom: string): string | null => { const h = shipHoraDe(fechaRealDe(dom, 'vibecoding')); if (h) return `${h.ini}-${h.fin}, a hora fija`; const v = shipVentanaTrasPmDe(dom); const vx = franjaExtraDe(dom, 'vibecoding'); return v ? `${v.ini}-${v.fin}, tras ${vx && vx.fin === v.ini ? `el paso del vibecoding de las ${vx.ini}` : 'las cifras ENCAPS'}` : null; }; // v7.05c: + el paso a hora fija (dom 27-dic)
   const pcDur = (dom: string): string => { const v = shipHoraDe(fechaRealDe(dom, 'vibecoding')) ? null : shipVentanaTrasPmDe(dom); return v ? `${v.min}′` : '2 h'; };
   // v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 2): esos dos domingos el Feynman va DENTRO del IA (al final del CERRAR, solo con 3/4 · al empezar el AVANZAR)
   const feyD = feynmanDentroShipDe(fecha);
@@ -230,7 +239,7 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
   return (
     <View style={[st.vibeCard, { borderColor: accent + '55' }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <Chip label={`04:15 VIBECODING · S${p.s}/12`} color={accent} small />
+        <Chip label={`${franjaExtraDe(fecha, 'vibecoding')?.ini ?? '04:15'} VIBECODING · S${p.s}/12`} color={accent} small /> {/* v7.05c: la hora del paso a hora fija (dom 27-dic 15:30) */}
         <Chip label={`${VIBE_ROTACION_ICON[p.rotacion]} ${p.rotacion}`} color={Colors.muted} small />
         {p.deload ? <Chip label="DELOAD 50%" color={Colors.amber} small /> : null}
         {verify ? <Chip label={verify.shipped ? `verify ✅ ${verify.criterios_ok}/${verify.total}` : `verify ✗ ${verify.criterios_ok}/${verify.total}`} color={verifyColor} small /> : null}
@@ -238,7 +247,7 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
       </View>
       <Text style={st.vibeTitle}>{p.nombre}</Text>
       {vd ? (
-        <Text style={st.vibeStep}>› {wdDe(fechaRealDe(vd.fecha, 'vibecoding'))} · {VIBE_TIPO_LABEL[vd.tipo]}{vd.min !== 45 ? ` (${vd.min}')` : ''}: {vd.paso}</Text>
+        <Text style={st.vibeStep}>› {wdDe(fechaRealDe(vd.fecha, 'vibecoding'))}{franjaExtraDe(fecha, 'vibecoding') ? ` ${franjaExtraDe(fecha, 'vibecoding')!.ini}-${franjaExtraDe(fecha, 'vibecoding')!.fin}` : ''} · {VIBE_TIPO_LABEL[vd.tipo]}{vd.min !== 45 ? ` (${vd.min}')` : ''}: {vd.paso}{wd === VIBE_META.diaShip && pcMain?.tipo === 'avance' ? ` Después, AVANCE de S${p.s} (${pcDur(fecha)}, ${shipModo(fecha) ?? 'a la hora que puedas'}): los pasos que faltan, sin verify${feyD?.paso === 'AVANZAR' ? `; Feynman (10′) opcional dentro, ${feyD.ini}-${feyD.fin}` : ''}.` : ''}</Text>
       ) : wd === VIBE_META.diaShip && pcMain?.tipo === 'avance' ? (
         <Text style={st.vibeStep}>› DOMINGO PC ({pcDur(fecha)}, {shipModo(fecha) ?? 'a la hora que puedas'}) = AVANCE. El proyecto aún no termina: último día {fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}. Avanza los pasos que faltan; hoy no hay verify. {feyD?.paso === 'AVANZAR' ? `Feynman (10′) opcional, dentro del AVANZAR: al empezarlo (${feyD.ini}-${feyD.fin}); si lo haces, el AVANZAR baja a ${(shipVentanaTrasPmDe(fecha)?.min ?? 120) - 25}′.` : 'Feynman (10′) opcional.'}</Text>
       ) : wd === VIBE_META.diaShip && !pcMain ? (
@@ -248,11 +257,11 @@ function VibeCard({ fecha, vibeDone, onToggleVibe, vaEl }: { fecha: string; vibe
           : xs.length ? `primero los pasos ${xs.map((x, i) => `${x.k}/5 (${VIBE_TIPO_LABEL[x.tipo]}${i === xs.length - 1 ? `: commit [S${p.s}] + verify ${p.s}` : ''})`).join(' y ')} de S${p.s}, en ese orden (márcalos con su botón); después el ` : ''))(vdShips.filter((x) => x.semana === p.s))}SHIP: {p.shipTxt} Antes de marcar: node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js {p.s}. {feyD?.paso === 'CERRAR' ? `Feynman (10′) solo si el verify en seco da todo verde salvo el criterio manual, dentro del CERRAR (${feyD.ini}-${feyD.fin}): explica en voz alta qué construiste.` : 'Después, Feynman (10′, opcional): explica en voz alta qué construiste.'}</Text>
       ) : wd === 6 ? (
         <Text style={st.vibeStep}>› SÁBADO: sin vibecoding{sabVivoTxt(fecha)}. {mMan?.tipo === 'avance'
-          ? `Mañana (${fmtFecha(manana)}), AVANCE de S${p.s} (aún no termina: último día ${fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}).`
+          ? `Mañana (${fmtFecha(manana)}), ${((x, v) => (x && v ? `a las ${x.ini}, el paso ${v.k}/5 de S${v.semana} (recupera un corte) y después el ` : ''))(extraCorridaDe(manana).find((y) => y.frente === 'vibecoding'), vibeDiaDe(manana))}AVANCE de S${p.s} (aún no termina: último día ${fmtFecha(fechaRealDe(p.fin, 'vibecoding'))} · SHIP ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}).`
           : mMan ? `Mañana (${fmtFecha(manana)}), el SHIP de S${p.s} (${shipModo(manana) ?? 'flexible'}).${sigTxt}`
           : `El SHIP de S${p.s} es el domingo ${fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}.`}</Text>
       ) : (
-        <Text style={st.vibeStep}>› Hoy no hay paso del vibecoding (feriado). SHIP de S{p.s}: {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}.</Text>
+        <Text style={st.vibeStep}>› Hoy no hay paso del vibecoding ({corteFrenteDe(fecha, 'vibecoding') ? 'se cortó: orden de corte del 📌; el paso sigue en su próxima sesión' : 'feriado'}). SHIP de S{p.s}: {fmtFecha(fechaRealDe(p.ship, 'vibecoding'))}.</Text>
       )}
       {pcExtra}
       <Text style={st.vibeSub} numberOfLines={2}>entregable: {p.entregable}</Text>
@@ -340,7 +349,7 @@ function HoyView({ dia, done, onToggle, vibeDone, onToggleVibe }: { dia: DiaSyna
         //   SYNAPSE (vie 23-abr-2027), la VibeCard enseñaba el paso de hoy y la guía seguía en la del último día del SYNAPSE
         // un día sin vibecoding (su paso va otro día real: vibeVaOtroDia, la misma condición que la VibeCard) no pinta la guía de ese paso
         const otroDia = !!vibeVaOtroDia(dia.fecha, fV);
-        const gs = [otroDia ? null : guiaVibeDe(fV), guiaShipDe(fV), guiaFeynmanDe(fV), guiaSynapseDe(dia.fecha)].filter((g): g is NonNullable<typeof g> => !!g);
+        const gs = [otroDia ? null : guiaVibeHubDe(fV), guiaShipDe(fV), guiaFeynmanDe(fV), guiaSynapseDe(dia.fecha)].filter((g): g is NonNullable<typeof g> => !!g);
         return gs.length ? (
           <View>
             <Text style={st.secLbl}>🧭 guía del día · qué · cuánto · cómo</Text>

@@ -334,9 +334,10 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
   // v6.09b lote 1-quater FX1: un día de DELOAD del vibecoding de menos de 45′ lleva un bloque de esos minutos (04:15-04:xx), no 45′ con minutos vacíos
   const vMin = vibeDiaDe(iso)?.min ?? 45;
   const bs: BloqueV6[] = [
-    vMin < 45
+    // v7.05c: sin bloque el día de su corte (frentes.cortes: el paso corre al siguiente hábil)
+    ...(corteFrenteDe(iso, 'vibecoding') ? [] : [vMin < 45
       ? bloque('vibe', '04:15', `04:${String(15 + vMin).padStart(2, '0')}`, `IA · VIBECODING con Claude Code (deload, ${vMin}′)`, 'vibecoding', 'vibecoding')
-      : bloque('vibe', '04:15', '05:00', 'IA · VIBECODING con Claude Code (1 proyecto real/semana)', 'vibecoding', 'vibecoding'),
+      : bloque('vibe', '04:15', '05:00', 'IA · VIBECODING con Claude Code (1 proyecto real/semana)', 'vibecoding', 'vibecoding')]),
     bloque('anki', '05:00', '05:45', ankiNombreF1(iso), 'usmle', 'usmle-anki', step ? undefined : cifrasAm
       ? `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: hoy (18:00 = USMLE) 05:00-05:10 CIFRAS ENCAPS (${cifrasFilasTxt(iso)}) · USMLE 05:10-05:13 solo si hay vencidas o nuevas (≤3′, Good / Again, FSRS 90 %) · el resto, Anki ENCAPS`
       : `Step 1 en PAUSA (mantenimiento) hasta el ${fCorta(FECHAS_V6.step1.reinicio)}: USMLE 05:00-05:10 solo si hay vencidas o nuevas (Good / Again, FSRS 90 %); el resto, ENCAPS`),
@@ -352,7 +353,7 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
     ...(corteFrenteDe(iso, 'synapse') ? [] : [(() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (A pantalla · B audio · C lectura)", 'synapse', 'synapse'); })()]),
     bloqueRD(iso, '13:30', 45),
     ...(corteFrenteDe(iso, 'aurum') ? [] : [bloque('aurum', '14:15', '15:15', "AURUM · closer de ventas (60')", 'aurum', 'aurum')]),
-    bloque('mir', '15:15', '16:15', mirNombreF1(iso), 'mir', 'mir'),
+    ...(corteFrenteDe(iso, 'mir') ? [] : [bloque('mir', '15:15', '16:15', mirNombreF1(iso), 'mir', 'mir')]), // v7.05c: sin bloque el día de su corte
     bloque('encaps', '16:15', '17:15', 'ENCAPS · 1h banqueo (mantenimiento 2027-I)', 'encaps', 'encaps'),
     // v7.05a (lun 21-dic-2026): el día de su CORTE (frentes.cortes, orden de corte del 📌) LIVIANO no tiene bloque: su sesión sigue en la próxima
     ...(corteFrenteDe(iso, 'liviano') ? [] : [bloque('liv', '17:15', '18:00', 'LIVIANO · Academia (obesidad/GLP-1/nutrición)', 'liviano', 'liviano')]),
@@ -518,6 +519,9 @@ function notaExtraDe(iso: string): string | null {
     const planHoy = xs.find((x) => x.plan !== iso)?.plan;
     const manana = planHoy ? extraCorridaDe(addDias(iso, 1)).filter((x) => x.plan !== addDias(iso, 1) && planesDe(iso).includes(fCorta(x.plan))) : [];
     const trans = faseV6(iso) === 'TRANSICION';
+    // v7.05c (lun 21-dic-2026): el domingo que además recupera un paso del vibecoding por el mismo corte (dom 27-dic 15:30-16:15: el 4/5 de S1) lo dice
+    const vxD = dow(iso) === 0 ? xs.find((x) => x.frente === 'vibecoding' && x.plan === iso) : undefined, vdD = vxD ? vibeDiaDe(iso) : undefined;
+    const vibeDomTxt = vxD ? ` El vibecoding de las ${vxD.ini} hace el paso ${vdD ? `${vdD.k}/5 de S${vdD.semana}` : 'que toca'} (corrió uno por el mismo corte), dentro del IA del domingo.` : '';
     // v6.11 fase 2: cada fecha de plan con sus frentes (sáb 2-ene: el ENCAPS de las 16:15 del mié 30-dic y MIR, AURUM, LIVIANO y Business del jue 31-dic; los demás
     //   frentes hacen el plan del mié 30-dic el vie 1-ene)
     const yN = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
@@ -526,9 +530,10 @@ function notaExtraDe(iso: string): string | null {
       : trans && dow(iso) === 0 && xs.some((x) => x.plan !== iso) ? `Es lo que ayer no tenía sitio (el sábado hizo a hora fija el plan del ${yL(planesDe(addDias(iso, -1)))}), a hora fija y antes del baile.`
       : dow(iso) === 0 && xs.some((x) => x.plan !== iso) && faseV6(iso) === 'F2' ? 'Es la última sesión de las 16:15 de F1 que quedaba, antes del resto del domingo.'
       : (dow(iso) === 6 || dow(iso) === 0) && xs.some((x) => x.plan !== iso) ? `Es la sesión que a cada uno le toca en orden, antes ${dow(iso) === 6 ? 'del gimnasio' : 'del baile'}.`
-      : dow(iso) === 0 ? (corteQueRecupera(iso) ? `Es la sesión del SYNAPSE de esta semana que no tuvo sitio (corrió una por el corte del ${fCorta(corteQueRecupera(iso) as string)}), antes de la rutina.` : 'Es la sesión del SYNAPSE de esta semana que no tuvo sitio, antes de la rutina.') // v7.05b: + el corte // v6.11 (revisión c32): sin el porqué (bitácora)
+      : dow(iso) === 0 ? (corteQueRecupera(iso) ? `Es la sesión del SYNAPSE de esta semana que no tuvo sitio (corrió una por el corte del ${fCorta(corteQueRecupera(iso) as string)}), antes de la rutina.${vibeDomTxt}` : 'Es la sesión del SYNAPSE de esta semana que no tuvo sitio, antes de la rutina.') // v7.05b: + el corte // v6.11 (revisión c32): sin el porqué (bitácora)
       : `En la holgura de la mañana (el RE-SCAN usa 07:15-09:30)${(() => { const r = encapsRecuperaDe(iso); return r && !r.llegada ? `; detrás, ${r.ini}-${r.fin}, ${r.tema || r.nombre.replace(/^ENCAPS · /, '')} (fija)` : ''; })()}.`; // v6.10w (remate): + la clase en diferido fija del día (lun 4-ene: SP 6/11 10:45)
     // v6.11 (revisión c32): el domingo de la semana 1 (dom 29-nov) el alias sigue hasta el vie 1-ene: «desde el lunes, las fechas de siempre» se leía como si acabara
+    const vibeHoy = xs.find((x) => x.frente === 'vibecoding' && x.plan === iso);
     const soloSyn = dow(iso) === 0 && !xs.some((x) => x.plan !== iso) && iso < FECHAS_V6.transicion.desde;
     // v6.11 fase 2: los fines de semana de F1 que recuperan (sáb 28-nov, sáb 5 y dom 6-dic) y el domingo de F2 (dom 24-ene): cada frente sigue en orden al día siguiente
     const f1o2 = !trans && dow(iso) !== 1 && xs.some((x) => x.plan !== iso);
@@ -541,7 +546,7 @@ function notaExtraDe(iso: string): string | null {
       ? [...Object.keys(FECHAS_V6.corrida_s1.extra ?? {}).filter((d) => d > iso).flatMap((d) => extraCorridaDe(d).filter((x) => x.frente === 'encaps' && x.plan !== d).map((x) => [d, `${fCorta(d)} ${x.ini} (plan del ${fCorta(x.plan)})`] as [string, string])),
         ...(() => { const ms = [...ENCAPS_MANANA_FECHAS].filter((m) => m > iso).sort(); return ms.length ? [[ms[0], `las mañanas de F1 del ${ms.map(fCorta).join(', ')}`] as [string, string]] : []; })()].sort((p, q) => p[0].localeCompare(q[0])).map((p) => p[1])
       : [];
-    return `Hoy, a hora fija: ${lista}. ${porque} ${soloSyn ? 'Desde mañana, el SYNAPSE vuelve a su hora (12:30).' : f2Dom ? 'El resto de la intensiva, sin cambios.' : f1o2 ? `Desde ${dow(iso) === 6 ? 'el lunes' : 'mañana'}, cada uno sigue en orden, una sesión por día.` : encSig.length ? `Desde el lunes, los planes de la tarde vuelven a sus fechas; lo que queda del ENCAPS de F1: ${encSig.join(' · ')}. Desde el ${fCorta(finM)}, la intensiva en sus fechas.` : `Desde el ${dow(iso) === 1 ? fCorta(finM) : dow(iso) === 0 && iso > FECHAS_V6.transicion.desde ? 'lunes 4-ene' : 'lunes'}, las fechas de siempre.`}`;
+    return `Hoy, a hora fija: ${lista}. ${porque} ${soloSyn ? `Desde mañana, el SYNAPSE vuelve a su hora (12:30)${vibeHoy ? ' y el vibecoding, a las 04:15' : ''}.` : f2Dom ? 'El resto de la intensiva, sin cambios.' : f1o2 ? `Desde ${dow(iso) === 6 ? 'el lunes' : 'mañana'}, cada uno sigue en orden, una sesión por día.` : encSig.length ? `Desde el lunes, los planes de la tarde vuelven a sus fechas; lo que queda del ENCAPS de F1: ${encSig.join(' · ')}. Desde el ${fCorta(finM)}, la intensiva en sus fechas.` : `Desde el ${dow(iso) === 1 ? fCorta(finM) : dow(iso) === 0 && iso > FECHAS_V6.transicion.desde ? 'lunes 4-ene' : 'lunes'}, las fechas de siempre.`}`;
   }
   const perd = (CORR_REFECHA?.perdidos ?? [])[0] /* v6.10d: el último que re-fecha */;
   const lista = xs.map((x) => `${x.ini}-${x.fin} ${ETQ_EXTRA[x.frente] ?? x.frente}`).join(' · ');
@@ -684,7 +689,7 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
   const f2 = encapsF2De(iso); // v6.07 (fix): fila sembrada del día (resumen del SQL = Supabase) · null fuera del índice
   const comunes = (): BloqueV6[] => {
     const bs: BloqueV6[] = [];
-    if (enRango(iso, VIBE_META.finTaper)) bs.push(bloque('vibe', '04:15', '05:00', 'IA · VIBECODING (taper por el ENCAPS)', 'vibecoding', 'vibecoding'));
+    if (enRango(iso, VIBE_META.finTaper) && !corteFrenteDe(iso, 'vibecoding')) bs.push(bloque('vibe', '04:15', '05:00', 'IA · VIBECODING (taper por el ENCAPS)', 'vibecoding', 'vibecoding')); // v7.05c: + el corte
     // v7.00 (D3): el Anki USMLE de la pausa es de 0 a 10′ (solo si hay vencidas o nuevas; FSRS 90 %) y el resto es ENCAPS; la sesión USMLE de mantenimiento es la del
     //   sábado 04:15-05:45 (usmle-mant, hasta el sáb 27-feb; antes el «STEP 1 VIVO» 20Q mezcladas y el Anki USMLE de 30′ con FSRS 85 %)
     bs.push(bloque('anki', '05:00', '05:45', 'ANKI · USMLE ≤10′ (solo vencidas o nuevas) + ENCAPS 35′ (ENCAPS::Cifras + APEX::ENCAPS)', 'usmle', 'usmle-anki',
@@ -694,7 +699,7 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
     if (enRango(iso, SYN_PLAN_META.fin) && !corteFrenteDe(iso, 'synapse')) { const [si, sf] = synFranjaDe(iso).franja.split('–'); bs.push(bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30'", 'synapse', 'synapse')); } // v7.05b: + el corte
     bs.push(bloqueRD(iso, '13:30', 45));
     if (enRango(iso, AURUM_PLAN_META.fin) && !corteFrenteDe(iso, 'aurum')) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum')); // v7.05b: + el corte
-    bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir'));
+    if (!corteFrenteDe(iso, 'mir')) bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir')); // v7.05c: + el corte
     if (enRango(iso, LIV_META.fin) && !corteFrenteDe(iso, 'liviano')) bs.push(bloque('liv', '17:15', '18:00', 'LIVIANO · Academia', 'liviano', 'liviano')); // v7.05a: sin bloque el día de su corte (frentes.cortes)
     const biz = bloqueBiz(iso); // v6.02c (E5): Business hasta su fin (v6.05: mar 23-feb · v6.03: jue 18-feb · v6.02: mar 16-feb)
     if (biz) bs.push(biz);
@@ -800,7 +805,7 @@ function bloquesF3(iso: string, usmle: DiaUSMLEPlan | null): BloqueV6[] {
     //   (04:15 · 12:30, entre el bloque principal y el R↔D); sin plan, la franja queda libre como antes.
     // v6.06 (fix): el bloque se titulaba «SYNAPSE · 30' (cierre F2)» —la F2 de SU currículo— y en F3 se leía como la fase F2 del régimen (la intensiva
     //   ENCAPS, ya cerrada) → «(cierre del plan, tras el ENCAPS)», como el vibecoding de al lado (check_rutina_guia: ningún bloque nombra otra fase)
-    ...(enRango(iso, VIBE_META.finTaper) ? [bloque('vibe', '04:15', '05:00', 'IA · VIBECODING (taper: cierre del plan)', 'vibecoding', 'vibecoding')] : []),
+    ...(enRango(iso, VIBE_META.finTaper) && !corteFrenteDe(iso, 'vibecoding') ? [bloque('vibe', '04:15', '05:00', 'IA · VIBECODING (taper: cierre del plan)', 'vibecoding', 'vibecoding')] : []), // v7.05c: + el corte
     ...(enRango(iso, SYN_PLAN_META.fin) && !corteFrenteDe(iso, 'synapse') ? (() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return [bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (cierre del plan, tras el ENCAPS)", 'synapse', 'synapse')]; })() : []), // v7.05b (revisión): + el corte
     bloque('anki', '05:00', '05:45', 'USMLE · ANKI AM', 'usmle', 'usmle-anki'),
     hito
@@ -809,7 +814,7 @@ function bloquesF3(iso: string, usmle: DiaUSMLEPlan | null): BloqueV6[] {
     bloqueRD(iso, '13:30', 45),
   ];
   if (enRango(iso, AURUM_PLAN_META.fin) && !corteFrenteDe(iso, 'aurum')) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum')); // v7.05b (revisión): + el corte (como F2)
-  bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir'));
+  if (!corteFrenteDe(iso, 'mir')) bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir')); // v7.05c: + el corte (como F2)
   bs.push(bloque('reentrada', ri ?? '16:15', rf ?? '17:15', 'USMLE · 16:15 REENTRADA (20Q timed del sistema de la rotación)', 'usmle', 'usmle-principal', usmle?.franjaNota));
   // v6.07 (fix): LIVIANO llega a F3 (LIV_META.fin = lun 22-mar-2027: D86-D90 = mar 16 → lun 22-mar) → 17:15-18:00, su franja de F1/F2, entre la
   //   REENTRADA (16:15-17:15) y la evaluación de las 18:00; antes la plantilla F3 no lo pintaba y esas 5 sesiones no salían en el Home
@@ -1124,7 +1129,9 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
     //   (flexibles) van después, hasta el Anki del domingo
     const ankiD = bsD.find((b) => b.id === 'anki-dom');
     const iaD = bsD.some((b) => b.id === 'pc') ? `el IA del domingo${bsD.some((b) => b.id === 'feynman') ? ' y el Feynman' : feynmanDentroShipDe(iso) ? ' (con el Feynman dentro)' : ''}` : bsD.some((b) => b.id === 'feynman') ? 'el Feynman' : '';
-    const fijoTxtD = hD?.fijo ? ` Hoy van al terminar el compromiso fijo de ${hD.fijo[0]}-${hD.fijo[1]}${iaD ? `; ${iaD}, después (${hD.tarde[1]}-${ankiD?.ini ?? '17:00'})` : ''};` : '';
+    // v7.05c (revisión): con el paso del vibecoding a hora fija tras las cifras (dom 27-dic 15:30-16:15), el AVANCE flexible va después de ese paso: la nota lo separa
+    const vxD2 = extraCorridaDe(iso).find((x) => x.frente === 'vibecoding' && x.ini === hD?.tarde[1]);
+    const fijoTxtD = hD?.fijo ? ` Hoy van al terminar el compromiso fijo de ${hD.fijo[0]}-${hD.fijo[1]}${iaD ? `; ${iaD}, después (${vxD2 ? `${vxD2.ini}-${vxD2.fin}, a hora fija, el paso del vibecoding; ${vxD2.fin}-${ankiD?.ini ?? '17:00'}, el AVANCE` : `${hD.tarde[1]}-${ankiD?.ini ?? '17:00'}`})` : ''};` : '';
     // v6.09 (fix 2): la nota del domingo de plan va PRIMERA (empieza a las 04:15 como entre semana), antes de la de los bloques flexibles
     const notaPlanD = !amD ? null : (hD
       ? `Domingo de plan, a hora fija${trD.length > 1 ? `: empieza a las ${trD[0][0]}${trD[0][0] === '04:15' ? ' como entre semana' : ' (el sábado acaba a las 22:00)'} (la rutina de ${trD[0][1]}-${trD[1][0]} no se toca). La mañana ENCAPS ${amD.n}/${amD.de} va en ${trD.length} tramos (${trD.map(([a, z], i) => `${a}-${z}: ${hD.que[i] ?? ''}`).join(' · ')})` : `: la mañana ENCAPS ${amD.n}/${amD.de} (${trTxt})`} y sus cifras, normas y flashcards (${hD.tarde[0]}-${hD.tarde[1]}) son obligatorias; entre semana ya no cabían.${hD.compromiso ? (aMin(hD.compromiso) > aMin(hD.tarde[1]) ? ` Quedan ${aMin(hD.compromiso) - aMin(hD.tarde[1])}′ de margen antes del compromiso personal de las ${hD.compromiso};` : ` Termina justo antes del compromiso personal de las ${hD.compromiso};`) : fijoTxtD} nada de estudio después de las 17:00 (baile).`
@@ -1174,7 +1181,9 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       //   (_fechas_v6.json › corrida_s1.extra['2027-01-02']) = la ÚLTIMA sesión de F1 de cada frente, a hora fija en las ventanas del sábado (bloquesExtraDe:
       //   04:15 vibecoding · 04:30 ENCAPS 16:15 · 07:15 MIR · 14:30 AURUM · 15:30 Research · 16:15 LIVIANO · 21:30 Business) + lo que ya tenía (revisión
       //   14:00 · SYNAPSE 21:00). Gimnasio 08:30-14:00, baile 17:00-20:00 y la rutina 05:45-07:15, intactos. Sin Anki (Step 1 en pausa).
-      if (w === 6 && extraCorridaDe(iso).length) {
+      // v7.05c (lun 21-dic-2026): el sáb 2-ene que solo recupera un CORTE (frentes.cortes: el MIR D8 del corte del lun 21-dic, 15:45-16:45) no es el sábado que
+      //   recupera ENTERO de la v6.10c: va con la plantilla del sábado de la transición de la v7.03 (L de AURUM, carril ENCAPS…) + su bloque a hora fija (abajo)
+      if (w === 6 && extraCorridaDe(iso).length && !corteQueRecupera(iso)) {
         const nxT = notaExtraDe(iso);
         const otro = extraCorridaDe(iso).some((x) => x.plan !== iso); // v6.10w: el plan del jue 31-dic, sin día propio
         // v6.10w (remate · revisión textos): en el título, «el plan del jue 31-dic» solo con los bloques que lo hacen; el vibecoding y Research llevan su fila
@@ -1193,11 +1202,12 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       //   pero el sábado de la transición no lo pintaba
       // v7.03 (chat AURUM, 19-dic-2026): + la «L de la semana» de AURUM (sáb 2-ene 04:15: lo que no cupo el 28 y el 29-dic), antes del carril ENCAPS de las 04:45
       const auLT = w === 6 ? aurumLSabadoDe(iso) : null;
-      const bsTr = w === 6 ? [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso), ...(auLT ? [bloque('aurum-l', auLT.ini, auLT.fin, `AURUM · L de la semana (${auLT.min}′: lo que no cupo ${auLT.cupo})`, 'aurum', 'aurum')] : []), ...bloqueEncapsSabado(iso)] : [];
+      const bsTr = w === 6 ? [SABADO_REVISION(iso), ...extrasSabado(iso, false), ...bloquesTheomedSabado(iso), ...(auLT ? [bloque('aurum-l', auLT.ini, auLT.fin, `AURUM · L de la semana (${auLT.min}′: lo que no cupo ${auLT.cupo})`, 'aurum', 'aurum')] : []), ...bloqueEncapsSabado(iso), ...bloquesExtraDe(iso)] : []; // v7.05c: + lo que recupera un corte (sáb 2-ene: MIR 15:45)
+      const nxTr = w === 6 ? notaExtraDe(iso) : null; // v7.05c
       const lstTr = bsTr.filter((b) => b.ini).sort((a, b) => aMin(a.ini!) - aMin(b.ini!)).map((b) => `${b.nombre.split(/ · | \(/)[0]} ${b.ini}`);
       const proxMant = USMLE_MANT_SESIONES.find((x) => x.fecha > iso);
       return out('TRANSICION', lstTr.length ? `TRANSICIÓN · sábado sin plan de día hábil: ${lstTr.join(' · ')}${w === 6 ? ' · gimnasio 08:30-14:00 y baile 17:00-20:00 fijos' : ''}` : 'TRANSICIÓN · sin sesión (Anki opcional)', bsTr,
-        { notas: [`Step 1 en mantenimiento desde el ${fCorta(FECHAS_V6.step1.pausa_desde)}: hoy sin sesión USMLE (Anki opcional)${proxMant ? `; la próxima, el ${fCorta(proxMant.fecha)} ${proxMant.ini}` : ''}; la intensiva ENCAPS arranca el ${fCorta(addDias(FECHAS_V6.transicion.hasta, 1))}.`] });
+        { notas: [...(nxTr ? [nxTr] : []), `Step 1 en mantenimiento desde el ${fCorta(FECHAS_V6.step1.pausa_desde)}: hoy sin sesión USMLE (Anki opcional)${proxMant ? `; la próxima, el ${fCorta(proxMant.fecha)} ${proxMant.ini}` : ''}; la intensiva ENCAPS arranca el ${fCorta(addDias(FECHAS_V6.transicion.hasta, 1))}.`] });
     }
     case 'LIBRE_POST_ENCAPS':
       return out('PROTEGIDO', 'LIBRE post-ENCAPS', []);

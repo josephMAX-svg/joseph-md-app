@@ -183,7 +183,10 @@ const EXTRA_VIBE = (() => {
   }
   return out;
 })();
-const isHabil = (s) => EXTRA_VIBE.has(s) || (dow(s) !== 0 && dow(s) !== 6 && !SKIP_FIJOS.has(s) && !PROT_HAB.has(s));
+// v7.05c (lun 21-dic-2026): días CORTADOS (_fechas_v6.json › frentes.cortes): sin paso del vibecoding, como un feriado; el paso corre al siguiente hábil y el que
+//   falta lo recupera un hábil extra (corrida_s1.extra: dom 27-dic 15:30-16:15), así el plan vuelve a sus fechas sin alargarse
+const CORTES_VIBE = require('./gen_fechas_v6').cortesDe('vibecoding', require('./gen_fechas_v6').cargarFechasV6());
+const isHabil = (s) => !CORTES_VIBE.has(s) && (EXTRA_VIBE.has(s) || (dow(s) !== 0 && dow(s) !== 6 && !SKIP_FIJOS.has(s) && !PROT_HAB.has(s)));
 // v6.09 (16-nov-2026): días SIN SESIÓN de corrida_s1 desde el START (sáb 21 y dom 22-nov, viaje) → sin PC del domingo (VIBE_SIN_SESION en el .ts);
 //   ningún SHIP puede caer en uno (se comprueba abajo). Los L-V sin sesión anteriores al START no cuentan.
 // v6.10d (18-nov-2026): sin los días cuyo plan hace otro día real por ALIAS (mié 18-nov → jue 19): gen_fechas_v6.sinSesionPlan

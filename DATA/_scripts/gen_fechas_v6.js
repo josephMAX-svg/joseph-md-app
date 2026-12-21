@@ -321,7 +321,7 @@ function comprobarFrentes(F) {
 /** v7.05a (lun 21-dic-2026, orden de corte del 📌 «si un día no da»): `frentes.cortes` = [{ fecha, frentes[], motivo }] → ese día real esos frentes NO tienen
  *  sesión y su fila pasa a su próxima sesión: el generador de cada frente salta la fecha como un día sin plan y el plan entero se corre una sesión (solo se
  *  alarga su fecha de fin). Solo para los frentes cuyo generador lo lee (FRENTES_CON_CORTES): otro frente aquí sería un corte que nadie aplica. */
-const FRENTES_CON_CORTES = ['business', 'liviano', 'aurum', 'synapse']; // v7.05b: + aurum (gen_aurum_plan lo salta y su sesión se recupera en un hábil extra) y synapse (gen_synapse_plan abre una CADENA hasta su sesión a hora fija)
+const FRENTES_CON_CORTES = ['business', 'liviano', 'aurum', 'synapse', 'vibecoding', 'mir']; // v7.05c: + vibecoding (gen_vibecoding_plan lo salta: el paso corre al siguiente hábil y el que falta lo hace un hábil extra) y mir (STUDY_HUB/_scrape/gen_mir_daily.js, ídem) · v7.05b: + aurum (gen_aurum_plan lo salta y su sesión se recupera en un hábil extra) y synapse (gen_synapse_plan abre una CADENA hasta su sesión a hora fija)
 function comprobarCortes(F) {
   const err = [], x = F.frentes, q = '«frentes.cortes»', skip = new Set(F.skip || []), prot = new Set((F.protegidos || []).map((p) => p.fecha)), visto = new Set();
   if (!Array.isArray(x.cortes)) return [`${q} debe ser una lista de { fecha, frentes[], motivo }`];

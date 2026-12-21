@@ -711,8 +711,13 @@ const VENT_IA_DOM = (() => {
   for (const x of ((require('../ENCAPS/_encaps_manana_v607.json')._meta || {}).domingos_plan) || []) {
     if (!x.compromiso_fijo || !x.tarde || (rep[x.fecha] && rep[x.fecha].ship_hora)) continue;
     if (!(hmN(x.tarde[0]) < fin && hmN(x.tarde[1]) > tarde - fey)) continue;
-    const min = fin - hmN(x.tarde[1]);
-    if (min > 0) m.set(x.fecha, { ini: x.tarde[1], fin: '16:45', min });
+    // v7.05c (lun 21-dic-2026): con un paso del vibecoding a hora fija ese domingo tras las cifras (corrida_s1.extra: dom 27-dic 15:30-16:15), la ventana empieza al
+    //   terminar ese paso (misma regla que rutinaGuia.shipVentanaTrasPmDe)
+    const vx = (((require('./gen_fechas_v6').cargarFechasV6().corrida_s1 || {}).extra || {})[x.fecha] || {}).vibecoding;
+    const vh = vx ? String(typeof vx === 'string' ? vx : vx.hora).split('-') : null;
+    const ini = vh && hmN(vh[0]) >= hmN(x.tarde[1]) && hmN(vh[0]) < fin && hmN(vh[1]) > hmN(x.tarde[1]) ? vh[1] : x.tarde[1];
+    const min = fin - hmN(ini);
+    if (min > 0) m.set(x.fecha, { ini, fin: '16:45', min, tras: ini !== x.tarde[1] ? `las cifras ENCAPS y el paso del vibecoding de las ${vh[0]}` : null });
   }
   return m;
 })();
@@ -880,7 +885,7 @@ for (let d = 1; d <= TOTAL; d++) {
       if (vIA && pcV && pcV.tag === 'PC' && rV && /^(SHIP proyecto|Avance del proyecto) /.test(pcV.material)) {
         const ship = /^SHIP /.test(pcV.material);
         pcV.min = vIA.min - rV.min;
-        pcV.leccion = `Hoy ${vIA.ini}-${vIA.fin} (${vIA.min}′ con el Feynman dentro), tras las cifras ENCAPS del domingo de plan. ${pcV.leccion}`;
+        pcV.leccion = `Hoy ${vIA.ini}-${vIA.fin} (${vIA.min}′ con el Feynman dentro), tras ${vIA.tras || 'las cifras ENCAPS del domingo de plan'}. ${pcV.leccion}`; // v7.05c: + el paso del vibecoding
         rV.leccion = `${rV.leccion} Hoy va DENTRO del ${ship ? 'CERRAR del SHIP, al final y solo si el verify en seco no marca ningún rojo automático; con cualquier rojo, hoy no hay Feynman' : `AVANZAR, al empezarlo (el AVANZAR baja a ${pcV.min - 15}′)`}.`;
       }
     }

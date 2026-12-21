@@ -181,6 +181,8 @@ const D1F = FV.FRENTES_INICIO || D1;
 const D1_BIZ = (B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO') || {}).fecha || D1F;
 const D1_LIV = (L.LIV_DIAS[0] || {}).fecha || D1F;
 const D1_AUR = (() => { const F7c = require('./gen_fechas_v6').cargarFechasV6(), cs = require('./gen_fechas_v6').cortesDe('aurum', F7c); let d = D1F; while (cs.has(d)) { d = require('./gen_fechas_v6').add(d, 1); while ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) d = require('./gen_fechas_v6').add(d, 1); } return d; })(); // v7.05b: el D1 de AURUM tras su corte (frentes.cortes)
+// v7.05c (lun 21-dic-2026): ídem el vibecoding (su 1.ª sesión, mar 22-dic, a las 04:15)
+const D1_VIBE = (() => { const F7c = require('./gen_fechas_v6').cargarFechasV6(), cs = require('./gen_fechas_v6').cortesDe('vibecoding', F7c); let d = D1F; while (cs.has(d)) { d = require('./gen_fechas_v6').add(d, 1); while ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) d = require('./gen_fechas_v6').add(d, 1); } return d; })();
 const SAB1FR = sabConSesion(addDias(D1F, (6 - dow(D1F) + 7) % 7));
 const HITOS_F1 = U.DIAS.filter((x) => U.esHito(x));
 const UWSA1 = (HITOS_F1.find((x) => /Self-Assessment 1|UWSA1/.test(x.uw)) || {}).fecha;
@@ -243,12 +245,17 @@ const esperado = [
     //   v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 2): con el Feynman DENTRO del IA del domingo (RG.feynmanDentroShipDe: dom 13 al final del CERRAR,
     //   16:10-16:20), su franja es esa
     const dFe = RG.feynmanDentroShipDe ? RG.feynmanDentroShipDe(dom) : null;
-    if (hPm && hPm.fijo) { const i0 = +hPm.tarde[1].slice(0, 2) * 60 + +hPm.tarde[1].slice(3); return [[dom, RG.guiaShipDe, `${hPm.tarde[1]}–16:45`], [dom, RG.guiaFeynmanDe, dFe ? `${dFe.ini}–${dFe.fin}` : `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
+    if (hPm && hPm.fijo) { const i0 = +hPm.tarde[1].slice(0, 2) * 60 + +hPm.tarde[1].slice(3); // v7.05c (revisión): con un paso del vibecoding a hora fija al terminar las cifras (corrida_s1.extra: dom 27-dic 15:30-16:15), el IA del domingo empieza al terminar
+    //   ese paso; la hora esperada sale del JSON, no de rutinaGuia (si no, la comprobación sería circular)
+    const vxE = (((require('./gen_fechas_v6').cargarFechasV6().corrida_s1 || {}).extra || {})[dom] || {}).vibecoding, vhE = vxE ? String(typeof vxE === 'string' ? vxE : vxE.hora).split('-') : null;
+    const iniE = vhE && vhE[0] === hPm.tarde[1] ? vhE[1] : hPm.tarde[1];
+    if (dom === '2026-12-27' && iniE !== '16:15') throw new Error(`check: el IA del dom 27-dic debería empezar a las 16:15 (corrida_s1.extra › vibecoding) y el JSON da ${iniE}`);
+    return [[dom, RG.guiaShipDe, `${iniE}–16:45`], [dom, RG.guiaFeynmanDe, dFe ? `${dFe.ini}–${dFe.fin}` : `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1FR, RG.guiaSynapseDe, '07:15–07:45'] /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
   [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1_AUR, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, '17:15–18:00'],
-  [D1F, RG.guiaVibeDe, '04:15–05:00'],
+  [D1_VIBE, RG.guiaVibeDe, '04:15–05:00'], // v7.05c: D1_VIBE (el D1 tras su corte)
 ];
 // Business en día de NBME (F1): lectura → audio 12:30-12:55 en el almuerzo · OUTPUT → entero el sábado 07:45-08:25 (v6.02: vie 30-oct)
 for (const n0 of NBMES) {
@@ -1062,6 +1069,10 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         const s = frm(sh.franja), p = PL.plantillaDelDia(iso), an = p.bloques.find((b) => b.id === 'anki-dom');
         const en = EM2.guiaEncapsDomingoDe(iso), fe = RG2.guiaFeynmanDe(iso);
         if (an && cruza(s, [hm(an.ini), hm(an.fin)])) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el Anki del domingo ${an.ini}-${an.fin}`);
+        // v7.05c (lun 21-dic-2026): ni el paso del vibecoding a hora fija de ese domingo (corrida_s1.extra: dom 27-dic 15:30-16:15, el 4/5 de S1 tras el corte del lun 21-dic)
+        const vbD = p.bloques.find((b) => b.id === 'vibe' && b.ini && b.fin);
+        if (vbD && cruza(s, [hm(vbD.ini), hm(vbD.fin)])) errores.push(`${iso} (16): el ejemplo del IA del domingo ${sh.franja} pisa el paso del vibecoding a hora fija ${vbD.ini}-${vbD.fin}`);
+        if (vbD && fe && cruza(frm(fe.franja), [hm(vbD.ini), hm(vbD.fin)])) errores.push(`${iso} (16): el ejemplo del Feynman ${fe.franja} pisa el paso del vibecoding a hora fija ${vbD.ini}-${vbD.fin}`);
         // v7.01f (sáb 5-dic-2026): ni las cifras, normas y flashcards a hora fija de un domingo de plan (encaps-pm; dom 13 y 27-dic 14:45-15:30, tras un compromiso fijo)
         const pmD = p.bloques.find((b) => b.id === 'encaps-pm' && b.ini && b.fin);
         if (pmD && cruza(s, [hm(pmD.ini), hm(pmD.fin)])) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa las cifras ENCAPS del domingo de plan ${pmD.ini}-${pmD.fin}`);
@@ -1944,7 +1955,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   //   día-Derma → su d1 es el propio D1
   const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };
   // v7.05a (lun 21-dic-2026): con el D1 CORTADO (frentes.cortes › business / liviano) su D1 es el 1.er hábil sin corte desde frentes.inicio
-  const corte7 = (k) => { const fr = { Business: 'business', LIVIANO: 'liviano', AURUM: 'aurum', SYNAPSE: 'synapse' }[k]; if (!fr) return D1F; let d = D1F; while (F7.corteFrenteDe && F7.corteFrenteDe(d, fr)) d = sigHab(d); return d; };
+  const corte7 = (k) => { const fr = { Business: 'business', LIVIANO: 'liviano', AURUM: 'aurum', SYNAPSE: 'synapse', vibecoding: 'vibecoding', MIR: 'mir' }[k]; /* v7.05c: + vibecoding y MIR */ if (!fr) return D1F; let d = D1F; while (F7.corteFrenteDe && F7.corteFrenteDe(d, fr)) d = sigHab(d); return d; };
   for (const [k, f] of Object.entries(d1s)) if (f !== corte7(k) && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ ${corte7(k) === D1F ? `frentes.inicio ${D1F}` : `${corte7(k)}, 1.er hábil tras su corte del ${D1F}`})`);
   const conA = S.SYN_DIAS.filter((x) => x.bloques.some((b) => b.tag === 'A'));
   const a1 = conA[0] && conA[0].bloques.find((b) => b.tag === 'A');

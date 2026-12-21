@@ -241,7 +241,10 @@ if (!SOLO_CIERRE && !tieneTit && !yaPlan) {
   if (avX) {
     S.push(`- qué falta (para el ${fmt(_REAL(avX.fin))} y el SHIP del ${fmt(_REAL(avX.ship))}): `);
     S.push(`- cierre: commit selectivo [S${avX.s}] o nota de estado (nunca git stash): ☐ sí ☐ no`); // domingo flexible: sin el freno de las 04:55 ni la review de las 05:00
-  } else S.push('- freno 04:55 commit selectivo o nota de estado (nunca git stash): ☐ sí ☐ no · 1ª review Anki: __:__ (verde ≤05:10 · ámbar >05:10 · rojo sin review)');
+  // v7.05c (lun 21-dic-2026, revisión): un paso de DOMINGO a hora fija (corrida_s1.extra › vibecoding: dom 27-dic 15:30-16:15, el 4/5 de S1) no tiene el freno de las
+  //   04:55 ni la review del Anki de las 05:00; el avance del IA del domingo (16:15-16:45) se escribe al final de esta misma sección (la app lo dice)
+  } else if (dow(REAL) === 0) S.push('- cierre: nota de estado o commit selectivo (nunca git stash): ☐ sí ☐ no · avance del IA del domingo (qué avanzó · qué falta): ');
+  else S.push('- freno 04:55 commit selectivo o nota de estado (nunca git stash): ☐ sí ☐ no · 1ª review Anki: __:__ (verde ≤05:10 · ámbar >05:10 · rojo sin review)');
   S.push('');
   // insertar antes de "## Cierre de semana" para que el cierre quede al final
   const i = txt.indexOf('## Cierre de semana');

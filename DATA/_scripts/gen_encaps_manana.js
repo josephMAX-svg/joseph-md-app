@@ -462,7 +462,11 @@ const esDomPlan = (iso) => DOM_PLAN.has(iso);
  *  en medio (_meta.domingos_plan.compromiso_fijo: dom 13 y 27-dic), a su hora («a las 14:45»); `flecha` = la forma corta de «(SP S8 → …)» */
 /** v7.01f: qué va justo después de las cifras de un domingo de plan, para «lo que falte, al terminar las cifras de las … (antes de …)»: el compromiso de después
  *  o, con el compromiso fijo antes de las cifras (dom 13 y 27-dic), el IA del domingo (flexible: ENCAPS va antes que el vibecoding) */
+// v7.05c (lun 21-dic-2026, revisión): si al terminar las cifras va un paso del vibecoding A HORA FIJA (corrida_s1.extra › vibecoding: dom 27-dic 15:30-16:15, el 4/5 de S1
+//   que recupera el corte del lun 21-dic), lo que falte va DETRÁS de ese paso, en el AVANCE del IA del domingo (16:15-16:45; el pendiente de las 04:15 es ≤ 17′)
+const vibeFijoTrasCifras = (iso, h) => { const v = (((F6.corrida_s1 || {}).extra || {})[iso] || {}).vibecoding; const hh = v ? String(typeof v === 'string' ? v : v.hora).split('-') : null; return hh && h && hh[0] === h.tarde[1] ? hh : null; };
 const antesDeTrasCifras = (h) => (h.compromiso ? ` (antes del compromiso de las ${h.compromiso})` : h.fijo ? ' (antes del IA del domingo)' : '');
+const trasCifrasTxt = (iso, h) => { const v = vibeFijoTrasCifras(iso, h); return v ? `al terminar el paso del vibecoding de las ${v[0]}-${v[1]} (sale del AVANCE del IA del domingo)` : `al terminar las cifras de las ${h.tarde[0]}-${h.tarde[1]}${antesDeTrasCifras(h)}`; };
 const pmDomCuando = (iso, flecha = false) => { const h = DOM_PLAN_H.get(iso); return h && h.fijo ? (flecha ? h.tarde[0] : `a las ${h.tarde[0]}`) : 'al terminar la mañana'; };
 /** remate v6.10p (revisión «visibilidad» BAJA): el bloque de cifras, normas y flashcards de un día como DESTINO («→ la 18:00 del mié 30-dic»); el de un
  *  domingo de plan va a su hora propia (dom 27-dic: 10:30, al terminar la mañana; a las 18:00 está el baile) o, sin hora propia, flexible. Antes, siempre «la 18:00». */
@@ -2989,7 +2993,7 @@ for (const d of J.domingos.filter((x) => x.modo === 'previos' || domPlanFijo(x))
     const masPB = vivoMin(150) - TRAMO_MIN;
     const limT = t.cap != null ? aMin(t.ini) + t.cap : aMin(t.ini) < aMin(RUTINA_AM[1]) ? aMin(RUTINA_AM[0]) : aMin('17:00');
     const pbTxt = aMin(t.fin) + masPB <= limT ? `el bloque se alarga ${masPB}′, hasta las ${hhmm(aMin(t.fin) + masPB)}`
-      : hPB ? `los ${masPB}′ de más, al terminar las cifras de las ${hPB.tarde[0]}-${hPB.tarde[1]}${antesDeTrasCifras(hPB)}; la rutina de ${RUTINA_AM.join('-')} no se toca` : null;
+      : hPB ? `los ${masPB}′ de más, ${trasCifrasTxt(d.fecha, hPB)}; la rutina de ${RUTINA_AM.join('-')} no se toca` : null;
     for (const x of t.L.filter((y) => y.planBSab)) {
       if (!pbTxt) aborta(`domingo ${d.fecha}: el plan B del ${x.planBSab.de} (+${masPB}′) no cabe en el tramo ${t.ini}-${t.fin}`);
       for (const p of x.pasos || [x.paso]) p.como = p.como.replace(/desde las \{\{INI_PB\}\}\./, `desde el principio del bloque (${t.ini}).`).replace(/: el bloque empieza \d+′ antes\./, `: ${pbTxt}.`);
@@ -3001,7 +3005,7 @@ for (const d of J.domingos.filter((x) => x.modo === 'previos' || domPlanFijo(x))
   const pvNom = d.previo ? d.previo.items.map((x) => x.item.replace(/\s*\(.*\)$/, '')).join(' y ') : null;
   const hP = domPlanFijo(d) ? DOM_PLAN_H.get(d.fecha) : null;
   const pbFin = pvNom ? `Si el día se complica: primero el ${pvNom} (en activo) y después lo que falta de las clases, siempre antes de las 17:00 (baile).`
-    : hP ? `Si a las ${RUTINA_AM[0]} no terminaste: lo que falte, al terminar las cifras de las ${hP.tarde[0]}-${hP.tarde[1]}${antesDeTrasCifras(hP)}; la rutina de ${RUTINA_AM.join('-')} no se toca.`
+    : hP ? `Si a las ${RUTINA_AM[0]} no terminaste: lo que falte, ${trasCifrasTxt(d.fecha, hP)}; la rutina de ${RUTINA_AM.join('-')} no se toca.`
       : 'Si el día se complica: en el orden de la guía, siempre antes de las 17:00 (baile).';
   const avisoBase = `${adTxt.length ? `Si no viste la ${ADEL_PB[d.fecha][0].ad.por} en vivo: ${NT > 1 ? 'al final del último tramo' : 'antes de todo'}, ${ADEL_PB[d.fecha][0].resto}′ de la ${ADEL_PB[d.fecha][0].clase} (hasta las ${hhmm(aMin(fin) + ADEL_PB[d.fecha][0].resto)}). ` : ''}A hora fija y NO opcional (${antesMin}′${NT > 1 ? ` en ${NT} tramos: ${trTxt}; entre medias, la rutina de la mañana (${RUTINA_AM.join('-')})${TR.some((t) => aMin(t.ini) >= aMin(ALM_DOM_T[1])) ? ` y el almuerzo libre (${ALM_DOM_T.join('-')})` : ''}` : ''}): ${L.map((x) => x.desc).join(' · ')}. Hoy no hay simulacro opcional.`;
   const gs = TR.map((t, i) => {
