@@ -99,7 +99,7 @@ export interface FechasV6 {
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string; porFrente?: Record<string, string> }[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string; porFrente?: Record<string, string> }[]; recuperaciones?: { fecha: string; frente: string; sesiones: number; modo: string; planes?: string[] }[] };
 }
 export const FECHAS_V6: FechasV6 = {
   "version": "v7.01",
@@ -437,7 +437,7 @@ export const FECHAS_V6: FechasV6 = {
   "corrida_s1": {
     "decidido": "2026-12-19",
     "version": "v7.03",
-    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo… desde 0»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 21-dic (f1.inicio = frentes.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 20-dic. Sin alias, sin reparto, sin sábado hábil, sin días extra ni recortes: la semana corrida de la v7.01n (lun 7 → sáb 12-dic) se retira (su historia queda en git y en la bitácora corrimientos). v7.05a (lun 21-dic-2026): + un día extra, el sáb 26-dic 04:30-05:40 (Business y LIVIANO recuperan la sesión cortada del lun 21-dic: frentes.cortes). v7.05b (lun 21-dic-2026, 10:20): + AURUM el sáb 26-dic 15:45-16:45 y SYNAPSE el dom 27-dic 05:00-05:30 (recuperan su corte del lun 21-dic: frentes.cortes; el SYNAPSE, en cadena). v7.05c (lun 21-dic-2026, 13:5x): + el vibecoding el dom 27-dic 15:30-16:15 y el MIR el sáb 2-ene 15:45-16:45 (recuperan su corte del lun 21-dic: frentes.cortes; los dos, en cadena hasta ese día). v7.05f (mar 22-dic-2026, arranque a las 15:00): + el SYNAPSE el dom 3-ene 13:15-13:45 (recupera su corte del mar 22-dic, en cadena con el del lun 21; a las 05:00 está el ENCAPS de 04:15-05:26).",
+    "motivo": "v7.03 (sáb 19-dic-2026, orden de Joseph: «reestructura o corre a partir del 21 todo… desde 0»): REBASE NATIVO. El plan entero se re-fecha con D1 = lun 21-dic (f1.inicio = frentes.inicio) y esta capa solo marca los días sin sesión, del lun 19-oct al dom 20-dic. Sin alias, sin reparto, sin sábado hábil, sin días extra ni recortes: la semana corrida de la v7.01n (lun 7 → sáb 12-dic) se retira (su historia queda en git y en la bitácora corrimientos). v7.05a (lun 21-dic-2026): + un día extra, el sáb 26-dic 04:30-05:40 (Business y LIVIANO recuperan la sesión cortada del lun 21-dic: frentes.cortes). v7.05b (lun 21-dic-2026, 10:20): + AURUM el sáb 26-dic 15:45-16:45 y SYNAPSE el dom 27-dic 05:00-05:30 (recuperan su corte del lun 21-dic: frentes.cortes; el SYNAPSE, en cadena). v7.05c (lun 21-dic-2026, 13:5x): + el vibecoding el dom 27-dic 15:30-16:15 y el MIR el sáb 2-ene 15:45-16:45 (recuperan su corte del lun 21-dic: frentes.cortes; los dos, en cadena hasta ese día). v7.05f (mar 22-dic-2026, arranque a las 15:00): + el SYNAPSE el dom 3-ene 13:15-13:45 (recupera su corte del mar 22-dic, en cadena con el del lun 21; a las 05:00 está el ENCAPS de 04:15-05:26). v7.06 (mar 22-dic-2026, 18:18): los días extra quedan solo en el sáb 26 y el dom 27-dic (Business, LIVIANO, vibecoding, MIR y AURUM); fuera los del sáb 2-ene y el dom 3-ene y el SYNAPSE del dom 27 a las 05:00 (dobla el mié 23 y el jue 24: frentes.recuperaciones).",
     "sin_sesion": [
       "2026-10-19",
       "2026-10-20",
@@ -512,31 +512,32 @@ export const FECHAS_V6: FechasV6 = {
       "2026-12-26": {
         "business": "04:30-04:55",
         "liviano": "04:55-05:40",
-        "aurum": "15:45-16:45",
-        "vibecoding": "13:15-14:00"
+        "vibecoding": "13:15-14:00",
+        "mir": "14:45-15:45",
+        "aurum": "15:45-16:45"
       },
       "2026-12-27": {
-        "synapse": "05:00-05:30",
-        "vibecoding": "15:30-16:15"
-      },
-      "2027-01-02": {
-        "business": "04:15-04:40",
-        "mir": "15:45-16:45"
-      },
-      "2027-01-03": {
-        "synapse": "13:15-13:45"
+        "business": "04:32-04:57",
+        "liviano": "04:57-05:42",
+        "vibecoding": "15:30-16:15",
+        "mir": "16:15-17:00"
       }
     },
     "notas": {
       "2026-12-22": [
-        "15:00 · HOY SE EMPIEZA A LAS 15:00 (Joseph: a las 11:03 dijo 11:15, a las 11:58 las 12:15 y a las 13:11 «reestructura todo a partir de las 3»): antes de las 15:00 no se hizo nada (vibecoding S1 1/5 de las 04:15, ENCAPS de las 05:00, ENCAPS de 07:15 a 12:00, SYNAPSE de las 12:30 y la recuperación ENCAPS de 13:00 a 15:00). ENCAPS va hoy de 15:00 a 15:15, de 16:15 a 17:15 y de 17:15 a 18:00 (la hora de LIVIANO, por el orden de corte del 📌) con lo que priorice su chat; lo que no quepa va al jue 24 (13:00-13:25 y 14:15-15:15) y a la mañana del sáb 26 (07:45-12:45). LIVIANO corre una sesión (la de hoy pasa al mié 23). El SYNAPSE y el vibecoding van dos por detrás: el SYNAPSE hace la del lun 21 el mié 23 y la de hoy el jue 24, y las recupera el dom 27 a las 05:00 y el dom 3-ene de 13:15 a 13:45; el vibecoding, el sáb 26 de 13:15 a 14:00 y el dom 27 de 15:30 a 16:15. Desde el dom 27, el horario de siempre (el SYNAPSE, desde el lun 4-ene); los demás frentes solo corren su fecha final.",
-        "13:00-15:15 · ENCAPS: era la RECUPERACIÓN del lun 21-dic (regla del 📌) y no se hizo (el día arrancó a las 15:00); lo que no cupo lo repartió el chat ENCAPS entre hoy 16:15-18:00, el jue 24 y el sáb 26. Hoy no hay Business, Derma ni AURUM: la lectura de Business de hoy (Spark cap 1-3; el mié 23 sale como D3) y AURUM D1 pasan al mié 23, y Derma d1, al jue 24. El MIR D1 de las 15:15 sigue igual."
+        "HOY NO SE AVANZÓ (salvo lo poco de ENCAPS que tiene registrado su chat): mañana, mié 23-dic, es «como el primer día». Lo cortado el lun 21 y hoy se reparte entre el mié 23 y el mar 29-dic; el sáb 2 y el dom 3-ene no se tocan y desde enero todo va en sus fechas originales."
       ],
       "2026-12-24": [
-        "13:00-13:25 y 14:15-15:15 · ENCAPS: lo de CI que no cupo el mar 22 (85′; el detalle con enlaces está en el evento del Calendar y en la página del chat ENCAPS). Hoy no hay Business ni AURUM (regla del 📌: recuperación ENCAPS): los dos corren una sesión y su fin se corre un hábil. Derma d1 sigue a las 13:30-14:15 y SYNAPSE 12:30 y MIR 15:15, igual."
+        "13:00-13:25 y 14:15-15:15 · ENCAPS: lo de CI que no cupo antes (85′; el detalle con enlaces está en el evento del Calendar y en la página del chat ENCAPS). Hoy no hay Business ni AURUM: sus sesiones van el dom 27 y el sáb 26. SYNAPSE 12:30 lleva hoy dos sesiones (solo las lecciones A). USMLE 18:00: las sesiones de mantenimiento 1/12 y 2/12, juntas."
       ],
       "2026-12-26": [
-        "07:45-12:45 · COLCHÓN ENCAPS (orden de Joseph del mar 22-dic: hoy no hay gimnasio): lo de Gestión que no cupo el mar 22 (≈300′: cifras GES, vídeos y textos GES S1-S4, Theoesencial, guía CEPLAN, post-tests, banqueo DR LÓPEZ de Gestión con su corrección, banco V-2 y V-6 telesalud), en el orden del chat ENCAPS y con sus pausas; el detalle está en el evento del Calendar y en su página. 12:45 preset «APEX USMLE» en Anki (3′) · almuerzo · 13:15-14:00 vibecoding S1 3/5 · 14:00 revisión semanal. Desde mañana, dom 27, el horario de siempre."
+        "07:45-12:45 · COLCHÓN ENCAPS (orden de Joseph del mar 22-dic: hoy no hay gimnasio): lo de Gestión que no cupo el mar 22 (≈300′: cifras GES, vídeos y textos GES S1-S4, Theoesencial, guía CEPLAN, post-tests, banqueo DR LÓPEZ de Gestión con su corrección, banco V-2 y V-6 telesalud), en el orden del chat ENCAPS y con sus pausas; el detalle está en el evento del Calendar y en su página. 12:45 preset «APEX USMLE» en Anki (3′) · almuerzo · 14:00 revisión semanal. AURUM lleva hoy DOS sesiones (15:45 y 16:15)."
+      ],
+      "2026-12-23": [
+        "HOY ES EL PRIMER DÍA DE VERDAD. ENCAPS: 05:10-05:45 (25 preguntas a ciegas), 07:15-12:00 (CI sesiones 1, 2, 3 y 5 en lectura + banqueo), 13:25-14:15 (CI sesión 4), 16:15-17:15 y 18:00-18:45; el minuto a minuto está en la página del chat ENCAPS (enlace en el evento del Calendar). SYNAPSE 12:30 y AURUM 14:15 llevan hoy DOS sesiones cada uno, solo con lo esencial."
+      ],
+      "2026-12-27": [
+        "Hoy acaba la recuperación de la semana: Business (dos lecturas en una), LIVIANO, vibecoding 4/5 y MIR. Desde mañana, lun 28-dic, cada plan va en sus fechas de siempre (Derma recupera la suya el mar 29)."
       ]
     }
   },
@@ -577,13 +578,15 @@ export const FECHAS_V6: FechasV6 = {
           "derma",
           "synapse",
           "vibecoding",
-          "liviano"
+          "liviano",
+          "mir"
         ],
-        "motivo": "Regla del 📌 «si pierdes una mañana ENCAPS» (lun 21-dic-2026, decidido por el chat de plan por delegación de Joseph; aviso del chat ENCAPS a las 19:4x): el lun 21 Joseph solo hizo de ENCAPS el control 1 y el pre-test 1/2 (11:10-12:15) y nada de la tarde ENCAPS (14:00-18:45). Es la 1.ª mañana ENCAPS perdida desde el 21-dic: la 2.ª congela Business, AURUM y LIVIANO hasta el lun 15-mar. Se recupera el mar 22-dic de 13:00 a 15:15; el mié 23, solo si el chat ENCAPS lo pide (no se aplica de momento). Ese día se cortan Business D2 (13:00), Derma d1 (13:30) y AURUM D1 (14:15); el MIR D1 de las 15:15 sigue. Business corre una sesión y la recupera el sáb 2-ene 04:15-04:40, así que desde el lun 4-ene va en sus fechas. AURUM corre una sesión hasta el final, porque no hay otro hueco de 60′ hasta el 3-ene: el D130 pasa del lun 28-jun al mar 29-jun, y la «L de la semana» del sáb 2-ene (31′) pasa a las 07:45, porque a las 04:15 no cabe antes del carril ENCAPS de las 04:45. Derma corre un hueco de su paridad (d1 jue 24 · d2 lun 28 · d3 mié 30 …); la paridad Research↔Derma no cambia. v7.05e (mar 22-dic, 11:03; orden directa de Joseph en el chat de plan: «a partir de las 11:15 estamos empezando… usa el horario del 26… una vez que empiece el 27 ya todo vuelve a la normalidad»): la mañana del mar 22 tampoco se hizo (vibecoding 04:15, ENCAPS 05:00 y ENCAPS 07:15-12:00; a las 11:58 Joseph movió el arranque a las 12:15 y a las 13:11, por el chat ENCAPS, a las 15:00: «Reestructura todo a partir de las 3»). Por la regla del 📌 sería la 2.ª mañana ENCAPS perdida, pero por esa orden NO se congela nada: ENCAPS sigue hoy desde las 15:00 con lo que priorice su chat, lo que no quepa (Gestión, ≈300′, según el chat ENCAPS) va a la mañana libre del sáb 26 (07:45-12:45) y el mié 23 de 13:00 a 15:15 queda como estaba (Business, Derma y AURUM no cambian). Se corta además el vibecoding (S1 1/5, porFrente): con el corte del lun 21 va dos sesiones por detrás (1/5 mié 23 · 2/5 jue 24) y las recupera el sáb 26 13:15-14:00 (3/5, la del lun 21) y el dom 27 15:30 (4/5, la de hoy); el lun 28 (5/5) sigue en su fecha. v7.05f (13:11, arranque a las 15:00): tampoco se hicieron SYNAPSE 12:30 ni la recuperación ENCAPS de 13:00 a 15:00; quedan ≈128′ de CI (control 2, lectura CI S2, cifras, control 3b, post-tests CI S1 y S2, relectura, eval anclada, repaso y resumen MCI, según el chat ENCAPS). Por el orden de corte del 📌 se corta LIVIANO d1 (17:15-18:00 → ENCAPS, 45′) y el resto va al jue 24 (otro objeto de esta lista). SYNAPSE corre otra sesión (porFrente), en cadena con la del lun 21: va dos por detrás (la del lun 21 el mié 23, la de hoy el jue 24 …) hasta el dom 27 05:00 y una hasta el dom 3-ene 13:15-13:45 (corrida_s1.extra; a las 05:00 no cabe por el ENCAPS de 04:15-05:26), así que desde el lun 4-ene va en sus fechas. LIVIANO corre una sesión: la del lun 21 la recupera el sáb 26 y esta no tiene hueco, así que el plan sigue una sesión por detrás.",
+        "motivo": "Regla del 📌 «si pierdes una mañana ENCAPS» (lun 21-dic-2026, decidido por el chat de plan por delegación de Joseph; aviso del chat ENCAPS a las 19:4x): el lun 21 Joseph solo hizo de ENCAPS el control 1 y el pre-test 1/2 (11:10-12:15) y nada de la tarde ENCAPS (14:00-18:45). Es la 1.ª mañana ENCAPS perdida desde el 21-dic: la 2.ª congela Business, AURUM y LIVIANO hasta el lun 15-mar. Se recupera el mar 22-dic de 13:00 a 15:15; el mié 23, solo si el chat ENCAPS lo pide (no se aplica de momento). Ese día se cortan Business D2 (13:00), Derma d1 (13:30) y AURUM D1 (14:15); el MIR D1 de las 15:15 sigue. Business corre una sesión y la recupera el sáb 2-ene 04:15-04:40, así que desde el lun 4-ene va en sus fechas. AURUM corre una sesión hasta el final, porque no hay otro hueco de 60′ hasta el 3-ene: el D130 pasa del lun 28-jun al mar 29-jun, y la «L de la semana» del sáb 2-ene (31′) pasa a las 07:45, porque a las 04:15 no cabe antes del carril ENCAPS de las 04:45. Derma corre un hueco de su paridad (d1 jue 24 · d2 lun 28 · d3 mié 30 …); la paridad Research↔Derma no cambia. v7.05e (mar 22-dic, 11:03; orden directa de Joseph en el chat de plan: «a partir de las 11:15 estamos empezando… usa el horario del 26… una vez que empiece el 27 ya todo vuelve a la normalidad»): la mañana del mar 22 tampoco se hizo (vibecoding 04:15, ENCAPS 05:00 y ENCAPS 07:15-12:00; a las 11:58 Joseph movió el arranque a las 12:15 y a las 13:11, por el chat ENCAPS, a las 15:00: «Reestructura todo a partir de las 3»). Por la regla del 📌 sería la 2.ª mañana ENCAPS perdida, pero por esa orden NO se congela nada: ENCAPS sigue hoy desde las 15:00 con lo que priorice su chat, lo que no quepa (Gestión, ≈300′, según el chat ENCAPS) va a la mañana libre del sáb 26 (07:45-12:45) y el mié 23 de 13:00 a 15:15 queda como estaba (Business, Derma y AURUM no cambian). Se corta además el vibecoding (S1 1/5, porFrente): con el corte del lun 21 va dos sesiones por detrás (1/5 mié 23 · 2/5 jue 24) y las recupera el sáb 26 13:15-14:00 (3/5, la del lun 21) y el dom 27 15:30 (4/5, la de hoy); el lun 28 (5/5) sigue en su fecha. v7.05f (13:11, arranque a las 15:00): tampoco se hicieron SYNAPSE 12:30 ni la recuperación ENCAPS de 13:00 a 15:00; quedan ≈128′ de CI (control 2, lectura CI S2, cifras, control 3b, post-tests CI S1 y S2, relectura, eval anclada, repaso y resumen MCI, según el chat ENCAPS). Por el orden de corte del 📌 se corta LIVIANO d1 (17:15-18:00 → ENCAPS, 45′) y el resto va al jue 24 (otro objeto de esta lista). SYNAPSE corre otra sesión (porFrente), en cadena con la del lun 21: va dos por detrás (la del lun 21 el mié 23, la de hoy el jue 24 …) hasta el dom 27 05:00 y una hasta el dom 3-ene 13:15-13:45 (corrida_s1.extra; a las 05:00 no cabe por el ENCAPS de 04:15-05:26), así que desde el lun 4-ene va en sus fechas. LIVIANO corre una sesión: la del lun 21 la recupera el sáb 26 y esta no tiene hueco, así que el plan sigue una sesión por detrás. v7.06 (mar 22-dic, 18:18, orden directa de Joseph en el chat de plan: «el día de hoy tampoco avanzamos, así que mañana va a ser como el primer día… en este mes trata de repartir… del 1 ya todo tiene que estar igual… no sacrifiques lo del 2»): el mar 22 tampoco se hizo nada desde las 15:00 (se corta también el MIR D1 de las 15:15) y todo lo cortado del 21, 22 y 24 se absorbe ANTES del 28-dic, así que desde el lun 28-dic cada plan va en sus fechas ORIGINALES (Derma, desde el mié 30-dic) y el sáb 2 y el dom 3-ene no recuperan nada. Cómo: días extra del fin de semana (corrida_s1.extra: sáb 26 y dom 27) y sesiones dobles (frentes.recuperaciones: SYNAPSE mié 23 y jue 24 · AURUM mié 23 y sáb 26 · Business dom 27 · Derma en el hueco de Research del mar 29). Lo que esta entrada dice antes de las recuperaciones del 2-ene y el 3-ene, de AURUM una sesión por detrás y del dom 27 a las 05:00 queda sin efecto.",
         "porFrente": {
           "synapse": "el día arrancó tarde",
           "vibecoding": "mañana perdida: el día arrancó tarde",
-          "liviano": "orden de corte del 📌"
+          "liviano": "orden de corte del 📌",
+          "mir": "tarde del mar 22 sin sesión"
         }
       },
       {
@@ -594,6 +597,52 @@ export const FECHAS_V6: FechasV6 = {
           "aurum"
         ],
         "motivo": "v7.05f (mar 22-dic 13:2x, chat de plan por delegación de Joseph; su orden de las 11:03: «trata de acomodar, sobre todo en caps… una vez que empiece el 27 ya todo vuelve a la normalidad»): el mar 22 arrancó a las 15:00 y al chat ENCAPS le quedan ≈128′ de CI que no caben ni el mar 22 (ENCAPS 15:00-15:15, 16:15-17:15 y la hora de LIVIANO 17:15-18:00) ni en el colchón del sáb 26 (lleno con Gestión). Regla del 📌 «si pierdes una mañana ENCAPS» (13:00-15:15 de los días siguientes, sin Business ni AURUM): el jue 24 se cortan Business D4 (13:00-13:25) y AURUM (14:15-15:15) y esas dos franjas (85′) son ENCAPS; Derma d1 sigue a las 13:30-14:15 (tiene su página y va después en el orden de corte), y SYNAPSE 12:30 y MIR 15:15 no cambian. Business y AURUM corren una sesión más; su fin se corre un hábil."
+      }
+    ],
+    "recuperaciones": [
+      {
+        "fecha": "2026-12-23",
+        "frente": "synapse",
+        "sesiones": 1,
+        "modo": "doble",
+        "planes": [
+          "2026-12-21",
+          "2026-12-22"
+        ]
+      },
+      {
+        "fecha": "2026-12-24",
+        "frente": "synapse",
+        "sesiones": 1,
+        "modo": "doble",
+        "planes": [
+          "2026-12-23",
+          "2026-12-24"
+        ]
+      },
+      {
+        "fecha": "2026-12-23",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-26",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-27",
+        "frente": "business",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-29",
+        "frente": "derma",
+        "sesiones": 1,
+        "modo": "hueco"
       }
     ]
   }
@@ -1004,9 +1053,18 @@ export function porCorteDe(fecha: string, corto = false, frente?: string): strin
 export function cortesRecuperadosDe(frente: string): { corte: string; extra: string | null }[] {
   const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.frentes.includes(frente)).map((c) => c.fecha).sort();
   if (!cs.length) return [];
-  const xs = Object.keys(FECHAS_V6.corrida_s1.extra ?? {}).filter((d) => d > (cs[0] as string) && extraCorridaDe(d).some((x) => x.frente === frente)).sort();
-  const usados = new Set<string>();
-  return cs.map((c) => { const e = xs.find((d) => d > c && !usados.has(d)) ?? null; if (e) usados.add(e); return { corte: c, extra: e }; });
+  //   v7.06: + las recuperaciones (frentes.recuperaciones): una sesión doble o en el hueco de otro frente cuenta como un día extra más de esa fecha
+  const xs = [...Object.keys(FECHAS_V6.corrida_s1.extra ?? {}).filter((d) => extraCorridaDe(d).some((x) => x.frente === frente)),
+    ...(FECHAS_V6.frentes?.recuperaciones ?? []).filter((r) => r.frente === frente).flatMap((r) => Array.from({ length: r.sesiones }, () => r.fecha))].filter((d) => d > (cs[0] as string)).sort();
+  return cs.map((c) => { const i = xs.findIndex((d) => d > c); const e = i < 0 ? null : (xs.splice(i, 1)[0] as string); return { corte: c, extra: e }; });
+}
+/** v7.06 (mar 22-dic-2026) · ¿lleva `frente` una sesión DOBLE el día `iso`? (frentes.recuperaciones › modo «doble»). */
+export function dobleDe(iso: string, frente: string): boolean {
+  return (FECHAS_V6.frentes?.recuperaciones ?? []).some((r) => r.fecha === iso && r.frente === frente && r.modo === 'doble');
+}
+/** v7.06 · los cortes de `frente` que se recuperan el día `iso` (uno, o dos si ese día extra lleva además una sesión doble). */
+export function cortesRecuperadosPorDe(iso: string, frente: string): string[] {
+  return cortesRecuperadosDe(frente).filter((p) => p.extra === iso).map((p) => p.corte);
 }
 /** v7.05d · el corte que recupera el día extra `iso` de `frente` (cortesRecuperadosDe), o null si ese extra no recupera un corte. */
 export function corteRecuperadoPorDe(iso: string, frente: string): string | null {

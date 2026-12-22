@@ -125,16 +125,19 @@ def _fechas_v6_extra():
 SKIP_V6, PROTEGIDOS_V6, D2_ENCAPS, SIN_SESION_V6, TRANS_HASTA, EXTRA_BIZ_V6, CORTES_BIZ = _fechas_v6_extra()
 # v7.05d (lun 21-dic-2026): con DOS cortes (lun 21 y mar 22-dic) y dos días extra (sáb 26-dic 04:30 y sáb 2-ene 04:15), cada corte lo recupera el 1.er extra
 #   posterior que no recupera ya otro (gemelo de fechasV6.cortesRecuperadosDe): 21-dic → sáb 26 · 22-dic → sáb 2-ene; sin extra = el plan se corre una sesión
+# v7.06 (mar 22-dic-2026): + DOBLE_BIZ = días con DOS lecturas del mismo libro en una sesión (_fechas_v6.json › frentes.recuperaciones, modo «doble»: dom 27-dic,
+#   «In Defense of Food» partes 1-3 en 25′): cuentan como un día extra más y dejan UNA fila de trabajo (las 84 lecturas y OUTPUT del plan, en 83 filas)
+DOBLE_BIZ = {r['fecha'] for r in ((json.loads((Path(__file__).resolve().parent / '_fechas_v6.json').read_text(encoding='utf-8')).get('frentes') or {}).get('recuperaciones') or []) if r.get('frente') == 'business'}
 def _pares_corte_extra(cortes, extras):
-    cs = sorted(cortes); usados = set(); out = {}
+    cs = sorted(cortes); out = {}
     if not cs: return out
     xs = sorted(x for x in extras if x > cs[0])
     for c in cs:
-        e = next((x for x in xs if x > c and x not in usados), None)
-        if e: usados.add(e)
+        e = next((x for x in xs if x > c), None)
+        if e: xs.remove(e)
         out[c] = e
     return out
-REC_CORTE_BIZ = _pares_corte_extra(CORTES_BIZ, EXTRA_BIZ_V6)
+REC_CORTE_BIZ = _pares_corte_extra(CORTES_BIZ, list(EXTRA_BIZ_V6) + list(DOBLE_BIZ))
 # v7.05d: la regla que cortó cada día (frentes.cortes › por; = fechasV6.porCorteDe): sin «por», «orden de corte del 📌: el día no dio»
 POR_CORTE = {c['fecha']: (c.get('porFrente') or {}).get('business') or c.get('por') for c in ((json.loads((Path(__file__).resolve().parent / '_fechas_v6.json').read_text(encoding='utf-8')).get('frentes') or {}).get('cortes') or [])}
 
@@ -234,6 +237,11 @@ def gen_v3(start_iso):
                 if cur.weekday() == 4 and outs: diferido = True
                 r = lect.pop(0); leidas += 1
             else: r = outs.pop(0)
+            if iso in DOBLE_BIZ:  # v7.06: dos lecturas SEGUIDAS del mismo libro en los 25′ de hoy
+                if not lect or r['modo'] != 'L' or lect[0]['modo'] != 'L' or lect[0].get('libroN') != r.get('libroN'): raise SystemExit('v7.06: el día doble %s no lleva dos lecturas seguidas del mismo libro' % iso)
+                r2 = lect.pop(0); leidas += 1
+                t1, t2 = r['lectura'].split(': ', 1), r2['lectura'].split(': ', 1)
+                r = dict(r, lectura='%s + %s — las dos lecturas de hoy en una: %s · %s' % (t1[0], re.sub(r'^.*?(parte|cap)', r'\1', t2[0]), t1[1], t2[1]), accion='%s · %s' % (r['accion'], r2['accion']))
             n = r.get('libroN')
             yt = None
             if n is not None:
@@ -245,7 +253,8 @@ def gen_v3(start_iso):
         d += 1; cur += dt.timedelta(days=1)
     total = len(rows); fin = rows[-1].split('fecha:"')[1].split('"')[0]
     n_work = sum(1 for x in rows if 'materia:"DESCANSO"' not in x)
-    assert n_work == 84
+    n_doble = sum(1 for f in DOBLE_BIZ if f >= start_iso)
+    assert n_work == 84 - n_doble  # v7.06: cada día doble junta dos lecturas en una fila
     meta_comment = 'generado START=%s · SÁB y DOM LIBRES + feriados, protegidos y D-2 del ENCAPS fuera · 84 trabajo + %d descansos' % (start_iso, total - 84)
     ts = '''/**
  * businessStudyPlan.ts — Plan "Estudio Pulso" v3 L (%d filas = 84 de trabajo + %d DESCANSO sáb/dom/feriados).

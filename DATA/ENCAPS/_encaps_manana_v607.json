@@ -521,9 +521,7 @@
           "duracion": "6 p",
           "modo": "theoesencial",
           "paginas": 6,
-          "de": "6 de las ≈17 p de los temas de CI S4 (la sesión en vídeo)",
-          "resto": "las 11 p que quedan de CI S4",
-          "resto_a": "mié 13-ene (teoría 07:30)"
+          "de": "los temas de CI S4 (la sesión en vídeo)"
         }
       ],
       "banqueo": {
@@ -531,7 +529,7 @@
         "n": 30
       },
       "norma": "NT de vacunas 2026 (esquema, intervalos, cadena de frío, ESAVI)",
-      "extra": "CI S4 a 2×: el texto primero de la CI S5 pide 24′. El Theoesencial de CI S4 que no cabe (11 p) → mié 13-ene."
+      "extra": "CI S4 a 2×: el texto primero de la CI S5 pide 24′. Embarazo adolescente y salud bucal (CI S5) → mié 13-ene."
     },
     {
       "fecha": "2026-12-24",
@@ -1123,7 +1121,7 @@
           "duracion": "11 p",
           "modo": "theoesencial",
           "paginas": 11,
-          "de": "las 11 p que quedan de CI S4"
+          "de": "embarazo adolescente y salud bucal (de la CI S5: salieron del mié 23-dic)"
         }
       ],
       "banqueo": {
@@ -1131,7 +1129,7 @@
         "n": 40
       },
       "norma": null,
-      "extra": "GES 6/6 + CI 4/8 + las 15 p de Theoesencial de CI que faltaban: la teoría de GES termina aquí (la GES 3/6 y la 4/6, dom 17-ene)."
+      "extra": "GES 6/6 + CI 4/8 + embarazo adolescente y salud bucal (Theoesencial de CI): la teoría de GES termina aquí (la GES 3/6 y la 4/6, dom 17-ene)."
     },
     {
       "fecha": "2027-01-14",

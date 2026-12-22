@@ -974,7 +974,9 @@ function cadenasDeCortesV7() {
   //   a hora fija. El contenido de la fila i va a la i-ésima sesión que queda (las filas no cortadas y las sesiones a hora fija, en orden): con 2 cortes, cada
   //   sesión corre dos hasta la 1.ª sesión a hora fija y una hasta la 2.ª. Ese reparto se parte en CADENAS de una sesión (una por corte, cada una con su
   //   sesión a hora fija), que es lo que consumen el resto del generador y la app (SYN_CADENAS): con un solo corte, idéntico a la v7.05b.
-  const cortes = [...G.cortesDe('synapse', F)].filter((c) => c >= START_ISO && c <= FIN_PLAN).sort();
+  // v7.06: un corte que ya absorbe una sesión DOBLE (frentes.recuperaciones › planes: DOBLES_SYN, abajo) no abre cadena
+  const enDoble = new Set([...G.recuperacionesDe('synapse', F).values()].flatMap((r) => r.planes || []));
+  const cortes = [...G.cortesDe('synapse', F)].filter((c) => c >= START_ISO && c <= FIN_PLAN && !enDoble.has(c)).sort();
   const recDe = (desde) => {
     const rec = exDias.find((d) => d > desde && G.extraListaDe(d, F).some((x) => x.frente === 'synapse'));
     if (!rec) return null;
@@ -1337,6 +1339,45 @@ const FASES_BC_DEF = [
     gate: 'Sin quiz oficial (nada inventado): recall en blanco del pipeline del LLM contrastado con el «grand summary» de Karpathy (tramo 11/11) y, al cierre de F0, explicarlo en voz alta.',
     gate1: { hoy: 'recall en blanco del pipeline del LLM vs el «grand summary» de Karpathy (tramo 11/11; sin quiz oficial)', quiz: false, resto: 'explicarlo en voz alta (cierre de F0)' } },
 ];
+// v7.06 (mar 22-dic-2026, orden de Joseph: «en este mes trata de repartir… del 1 ya todo tiene que estar igual»): DÍAS DOBLES (_fechas_v6.json › frentes.recuperaciones,
+//   modo «doble»): los 30′ de ese día hacen las lecciones A de sus DOS fechas de plan, seguidas (la auditoría F0 delante, si toca); el audio B y la lectura C de esas dos
+//   fechas quedan opcionales (se retoman donde los cita la sesión siguiente de cada uno). La fila cortada se queda «✂ Cortado». Lo demás del plan no se mueve.
+const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFechasV6(); return ES_V7 ? [...G.recuperacionesDe('synapse', F).values()].filter((r) => r.fecha >= START_ISO && r.fecha <= FIN_PLAN) : []; })();
+{
+  const G = require('./gen_fechas_v6'), cort = G.cortesDe('synapse', G.cargarFechasV6()), usados = new Set();
+  const DWd = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MSd = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const fD = (iso) => `${DWd[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${Number(iso.slice(8))}-${MSd[Number(iso.slice(5, 7)) - 1]}`;
+  const salida = [];
+  const aDia0 = [...aDia]; // las fechas de plan de cada A-unit antes de juntarlas (mié 23-dic es la fecha de un día doble y un plan del siguiente)
+  for (const r of DOBLES_SYN) {
+    const filas = r.planes.map((f) => dias.find((x) => x.fecha === f));
+    if (filas.some((x) => !x || !x.bloques.some((b) => b.tag === 'A')) || r.planes.some((f) => usados.has(f))) throw new Error(`v7.06 · día doble del SYNAPSE ${r.fecha}: una de sus fechas de plan no trae lección A o ya está en otro día doble`);
+    r.planes.forEach((f) => usados.add(f));
+    const as = filas.flatMap((x) => x.bloques.filter((b) => b.tag === 'A'));
+    const audit = as.filter((b) => /^AUDITORÍA F0/.test(b.leccion)), lecc = as.filter((b) => !audit.includes(b));
+    if (new Set(lecc.map((b) => b.url)).size !== 1) throw new Error(`v7.06 · día doble del SYNAPSE ${r.fecha}: sus dos lecciones A no son del mismo curso`);
+    const minA = audit.reduce((a, b) => a + b.min, 0);
+    const limpio = (t) => t.replace(/^Lecci(?:ones|ón) /, '').replace(/ — el vocabulario interno de Anthropic$/, '');
+    salida.push({ fecha: r.fecha, bloques: [...audit, { tag: 'A', min: 30 - minA, formato: 'pantalla', material: lecc[0].material, leccion: `Sesión doble (${r.planes.map(fD).join(' + ')}): ${lecc.map((b) => limpio(b.leccion)).join(' → ')}`, url: lecc[0].url, real: true, audit: true }] });
+    for (let i = 0; i < aDia.length; i++) if (r.planes.includes(aDia0[i])) aDia[i] = r.fecha;
+  }
+  for (const s of salida) dias.find((x) => x.fecha === s.fecha).bloques = s.bloques;
+  for (const c of [...cort].sort()) if (usados.has(c) && !salida.some((s) => s.fecha === c)) {
+    const r = DOBLES_SYN.find((x) => x.planes.includes(c));
+    dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en la sesión doble del ${fD(r.fecha)}, de 12:30 a 13:00; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
+  }
+  // el audio y la lectura de las fechas de plan juntadas son opcionales: quien no los hizo empieza la pieza desde el principio (chat SYNAPSE, 22-dic)
+  const opc = [...usados].map(fD).join('|');
+  if (opc) for (const x of dias) if (!usados.has(x.fecha)) for (const b of x.bloques) if (b.guia && typeof b.guia.como === 'string')
+    b.guia.como = b.guia.como.replace(new RegExp(`Retoma donde (?:quedaste|paraste) el (${opc})`), (_, f) => `Si hiciste el tramo opcional del ${f}, sigue desde ahí; si no, empieza la pieza por el principio`);
+  // el dom 27-dic no lleva AVANCE del vibecoding: a las 16:15 va el MIR que faltaba (bloquesSueltos.ts)
+  const d27 = DOBLES_SYN.length ? dias.find((x) => x.fecha === '2026-12-27') : null;
+  if (d27) for (const b of d27.bloques) {
+    if (b.tag === 'PC') { const t = b.leccion.replace(/^Hoy \d{2}:\d{2}-\d{2}:\d{2} \([^)]*\), tras [^.]*\. /, 'Hoy no hay AVANCE: el vibecoding es el paso 4/5 de las 15:30 y a las 16:15 va el MIR que faltaba. '); if (t === b.leccion) throw new Error('v7.06 · dom 27-dic: el PC del vibecoding no trae el texto del AVANCE'); b.leccion = t; }
+    if (b.tag === 'R') b.leccion = b.leccion.replace(/ Hoy va DENTRO del AVANZAR[^.]*\./, ' Hoy, solo si te sobra un hueco.');
+  }
+  for (const c of cort) if (c >= START_ISO && c <= FIN_PLAN && !usados.has(c) && !CADENAS_V610W.some((k) => k.deCorte && k.filas[0] === c)) throw new Error(`v7.06 · corte del SYNAPSE ${c}: ni día doble ni cadena`);
+}
 // v7.05b (revisión del orden de las fases): tras mover el contenido de una CADENA de corte, la fecha de una A-unit (aDia) es la fila que AHORA la lleva (o la
 //   sesión a hora fija); su día real es esa fila (realDe da el de su contenido VIEJO: el sáb 26 → dom 27 05:00, y ordenaba el dom 27 delante del sáb 26)
 const REAL_POST = new Map(CADENAS_V610W.filter((c) => c.deCorte).flatMap((c) => [...c.filas.slice(1).map((f) => [f, f]), [c.rec.fecha, `${c.rec.fecha}T${c.rec.ini}`]]));

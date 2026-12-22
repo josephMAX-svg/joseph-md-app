@@ -165,6 +165,9 @@ function nextBusinessDay(date) {
   do { d.setTime(d.getTime() + 86400000); } while (!EXTRA_AURUM.has(isoOf(d)) && (d.getDay() === 0 || d.getDay() === 6 || SKIP_FIJOS.has(isoOf(d)) || PROTEGIDOS.has(isoOf(d)) || CORTES_AUR.has(isoOf(d))));
   return d;
 }
+// v7.06 (mar 22-dic-2026): días con DOS lecciones en su bloque de 60′ (_fechas_v6.json › frentes.recuperaciones, modo «doble»): 30′ + 30′, el formato de enero
+//   (vídeo + drill; la lectura L, opcional) → las dos filas llevan la misma fecha y min30 = true. Así el plan vuelve a sus fechas el lun 28-dic (D5).
+const DOBLE_AUR = new Set([...require('./gen_fechas_v6').recuperacionesDe('aurum', F6).keys()].filter((f) => f >= START_ISO));
 // primer día hábil ≥ START (si START cae en finde, se corre al lunes siguiente)
 let cursor = new Date(START);
 while (cursor.getDay() === 0 || cursor.getDay() === 6 || CORTES_AUR.has(isoOf(cursor))) cursor = nextBusinessDay(cursor); // v7.05b: + el START cortado
@@ -257,15 +260,17 @@ for (let i = 0; i < lecciones.length; i++) {
     titulo: L.titulo,
     obs: L.obsidian_nota || undefined,
     min: L.min_core,                     // núcleo (ver + practica) = min_core (30-60)
-    min30: fechaISO >= MIN30_DESDE,      // v6.00: F2/F3 (desde el lun 4-ene-2027) → 30' (la UI muestra 30' = núcleo; bloques extra opcionales)
+    min30: fechaISO >= MIN30_DESDE || DOBLE_AUR.has(fechaISO), // v7.06: + los días de sesión doble · v6.00: F2/F3 (desde el lun 4-ene-2027) → 30' (la UI muestra 30' = núcleo; bloques extra opcionales)
     bloques,
     liviano: lv ? { texto: lv.texto, min: lv.min || 0, pitch: lv.pitch || undefined } : undefined,
     pitch: ultimoDeFase ? L.fase : undefined,
     dj: L.dJson, // 1..5 dentro de su semana del plan (no se emite)
   });
 
-  date = nextBusinessDay(date);
+  // v7.06: el día de sesión doble lleva esta lección y la siguiente
+  if (!(DOBLE_AUR.has(fechaISO) && dias.filter((x) => x.fecha === fechaISO).length < 2)) date = nextBusinessDay(date);
 }
+for (const f of DOBLE_AUR) if (dias.filter((x) => x.fecha === f).length !== 2) throw new Error(`v7.06: el día de sesión doble ${f} no lleva 2 lecciones de AURUM`);
 
 // fecha fin = la del último día
 const finISO = dias[dias.length - 1].fecha;

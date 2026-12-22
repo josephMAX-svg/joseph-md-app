@@ -67,10 +67,12 @@ const COLA_INI = '04:15';
 //   mañana ENCAPS 07:15-12:00) va a las 04:15, libre ese día (el sábado no hay vibecoding); mismo material y minutos
 const SAB_HABIL = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, '_fechas_v6.json'), 'utf8')).corrida_s1 || {}).sabado_habil || []);
 // v7.00: con el SYNAPSE del sábado de F1 a las 07:15 (rutinaGuia.synFranjaDe: desde las 20:30, 0 pantallas) el hueco va a las 07:45 (antes del gimnasio de las 08:30)
-// v7.05f (mar 22-dic-2026): SIN hueco de F1. Con el corte del mar 22 el SYNAPSE va una sesión por detrás hasta el dom 3-ene 13:15 (gen_synapse_plan › cadenasDeCortesV7):
+// v7.06 (mar 22-dic-2026, 18:18): VUELVE el hueco del sáb 2-ene 14:45: los dos cortes se absorben el mié 23 y el jue 24 (gen_synapse_plan › DOBLES_SYN) y desde el sáb 26
+//   cada sesión va en su fecha, como en la v7.04.
+// v7.05f (mar 22-dic-2026; sin efecto desde la v7.06): SIN hueco de F1. Con el corte del mar 22 el SYNAPSE va una sesión por detrás hasta el dom 3-ene 13:15 (gen_synapse_plan › cadenasDeCortesV7):
 //   la sesión del sáb 2-ene (min 10:00-20:00 del deep dive) pasa al dom 3-ene y el final (20:00-1:16:42) ya no puede ir antes, el sáb 2-ene 14:45. Lo que queda
 //   sigue la cola de siempre: el vie 12-feb (min 20:00-30:00 a 1,0×) y la cola post-Step 1 (lo genera gen_synapse_plan).
-const F1_EXTRA = [] /* v7.05f: antes [{ fecha: '2027-01-02', ini: '14:45', id: 'deepDivePE' }] · v7.01: sáb 2-ene 14:45 (tras la revisión y el cierre Business; 07:45-08:32 pisaba el gimnasio · v7.00: sáb 26-dic 07:45) */.map((x) => (SAB_HABIL.has(x.fecha) ? { ...x, ini: '04:15' } : x));
+const F1_EXTRA = [{ fecha: '2027-01-02', ini: '14:45', id: 'deepDivePE' }] /* v7.01: sáb 2-ene 14:45 (tras la revisión y el cierre Business; 07:45-08:32 pisaba el gimnasio · v7.00: sáb 26-dic 07:45) */.map((x) => (SAB_HABIL.has(x.fecha) ? { ...x, ini: '04:15' } : x));
 /** v6.09b lote 1-quater (QS · hallazgo a de R2): fechas de 2027 cuyo bloque este módulo SÍ reescribe (y solo esas): el vie 8-ene «termina los tramos
  *  pendientes» recibe dos restos de F1 y su paso B dice cuáles. gen_synapse_plan.js aborta si llega cualquier otra fecha fuera de F1. */
 const EXTRA_2027 = ['2027-02-12']; // v7.03: vie 12-feb (sem 8) · v7.02: vie 5-feb (sem 8) · v7.01: vie 29-ene (sem 8) // v7.00: vie 22-ene (sem 8) · v6.09b-v6.12: vie 8-ene

@@ -16,10 +16,10 @@
     "pretest_arranque_2026-12-07.json",
     "eval_2026-12-07.json",
     "pretest_arranque_2026-12-08.json",
-    "eval_2026-12-08.json"
+    "eval_2026-12-08.json",
+    "banco_2026-12-22.json"
   ],
   "hasta_hecho": [
-    "banco_2026-12-22.json",
     "banco_2026-12-23.json",
     "minisim_2026-12-24.json",
     "banco_2026-12-28.json",
@@ -36,9 +36,10 @@
   },
   "programados": {
     "_nota": "Dónde va cada pendiente (textos y la sesión de corrección de las 16:15: gen_encaps_guia › CORR16). NO libera nada: un pendiente sigue retenido hasta que pase a «hechos». Todo runner de «pendientes» o «hechos» conserva aquí su línea (salvo el que está en «hechos» y también en «hasta_hecho»: ese no la necesita).",
-    "pretest_arranque_2026-12-07.json": "2026-12-21 05:18 (corrección 16:15)",
-    "eval_2026-12-07.json": "2026-12-21 05:12 (corrección 16:15)",
+    "pretest_arranque_2026-12-07.json": "2026-12-21 12:12 (corrección 16:15)",
+    "eval_2026-12-07.json": "2026-12-21 10:40 (corrección 16:15)",
     "pretest_arranque_2026-12-08.json": "2026-12-21 07:17 (corrección 16:15)",
-    "eval_2026-12-08.json": "2026-12-21 16:15"
+    "eval_2026-12-08.json": "2026-12-21 16:15",
+    "banco_2026-12-22.json": "2026-12-26 11:54"
   }
 }

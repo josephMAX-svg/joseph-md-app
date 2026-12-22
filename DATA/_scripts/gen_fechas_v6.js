@@ -309,15 +309,47 @@ function comprobarFrentes(F) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return [`${q} debe ser un objeto { decidido, version, motivo, inicio, perdidos[], frentes[] }`];
   const ks = ['decidido', 'version', 'motivo', 'inicio', 'perdidos', 'frentes'];
   for (const k of ks) if (!(k in x)) err.push(`falta «frentes.${k}»`);
-  for (const k of Object.keys(x)) if (!ks.includes(k) && k !== 'cortes') err.push(`${q}: clave no prevista «${k}»`); // v7.05a: + cortes (opcional)
+  for (const k of Object.keys(x)) if (!ks.includes(k) && k !== 'cortes' && k !== 'recuperaciones') err.push(`${q}: clave no prevista «${k}»`); // v7.05a: + cortes (opcional)
   if (!esISO(x.decidido) || typeof x.version !== 'string' || typeof x.motivo !== 'string') err.push(`${q}: decidido (fecha), version y motivo (texto)`);
   if (!esISO(x.inicio) || wd(x.inicio) !== 1) err.push(`${q}.inicio (${x.inicio}) debe ser un lunes AAAA-MM-DD`);
   else if (!(x.inicio >= F.f1.inicio && x.inicio <= F.f1.fin)) err.push(`${q}.inicio (${x.inicio}) debe caer dentro de F1 (${F.f1.inicio} → ${F.f1.fin})`);
   if (!Array.isArray(x.perdidos) || !x.perdidos.every(esISO) || x.perdidos.some((d) => !(d >= F.f1.inicio && d < x.inicio))) err.push(`${q}.perdidos: fechas de f1.inicio (${F.f1.inicio}) al día anterior a frentes.inicio`);
   if (!Array.isArray(x.frentes) || !x.frentes.length || !x.frentes.every((s) => typeof s === 'string' && s)) err.push(`${q}.frentes: lista no vacía de frentes`);
   if ('cortes' in x) err.push(...comprobarCortes(F));
+  if ('recuperaciones' in x) err.push(...comprobarRecuperaciones(F)); // v7.06
   return err;
 }
+/** v7.06 (mar 22-dic-2026, orden de Joseph: «trata de repartir para que encajen lo que no se avanzó… antes de terminar este mes; del 1 ya todo tiene que estar igual»):
+ *  `frentes.recuperaciones` = [{ fecha, frente, sesiones, modo, planes? }] → sesiones cortadas que se recuperan SIN un día extra nuevo:
+ *   · modo «doble»: ese día el frente hace su sesión y `sesiones` más dentro de su mismo bloque (AURUM 2 × 30′ · Business dos lecturas del mismo libro en una ·
+ *     SYNAPSE las lecciones A de los `planes`, que son sus fechas de plan, la propia incluida);
+ *   · modo «hueco»: ese día el frente no tenía sesión y usa el hueco de otro (Derma en el de Research, EN SUSPENSO: researchData.TIPO_RD_FORZADO).
+ *  Cada una cuenta como un día extra al emparejar los cortes (cortesRecuperadosDe). Solo para los frentes cuyo generador lo lee. */
+const RECUPERA_MODO = { synapse: ['doble'], aurum: ['doble'], business: ['doble'], derma: ['hueco'] };
+function comprobarRecuperaciones(F) {
+  const err = [], xs = F.frentes.recuperaciones, q = '«frentes.recuperaciones»', visto = new Set();
+  if (!Array.isArray(xs)) return [`${q} debe ser una lista de { fecha, frente, sesiones, modo, planes? }`];
+  const cort = (fr) => ((F.frentes.cortes || []).filter((c) => (c.frentes || []).includes(fr)).map((c) => c.fecha));
+  for (const r of xs) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { err.push(`${q}: cada elemento es un objeto`); continue; }
+    for (const k of Object.keys(r)) if (!['fecha', 'frente', 'sesiones', 'modo', 'planes'].includes(k)) err.push(`${q} ${r.fecha}: clave no prevista «${k}»`);
+    if (!esISO(r.fecha)) { err.push(`${q}: fecha «${r.fecha}» inválida`); continue; }
+    if (!(RECUPERA_MODO[r.frente] || []).includes(r.modo)) err.push(`${q} ${r.fecha}: «${r.frente}» no admite el modo «${r.modo}»`);
+    if (!Number.isInteger(r.sesiones) || r.sesiones !== 1) err.push(`${q} ${r.fecha} ${r.frente}: sesiones = 1 (la que se recupera; los generadores doblan, no triplican)`);
+    if ((F.skip || []).includes(r.fecha) || (F.protegidos || []).some((p) => p.fecha === r.fecha)) err.push(`${q} ${r.fecha}: es SKIP o protegido`);
+    if (cort(r.frente).includes(r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» está cortado ese día`);
+    if (!cort(r.frente).some((c) => c < r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» no tiene un corte anterior que recuperar`);
+    const finde = wd(r.fecha) === 0 || wd(r.fecha) === 6;
+    if (r.modo === 'doble' && finde && !(((F.corrida_s1 || {}).extra || {})[r.fecha] || {})[r.frente]) err.push(`${q} ${r.fecha}: en fin de semana la sesión doble va dentro de su día extra (corrida_s1.extra › ${r.frente})`);
+    if (r.frente === 'synapse' && !(Array.isArray(r.planes) && r.planes.length === 2 && r.planes.every(esISO) && r.planes[0] < r.planes[1])) err.push(`${q} ${r.fecha}: SYNAPSE lleva \`planes\` = las 2 fechas de plan que hace, en orden`);
+    if (r.frente !== 'synapse' && 'planes' in r) err.push(`${q} ${r.fecha}: \`planes\` solo lo usa el SYNAPSE`);
+    if (visto.has(`${r.fecha}|${r.frente}`)) err.push(`${q} ${r.fecha}: «${r.frente}» repetido`);
+    visto.add(`${r.fecha}|${r.frente}`);
+  }
+  return err;
+}
+/** v7.06 · recuperaciones de `frente` (frentes.recuperaciones): Map fecha → { sesiones, modo, planes? }. */
+const recuperacionesDe = (frente, F = fechasPorDefecto()) => new Map(((F.frentes && F.frentes.recuperaciones) || []).filter((r) => r.frente === frente).map((r) => [r.fecha, r]));
 /** v7.05a (lun 21-dic-2026, orden de corte del 📌 «si un día no da»): `frentes.cortes` = [{ fecha, frentes[], motivo }] → ese día real esos frentes NO tienen
  *  sesión y su fila pasa a su próxima sesión: el generador de cada frente salta la fecha como un día sin plan y el plan entero se corre una sesión (solo se
  *  alarga su fecha de fin). Solo para los frentes cuyo generador lo lee (FRENTES_CON_CORTES): otro frente aquí sería un corte que nadie aplica. */
@@ -532,7 +564,7 @@ const tramosRepartoDe = (de, id, F = fechasPorDefecto()) => {
 };
 /** v6.10 · ventanas fijas de estudio del fin de semana: sáb (gimnasio 08:30-14:00 y baile 17:00-20:00) y dom (baile desde las 17:00; el día
  *  empieza a las 05:00 porque el sábado acaba a las 22:00). La rutina personal 05:45-07:15 queda fuera de ambas. */
-const VENTANAS_FINDE = { 6: [['04:15', '05:45'], ['07:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']], 0: [['05:00', '05:45'], ['07:15', '17:00']] };
+const VENTANAS_FINDE = { 6: [['04:15', '05:45'], ['07:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']], 0: [['04:15', '05:45'], ['07:15', '17:15']] }; // v7.06: el domingo, desde las 04:15 (dom 27-dic, Joseph ya está en pie con el ENCAPS de las 04:15) y hasta las 17:15 (el MIR de las 16:15; la práctica de baile empieza a las 17:15)
 const hm = (t) => { const m = /^(\d{2}):(\d{2})$/.exec(t); return m ? +m[1] * 60 + +m[2] : NaN; };
 /** v6.10w · franja «HH:MM-HH:MM» y fecha de PLAN de una entrada de corrida_s1.extra (texto = la propia fecha; { hora, plan } = la fecha de plan que hace). */
 const extraNorm = (v, dia) => (typeof v === 'string' ? { hora: v, plan: dia } : v && typeof v === 'object' && !Array.isArray(v) ? { hora: v.hora, plan: v.plan || dia } : { hora: null, plan: dia });
@@ -1263,7 +1295,7 @@ export interface FechasV6 {
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string; porFrente?: Record<string, string> }[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string; porFrente?: Record<string, string> }[]; recuperaciones?: { fecha: string; frente: string; sesiones: number; modo: string; planes?: string[] }[] };
 }
 export const FECHAS_V6: FechasV6 = ${JSON.stringify(F, null, 2)};
 /** v7.02: D1 de los frentes de tarde (FECHAS_V6.frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo FECHAS_V6.f1.inicio. */
@@ -1669,9 +1701,18 @@ export function porCorteDe(fecha: string, corto = false, frente?: string): strin
 export function cortesRecuperadosDe(frente: string): { corte: string; extra: string | null }[] {
   const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.frentes.includes(frente)).map((c) => c.fecha).sort();
   if (!cs.length) return [];
-  const xs = Object.keys(FECHAS_V6.corrida_s1.extra ?? {}).filter((d) => d > (cs[0] as string) && extraCorridaDe(d).some((x) => x.frente === frente)).sort();
-  const usados = new Set<string>();
-  return cs.map((c) => { const e = xs.find((d) => d > c && !usados.has(d)) ?? null; if (e) usados.add(e); return { corte: c, extra: e }; });
+  //   v7.06: + las recuperaciones (frentes.recuperaciones): una sesión doble o en el hueco de otro frente cuenta como un día extra más de esa fecha
+  const xs = [...Object.keys(FECHAS_V6.corrida_s1.extra ?? {}).filter((d) => extraCorridaDe(d).some((x) => x.frente === frente)),
+    ...(FECHAS_V6.frentes?.recuperaciones ?? []).filter((r) => r.frente === frente).flatMap((r) => Array.from({ length: r.sesiones }, () => r.fecha))].filter((d) => d > (cs[0] as string)).sort();
+  return cs.map((c) => { const i = xs.findIndex((d) => d > c); const e = i < 0 ? null : (xs.splice(i, 1)[0] as string); return { corte: c, extra: e }; });
+}
+/** v7.06 (mar 22-dic-2026) · ¿lleva \`frente\` una sesión DOBLE el día \`iso\`? (frentes.recuperaciones › modo «doble»). */
+export function dobleDe(iso: string, frente: string): boolean {
+  return (FECHAS_V6.frentes?.recuperaciones ?? []).some((r) => r.fecha === iso && r.frente === frente && r.modo === 'doble');
+}
+/** v7.06 · los cortes de \`frente\` que se recuperan el día \`iso\` (uno, o dos si ese día extra lleva además una sesión doble). */
+export function cortesRecuperadosPorDe(iso: string, frente: string): string[] {
+  return cortesRecuperadosDe(frente).filter((p) => p.extra === iso).map((p) => p.corte);
 }
 /** v7.05d · el corte que recupera el día extra \`iso\` de \`frente\` (cortesRecuperadosDe), o null si ese extra no recupera un corte. */
 export function corteRecuperadoPorDe(iso: string, frente: string): string | null {
@@ -1867,7 +1908,7 @@ module.exports = {
   // JSON
   cargarFechasV6, validar, derivar, ctxDe, comprobarForma,
   // fases y predicados (F opcional = el JSON validado)
-  fasesV6, faseV6, esProtegido, enPausaStep1, esDiaPlan, semanaStep1, extraListaDe, extraNorm, extraHabilesDe, cortesDe, FRENTES_CON_CORTES, // v6.10w: + extraListaDe, extraNorm, extraHabilesDe · v7.05a: + cortesDe, FRENTES_CON_CORTES
+  fasesV6, faseV6, esProtegido, enPausaStep1, esDiaPlan, semanaStep1, extraListaDe, extraNorm, extraHabilesDe, cortesDe, recuperacionesDe, FRENTES_CON_CORTES, // v6.10w: + extraListaDe, extraNorm, extraHabilesDe · v7.05a: + cortesDe, FRENTES_CON_CORTES
   // v6.02d: semana 1 corrida (alias en la consulta)
   comprobarCorridaS1, corridaS1De, fechaPlanDe, fechaRealDe, BLOQUES_POR_FRENTE,
   // v7.02: D1 propio de los frentes de tarde (frentes.inicio)

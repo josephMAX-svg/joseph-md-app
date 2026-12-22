@@ -499,6 +499,16 @@ export function mirGuiaDe(iso: string, ini?: string | null): GuiaBloque | null {
   const f1x = !!fx && fx.real !== iso && fx.real < FECHAS_V6.transicion.desde;
   // v7.05c (lun 21-dic-2026): la sesión a hora fija que recupera un CORTE (frentes.cortes: sáb 2-ene 15:45 = D8, corte del lun 21-dic) dice ese porqué, no el del mar 17-nov
   const corteMir = fx ? ((FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < fx.real && c.frentes.includes('mir')).map((c) => c.fecha).sort().pop() ?? null) : null;
+  if (g && fx && fx.real === '2026-12-26') return { ...g, aviso: [`Hoy, sáb 26-dic ${fx.ini} (60′), a hora fija: la sesión que se cortó el lun 21-dic; mañana, dom 27-dic, va la del mar 22 (45′) y desde el lun 28-dic, una por día en sus fechas.`, g.aviso].filter(Boolean).join(' · ') }; // v7.06
+  // v7.06 (mar 22-dic-2026, con el chat MIR): el dom 27-dic la sesión es de 45′ (16:15-17:00; a las 17:00 cena y baile): sin Anki, sin tarjetas y sin los dos
+  //   repasos relacionales, que van el lun 28 con el D5
+  if (g && fx && ini !== undefined /* gen_mir_guia valida la sesión entera, sin hora */ && aMinutos(fx.fin) - aMinutos(fx.ini) === 45) {
+    const aHHMM = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const g0 = g; let t = aMinutos(g0.franja.split('–')[0] as string); const t0 = t;
+    const pasos = g0.pasos.filter((x) => /· (?:TEST DE CIERRE|PRE-TEST|LECTURA)|· \d+Q comentadas/.test(x.que)).map((x) => { const q = x.que.replace(/^\d{2}:\d{2}–\d{2}:\d{2}/, `${aHHMM(t)}–${aHHMM(t + x.min)}`); t += x.min; return { ...x, que: q, como: x.como.replace(/; el Anki va justo después \([^)]*\)/, '') }; });
+    return { ...g0, franja: `${aHHMM(t0)}–${aHHMM(t)}`, totalMin: t - t0, pasos, hecho: 'Cierre 10Q de Epidemiología y pre-test 5Q registrados + lectura de base en orden + 4Q del quiz registradas.',
+      aviso: `Sesión de 45′, a hora fija (${fCortaMir(fx.real)} ${fx.ini}-${fx.fin}): sin Anki, sin tarjetas y sin repaso relacional; van el lun 28-dic con el D5. Desde ese día, una sesión por día en sus fechas. · ${g0.aviso ?? ''}` };
+  }
   if (g && fx) g = { ...g, aviso: [f1x
     ? `Hoy ${diaFx}, a hora fija (${fx.ini}-${fx.fin}): la sesión que toca en orden; desde el lunes, una por día. Mismo reparto que entre semana.`
     : fx.real !== iso

@@ -7,7 +7,7 @@
  * Fuentes: filas del SQL vigente (_encaps_mantenimiento_2027.sql = Supabase; no cambia fechas, dia ni códigos del régimen v7.01) · runners de
  * DATA/ENCAPS/BANCO_PROPIO publicados en https://joseph-md-app.vercel.app/encaps/bp/ (public/encaps/bp) · material del Drive del 18-oct por código · nota Obsidian del CÓDIGO ·
  * proyecto de Claude del área. Una sesión cuya fila de Supabase no cuadre (dia/código) con la de aquí NO usa la guía (sesionEncapsCuadra).
- * v6.02c (18-oct-2026, E4): nuevo. · v7.01 (generado 2026-12-21): F1 dia 1-18 desde el lun 21-dic (corrimiento D1 lun 7-dic → lun 21-dic: 10 hábiles sin estudio; runners re-fechados por sesión).
+ * v6.02c (18-oct-2026, E4): nuevo. · v7.01 (generado 2026-12-22): F1 dia 1-18 desde el lun 21-dic (corrimiento D1 lun 7-dic → lun 21-dic: 10 hábiles sin estudio; runners re-fechados por sesión).
  */
 import type { GuiaBloque } from './guia';
 
@@ -28,7 +28,7 @@ export interface EncapsSesionGuia {
 
 export const ENCAPS_GUIA_META = {
   "version": "v7.01",
-  "generado": "2026-12-21",
+  "generado": "2026-12-22",
   "fuente": "DATA/_scripts/gen_encaps_guia.js + encaps_guia_catalogo.js · ENCAPS MANTENIMIENTO 2027-I · v7.03 (2026-12-19) · filas de gen_encaps_mantenimiento_2027.js (v7.01, 2026-12-05) re-fech",
   "sesiones": 18,
   "conRunnerPublicado": 8,
@@ -48,9 +48,13 @@ export const ENCAPS_GUIA_META = {
   },
   "tecnicaSimulacro": "DATA/ENCAPS/METODO_SIMULACRO_ENCAPS.md",
   "runnersEstado": {
+    "banco_2026-12-22": {
+      "estado": "pendiente",
+      "programado": "2026-12-26 11:54"
+    },
     "eval_2026-12-07": {
       "estado": "pendiente",
-      "programado": "2026-12-21 05:12 (corrección 16:15)"
+      "programado": "2026-12-21 10:40 (corrección 16:15)"
     },
     "eval_2026-12-08": {
       "estado": "pendiente",
@@ -64,7 +68,7 @@ export const ENCAPS_GUIA_META = {
     },
     "pretest_arranque_2026-12-07": {
       "estado": "pendiente",
-      "programado": "2026-12-21 05:18 (corrección 16:15)"
+      "programado": "2026-12-21 12:12 (corrección 16:15)"
     },
     "pretest_arranque_2026-12-08": {
       "estado": "pendiente",
@@ -96,7 +100,7 @@ export const ENCAPS_GUIA_META = {
     }
   },
   "evalDiaHasta": "2027-01-08",
-  "retenidasHuella": "3ae97db46e9d1638"
+  "retenidasHuella": "8b1ac5c15c1d8ce7"
 };
 
 /** v7.02e: estado REAL de un runner ciego de BANCO_PROPIO (DATA/ENCAPS/_runners_estado.json › hechos · pendientes · anulados = ENCAPS_GUIA_META.runnersEstado):

@@ -135,6 +135,7 @@ import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
 import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe, ENCAPS_MANANA_FECHAS } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
 import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS, estadoRunnerEncaps, ENCAPS_GUIA_META } from './encapsGuia'; // v7.02e (revisión 2): + ENCAPS_GUIA_META (su evalDiaHasta: la receta de runners de la revisión S01 pide la entrada eval_dia de las evals que genera) · v7.02e: + estadoRunnerEncaps (estado REAL de los runners ciegos, _runners_estado.json: la métrica 4 ENCAPS de la revisión) · v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
+import { guiaFijaDe, sueltosDe } from './bloquesSueltos'; // v7.06
 import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, cortesRecuperadosDe, corteRecuperadoPorDe, vuelveTrasDe, porCorteDe, esSabadoSinGimnasio } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
 
 // ─────────────────────────────────────────── utilidades ───────────────────────────────────────────
@@ -174,7 +175,9 @@ export function cortesPendientesDe(real: string, frente: string, cHoy: string | 
   const y = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
   const rec = ps.filter((p) => !!p.extra).sort((a, b) => ((a.extra as string) < (b.extra as string) ? -1 : 1)), sin = ps.filter((p) => !p.extra);
   const nS = (k: number): string => `${NUM_SES[k] ?? k} ${k > 1 ? 'sesiones' : 'sesión'}`;
-  const partes = [...rec.map((q) => `la del ${fCorta(q.corte)} va el ${fCorta(q.extra as string)}`), ...(sin.length ? [`${sin.length > 1 ? 'las' : 'la'} del ${y(sin.map((q, i) => (i ? `el ${fCorta(q.corte)}` : fCorta(q.corte))))} no ${sin.length > 1 ? 'tienen' : 'tiene'} hueco`] : [])];
+  // v7.06: dos cortes que recupera el mismo día (Business, dom 27-dic: los del mar 22 y el jue 24) se dicen juntos
+  const porDia = [...new Set(rec.map((q) => q.extra as string))].map((x) => ({ x, cs: rec.filter((q) => q.extra === x).map((q) => fCorta(q.corte)) }));
+  const partes = [...porDia.map(({ x, cs }) => (cs.length > 1 ? `las del ${cs.slice(0, -1).join(', ')} y el ${cs[cs.length - 1]} van el ${fCorta(x)}` : `la del ${cs[0]} va el ${fCorta(x)}`)), ...(sin.length ? [`${sin.length > 1 ? 'las' : 'la'} del ${y(sin.map((q, i) => (i ? `el ${fCorta(q.corte)}` : fCorta(q.corte))))} no ${sin.length > 1 ? 'tienen' : 'tiene'} hueco`] : [])];
   const ult = rec.length ? (rec[rec.length - 1]!.extra as string) : null;
   return { n: nS(ps.length), tramo: rec.length && sin.length ? ` hasta el ${fCorta(ult as string)} y luego ${NUM_SES[sin.length] ?? sin.length}` : '', detalle: y(partes),
     fin: sin.length ? FIN_PLAN_CORTE[frente] ?? null : null, vuelve: !sin.length && ult ? addDias(ult, dow(ult) === 6 ? 2 : 1) : null };
@@ -649,6 +652,7 @@ function avanceS1De(iso: string): { dom: string; hora: string } | null {
   const p = vibeProyectoDe(1);
   if (!p) return null;
   for (let d = addDias(iso, 1); d < p.fin; d = addDias(d, 1)) {
+    if (sueltosDe(d)?.quitar?.includes('pc')) continue; // v7.06: ese domingo no hay AVANCE (dom 27-dic: su hueco es de MIR)
     const x = vibePCDomingo(d).at(-1);
     if (x?.tipo === 'avance' && x.proyecto?.s === 1) { const v = shipVentanaTrasPmDe(d); return { dom: d, hora: v ? `${v.ini}-${v.fin}` : 'flexible' }; }
   }
@@ -1051,7 +1055,7 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
         dia.semana === 1 && dia.k === 1 ? 'Si vas tarde, el respaldo (15′) va antes que el test y los hashes: sin él, en el paso 2 no se pega ni se publica.' : '',
         // v6.10c: la hora real del día extra (sáb 2-ene 04:15-04:30; v6.10: sáb 28-nov 05:00-05:45, «justo antes de la rutina»)
         // v6.10w: el paso REPARTIDO de una semana con un día de plan sin día real (S7: sáb 2-ene 1.ª parte del 1/5 · lun 4 2.ª parte + 2/5) lo dice
-        fxV ? `Hoy ${DIA_LARGO[dow(fxV.real)]}, a hora fija (${fxV.ini}-${fxV.fin}${fxV.fin === '05:45' ? ', justo antes de la rutina de las 05:45' : ''}): ${/^\[\d\/5/.test(dia.paso) ? 'la 1.ª parte del paso que toca en orden (los pasos de esta semana se reparten por sus días, con los mismos minutos: el lunes, el resto)' : corteV ? `el paso que toca en orden: es el que se cortó el ${fCorta(corteV)} (${porCorteDe(corteV, true, 'vibecoding')}) y cada paso de S${dia.semana} corrió ${atrasV > 1 ? (['', '', 'dos', 'tres'][atrasV] ?? atrasV) : 'uno'}; ${vueltaVibeTxt(fxV.real, corteV)}${domV ? `. Va dentro del IA del domingo: el AVANCE queda de ${domV.ini} a ${domV.fin}` : ''}` : 'el paso que toca en orden (el mar 17-nov fue sin sesión y cada paso de F1 corrió un día; desde el lunes, las fechas de siempre)'}.` : '', // v7.05c: + el corte
+        fxV ? `Hoy ${DIA_LARGO[dow(fxV.real)]}, a hora fija (${fxV.ini}-${fxV.fin}${fxV.fin === '05:45' ? ', justo antes de la rutina de las 05:45' : ''}): ${/^\[\d\/5/.test(dia.paso) ? 'la 1.ª parte del paso que toca en orden (los pasos de esta semana se reparten por sus días, con los mismos minutos: el lunes, el resto)' : corteV ? `el paso que toca en orden: es el que se cortó el ${fCorta(corteV)} (${porCorteDe(corteV, true, 'vibecoding')}) y cada paso de S${dia.semana} corrió ${atrasV > 1 ? (['', '', 'dos', 'tres'][atrasV] ?? atrasV) : 'uno'}; ${vueltaVibeTxt(fxV.real, corteV)}${domV ? (fxV.real === '2026-12-27' ? '. Hoy no hay AVANCE: a las 16:15 va MIR' /* v7.06 */ : `. Va dentro del IA del domingo: el AVANCE queda de ${domV.ini} a ${domV.fin}`) : ''}` : 'el paso que toca en orden (el mar 17-nov fue sin sesión y cada paso de F1 corrió un día; desde el lunes, las fechas de siempre)'}.` : '', // v7.05c: + el corte
         esCol ? 'Si quedó algo de S1 (el criterio 4, manual, no cuenta), va PRIMERO y S2 espera.' : '', // v7.03a (mar 29-dic)
         primerDia ? '' : vibeFaseAvisoDe(iso), // v6.10 · BASE CERO: fase PRIMM (1 guiado · 2 modificar · 3 crear), al final (el Calendar corta el aviso en 240)
       ].filter(Boolean).join(' ') || undefined,
@@ -1443,6 +1447,7 @@ export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja
   return { franja: franjaDesde('12:30', min) };
 }
 export function guiaSynapseDe(iso: string): GuiaBloque | null {
+  const fijaS = guiaFijaDe(iso, 'synapse'); if (fijaS) return fijaS; // v7.06: mié 23 y jue 24-dic, sesión doble escrita a mano (bloquesSueltos.ts)
   const s = synDiaDe(iso);
   const w = dow(iso);
   // v6.09b (17-nov · a2-14): el DOMINGO DE LLEGADA (dom 22-nov) sí sale de aquí: el A/B/C que recupera el lun 16 y el sáb 21 (gen_synapse_plan.js ›
@@ -2365,6 +2370,7 @@ const AURUM_BASE_CERO: Record<string, { etapa: string; que: string; pasa: string
 };
 /** `ini` (solo F4): inicio de la ventana de AURUM del bloque del día (plantillasV6 · ventanaAurumF4); sin él, el del turno M (PISO). */
 export function guiaAurumDe(iso: string, ini?: string | null): GuiaBloque | null {
+  const fijaA = guiaFijaDe(iso, 'aurum'); if (fijaA) return fijaA; // v7.06: D1+D2 (mié 23) y D3+D4 (sáb 26-dic), dos lecciones en la hora (bloquesSueltos.ts)
   const a: DiaAurum | undefined = aurumDiaDe(iso);
   if (!a) return null;
   const A = a.bloques.find((b) => b.tag === 'A');

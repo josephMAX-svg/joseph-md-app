@@ -37,6 +37,7 @@ import {
   encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, guiaEncapsCifrasAmDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
 } from '../../lib/encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + 18:00 + Anki 05:30 + clase EN VIVO del sábado + ENCAPS opcional del domingo · v6.09 (fix): + recuperación fija del domingo
+import { guiaFijaDe, guiaSueltaDe } from '../../lib/bloquesSueltos'; // v7.06
 import { guiaResearchDe, GUIA_RESEARCH_MINIMO } from '../../lib/researchGuia';
 import { REC as RESEARCH_REC } from '../../lib/researchDailyPlan';
 import { researchObsUrlDay } from '../../lib/obsidianResearchMap';
@@ -509,6 +510,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       if (b.frente === 'usmle-eval') return { tema: b.nombre.includes('hito') ? 'Registra el % del hito en 📏 Medición (Cola de hoy)' : 'Bloque timed mixto de temas vistos + corrección + APEX', sub: 'termómetro diario del Step 1 · anchoring pre-sueño · registra las horas netas del día (GO/NO-GO por horas)', acciones: [{ lbl: '◆ Obsidian', color: OBS, url: OBS_MAPA_URL }], guias: guiasEn(b.ini ?? '18:00', b.fin ?? '18:45') };
       // v7.00: sesión USMLE de MANTENIMIENTO (plantillasV6 › bloqueUsmleMant, fechasV6.usmleMantDe: mar · jue 18:00 en F1 y la transición · sáb 04:15 en la intensiva):
       //   su guía es la de usmleGuia en esa franja (la escribe gen_usmle_guia.js); sin guía, el detalle del bloque
+      if (b.id === 'usmle-mant') { const gF = guiaFijaDe(iso, 'usmle-mant'); if (gF) return { tema: gF.titulo, sub: 'Step 1 en PAUSA · mantenimiento · Mehlman en Tutor, sin reloj', acciones: [{ lbl: 'Qbankly ↗', color: EDGE, url: QBQ, fill: true }], guias: [gF] }; } // v7.06
       if (b.id === 'usmle-mant') return { tema: b.detalle ?? b.nombre, sub: 'Step 1 en PAUSA · mantenimiento · Mehlman en Tutor, sin reloj (uWorld, reservado para el reinicio)', acciones: [{ lbl: 'Qbankly ↗', color: EDGE, url: QBQ, fill: true }], guias: guiasEn(b.ini ?? '18:00', b.fin ?? '18:45') };
       // v6.05 (24-oct): las filas desplazadas de F1 al tramo 2 (T3-T13, F3) traen guía también de la 16:15 REENTRADA (usmleGuia)
       if (b.id === 'reentrada') return { tema: us?.franjaNota ?? 'REENTRADA: 20Q timed del sistema de la rotación', sub: 'F3 · 16:15 · ≥80 % → el sistema sigue vivo', acciones: [], guias: guiasEn(b.ini ?? '16:15', b.fin ?? '17:15') };
@@ -568,6 +570,10 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const campus = (lbl: string, url: string, fill = false): Accion => ({ lbl, color: TEAL, url, fill });
       // v6.09 (fix 2, 16-nov): el domingo de plan en tramos (dom 27-dic 04:15-05:45 + 07:15-10:30) trae un bloque por tramo (encaps-am · encaps-am2):
       //   cada uno, las franjas que empiezan dentro (guiaEncapsMananaEnRango; un día normal 07:15-12:00 = todas)
+      if (/^encaps-x\d$/.test(b.id)) { // v7.06: ENCAPS a hora exacta del 23 al 31-dic (bloquesSueltos.ts)
+        const g = guiaSueltaDe(iso, b.id);
+        if (g) return { tema: g.titulo.replace(/^ENCAPS · /, ''), sub: 'enlaces y preguntas: la página del día, en el Calendar', acciones: [campus('Campus ↗', ENCAPS_MANANA_META.campus.curso)], guias: [g] };
+      }
       if (/^encaps-am\d*$/.test(b.id)) { // v7.00d: + los tramos de un bloque repartido (encaps-am3 · encaps-am4: la mañana 4/21 entre el sáb 5 y el dom 6-dic)
         const am = encapsMananaDe(iso);
         const gs = guiaEncapsMananaEnRango(iso, b.ini, b.fin);

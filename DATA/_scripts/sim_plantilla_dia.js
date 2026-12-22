@@ -66,6 +66,7 @@ function guiasDe(b, p, iso) {
     case 'revision': { const g = RT.guiaRevisionDe(iso); return g ? [g] : null; }
     case 'mir': { if (!MD.mirSesionDe(iso)) return null; const g = MG.mirGuiaDe(iso, b.ini); return g ? [g] : []; }
     case 'encaps': {
+      if (/^encaps-x\d$/.test(b.id)) { const g = L('bloquesSueltos').guiaSueltaDe(iso, b.id); return g ? [g] : null; } // v7.06: ENCAPS a hora exacta del 23 al 31-dic
       if (/^encaps-am\d*$/.test(b.id)) { const gs = EM.guiaEncapsMananaEnRango(iso, b.ini, b.fin); return gs.length ? gs : null; } // v6.09 (fix 2): domingo de plan en tramos = un bloque por tramo (como TodayMission)
       if (b.id === 'encaps-pm') { const g = EM.guiaEncapsTardeDe(iso); return g ? [g] : null; }
       if (b.id === 'theomed-prep') { const g = EM.guiaTheomedPrepDe(iso); return g ? [g] : null; }
@@ -94,6 +95,7 @@ function guiasDe(b, p, iso) {
       if (b.id === 'reentrada') return U.guiaUsmleEnRango(iso, b.ini || '16:15', b.fin || '17:15'); // F3 · 16:15 (como TodayMission)
       // v7.00 (corrector): mantenimiento del Step (mar·jue 18:00 en F1 · sáb 04:15 en F2) → su franja REAL, como TodayMission (antes de la rama
       // usmle-principal, que el sábado consultaba 07:00→05:45 y daba [] sin error); sin guía = SIN contenido
+      if (b.id === 'usmle-mant' && L('bloquesSueltos').guiaFijaDe(iso, 'usmle-mant')) return [L('bloquesSueltos').guiaFijaDe(iso, 'usmle-mant')]; // v7.06
       if (b.id === 'usmle-mant') { const gs = U.guiaUsmleEnRango(iso, b.ini || '18:00', b.fin || '18:45'); return gs.length ? gs : null; }
       // v6.10b: sin mañanas de Step en sábado (step1.f1_extra retirado) → la guía del bloque USMLE principal, desde las 07:00 (como antes de la v6.10)
       if (b.frente === 'usmle-principal') return U.guiaUsmleEnRango(iso, '07:00', b.fin || '12:00');
@@ -252,7 +254,7 @@ function controlExtra(iso, p) {
     // v7.00b: + con la fecha de plan de la entrada (un L-V lleva además el bloque del mismo frente de su propia fecha de plan, a su hora)
     const b = p.bloques.find((y) => (ID_EXTRA[x.frente] || []).includes(y.id) && y.ini === x.ini && y.fin === x.fin && (!y.fechaPlan || y.fechaPlan === x.plan));
     if (!b) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin} (plan del ${x.plan})`);
-    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : F6.esSabadoSinGimnasio(iso) ? VENTANA_SABADO_SIN_GYM : VENTANAS_FINDE[w] || [];
+    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : F6.esSabadoSinGimnasio(iso) ? VENTANA_SABADO_SIN_GYM : [...(VENTANAS_FINDE[w] || []), ...(iso === '2026-12-27' ? [['04:15', '05:45']] : []) /* v7.06: Business y LIVIANO van detrás del ENCAPS de las 04:15 */];
     if (!ven.some(([a, z]) => hm(x.ini) >= hm(a) && hm(x.fin) <= hm(z))) e.push(`corrida_s1.extra: ${x.frente} ${x.ini}-${x.fin} fuera de las ventanas fijas del fin de semana (o de la holgura del RE-SCAN, del sábado hábil o del L-V de la semana corrida)`);
   }
   const conHora = p.bloques.filter((b) => b.ini && b.fin && b.ini !== b.fin);

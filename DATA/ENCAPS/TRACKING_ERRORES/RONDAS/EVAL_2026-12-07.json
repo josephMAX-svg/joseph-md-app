@@ -1,0 +1,175 @@
+{
+ "id": "EVAL_2026-12-07",
+ "examen": "ENCAPS",
+ "tipoRonda": "eval_anclada",
+ "fecha": "2026-12-07",
+ "inicio_lima": "2026-12-21 10:40",
+ "codigo": "MIX",
+ "tema": "eval anclada · D1 del régimen (sin sesión anterior): 5Q REALES (examen oficial con clave) de fallos previos del registro, críticos primero",
+ "sub_eje": null,
+ "fuente_preguntas": "BANCO_PROPIO (set_I-3_1.json)",
+ "vector_referencia": "v3 II30·I27·V21·III13·IV9",
+ "n": 5,
+ "correctas_seguras": 0,
+ "correctas_dudosas": 3,
+ "fallos_por_tipo": {
+  "knowledge": {
+   "CONCEPTO": 0,
+   "OLVIDO": 0,
+   "CRONOLOGIA": 0
+  },
+  "transfer": {
+   "CCSN": 0,
+   "CONTEXTO": 0
+  },
+  "proceso": {
+   "CAMBIO": 0,
+   "TIEMPO": 2,
+   "LECTURA": 0
+  }
+ },
+ "tiempo_medio_seg": 73,
+ "tiempo_total_min": 7,
+ "pct_ciego": 0,
+ "nota": 3,
+ "puntaje": "3/5",
+ "por_area": {
+  "I": {
+   "n": 5,
+   "ok": 3,
+   "seguras": 0
+  }
+ },
+ "por_codigo": {
+  "I-3": {
+   "n": 5,
+   "ok": 3,
+   "seguras": 0,
+   "brecha": 5
+  }
+ },
+ "por_formato": {
+  "viñeta": {
+   "n": 5,
+   "ok": 3,
+   "seguras": 0
+  }
+ },
+ "preguntas": [
+  {
+   "n": 1,
+   "id": "R-2025-2-Q98",
+   "codigo": "I-3",
+   "sub_eje": "sala_situacional_asis",
+   "subangulo": "Sala situacional, ASIS y evaluación de indicadores en SP",
+   "formato": "viñeta",
+   "fecha": "2026-12-07",
+   "bloque": "eval_anclada",
+   "tu": "A",
+   "correcta": "B",
+   "ok": false,
+   "confianza": "dudosa",
+   "acierto_por_suerte": false,
+   "seg": 88,
+   "error": "TIEMPO",
+   "causa": null,
+   "ruta": null,
+   "fallo_previo": "corredor_sala_situacional",
+   "retest": null,
+   "fallback": null,
+   "citado_cifras": null
+  },
+  {
+   "n": 2,
+   "id": "R-2025-1A-Q25",
+   "codigo": "I-3",
+   "sub_eje": "notificacion",
+   "subangulo": "Notificación inmediata vs semanal, ficha clínico-epidemiológica, flujo RENACE (Dir. 341-2023)",
+   "formato": "viñeta",
+   "fecha": "2026-12-07",
+   "bloque": "eval_anclada",
+   "tu": "A",
+   "correcta": "A",
+   "ok": true,
+   "confianza": "dudosa",
+   "acierto_por_suerte": true,
+   "seg": 46,
+   "error": null,
+   "causa": null,
+   "ruta": null,
+   "fallo_previo": "brote",
+   "retest": null,
+   "fallback": null,
+   "citado_cifras": null
+  },
+  {
+   "n": 3,
+   "id": "R-2025-2-Q22",
+   "codigo": "I-3",
+   "sub_eje": "brote_bloqueo",
+   "subangulo": "Investigación y control de brote: pasos, tasa de ataque, curva epidémica, canal endémico, bloqueo vacunal",
+   "formato": "viñeta",
+   "fecha": "2026-12-07",
+   "bloque": "eval_anclada",
+   "tu": "A",
+   "correcta": "D",
+   "ok": false,
+   "confianza": "dudosa",
+   "acierto_por_suerte": false,
+   "seg": 89,
+   "error": "TIEMPO",
+   "causa": null,
+   "ruta": null,
+   "fallo_previo": "investigacion_brote",
+   "retest": null,
+   "fallback": null,
+   "citado_cifras": null
+  },
+  {
+   "n": 4,
+   "id": "R-2025-2-Q38",
+   "codigo": "I-3",
+   "sub_eje": "sala_situacional_asis",
+   "subangulo": "Sala situacional, ASIS y evaluación de indicadores en SP",
+   "formato": "viñeta",
+   "fecha": "2026-12-07",
+   "bloque": "eval_anclada",
+   "tu": "A",
+   "correcta": "A",
+   "ok": true,
+   "confianza": "dudosa",
+   "acierto_por_suerte": true,
+   "seg": 61,
+   "error": null,
+   "causa": null,
+   "ruta": null,
+   "fallo_previo": "corredor_sala_situacional",
+   "retest": null,
+   "fallback": null,
+   "citado_cifras": null
+  },
+  {
+   "n": 5,
+   "id": "R-2025-1A-Q81",
+   "codigo": "I-3",
+   "sub_eje": "brote_bloqueo",
+   "subangulo": "Investigación y control de brote: pasos, tasa de ataque, curva epidémica, canal endémico, bloqueo vacunal",
+   "formato": "viñeta",
+   "fecha": "2026-12-07",
+   "bloque": "eval_anclada",
+   "tu": "B",
+   "correcta": "B",
+   "ok": true,
+   "confianza": "adivinada",
+   "acierto_por_suerte": true,
+   "seg": 81,
+   "error": null,
+   "causa": null,
+   "ruta": null,
+   "fallo_previo": "brote",
+   "retest": null,
+   "fallback": null,
+   "citado_cifras": null
+  }
+ ]
+}

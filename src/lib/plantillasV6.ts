@@ -177,6 +177,7 @@ import { SYN_PLAN_META, synColaDe, SYN_COLA_POST_STEP1, synRecsDe } from './syna
 import { VIBE_META, vibePCDomingo, vibeDiaDe } from './vibecodingPlan';
 import type { Frente } from './homeBriefing';
 import { cortesPendientesDe, bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, feynmanDentroShipDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
+import { sueltosDe } from './bloquesSueltos'; // v7.06
 import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, encapsRecuperasDe, ENCAPS_MANANA_FECHAS, cifrasAmFilasDe } from './encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + clase EN VIVO del sábado + ENCAPS opcional del domingo
 import { mirSesionDe } from './mirDailyPlan'; // v6.05 (fix): F5 solo pinta el MIR si hay sesión
 import { MIR_MANT_DIAS } from './mirMantenimiento'; // v6.06 (fix): F5 — «el banqueo ya cerró» solo sin filas posteriores (repuestas hasta el vie 5-nov-2027)
@@ -1428,9 +1429,16 @@ const NOTA_CORRIDA = _C1.resumen ? _C1.resumen : _C1_ALIAS.length || _C1_REPARTO
  */
 export function plantillaDelDia(iso: string, turno?: Turno): PlantillaDia {
   // v6.07a ronda 4 (mar 10-nov: «hoy empiezo a las 11»): notas del día de corrida_s1.notas, arriba de las demás
-  const p = sinFrentesAntesDelD1(iso, plantillaDelDiaCorrida(iso, turno));
+  const p = conSueltos(iso, sinFrentesAntesDelD1(iso, plantillaDelDiaCorrida(iso, turno)));
   const extra = FECHAS_V6.corrida_s1.notas?.[iso];
   return extra?.length ? { ...p, notas: [...extra, ...p.notas] } : p;
+}
+/** v7.06 (mar 22-dic-2026): los días del 23 al 31-dic con su ENCAPS a hora exacta (bloquesSueltos.ts): se quitan los bloques que sustituye y se añaden los suyos */
+function conSueltos(iso: string, p: PlantillaDia): PlantillaDia {
+  const s = sueltosDe(iso);
+  if (!s) return p;
+  const bs = p.bloques.filter((b) => !s.quitar?.includes(b.id)).map((b) => { const n = s.renombrar?.[b.id]; return n ? { ...b, nombre: n, ...(b.detalle ? { detalle: n } : {}) } : b; });
+  return { ...p, titulo: s.titulo ?? p.titulo, notas: s.notas ?? p.notas, bloques: ordenar([...bs, ...s.bloques.map((b) => bloque(b.id, b.ini, b.fin, b.nombre, 'encaps', 'encaps'))]) };
 }
 /** v7.03 (sáb 19-dic-2026): f1.inicio y frentes.inicio vuelven a ser el mismo día (lun 21-dic) → esta regla no quita nada; queda por si se separan otra vez.
  *  v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): los frentes de tarde (_fechas_v6.json › frentes: IA/vibecoding, SYNAPSE, Business, Derma,
