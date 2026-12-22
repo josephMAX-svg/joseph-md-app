@@ -385,7 +385,7 @@ const curSyn = [
   // v7.00: la auditoría F0 abre la 2.ª sesión (mar 1-dic, 3′) con el mismo texto, sin «(pendiente del mar 17)»
   [primeraSynRec(/^Anthropic Academy AUDITORÍA F0/, 'A'), /auditoría F0|AUDITORÍA F0(?: \(pendiente del mar 17\))?$/], [primeraSyn(/^No Priors/, 'B'), /Greg Brockman/], [primeraSyn(/^Pro Git/, 'C'), /Pro Git › 1\.1/],
   [primeraSyn(/^Dwarkesh — Dario Amodei Tramo 1\/3/, 'B'), /tramo 1\/3 = minutos 0:00-10:00|min 0:00-10:00 \(tramo 1\/3 del plan\)/], [primeraSyn(/^Simon Willison — serie Prompt injection/, 'C'), /Prompt injection attacks against GPT-3/],
-  [primeraSyn(/^The Python Tutorial.*Sección 1:/, 'C'), /Whetting Your Appetite/], [primeraSyn(/^The Batch/, 'B'), /carta de Ng/], [primeraSyn(/^Automate the Boring Stuff.*cap\. 0:/, 'C'), /cap\. 0 «Introduction»/],
+  [primeraSyn(/^The Python Tutorial.*Sección 1:/, 'C'), /Whetting Your Appetite/], [primeraSyn(/^The Batch/, 'B'), /carta de Ng/], [primeraSynRec(/^Automate the Boring Stuff.*cap\. 0:/, 'C'), /cap\. 0 «Introduction»/], /* v7.05f: con los cortes del lun 21 y el mar 22 su fila la hace la sesión a hora fija del dom 27-dic */
   [primeraSynRec(/^Canal Anthropic.*deep dive.*tramo 1\b/, 'B'), /minutos 0:00-10:00/], [primeraSynRec(/^Simon Willison The lethal trifecta/i, 'C'), /lethal trifecta/], // v6.11 (mar 24-nov): + la sesión a hora fija del sáb 28-nov 04:15
 ];
 for (const [iso, re] of curSyn) { const gs = iso ? [RG.guiaSynapseDe(iso), RG.guiaSynapseRecDe ? RG.guiaSynapseRecDe(iso) : null] : []; if (!gs.some((g) => conTexto(g, re))) errores.push(`${iso} SYNAPSE: falta la curaduría ${re}`); } // v6.10: + la sesión de recuperación // v6.07: el sábado también sale de guiaSynapseDe
@@ -1250,7 +1250,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     // (26g) v6.09b lote 1-quater (QS · hallazgo a de R2): todo resto de F1 que el SYNAPSE manda a un día de 2027 con su tramo («Resto → vie 8-ene (15:00-18:19 a
     //   1,5×)») aparece TAL CUAL en el paso de ese día (minutos y velocidad): antes el vie 8-ene decía «1,0× · exactamente 10′» y recibía 14:19 a 1,5×.
     let n26g = 0;
-    for (const d of SY2.SYN_DIAS) {
+    for (const d of [...SY2.SYN_DIAS, ...(SY2.SYN_REC_F1 || [])]) { // v7.05f: + las sesiones a hora fija de las cadenas (dom 3-ene 13:15: el deep dive manda su resto al vie 12-feb)
       if (d.fecha < '2026-11-18' || d.fecha > require('./synapse_f1_tramos').HASTA) continue; /* v7.03: todo el tramo medido (antes, hasta la transición: con D1 = lun 21-dic el «Tips» del vie 8-ene manda su resto al vie 12-feb) */
       for (const x of d.bloques) for (const m of ((x.guia && x.guia.como) || '').matchAll(/→ (?:(?:lun|mar|mié|jue|vie|sáb|dom) )?(\d{1,2})-(ene|feb|mar|abr|may|jun) \((\d+:\d\d(?::\d\d)?)-(\d+:\d\d(?::\d\d)?) a ([\d,]+)×\)/g)) {
         n26g++;

@@ -969,17 +969,42 @@ function cadenasDeCortesV7() {
   const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   const fC = (iso) => `${DOW[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${Number(iso.slice(8))}-${MES[Number(iso.slice(5, 7)) - 1]}`;
   const exDias = Object.keys((F.corrida_s1 || {}).extra || {}).sort();
-  const cs = [...G.cortesDe('synapse', F)].filter((c) => c >= START_ISO && c <= FIN_PLAN).sort().map((c) => {
-    const rec = exDias.find((d) => d > c && G.extraListaDe(d, F).some((x) => x.frente === 'synapse'));
-    if (!rec) throw new Error(`v7.05b · corte del SYNAPSE ${c}: no hay sesión a hora fija posterior (corrida_s1.extra › synapse): decidir dónde se recupera`);
+  // v7.05f (mar 22-dic-2026): dos cortes SEGUIDOS (lun 21 y mar 22) se solapan: se agrupan. Un GRUPO = sus cortes + tantas sesiones a hora fija como cortes
+  //   (cada una, la 1.ª corrida_s1.extra › synapse posterior a la anterior); sus filas, todas las del plan desde el 1.er corte hasta antes de la última sesión
+  //   a hora fija. El contenido de la fila i va a la i-ésima sesión que queda (las filas no cortadas y las sesiones a hora fija, en orden): con 2 cortes, cada
+  //   sesión corre dos hasta la 1.ª sesión a hora fija y una hasta la 2.ª. Ese reparto se parte en CADENAS de una sesión (una por corte, cada una con su
+  //   sesión a hora fija), que es lo que consumen el resto del generador y la app (SYN_CADENAS): con un solo corte, idéntico a la v7.05b.
+  const cortes = [...G.cortesDe('synapse', F)].filter((c) => c >= START_ISO && c <= FIN_PLAN).sort();
+  const recDe = (desde) => {
+    const rec = exDias.find((d) => d > desde && G.extraListaDe(d, F).some((x) => x.frente === 'synapse'));
+    if (!rec) return null;
     const x = G.extraListaDe(rec, F).find((y) => y.frente === 'synapse');
-    if (x.plan !== rec) throw new Error(`v7.05b · corte del SYNAPSE ${c}: la sesión a hora fija del ${rec} no puede hacer otra fecha de plan (${x.plan})`);
-    const filas = dias.filter((y) => y.fecha >= c && y.fecha < rec && y.bloques.some((b) => ['A', 'B', 'C'].includes(b.tag))).map((y) => y.fecha);
-    if (filas[0] !== c) throw new Error(`v7.05b · corte del SYNAPSE ${c}: ese día no tiene sesión en el plan`);
-    return { id: `corte ${c}`, deCorte: true, motivo: `el ${fC(c)} se cortó por el orden de corte del 📌`, filas, rec: { fecha: rec, ini: x.ini, fin: x.fin } };
+    if (x.plan !== rec) throw new Error(`v7.05b · sesión a hora fija del SYNAPSE del ${rec}: no puede hacer otra fecha de plan (${x.plan})`);
+    return { fecha: rec, ini: x.ini, fin: x.fin };
+  };
+  const porDe = (c) => { const o = ((F.frentes || {}).cortes || []).find((y) => y.fecha === c && (y.frentes || []).includes('synapse')) || {}; return (o.porFrente || {}).synapse || null; };
+  const grupos = [];
+  for (const c of cortes) {
+    const g = grupos[grupos.length - 1];
+    if (g && c < g.recs[g.recs.length - 1].fecha) { const r = recDe(g.recs[g.recs.length - 1].fecha); if (!r) throw new Error(`v7.05f · corte del SYNAPSE ${c}: va en cadena con el del ${g.cortes[0]} y no hay otra sesión a hora fija (corrida_s1.extra › synapse) después del ${g.recs[g.recs.length - 1].fecha}`); g.cortes.push(c); g.recs.push(r); continue; }
+    const r = recDe(c);
+    if (!r) throw new Error(`v7.05b · corte del SYNAPSE ${c}: no hay sesión a hora fija posterior (corrida_s1.extra › synapse): decidir dónde se recupera`);
+    grupos.push({ cortes: [c], recs: [r] });
+  }
+  const cs = grupos.flatMap((g) => {
+    const fin = g.recs[g.recs.length - 1].fecha;
+    const filas = dias.filter((y) => y.fecha >= g.cortes[0] && y.fecha < fin && y.bloques.some((b) => ['A', 'B', 'C'].includes(b.tag))).map((y) => y.fecha);
+    for (const c of g.cortes) if (!filas.includes(c)) throw new Error(`v7.05b · corte del SYNAPSE ${c}: ese día no tiene sesión en el plan`);
+    if (g.recs.some((r) => filas.includes(r.fecha))) throw new Error(`v7.05f · cortes del SYNAPSE ${g.cortes.join(' y ')}: una sesión a hora fija cae en un día con fila del plan`);
+    const huecos = [...filas.filter((f) => !g.cortes.includes(f)).map((f) => ({ f })), ...g.recs.map((r) => ({ f: r.fecha, rec: r }))].sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : 0));
+    const dest = new Map(filas.map((f, i) => [f, huecos[i]]));
+    return g.cortes.map((c) => {
+      const cad = [c];
+      for (let h = dest.get(c); ; h = dest.get(h.f)) { if (h.rec) { const por = porDe(c), n = g.cortes.length; return { id: `corte ${c}`, deCorte: true, motivo: `el ${fC(c)} se cortó ${por ? `(${por})` : 'por el orden de corte del 📌'}${n > 1 ? ` y va en cadena con ${g.cortes.filter((y) => y !== c).map((y) => `el corte del ${fC(y)}`).join(' y ')}` : ''}`, filas: cad, rec: h.rec, grupo: n }; } cad.push(h.f); }
+    });
   });
-  // v7.05b (revisión): cada corte necesita SU sesión a hora fija y su cadena no pisa la de otro (una sesión de 30′ no absorbe dos cortes)
-  for (let i = 1; i < cs.length; i++) if (cs[i].filas[0] <= cs[i - 1].rec.fecha || cs[i].rec.fecha === cs[i - 1].rec.fecha) throw new Error(`v7.05b · cortes del SYNAPSE ${cs[i - 1].filas[0]} y ${cs[i].filas[0]}: comparten la sesión a hora fija del ${cs[i - 1].rec.fecha} o se solapan: el 2.º necesita otra corrida_s1.extra › synapse anterior a él y posterior al 1.º`);
+  // v7.05f: cada fila, en una sola cadena; cada sesión a hora fija, la de una sola cadena
+  { const vistas = cs.flatMap((c) => c.filas), recs = cs.map((c) => c.rec.fecha); if (new Set(vistas).size !== vistas.length || new Set(recs).size !== recs.length) throw new Error('v7.05f · cadenas del SYNAPSE: una fila o una sesión a hora fija en dos cadenas'); }
   return cs;
 }
 const CADENAS_V610W = ES_V7 ? cadenasDeCortesV7() : [
@@ -1213,7 +1238,7 @@ const SYN_SESION_EN = {};
     for (let k = c.filas.length - 1; k >= 0; k--) { const dest = k + 1 < c.filas.length ? c.filas[k + 1] : c.rec.fecha; for (let i = 0; i < aDia.length; i++) if (aDia[i] === c.filas[k]) aDia[i] = dest; }
     for (let k = c.filas.length - 1; k >= 1; k--) filas[k].bloques = contenido[k - 1];
     const f0 = c.filas[0];
-    filas[0].bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `${c.deCorte ? '✂ Cortado' : '⏸ Sin sesión'} · ${f0.slice(8, 10)}-${f0.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (${c.motivo}): su sesión la hace el ${['dom','lun','mar','mié','jue','vie','sáb'][new Date(reales[1] + 'T12:00:00Z').getUTCDay()]} ${Number(reales[1].slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(reales[1].slice(5, 7)) - 1]} y cada sesión corre una, hasta la de ${['dom','lun','mar','mié','jue','vie','sáb'][w]} ${Number(c.rec.fecha.slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(c.rec.fecha.slice(5, 7)) - 1]} a las ${c.rec.ini}. Nada que marcar.`, real: true }];
+    filas[0].bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `${c.deCorte ? '✂ Cortado' : '⏸ Sin sesión'} · ${f0.slice(8, 10)}-${f0.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (${c.motivo}): su sesión la hace el ${['dom','lun','mar','mié','jue','vie','sáb'][new Date(reales[1] + 'T12:00:00Z').getUTCDay()]} ${Number(reales[1].slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(reales[1].slice(5, 7)) - 1]} y ${c.grupo > 1 ? 'las siguientes van corridas' : 'cada sesión corre una'}, hasta la de ${['dom','lun','mar','mié','jue','vie','sáb'][w]} ${Number(c.rec.fecha.slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(c.rec.fecha.slice(5, 7)) - 1]} a las ${c.rec.ini}. Nada que marcar.`, real: true }];
     SIN_SES_CAD.set(f0, filas[0].bloques[0].leccion); // v6.11 fase 2 (remate): su motivo no pasa por el remap de fechas de abajo
     if (!c.deCorte) SYN_SESION_EN[f0] = reales[1]; // c45 (G): el día que cita el texto de arriba · v7.05b (revisión): la fila de un CORTE tiene día real propio (el del corte): el hub la pinta ese día y ► va a la sesión siguiente
     const ult = contenido[contenido.length - 1];
