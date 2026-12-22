@@ -106,7 +106,7 @@ function guiasDe(b, p, iso) {
       // 2) átomo de Research de los DOS ciclos (antes solo el ciclo 1 → 67 falsos «SIN contenido» abr-dic 2027); en F4 la guía se mueve al
       // inicio del bloque del turno (moverGuia), como TodayMission; 3) Derma con 30′ en F4 y 45′ en el resto.
       if (b.detalle) return /RESEARCH · mínimo/.test(b.nombre) && b.ini && b.fin && hm(b.fin) - hm(b.ini) === RG.GUIA_RESEARCH_MINIMO.totalMin ? [{ ...RG.GUIA_RESEARCH_MINIMO, franja: `${b.ini}–${b.fin}` }] : [];
-      const r = [...RD.DIAS, ...RD2.DIAS_2027].find((x) => x.fecha === iso);
+      const r = L('researchData').TIPO_RD_FORZADO[iso] === 'derma' ? undefined : [...RD.DIAS, ...RD2.DIAS_2027].find((x) => x.fecha === iso); // v7.06
       if (r) {
         const g0 = RG.guiaResearchDe(r), pR = G.partesFranja(g0.franja);
         return [F6.faseV6(iso) === 'F4' && b.ini && b.fin && pR && pR.ini !== b.ini ? G.moverGuia(g0, hm(b.ini) - hm(pR.ini)) : g0];

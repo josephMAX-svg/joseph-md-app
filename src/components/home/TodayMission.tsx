@@ -46,8 +46,9 @@ import { guiaVibeDe, guiaSynapseDe, guiaSynapseColaDe, guiaSynapseRecDe, guiaShi
 import { aurumObsUrl } from '../../lib/aurumDailyPlan';
 import { bizDiaDe } from '../../lib/businessStudyPlan';
 import { useHoyReal, useSelDeHoy } from '../../lib/useHoyReal'; // c45: con la pestaña abierta de un día para otro, la misión y el modo pasan al día nuevo
+import { TIPO_RD_FORZADO } from '../../lib/researchData'; // v7.06
 /** v6.02c (E4): átomo de Research de una fecha ISO (ciclo 1 + ciclo 2), o undefined. */
-const researchAtomoDe = (iso: string) => [...RESEARCH_DIAS, ...RESEARCH_DIAS_2027].find((x) => x.fecha === iso);
+const researchAtomoDe = (iso: string) => (TIPO_RD_FORZADO[iso] === 'derma' ? undefined : [...RESEARCH_DIAS, ...RESEARCH_DIAS_2027].find((x) => x.fecha === iso)); // v7.06: mar 29-dic = Derma d3
 /** v6.02c (E5): 1.er enlace https de una guía (paso o recurso) — botón directo «al recurso de hoy». */
 const primerEnlace = (g: GuiaBloque | null | undefined, re: RegExp = /^https?:/): string | null =>
   !g ? null : (g.pasos.find((p) => p.enlace && re.test(p.enlace.url))?.enlace?.url ?? g.recursos.find((r) => re.test(r.url))?.url ?? null);
