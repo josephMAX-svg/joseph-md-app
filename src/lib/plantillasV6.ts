@@ -176,7 +176,7 @@ import { LIV_META, livDiaDe } from './livianoStudyPlan';
 import { SYN_PLAN_META, synColaDe, SYN_COLA_POST_STEP1, synRecsDe } from './synapseDailyPlan'; // v6.10w: + synRecsDe (dom 3-ene: dos sesiones a hora fija) // v6.09b lote 1-ter: + la cola del SYNAPSE de F1 con franja real
 import { VIBE_META, vibePCDomingo, vibeDiaDe } from './vibecodingPlan';
 import type { Frente } from './homeBriefing';
-import { bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, feynmanDentroShipDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
+import { cortesPendientesDe, bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, feynmanDentroShipDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
 import { encapsMananaDe, theomedSabadoDe, encapsDomingoDe, encapsRecuperaDe, encapsRecuperasDe, ENCAPS_MANANA_FECHAS, cifrasAmFilasDe } from './encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + clase EN VIVO del sábado + ENCAPS opcional del domingo
 import { mirSesionDe } from './mirDailyPlan'; // v6.05 (fix): F5 solo pinta el MIR si hay sesión
 import { MIR_MANT_DIAS } from './mirMantenimiento'; // v6.06 (fix): F5 — «el banqueo ya cerró» solo sin filas posteriores (repuestas hasta el vie 5-nov-2027)
@@ -488,7 +488,7 @@ function vuelveTxt(iso: string): string {
   const partes = [
     ...(ya.length ? [`desde el lunes ${listaY(ya)} ${ya.length > 1 ? 'vuelven' : 'vuelve'} a sus fechas`] : []),
     ...v.filter((y) => y.v && y.v !== 'ya').map((y) => { const x = y.v as string, c = cortesRecuperadosDe(y.f).find((p) => p.extra === x)?.corte; return `${y.e} vuelve a sus fechas el ${fCorta(addDias(x, dow(x) === 6 ? 2 : 1))} (el ${fCorta(x)} recupera ${c ? `el corte del ${fCorta(c)}` : 'otro corte'})`; }),
-    ...v.filter((y) => y.v === null).map((y) => { const c = cortesRecuperadosDe(y.f).find((p) => p.extra === null && p.corte <= iso)?.corte; return `${y.e} sigue una sesión por detrás (${c ? `el corte del ${fCorta(c)}` : 'otro corte'} no tiene hueco para recuperarse: su fin se corre un hábil)`; }),
+    ...v.filter((y) => y.v === null).map((y) => { const pd = cortesPendientesDe(iso, y.f, corteRecuperadoPorDe(iso, y.f)); /* v7.05f (revisión): todos los cortes que faltan y el fin real */ return pd ? `${y.e} sigue ${pd.n} por detrás${pd.tramo} (${pd.detalle}${pd.fin ? `: cierra el ${fCorta(pd.fin)}` : ''})` : `${y.e} vuelve a sus fechas`; }),
   ];
   return `con esta, ${partes.join('; ')}`;
 }

@@ -124,12 +124,12 @@ import {
 import type { DiaVibe, VibeProyecto } from './vibecodingPlan';
 import { SYN_DIAS, SYN_PLAN_META, synDiaDe, synColaDe, SYN_COLA_POST_STEP1, synRecDe, SYN_REC_F1, SYN_FASES_BC, synFaseBCDe, SYN_CADENAS, SYN_SESION_EN } from './synapseDailyPlan'; // v6.09b lote 1-ter: + la cola del SYNAPSE de F1 con franja real · v6.10: + la sesión de recuperación (sáb 28-nov 07:15)
 import type { SynBloque } from './synapseDailyPlan';
-import { AURUM_DIAS, aurumDiaDe, aurumObsUrl } from './aurumDailyPlan';
+import { AURUM_DIAS, aurumDiaDe, aurumObsUrl, AURUM_PLAN_META } from './aurumDailyPlan';
 import type { DiaAurum, AurumBloque } from './aurumDailyPlan';
-import { LIV_DIAS, livDiaDe } from './livianoStudyPlan';
+import { LIV_DIAS, livDiaDe, LIV_META } from './livianoStudyPlan';
 import type { DiaLiviano } from './livianoStudyPlan';
 import { livCasoDeDia, livCardsDeDia, livCardsSemanaPrevia, livDrillDe, livAnkiDeck } from './livianoCasos';
-import { BIZ_DIAS, bizDiaDe, bizModo } from './businessStudyPlan';
+import { BIZ_DIAS, bizDiaDe, bizModo, BIZ_META } from './businessStudyPlan';
 import type { DiaBiz } from './businessStudyPlan';
 import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from './usmleStep1Daily';
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
@@ -162,15 +162,33 @@ const fCorta = (iso: string): string => `${WD_C[dow(iso)]} ${Number(iso.slice(8,
 const corteQueRecuperaDe = (real: string, frente: string): string | null => corteRecuperadoPorDe(real, frente);
 /** v7.05d: «… y con esta, desde el lunes, vuelven a sus fechas» solo si es verdad (fechasV6.vuelveTrasDe): si falta otro día extra, cuándo vuelven; si otro corte
  *  no tiene hueco (AURUM, mar 22-dic), que el plan sigue una sesión por detrás. */
+/** v7.05f (revisión) · los cortes de `frente` que aún faltan tras el día `real` (sin `cHoy`, el que se recupera hoy): los que van a otro día extra y los que no
+ *  tienen hueco. null = ninguno. `n` = sesiones que el plan va por detrás · `tramo` = «hasta el … y luego una» si alguno se recupera más tarde · `fin` = el
+ *  fin REAL del plan (meta del generador) si alguno no tiene hueco (LIVIANO lo absorbe con un hueco libre: el fin no siempre se corre) · `vuelve` = el día en
+ *  que vuelve a sus fechas si todos tienen hueco. */
+const FIN_PLAN_CORTE: Record<string, string> = { aurum: AURUM_PLAN_META.fin, liviano: LIV_META.fin, business: BIZ_META.fin };
+const NUM_SES = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'];
+export function cortesPendientesDe(real: string, frente: string, cHoy: string | null): { n: string; tramo: string; detalle: string; fin: string | null; vuelve: string | null } | null {
+  const ps = cortesRecuperadosDe(frente).filter((p) => p.corte <= real && p.corte !== cHoy && (p.extra === null || p.extra > real));
+  if (!ps.length) return null;
+  const y = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
+  const rec = ps.filter((p) => !!p.extra).sort((a, b) => ((a.extra as string) < (b.extra as string) ? -1 : 1)), sin = ps.filter((p) => !p.extra);
+  const nS = (k: number): string => `${NUM_SES[k] ?? k} ${k > 1 ? 'sesiones' : 'sesión'}`;
+  const partes = [...rec.map((q) => `la del ${fCorta(q.corte)} va el ${fCorta(q.extra as string)}`), ...(sin.length ? [`${sin.length > 1 ? 'las' : 'la'} del ${y(sin.map((q, i) => (i ? `el ${fCorta(q.corte)}` : fCorta(q.corte))))} no ${sin.length > 1 ? 'tienen' : 'tiene'} hueco`] : [])];
+  const ult = rec.length ? (rec[rec.length - 1]!.extra as string) : null;
+  return { n: nS(ps.length), tramo: rec.length && sin.length ? ` hasta el ${fCorta(ult as string)} y luego ${NUM_SES[sin.length] ?? sin.length}` : '', detalle: y(partes),
+    fin: sin.length ? FIN_PLAN_CORTE[frente] ?? null : null, vuelve: !sin.length && ult ? addDias(ult, dow(ult) === 6 ? 2 : 1) : null };
+}
 const corteRecTxt = (real: string, frente: string, que: string): string => {
-  const c = corteQueRecuperaDe(real, frente) as string, v = vuelveTrasDe(real, frente);
+  const c = corteQueRecuperaDe(real, frente) as string;
   const base = `la ${que} que toca en orden: es la sesión que se cortó el ${fCorta(c)} (${porCorteDe(c, true, frente)}); `; // v7.05d: la regla de ESE corte · v7.05e: la de ese frente (porFrente)
-  if (v === 'ya') return `${base}cada ${que} siguió en orden en su próxima sesión y con esta, desde el lunes, vuelven a sus fechas`;
+  const pd = cortesPendientesDe(real, frente, c); // v7.05f (revisión): todos los cortes que faltan, no solo el primero
+  if (!pd) return `${base}cada ${que} siguió en orden en su próxima sesión y con esta, desde el lunes, vuelven a sus fechas`;
   // corto a propósito: el Calendar corta el aviso a 240 caracteres y las fechas de destino tienen que caer antes del 230 (check_rutina_guia › 26j)
-  const ps = cortesRecuperadosDe(frente).filter((p) => p.corte <= real && p.corte !== c);
-  const sig = v ? ps.find((p) => p.extra === v)?.corte : ps.find((p) => p.extra === null)?.corte;
-  if (v) return `${base}la del ${sig ? fCorta(sig) : 'corte siguiente'} va el ${fCorta(v)} y desde el ${fCorta(addDias(v, dow(v) === 6 ? 2 : 1))} vuelven a sus fechas`;
-  return `${base}la del ${sig ? fCorta(sig) : 'otro corte'} no tiene hueco: el plan sigue una sesión por detrás (su fin se corre un hábil)`;
+  if (pd.vuelve) return `${base}${pd.detalle} y desde el ${fCorta(pd.vuelve)} vuelven a sus fechas`;
+  //   (sin el «hasta el … y luego una», que va en la nota de Home; el fin real, solo si cabe antes del 230 con el «Hoy sábado, a hora fija (…): » del aviso)
+  const cola = `${base}${pd.detalle}: el plan sigue ${pd.n} por detrás`, conFin = pd.fin ? `${cola} (cierra el ${fCorta(pd.fin)})` : cola;
+  return conFin.length <= 188 ? conFin : cola;
 };
 /** v7.05e (mar 22-dic-2026) · cómo vuelve el vibecoding a sus fechas tras el paso extra de `real` (que recupera el corte `c`): con dos cortes (lun 21 y
  *  mar 22-dic) el sáb 26 recupera uno y el dom 27 el otro → «el del mar 22-dic va el dom 27-dic y desde el lun 28-dic, las fechas de siempre». Corto: el

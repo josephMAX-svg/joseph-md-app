@@ -69,7 +69,7 @@ const SAB_HABIL = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, '_fec
 // v7.00: con el SYNAPSE del sábado de F1 a las 07:15 (rutinaGuia.synFranjaDe: desde las 20:30, 0 pantallas) el hueco va a las 07:45 (antes del gimnasio de las 08:30)
 // v7.05f (mar 22-dic-2026): SIN hueco de F1. Con el corte del mar 22 el SYNAPSE va una sesión por detrás hasta el dom 3-ene 13:15 (gen_synapse_plan › cadenasDeCortesV7):
 //   la sesión del sáb 2-ene (min 10:00-20:00 del deep dive) pasa al dom 3-ene y el final (20:00-1:16:42) ya no puede ir antes, el sáb 2-ene 14:45. Lo que queda
-//   sigue la cola de siempre: el vie 8-ene (canal Anthropic, 10′) y la cola post-Step 1.
+//   sigue la cola de siempre: el vie 12-feb (min 20:00-30:00 a 1,0×) y la cola post-Step 1 (lo genera gen_synapse_plan).
 const F1_EXTRA = [] /* v7.05f: antes [{ fecha: '2027-01-02', ini: '14:45', id: 'deepDivePE' }] · v7.01: sáb 2-ene 14:45 (tras la revisión y el cierre Business; 07:45-08:32 pisaba el gimnasio · v7.00: sáb 26-dic 07:45) */.map((x) => (SAB_HABIL.has(x.fecha) ? { ...x, ini: '04:15' } : x));
 /** v6.09b lote 1-quater (QS · hallazgo a de R2): fechas de 2027 cuyo bloque este módulo SÍ reescribe (y solo esas): el vie 8-ene «termina los tramos
  *  pendientes» recibe dos restos de F1 y su paso B dice cuáles. gen_synapse_plan.js aborta si llega cualquier otra fecha fuera de F1. */

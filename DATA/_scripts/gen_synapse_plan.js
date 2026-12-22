@@ -982,7 +982,7 @@ function cadenasDeCortesV7() {
     if (x.plan !== rec) throw new Error(`v7.05b · sesión a hora fija del SYNAPSE del ${rec}: no puede hacer otra fecha de plan (${x.plan})`);
     return { fecha: rec, ini: x.ini, fin: x.fin };
   };
-  const porDe = (c) => { const o = ((F.frentes || {}).cortes || []).find((y) => y.fecha === c && (y.frentes || []).includes('synapse')) || {}; return (o.porFrente || {}).synapse || null; };
+  const porDe = (c) => { const o = ((F.frentes || {}).cortes || []).find((y) => y.fecha === c && (y.frentes || []).includes('synapse')) || {}; return (o.porFrente || {}).synapse || o.por || null; }; // v7.05f (revisión): también el `por` del corte, como porCorteDe
   const grupos = [];
   for (const c of cortes) {
     const g = grupos[grupos.length - 1];
@@ -1000,7 +1000,9 @@ function cadenasDeCortesV7() {
     const dest = new Map(filas.map((f, i) => [f, huecos[i]]));
     return g.cortes.map((c) => {
       const cad = [c];
-      for (let h = dest.get(c); ; h = dest.get(h.f)) { if (h.rec) { const por = porDe(c), n = g.cortes.length; return { id: `corte ${c}`, deCorte: true, motivo: `el ${fC(c)} se cortó ${por ? `(${por})` : 'por el orden de corte del 📌'}${n > 1 ? ` y va en cadena con ${g.cortes.filter((y) => y !== c).map((y) => `el corte del ${fC(y)}`).join(' y ')}` : ''}`, filas: cad, rec: h.rec, grupo: n }; } cad.push(h.f); }
+      for (let h = dest.get(c); ; h = dest.get(h.f)) { if (h.rec) { const por = porDe(c), n = g.cortes.length; return { id: `corte ${c}`, deCorte: true, motivo: `el ${fC(c)} se cortó${por ? `, ${por}` : ' por el orden de corte del 📌'}${n > 1 ? `; va en cadena con ${g.cortes.filter((y) => y !== c).map((y) => `el corte del ${fC(y)}`).join(' y ')}` : ''}`, filas: cad, rec: h.rec, grupo: n,
+        // v7.05f (revisión): con varios cortes, la tarjeta nombra TODAS las sesiones a hora fija del grupo (n por detrás hasta la 1.ª, n-1 hasta la 2.ª…)
+        hasta: n > 1 ? g.recs.map((r, k) => `${['', 'una', 'dos', 'tres', 'cuatro', 'cinco'][n - k] || n - k} por detrás hasta la del ${fC(r.fecha)} a las ${r.ini}`).map((t, k, a) => (k === 0 ? t : k === a.length - 1 ? ` y ${t}` : `, ${t}`)).join('') : null }; } cad.push(h.f); }
     });
   });
   // v7.05f: cada fila, en una sola cadena; cada sesión a hora fija, la de una sola cadena
@@ -1238,7 +1240,7 @@ const SYN_SESION_EN = {};
     for (let k = c.filas.length - 1; k >= 0; k--) { const dest = k + 1 < c.filas.length ? c.filas[k + 1] : c.rec.fecha; for (let i = 0; i < aDia.length; i++) if (aDia[i] === c.filas[k]) aDia[i] = dest; }
     for (let k = c.filas.length - 1; k >= 1; k--) filas[k].bloques = contenido[k - 1];
     const f0 = c.filas[0];
-    filas[0].bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `${c.deCorte ? '✂ Cortado' : '⏸ Sin sesión'} · ${f0.slice(8, 10)}-${f0.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (${c.motivo}): su sesión la hace el ${['dom','lun','mar','mié','jue','vie','sáb'][new Date(reales[1] + 'T12:00:00Z').getUTCDay()]} ${Number(reales[1].slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(reales[1].slice(5, 7)) - 1]} y ${c.grupo > 1 ? 'las siguientes van corridas' : 'cada sesión corre una'}, hasta la de ${['dom','lun','mar','mié','jue','vie','sáb'][w]} ${Number(c.rec.fecha.slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(c.rec.fecha.slice(5, 7)) - 1]} a las ${c.rec.ini}. Nada que marcar.`, real: true }];
+    filas[0].bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `${c.deCorte ? '✂ Cortado' : '⏸ Sin sesión'} · ${f0.slice(8, 10)}-${f0.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (${c.motivo}): su sesión la hace el ${['dom','lun','mar','mié','jue','vie','sáb'][new Date(reales[1] + 'T12:00:00Z').getUTCDay()]} ${Number(reales[1].slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(reales[1].slice(5, 7)) - 1]} y ${c.hasta ? `las siguientes van corridas: ${c.hasta}` : `cada sesión corre una, hasta la de ${['dom','lun','mar','mié','jue','vie','sáb'][w]} ${Number(c.rec.fecha.slice(8, 10))}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(c.rec.fecha.slice(5, 7)) - 1]} a las ${c.rec.ini}`}. Nada que marcar.`, real: true }];
     SIN_SES_CAD.set(f0, filas[0].bloques[0].leccion); // v6.11 fase 2 (remate): su motivo no pasa por el remap de fechas de abajo
     if (!c.deCorte) SYN_SESION_EN[f0] = reales[1]; // c45 (G): el día que cita el texto de arriba · v7.05b (revisión): la fila de un CORTE tiene día real propio (el del corte): el hub la pinta ese día y ► va a la sesión siguiente
     const ult = contenido[contenido.length - 1];
