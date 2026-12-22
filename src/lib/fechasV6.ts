@@ -93,11 +93,13 @@ export interface FechasV6 {
     alias_frente?: Record<string, { decidido: string; motivo: string; alias: Record<string, string>; en_ship?: Record<string, string | string[]>; sin_sesion?: string[]; huecos?: string[] }>;
     /** v6.12 (mar 24-nov): sábados que pasan a ser un día de estudio completo (sin gimnasio ni baile): sus extras, de 04:15 a 20:30 */
     sabado_habil?: string[];
+    /** v7.05e (mar 22-dic): sábados sin el gimnasio de 08:30-14:00 (sáb 26-dic): sus extras, de 07:15 a 17:00; el plan no cambia */
+    sin_gimnasio?: string[];
     /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string }[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string; porFrente?: Record<string, string> }[] };
 }
 export const FECHAS_V6: FechasV6 = {
   "version": "v7.01",
@@ -503,11 +505,15 @@ export const FECHAS_V6: FechasV6 = {
     ],
     "alias": {},
     "reparto": {},
+    "sin_gimnasio": [
+      "2026-12-26"
+    ],
     "extra": {
       "2026-12-26": {
         "business": "04:30-04:55",
         "liviano": "04:55-05:40",
-        "aurum": "15:45-16:45"
+        "aurum": "15:45-16:45",
+        "vibecoding": "13:15-14:00"
       },
       "2026-12-27": {
         "synapse": "05:00-05:30",
@@ -520,7 +526,11 @@ export const FECHAS_V6: FechasV6 = {
     },
     "notas": {
       "2026-12-22": [
-        "13:00-15:15 · RECUPERACIÓN ENCAPS del lun 21-dic (regla del 📌: la 1.ª mañana ENCAPS perdida se recupera de 13:00 a 15:15): primero las clases, luego el banqueo. El detalle con enlaces está en el evento del Calendar y en la página del día del chat ENCAPS. Hoy no hay Business, Derma ni AURUM: la lectura de Business de hoy (Spark cap 1-3; el mié 23 sale como D3) y AURUM D1 pasan al mié 23, y Derma d1, al jue 24. El MIR D1 de las 15:15 sigue igual."
+        "11:15 · HOY SE EMPIEZA A LAS 11:15 (orden de Joseph a las 11:03): la mañana no se hizo (vibecoding S1 1/5 de las 04:15, ENCAPS de las 05:00 y ENCAPS de 07:15 a 11:15). ENCAPS sigue hoy de 11:15 a 12:00, de 13:00 a 15:15 y de 16:15 a 17:15 con lo que priorice su chat; lo que no quepa va a la mañana del sáb 26 (07:45-12:45). El vibecoding va dos sesiones por detrás (la del lun 21 y la de hoy: S1 1/5 pasa al mié 23) y las recupera el sáb 26 de 13:15 a 14:00 y el dom 27 de 15:30 a 16:15. Desde el dom 27, el horario de siempre; los demás frentes solo corren su fecha final.",
+        "13:00-15:15 · ENCAPS: era la RECUPERACIÓN del lun 21-dic (regla del 📌); hoy la reparte el chat ENCAPS junto con lo de la mañana, primero las clases y luego el banqueo. El detalle con enlaces está en el evento del Calendar y en la página del día del chat ENCAPS. Hoy no hay Business, Derma ni AURUM: la lectura de Business de hoy (Spark cap 1-3; el mié 23 sale como D3) y AURUM D1 pasan al mié 23, y Derma d1, al jue 24. El MIR D1 de las 15:15 sigue igual."
+      ],
+      "2026-12-26": [
+        "07:45-12:45 · COLCHÓN ENCAPS (orden de Joseph del mar 22-dic: hoy no hay gimnasio): lo de Gestión que no cupo el mar 22 (≈300′: cifras GES, vídeos y textos GES S1-S4, Theoesencial, guía CEPLAN, post-tests, banqueo DR LÓPEZ de Gestión con su corrección, banco V-2 y V-6 telesalud), en el orden del chat ENCAPS y con sus pausas; el detalle está en el evento del Calendar y en su página. 12:45 preset «APEX USMLE» en Anki (3′) · almuerzo · 13:15-14:00 vibecoding S1 3/5 · 14:00 revisión semanal. Desde mañana, dom 27, el horario de siempre."
       ]
     }
   },
@@ -558,9 +568,13 @@ export const FECHAS_V6: FechasV6 = {
         "frentes": [
           "business",
           "aurum",
-          "derma"
+          "derma",
+          "vibecoding"
         ],
-        "motivo": "Regla del 📌 «si pierdes una mañana ENCAPS» (lun 21-dic-2026, decidido por el chat de plan por delegación de Joseph; aviso del chat ENCAPS a las 19:4x): el lun 21 Joseph solo hizo de ENCAPS el control 1 y el pre-test 1/2 (11:10-12:15) y nada de la tarde ENCAPS (14:00-18:45). Es la 1.ª mañana ENCAPS perdida desde el 21-dic: la 2.ª congela Business, AURUM y LIVIANO hasta el lun 15-mar. Se recupera el mar 22-dic de 13:00 a 15:15; el mié 23, solo si el chat ENCAPS lo pide (no se aplica de momento). Ese día se cortan Business D2 (13:00), Derma d1 (13:30) y AURUM D1 (14:15); el MIR D1 de las 15:15 sigue. Business corre una sesión y la recupera el sáb 2-ene 04:15-04:40, así que desde el lun 4-ene va en sus fechas. AURUM corre una sesión hasta el final, porque no hay otro hueco de 60′ hasta el 3-ene: el D130 pasa del lun 28-jun al mar 29-jun, y la «L de la semana» del sáb 2-ene (31′) pasa a las 07:45, porque a las 04:15 no cabe antes del carril ENCAPS de las 04:45. Derma corre un hueco de su paridad (d1 jue 24 · d2 lun 28 · d3 mié 30 …); la paridad Research↔Derma no cambia."
+        "motivo": "Regla del 📌 «si pierdes una mañana ENCAPS» (lun 21-dic-2026, decidido por el chat de plan por delegación de Joseph; aviso del chat ENCAPS a las 19:4x): el lun 21 Joseph solo hizo de ENCAPS el control 1 y el pre-test 1/2 (11:10-12:15) y nada de la tarde ENCAPS (14:00-18:45). Es la 1.ª mañana ENCAPS perdida desde el 21-dic: la 2.ª congela Business, AURUM y LIVIANO hasta el lun 15-mar. Se recupera el mar 22-dic de 13:00 a 15:15; el mié 23, solo si el chat ENCAPS lo pide (no se aplica de momento). Ese día se cortan Business D2 (13:00), Derma d1 (13:30) y AURUM D1 (14:15); el MIR D1 de las 15:15 sigue. Business corre una sesión y la recupera el sáb 2-ene 04:15-04:40, así que desde el lun 4-ene va en sus fechas. AURUM corre una sesión hasta el final, porque no hay otro hueco de 60′ hasta el 3-ene: el D130 pasa del lun 28-jun al mar 29-jun, y la «L de la semana» del sáb 2-ene (31′) pasa a las 07:45, porque a las 04:15 no cabe antes del carril ENCAPS de las 04:45. Derma corre un hueco de su paridad (d1 jue 24 · d2 lun 28 · d3 mié 30 …); la paridad Research↔Derma no cambia. v7.05e (mar 22-dic, 11:03; orden directa de Joseph en el chat de plan: «a partir de las 11:15 estamos empezando… usa el horario del 26… una vez que empiece el 27 ya todo vuelve a la normalidad»): la mañana del mar 22 tampoco se hizo (vibecoding 04:15, ENCAPS 05:00 y ENCAPS 07:15-11:15). Por la regla del 📌 sería la 2.ª mañana ENCAPS perdida, pero por esa orden NO se congela nada: ENCAPS sigue hoy desde las 11:15 con lo que priorice su chat, lo que no quepa (Gestión, ≈300′, según el chat ENCAPS) va a la mañana libre del sáb 26 (07:45-12:45) y el mié 23 de 13:00 a 15:15 queda como estaba (Business, Derma y AURUM no cambian). Se corta además el vibecoding (S1 1/5, porFrente): con el corte del lun 21 va dos sesiones por detrás (1/5 mié 23 · 2/5 jue 24) y las recupera el sáb 26 13:15-14:00 (3/5, la del lun 21) y el dom 27 15:30 (4/5, la de hoy); el lun 28 (5/5) sigue en su fecha.",
+        "porFrente": {
+          "vibecoding": "mañana perdida: el día arrancó tarde"
+        }
       }
     ]
   }
@@ -938,6 +952,8 @@ export function tramosRepartoDe(de: string, id: string): (TramoCorridaS1 & { rea
 }
 /** v6.12 (mar 24-nov-2026) · ¿es `iso` un SÁBADO HÁBIL (corrida_s1.sabado_habil: un día de estudio completo, sin gimnasio ni baile)? */
 export function esSabadoHabil(iso: string): boolean { return (FECHAS_V6.corrida_s1.sabado_habil ?? []).includes(iso); }
+/** v7.05e (mar 22-dic-2026) · ¿es `iso` un SÁBADO SIN GIMNASIO (corrida_s1.sin_gimnasio: la mañana libre del sáb 26-dic)? Sus extras van de 07:15 a 17:00. */
+export function esSabadoSinGimnasio(iso: string): boolean { return (FECHAS_V6.corrida_s1.sin_gimnasio ?? []).includes(iso); }
 /** v6.12 · fecha de PLAN que hace un SÁBADO HÁBIL (gemelo de gen_fechas_v6.planSabadoHabilDe): el 1.er hábil de plan (L-V, sin SKIP ni feriado) que el alias
  *  GLOBAL deja sin día entre el hábil real anterior al sábado y el siguiente (sáb 26-dic: vie 25 = plan del vie 18 y lun 28 = plan del mar 22 → el lun 21-dic).
  *  null si `iso` no es sábado hábil. Sus frentes con alias propio (corrida_s1.alias_frente) hacen ese día lo que diga corrida_s1.extra. */
@@ -961,9 +977,10 @@ export function corteFrenteDe(iso: string, frente: string): boolean {
  *  recupera: el plan del frente queda una sesión por detrás hasta el final (AURUM, mar 22-dic: no hay otro hueco de 60′ hasta el 3-ene). */
 /** v7.05d · rótulo de la regla que cortó el día «fecha» (frentes.cortes › por): «regla del 📌: tarde de recuperación ENCAPS» · sin «por», el de los
  *  cortes del lun 21-dic: «orden de corte del 📌: el día no dio» (corto = «orden de corte del 📌», el de los avisos de las guías) */
-export function porCorteDe(fecha: string, corto = false): string {
+//   v7.05e: con `frente`, su rótulo propio si lo tiene (frentes.cortes › porFrente: el vibecoding del mar 22-dic, «mañana perdida: el día arrancó tarde»)
+export function porCorteDe(fecha: string, corto = false, frente?: string): string {
   const c = (FECHAS_V6.frentes?.cortes ?? []).find((x) => x.fecha === fecha);
-  return c?.por ?? (corto ? 'orden de corte del 📌' : 'orden de corte del 📌: el día no dio');
+  return (frente ? c?.porFrente?.[frente] : undefined) ?? c?.por ?? (corto ? 'orden de corte del 📌' : 'orden de corte del 📌: el día no dio');
 }
 export function cortesRecuperadosDe(frente: string): { corte: string; extra: string | null }[] {
   const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.frentes.includes(frente)).map((c) => c.fecha).sort();

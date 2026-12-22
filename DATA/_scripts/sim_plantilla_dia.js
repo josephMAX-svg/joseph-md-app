@@ -240,6 +240,8 @@ const VENTANA_SABADO_HABIL = [['04:15', '20:30']];
 // v7.00b (lun 30-nov-2026): un L-V de la SEMANA CORRIDA (día del alias global) admite un bloque extra a hora fija (mié 2-dic 13:30, LIVIANO del plan del mar 1)
 //   (= gen_fechas_v6.VENTANA_LV_CORRIDA: sin la rutina 05:45-07:15 y nada después de las 20:30); el control de solapes de abajo es el que manda
 const VENTANA_LV_CORRIDA = [['04:15', '05:45'], ['07:15', '20:30']];
+// v7.05e (mar 22-dic-2026): un SÁBADO SIN GIMNASIO (corrida_s1.sin_gimnasio: sáb 26-dic) = gen_fechas_v6.VENTANA_SABADO_SIN_GYM
+const VENTANA_SABADO_SIN_GYM = [['04:15', '05:45'], ['07:15', '17:00'], ['21:00', '22:00']];
 const ID_EXTRA = { vibecoding: ['vibe'], synapse: ['syn-rec', 'syn-rec2'], business: ['biz'], 'research-derma': ['rd'], aurum: ['aurum'], mir: ['mir'], encaps: ['encaps'], liviano: ['liv'] };
 function controlExtra(iso, p) {
   const xs = F6.extraCorridaDe(iso);
@@ -250,7 +252,7 @@ function controlExtra(iso, p) {
     // v7.00b: + con la fecha de plan de la entrada (un L-V lleva además el bloque del mismo frente de su propia fecha de plan, a su hora)
     const b = p.bloques.find((y) => (ID_EXTRA[x.frente] || []).includes(y.id) && y.ini === x.ini && y.fin === x.fin && (!y.fechaPlan || y.fechaPlan === x.plan));
     if (!b) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin} (plan del ${x.plan})`);
-    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : VENTANAS_FINDE[w] || [];
+    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : F6.esSabadoSinGimnasio(iso) ? VENTANA_SABADO_SIN_GYM : VENTANAS_FINDE[w] || [];
     if (!ven.some(([a, z]) => hm(x.ini) >= hm(a) && hm(x.fin) <= hm(z))) e.push(`corrida_s1.extra: ${x.frente} ${x.ini}-${x.fin} fuera de las ventanas fijas del fin de semana (o de la holgura del RE-SCAN, del sábado hábil o del L-V de la semana corrida)`);
   }
   const conHora = p.bloques.filter((b) => b.ini && b.fin && b.ini !== b.fin);

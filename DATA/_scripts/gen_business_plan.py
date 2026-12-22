@@ -136,7 +136,7 @@ def _pares_corte_extra(cortes, extras):
     return out
 REC_CORTE_BIZ = _pares_corte_extra(CORTES_BIZ, EXTRA_BIZ_V6)
 # v7.05d: la regla que cortó cada día (frentes.cortes › por; = fechasV6.porCorteDe): sin «por», «orden de corte del 📌: el día no dio»
-POR_CORTE = {c['fecha']: c.get('por') for c in ((json.loads((Path(__file__).resolve().parent / '_fechas_v6.json').read_text(encoding='utf-8')).get('frentes') or {}).get('cortes') or [])}
+POR_CORTE = {c['fecha']: (c.get('porFrente') or {}).get('business') or c.get('por') for c in ((json.loads((Path(__file__).resolve().parent / '_fechas_v6.json').read_text(encoding='utf-8')).get('frentes') or {}).get('cortes') or [])}
 
 def ts_str(s): return json.dumps(s, ensure_ascii=False)
 

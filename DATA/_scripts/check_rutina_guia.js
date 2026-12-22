@@ -717,7 +717,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         // v6.12 (mar 24-nov-2026): un SÁBADO HÁBIL (corrida_s1.sabado_habil: día de estudio completo, sin gimnasio ni baile) estudia de 04:15 a 20:30 (como un L-V;
         //   = gen_fechas_v6.VENTANA_SABADO_HABIL) + su SYNAPSE y Anki de las 21:00-22:00, como cualquier sábado
         const habil = (F62.FECHAS_V6.corrida_s1.sabado_habil || []).includes(iso);
-        const VENT = habil ? [['04:15', '20:30'], ['21:00', '22:00']] : [['04:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']];
+        const sinGym = (F62.FECHAS_V6.corrida_s1.sin_gimnasio || []).includes(iso); // v7.05e: sáb 26-dic sin gimnasio = 04:15-17:00 (gen_fechas_v6.VENTANA_SABADO_SIN_GYM)
+        const VENT = habil ? [['04:15', '20:30'], ['21:00', '22:00']] : sinGym ? [['04:15', '17:00'], ['21:00', '22:00']] : [['04:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']];
         for (const b of bs) {
           if (!b.ini || !b.fin || b.ini === b.fin || tmB(b)) continue;
           if (!VENT.some(([a, c]) => hm(a) <= hm(b.ini) && hm(b.fin) <= hm(c))) errores.push(`${tag}: ${b.hora} ${b.nombre.slice(0, 40)} fuera de las ventanas de estudio del ${habil ? 'sábado hábil' : 'sábado'} (${VENT.map((x) => x.join('-')).join(' · ')})`);
@@ -1994,7 +1995,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         if (a < hmx('07:15') && z > hmx('05:45')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa la rutina 05:45-07:15`);
         const habS = w === 6 && (FV.FECHAS_V6.corrida_s1.sabado_habil || []).includes(iso); // v7.01n: sábado hábil = sin gimnasio, baile 20:00 (alistarse 19:30)
         if (habS && z > hmx('19:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: sábado hábil, pisa alistarse + baile (19:30-20:30)`);
-        if (w === 6 && !habS && a < hmx('14:00') && z > hmx('08:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el gimnasio del sábado (08:30-14:00)`);
+        if (w === 6 && !habS && !(F7.FECHAS_V6.corrida_s1.sin_gimnasio || []).includes(iso) /* v7.05e: sáb 26-dic sin gimnasio */ && a < hmx('14:00') && z > hmx('08:30')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el gimnasio del sábado (08:30-14:00)`);
         if (!habS && a < hmx('20:00') && z > hmx('17:00')) fErr.push(`(v700-f5) ${iso} ${b.ini}–${b.fin} ${b.nombre.slice(0, 40)}: pisa el baile (17:00-20:00)`);
       }
     }

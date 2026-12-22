@@ -327,10 +327,19 @@ function comprobarCortes(F) {
   if (!Array.isArray(x.cortes)) return [`${q} debe ser una lista de { fecha, frentes[], motivo }`];
   for (const c of x.cortes) {
     if (!c || typeof c !== 'object' || Array.isArray(c)) { err.push(`${q}: cada corte es un objeto { fecha, frentes[], motivo }`); continue; }
-    for (const k of Object.keys(c)) if (!['fecha', 'frentes', 'motivo', 'por'].includes(k)) err.push(`${q} ${c.fecha}: clave no prevista «${k}»`);
+    for (const k of Object.keys(c)) if (!['fecha', 'frentes', 'motivo', 'por', 'porFrente'].includes(k)) err.push(`${q} ${c.fecha}: clave no prevista «${k}»`);
     // v7.05d: `por` (opcional) = rótulo corto de la regla que cortó, para los textos («… se cortó el mar 22-dic (regla del 📌: tarde de recuperación ENCAPS)»);
     //   sin él, «orden de corte del 📌: el día no dio» (los cortes del lun 21-dic)
     if ('por' in c && (typeof c.por !== 'string' || !c.por || c.por.length > 60 || /[()]/.test(c.por))) err.push(`${q} ${c.fecha}: por = texto de ≤ 60 caracteres sin paréntesis`);
+    // v7.05e (mar 22-dic): `porFrente` (opcional) = { frente: rótulo } cuando un frente del mismo día se cortó por OTRA regla (el vibecoding del mar 22: la mañana
+    //   perdida, no la tarde de recuperación ENCAPS); manda sobre `por` para ese frente. Mismas reglas que `por`, y sin horas: el reemplazo de horas de los avisos las pisa
+    if ('porFrente' in c) {
+      if (!c.porFrente || typeof c.porFrente !== 'object' || Array.isArray(c.porFrente) || !Object.keys(c.porFrente).length) err.push(`${q} ${c.fecha}: porFrente = objeto { frente: rótulo } no vacío`);
+      else for (const [fr, p] of Object.entries(c.porFrente)) {
+        if (!Array.isArray(c.frentes) || !c.frentes.includes(fr)) err.push(`${q} ${c.fecha}: porFrente «${fr}» no está en los frentes de ese corte`);
+        if (typeof p !== 'string' || !p || p.length > 60 || /[()]/.test(p) || /\d{1,2}:\d{2}/.test(p)) err.push(`${q} ${c.fecha}: porFrente «${fr}» = texto de ≤ 60 caracteres, sin paréntesis ni horas`);
+      }
+    }
     if (!esISO(c.fecha) || wd(c.fecha) === 0 || wd(c.fecha) === 6) err.push(`${q} ${c.fecha}: debe ser un L-V AAAA-MM-DD`);
     else if (c.fecha < x.inicio) err.push(`${q} ${c.fecha}: anterior a frentes.inicio (${x.inicio})`);
     if (skip.has(c.fecha) || prot.has(c.fecha)) err.push(`${q} ${c.fecha}: es SKIP o protegido (ese día ya no hay plan)`);
@@ -395,9 +404,15 @@ function comprobarCorridaS1(c, F) {
   // v6.10y: + «alias_frente» (alias PROPIO de un frente; vuelve el mecanismo de la v6.10q)
   // v6.11 (mar 24-nov): + «config_anki» (la CONFIGURACIÓN del Anki USMLE que no se hizo y adónde va cada parte; la aplica gen_usmle_guia.js) · v7.00: retirada
   // v7.00a (lun 30-nov-2026): + «recortes» (frentes cuyo bloque de una fecha de plan repartida no cabe en el reparto; ver comprobarRecortes)
-  for (const k of Object.keys(c)) if (![...ks, 'resumen', 'reemplazos', 'notas', 'extra', 'alias_frente', 'sabado_habil', 'recortes'].includes(k)) err.push(`clave no prevista «corrida_s1.${k}»`);
+  for (const k of Object.keys(c)) if (![...ks, 'resumen', 'reemplazos', 'notas', 'extra', 'alias_frente', 'sabado_habil', 'sin_gimnasio', 'recortes'].includes(k)) err.push(`clave no prevista «corrida_s1.${k}»`);
   // v6.12 (mar 24-nov, orden de Joseph «comenzamos a partir de mañana… solo corre un día… rellena un día libre»): + «sabado_habil» = sábados que pasan a ser
   //   un DÍA DE ESTUDIO COMPLETO (sin gimnasio ni baile, decisión de Joseph): sus extras pueden ir de 04:15 a 20:30 (VENTANA_SABADO_HABIL)
+  // v7.05e (mar 22-dic-2026, Joseph: «el día 26 he visto que la mañana está en blanco… vamos a usar ese día»): + «sin_gimnasio» = sábados SIN el gimnasio de
+  //   08:30-14:00 (el baile sigue): sus extras pueden ir de 07:15 a 17:00 (VENTANA_SABADO_SIN_GYM). No cambia el plan de ningún frente (no es un sábado hábil)
+  if ('sin_gimnasio' in c) {
+    const sg = c.sin_gimnasio; if (!Array.isArray(sg) || sg.some((d) => !esISO(d) || wd(d) !== 6)) err.push('«corrida_s1.sin_gimnasio» debe ser una lista de sábados (AAAA-MM-DD)');
+    else for (const s of sg) if ((c.sabado_habil || []).includes(s)) err.push(`«corrida_s1.sin_gimnasio» ${s}: ya es sábado hábil (ese día ya no hay gimnasio)`);
+  }
   if ('sabado_habil' in c) {
     const sh = c.sabado_habil; if (!Array.isArray(sh) || sh.some((d) => !esISO(d) || wd(d) !== 6)) err.push('«corrida_s1.sabado_habil» debe ser una lista de sábados (AAAA-MM-DD)');
     // v6.12: cada sábado hábil hace el plan que el alias GLOBAL deja sin día entre el hábil anterior y el siguiente (planSabadoHabilDe); si corrida_s1.extra le da
@@ -539,6 +554,9 @@ const extraHabilesDe = (frente, F = fechasPorDefecto()) => {
 const VENTANA_RESCAN = [['09:45', '12:00']];
 /** v6.12 · ventana de un SÁBADO HÁBIL (corrida_s1.sabado_habil): el día entero, como un L-V (04:15-20:30; sin gimnasio ni baile ese día). */
 const VENTANA_SABADO_HABIL = [['04:15', '20:30']];
+/** v7.05e · ventanas de un SÁBADO SIN GIMNASIO (corrida_s1.sin_gimnasio: sáb 26-dic-2026): las del sábado con la mañana libre (07:15-17:00); el baile y la
+ *  rutina 05:45-07:15 siguen. */
+const VENTANA_SABADO_SIN_GYM = [['04:15', '05:45'], ['07:15', '17:00'], ['21:00', '22:00']];
 /** v7.00b · ventana de un L-V de la SEMANA CORRIDA (día del alias global) para un bloque extra a hora fija: el día de estudio sin la rutina de la mañana
  *  (05:45-07:15) y nada después de las 20:30 (0 pantallas); que no pise otro bloque con hora lo comprueba sim_plantilla_dia (controlExtra). */
 const VENTANA_LV_CORRIDA = [['04:15', '05:45'], ['07:15', '20:30']];
@@ -580,7 +598,8 @@ function comprobarExtra(c, F) {
       const a = m ? hm(m[1]) : NaN, b = m ? hm(m[2]) : NaN;
       if (!m || !(a < b)) { err.push(`«corrida_s1.extra» ${d} ${k}: franja «${hv}» inválida (HH:MM-HH:MM)`); continue; }
       const habil = Array.isArray(c.sabado_habil) && c.sabado_habil.includes(d); // v6.12
-      const ven = rescan ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : habil ? VENTANA_SABADO_HABIL : VENTANAS_FINDE[w] || [];
+      const sinGym = Array.isArray(c.sin_gimnasio) && c.sin_gimnasio.includes(d); // v7.05e
+      const ven = rescan ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : habil ? VENTANA_SABADO_HABIL : sinGym ? VENTANA_SABADO_SIN_GYM : VENTANAS_FINDE[w] || [];
       if (!ven.some(([i, f2]) => a >= hm(i) && b <= hm(f2))) err.push(`«corrida_s1.extra» ${d} ${k}: ${hv} fuera de las ventanas fijas del ${rescan ? 'lunes del RE-SCAN' : lvCorr ? 'L-V de la semana corrida' : w === 6 ? 'sábado' : 'domingo'} (${ven.map((y) => y.join('-')).join(' · ')})`);
       tramos.push([a, b, k]);
     }
@@ -1238,11 +1257,13 @@ export interface FechasV6 {
     alias_frente?: Record<string, { decidido: string; motivo: string; alias: Record<string, string>; en_ship?: Record<string, string | string[]>; sin_sesion?: string[]; huecos?: string[] }>;
     /** v6.12 (mar 24-nov): sábados que pasan a ser un día de estudio completo (sin gimnasio ni baile): sus extras, de 04:15 a 20:30 */
     sabado_habil?: string[];
+    /** v7.05e (mar 22-dic): sábados sin el gimnasio de 08:30-14:00 (sáb 26-dic): sus extras, de 07:15 a 17:00; el plan no cambia */
+    sin_gimnasio?: string[];
     /** v7.00a (lun 30-nov): fecha de plan repartida → frentes cuyo bloque no cabe en el reparto del fin de semana (sin día real; fechaRealDe la devuelve tal cual) */
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string }[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string; porFrente?: Record<string, string> }[] };
 }
 export const FECHAS_V6: FechasV6 = ${JSON.stringify(F, null, 2)};
 /** v7.02: D1 de los frentes de tarde (FECHAS_V6.frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo FECHAS_V6.f1.inicio. */
@@ -1615,6 +1636,8 @@ export function tramosRepartoDe(de: string, id: string): (TramoCorridaS1 & { rea
 }
 /** v6.12 (mar 24-nov-2026) · ¿es \`iso\` un SÁBADO HÁBIL (corrida_s1.sabado_habil: un día de estudio completo, sin gimnasio ni baile)? */
 export function esSabadoHabil(iso: string): boolean { return (FECHAS_V6.corrida_s1.sabado_habil ?? []).includes(iso); }
+/** v7.05e (mar 22-dic-2026) · ¿es \`iso\` un SÁBADO SIN GIMNASIO (corrida_s1.sin_gimnasio: la mañana libre del sáb 26-dic)? Sus extras van de 07:15 a 17:00. */
+export function esSabadoSinGimnasio(iso: string): boolean { return (FECHAS_V6.corrida_s1.sin_gimnasio ?? []).includes(iso); }
 /** v6.12 · fecha de PLAN que hace un SÁBADO HÁBIL (gemelo de gen_fechas_v6.planSabadoHabilDe): el 1.er hábil de plan (L-V, sin SKIP ni feriado) que el alias
  *  GLOBAL deja sin día entre el hábil real anterior al sábado y el siguiente (sáb 26-dic: vie 25 = plan del vie 18 y lun 28 = plan del mar 22 → el lun 21-dic).
  *  null si \`iso\` no es sábado hábil. Sus frentes con alias propio (corrida_s1.alias_frente) hacen ese día lo que diga corrida_s1.extra. */
@@ -1638,9 +1661,10 @@ export function corteFrenteDe(iso: string, frente: string): boolean {
  *  recupera: el plan del frente queda una sesión por detrás hasta el final (AURUM, mar 22-dic: no hay otro hueco de 60′ hasta el 3-ene). */
 /** v7.05d · rótulo de la regla que cortó el día «fecha» (frentes.cortes › por): «regla del 📌: tarde de recuperación ENCAPS» · sin «por», el de los
  *  cortes del lun 21-dic: «orden de corte del 📌: el día no dio» (corto = «orden de corte del 📌», el de los avisos de las guías) */
-export function porCorteDe(fecha: string, corto = false): string {
+//   v7.05e: con \`frente\`, su rótulo propio si lo tiene (frentes.cortes › porFrente: el vibecoding del mar 22-dic, «mañana perdida: el día arrancó tarde»)
+export function porCorteDe(fecha: string, corto = false, frente?: string): string {
   const c = (FECHAS_V6.frentes?.cortes ?? []).find((x) => x.fecha === fecha);
-  return c?.por ?? (corto ? 'orden de corte del 📌' : 'orden de corte del 📌: el día no dio');
+  return (frente ? c?.porFrente?.[frente] : undefined) ?? c?.por ?? (corto ? 'orden de corte del 📌' : 'orden de corte del 📌: el día no dio');
 }
 export function cortesRecuperadosDe(frente: string): { corte: string; extra: string | null }[] {
   const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.frentes.includes(frente)).map((c) => c.fecha).sort();

@@ -135,7 +135,7 @@ import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
 import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe, ENCAPS_MANANA_FECHAS } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
 import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS, estadoRunnerEncaps, ENCAPS_GUIA_META } from './encapsGuia'; // v7.02e (revisión 2): + ENCAPS_GUIA_META (su evalDiaHasta: la receta de runners de la revisión S01 pide la entrada eval_dia de las evals que genera) · v7.02e: + estadoRunnerEncaps (estado REAL de los runners ciegos, _runners_estado.json: la métrica 4 ENCAPS de la revisión) · v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
-import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, cortesRecuperadosDe, corteRecuperadoPorDe, vuelveTrasDe, porCorteDe } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
+import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, cortesRecuperadosDe, corteRecuperadoPorDe, vuelveTrasDe, porCorteDe, esSabadoSinGimnasio } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
 
 // ─────────────────────────────────────────── utilidades ───────────────────────────────────────────
 const PPM_EN = 100;                       // palabras/min leyendo en inglés (nivel de arranque)
@@ -164,13 +164,23 @@ const corteQueRecuperaDe = (real: string, frente: string): string | null => cort
  *  no tiene hueco (AURUM, mar 22-dic), que el plan sigue una sesión por detrás. */
 const corteRecTxt = (real: string, frente: string, que: string): string => {
   const c = corteQueRecuperaDe(real, frente) as string, v = vuelveTrasDe(real, frente);
-  const base = `la ${que} que toca en orden: es la sesión que se cortó el ${fCorta(c)} (${porCorteDe(c, true)}); `; // v7.05d: la regla de ESE corte
+  const base = `la ${que} que toca en orden: es la sesión que se cortó el ${fCorta(c)} (${porCorteDe(c, true, frente)}); `; // v7.05d: la regla de ESE corte · v7.05e: la de ese frente (porFrente)
   if (v === 'ya') return `${base}cada ${que} siguió en orden en su próxima sesión y con esta, desde el lunes, vuelven a sus fechas`;
   // corto a propósito: el Calendar corta el aviso a 240 caracteres y las fechas de destino tienen que caer antes del 230 (check_rutina_guia › 26j)
   const ps = cortesRecuperadosDe(frente).filter((p) => p.corte <= real && p.corte !== c);
   const sig = v ? ps.find((p) => p.extra === v)?.corte : ps.find((p) => p.extra === null)?.corte;
   if (v) return `${base}la del ${sig ? fCorta(sig) : 'corte siguiente'} va el ${fCorta(v)} y desde el ${fCorta(addDias(v, dow(v) === 6 ? 2 : 1))} vuelven a sus fechas`;
   return `${base}la del ${sig ? fCorta(sig) : 'otro corte'} no tiene hueco: el plan sigue una sesión por detrás (su fin se corre un hábil)`;
+};
+/** v7.05e (mar 22-dic-2026) · cómo vuelve el vibecoding a sus fechas tras el paso extra de `real` (que recupera el corte `c`): con dos cortes (lun 21 y
+ *  mar 22-dic) el sáb 26 recupera uno y el dom 27 el otro → «el del mar 22-dic va el dom 27-dic y desde el lun 28-dic, las fechas de siempre». Corto: el
+ *  Calendar corta el aviso a 240 caracteres y las fechas de destino tienen que caer antes del 230 (check_rutina_guia › 26j). */
+const vueltaVibeTxt = (real: string, c: string): string => {
+  const v = vuelveTrasDe(real, 'vibecoding');
+  if (v === 'ya') return 'con este, desde el lunes, las fechas de siempre';
+  const sig = cortesRecuperadosDe('vibecoding').find((p) => p.corte !== c && p.corte <= real && p.extra === v)?.corte;
+  if (v) return `el del ${sig ? fCorta(sig) : 'otro corte'} va el ${fCorta(v)} y desde el ${fCorta(addDias(v, dow(v) === 6 ? 2 : 1))}, las fechas de siempre`;
+  return 'otro corte no tiene hueco: el plan sigue un paso por detrás';
 };
 /** Siguiente día de la semana `wd` (0 = dom … 6 = sáb) estrictamente posterior a `iso`. */
 const siguienteDow = (iso: string, wd: number): string => addDias(iso, ((wd - dow(iso) + 6) % 7) + 1);
@@ -879,7 +889,13 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
   const domV = fxV && dow(fxV.real) === 0 ? shipVentanaTrasPmDe(fxV.real) : null;
   const corteV = fxV ? corteQueRecuperaDe(fxV.real, 'vibecoding') : null;
   const finDomV = fxV && dow(fxV.real) === 0 ? `El bloque termina a las 05:00${domV ? `; después, ${domV.ini}-${domV.fin}, el AVANCE S${dia.semana} del IA del domingo` : ''} y, a las 16:45, el Anki del domingo (opcional).` : '';
+  // v7.05e (mar 22-dic-2026, revisión): un SÁBADO SIN GIMNASIO a hora fija (sáb 26-dic 13:15-14:00, corrida_s1.sin_gimnasio) no acaba con la rutina ni hay Anki
+  //   de las 21:30 (F1: 0 pantallas desde las 20:30): lo siguiente es la revisión semanal y lo que no se pierde, el colchón ENCAPS de la mañana
+  const sabV = !!fxV && dow(fxV.real) === 6 && esSabadoSinGimnasio(fxV.real);
+  const finSabV = sabV ? 'El bloque termina a las 05:00; después, la revisión semanal.' : '';
   const ankiV = fxV ? (dow(fxV.real) === 0 ? ' del domingo (16:45, opcional)' : ' (hoy, a las 21:30)') : ' de las 05:00';
+  // v7.05e: cuántas sesiones va por detrás S<n> justo antes de este paso (cortes de vibecoding aún sin recuperar, contando el de hoy): sáb 26-dic 2 · dom 27-dic 1
+  const atrasV = fxV ? cortesRecuperadosDe('vibecoding').filter((x) => x.corte < fxV.real && (!x.extra || x.extra >= fxV.real)).length : 0;
   const sem = vibeJournalSemanaDe(iso); // v6.10q: la del proyecto si la fija el plan (v7.03: ninguno); si no, la semana ISO del día
   const journal = { t: `📓 journal ${sem}`, url: vibeJournalUrl(iso) };
   const docs = p?.docs?.[0];
@@ -976,7 +992,7 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
     // v7.01g: la compensación del SHIP S1 puede llevar un commit [S1] vacío (`git commit --allow-empty`) → el CIERRE sin commit lo deja hacer
     const commitPB = ultAbs && domPB && pPB ? `el commit [S${pPB.s}] si el ${fCorta(domPB)} no hubo PC` : compPB && pPB ? `el commit [S${pPB.s}] de la compensación` : commitPB2 || (esCol && pS1 ? `el commit [S1] si quedó pendiente del ${fCorta(pS1.fin)} o si hoy arreglas un rojo de S1` : ''); // v7.03a: + el de S1 (mar 29-dic)
     commitPBv = commitPB;
-    const cierre = vibeCierre45(dia, p, !!fxV, !!cur, commitPB, finDomV);
+    const cierre = vibeCierre45(dia, p, !!fxV, !!cur, commitPB, finDomV || finSabV);
     pasos = [objetivo, ...construir, P(5, cierre.que, cierre.como, journal)];
   } else if (dia.min >= 15) {
     // v6.09b lote 1-quater FX1 (revisión V2/V3): en F1 la hora de parada es la de ESTE paso (jue 31-dic: 04:27; antes «A las 04:55», fuera de su franja de 15′) y la
@@ -1005,8 +1021,8 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
       // v7.01g (sáb 5-dic-2026, chat VIBE → chat de plan, punto 6): en la semana S1 cuyo SHIP va en la ventana de 75′ (dom 13-dic, shipVentanaTrasPmDe), un día L-V
       //   perdido ya no «pasa al SHIP» (no cabe): regla por defecto, con el texto mínimo; cada caso lo decide el chat de plan
       planB: dia.semana === 1 && p && textosQSDe(iso) && shipVentanaTrasPmDe(p.ship) && vibePCDomingo(p.ship).at(-1)?.tipo === 'ship'
-        ? `Si el día se recorta: pierde el proyecto${fxV && faseV6(iso) === 'TRANSICION' ? '' : `, nunca el Anki${ankiV}`}. Sin PC: journal en el móvil (3 líneas)${dia.k === 2 ? '; el redeploy NO pasa al SHIP (los pasos 3 y 4 dependen de él)' : dia.k === 1 ? `; el respaldo (15′) va al principio del paso 2 (${fCorta(VIBE_DIAS.find((y) => y.semana === 1 && y.k === 2)?.fecha ?? addDias(iso, 1))}: sin él no se pega ni se publica) y el test y los hashes (20′), al CERRAR del SHIP S1 del ${fCorta(p.ship)}` : ''}. Si pierdes un día L-V de esta semana, avisa al chat de plan; por defecto, no shipped y S2 no se corre.`
-        : `Si el día se recorta: pierde el proyecto${fxV && faseV6(iso) === 'TRANSICION' ? '' : `, nunca el Anki${ankiV}`}. Sin PC: journal en el móvil (3 líneas) y ${dia.semana === 1 && dia.k === 2 ? 'el redeploy NO pasa al SHIP (los pasos 3 y 4 dependen de él): cuándo va lo decide el chat de plan' : dia.semana === 1 && dia.k === 1 && p && textosQSDe(iso) ? `el respaldo (15′) va al principio del paso 2 (${fCorta(VIBE_DIAS.find((y) => y.semana === 1 && y.k === 2)?.fecha ?? addDias(iso, 1))}: sin él no se pega ni se publica); el test y los hashes, al SHIP S1 del ${fCorta(p.ship)} (${shipModoTxt(p.ship)})` : pbS1 ? pbS1 : `el paso pasa al ${p && textosQSDe(iso) ? `SHIP S${p.s} del ${fCorta(p.ship)} (${shipModoTxt(p.ship)})` : 'bloque PC de la semana'}`}.`, // v7.00a: + «a hora fija» (shipModoTxt) // rev. v6.10y: el respaldo del paso 1 de S1 no va al SHIP: el paso 2 no pega sin él // v6.10s (chat Vibe, 19-nov): el redeploy (S1 k=2) no se arrastra al SHIP: lo decide el chat de plan (como el Publish y el kit v5)
+        ? `Si el día se recorta: pierde el proyecto${sabV ? ', nunca el colchón ENCAPS de la mañana' : fxV && faseV6(iso) === 'TRANSICION' ? '' : `, nunca el Anki${ankiV}`}. Sin PC: journal en el móvil (3 líneas)${dia.k === 2 ? '; el redeploy NO pasa al SHIP (los pasos 3 y 4 dependen de él)' : dia.k === 1 ? `; el respaldo (15′) va al principio del paso 2 (${fCorta(VIBE_DIAS.find((y) => y.semana === 1 && y.k === 2)?.fecha ?? addDias(iso, 1))}: sin él no se pega ni se publica) y el test y los hashes (20′), al CERRAR del SHIP S1 del ${fCorta(p.ship)}` : ''}. Si pierdes un día L-V de esta semana, avisa al chat de plan; por defecto, no shipped y S2 no se corre.`
+        : `Si el día se recorta: pierde el proyecto${sabV ? ', nunca el colchón ENCAPS de la mañana' : fxV && faseV6(iso) === 'TRANSICION' ? '' : `, nunca el Anki${ankiV}`}. Sin PC: journal en el móvil (3 líneas) y ${dia.semana === 1 && dia.k === 2 ? 'el redeploy NO pasa al SHIP (los pasos 3 y 4 dependen de él): cuándo va lo decide el chat de plan' : dia.semana === 1 && dia.k === 1 && p && textosQSDe(iso) ? `el respaldo (15′) va al principio del paso 2 (${fCorta(VIBE_DIAS.find((y) => y.semana === 1 && y.k === 2)?.fecha ?? addDias(iso, 1))}: sin él no se pega ni se publica); el test y los hashes, al SHIP S1 del ${fCorta(p.ship)} (${shipModoTxt(p.ship)})` : pbS1 ? pbS1 : `el paso pasa al ${p && textosQSDe(iso) ? `SHIP S${p.s} del ${fCorta(p.ship)} (${shipModoTxt(p.ship)})` : 'bloque PC de la semana'}`}.`, // v7.00a: + «a hora fija» (shipModoTxt) // rev. v6.10y: el respaldo del paso 1 de S1 no va al SHIP: el paso 2 no pega sin él // v6.10s (chat Vibe, 19-nov): el redeploy (S1 k=2) no se arrastra al SHIP: lo decide el chat de plan (como el Publish y el kit v5)
       // v6.10u (auditoría c19 · diffs #23): el PRIMER día del vibecoding la fase y su gate van DELANTE y cortos (los avisos del journal y del respaldo la
       //   dejaban detrás del corte de 240 del Calendar: «Base cero · empieza …»); el del journal, más corto, para que quepan los 3; los demás días, al final
       aviso: [
@@ -1017,7 +1033,7 @@ export function guiaVibeDe(iso: string): GuiaBloque | null {
         dia.semana === 1 && dia.k === 1 ? 'Si vas tarde, el respaldo (15′) va antes que el test y los hashes: sin él, en el paso 2 no se pega ni se publica.' : '',
         // v6.10c: la hora real del día extra (sáb 2-ene 04:15-04:30; v6.10: sáb 28-nov 05:00-05:45, «justo antes de la rutina»)
         // v6.10w: el paso REPARTIDO de una semana con un día de plan sin día real (S7: sáb 2-ene 1.ª parte del 1/5 · lun 4 2.ª parte + 2/5) lo dice
-        fxV ? `Hoy ${DIA_LARGO[dow(fxV.real)]}, a hora fija (${fxV.ini}-${fxV.fin}${fxV.fin === '05:45' ? ', justo antes de la rutina de las 05:45' : ''}): ${/^\[\d\/5/.test(dia.paso) ? 'la 1.ª parte del paso que toca en orden (los pasos de esta semana se reparten por sus días, con los mismos minutos: el lunes, el resto)' : corteV ? `el paso que toca en orden: el ${fCorta(corteV)} se cortó (orden de corte del 📌) y cada paso de S${dia.semana} corrió uno; con este, desde el lunes, las fechas de siempre${domV ? `. Va dentro del IA del domingo: el AVANCE queda de ${domV.ini} a ${domV.fin}` : ''}` : 'el paso que toca en orden (el mar 17-nov fue sin sesión y cada paso de F1 corrió un día; desde el lunes, las fechas de siempre)'}.` : '', // v7.05c: + el corte
+        fxV ? `Hoy ${DIA_LARGO[dow(fxV.real)]}, a hora fija (${fxV.ini}-${fxV.fin}${fxV.fin === '05:45' ? ', justo antes de la rutina de las 05:45' : ''}): ${/^\[\d\/5/.test(dia.paso) ? 'la 1.ª parte del paso que toca en orden (los pasos de esta semana se reparten por sus días, con los mismos minutos: el lunes, el resto)' : corteV ? `el paso que toca en orden: es el que se cortó el ${fCorta(corteV)} (${porCorteDe(corteV, true, 'vibecoding')}) y cada paso de S${dia.semana} corrió ${atrasV > 1 ? (['', '', 'dos', 'tres'][atrasV] ?? atrasV) : 'uno'}; ${vueltaVibeTxt(fxV.real, corteV)}${domV ? `. Va dentro del IA del domingo: el AVANCE queda de ${domV.ini} a ${domV.fin}` : ''}` : 'el paso que toca en orden (el mar 17-nov fue sin sesión y cada paso de F1 corrió un día; desde el lunes, las fechas de siempre)'}.` : '', // v7.05c: + el corte
         esCol ? 'Si quedó algo de S1 (el criterio 4, manual, no cuenta), va PRIMERO y S2 espera.' : '', // v7.03a (mar 29-dic)
         primerDia ? '' : vibeFaseAvisoDe(iso), // v6.10 · BASE CERO: fase PRIMM (1 guiado · 2 modificar · 3 crear), al final (el Calendar corta el aviso en 240)
       ].filter(Boolean).join(' ') || undefined,
@@ -1397,7 +1413,7 @@ export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja
     // v7.00 (sáb 28-nov-2026 · regla de Joseph: desde las 20:30, 0 pantallas; el A es en pantalla): el A/B/C del sábado de F1 y de la transición pasa de las
     //   21:00 a las 07:15-07:45 (tras la rutina de 05:45-07:15 y antes del gimnasio de las 08:30; ventana de estudio del sábado 04:15-08:25). En F2 los sábados
     //   no tienen SYNAPSE (gen_synapse_plan.js: no quedan 30′ libres antes de las 20:30) y en F3 sigue a las 15:00 (synSabadoResto). Antes: 21:00, al volver del baile.
-    ? { franja: franjaDesde('07:15', min), aviso: `Sábado: A/B/C a las 07:15, tras la rutina de la mañana (gimnasio 08:30-14:00 · 14:00 revisión${vivoTxt} · baile 17:00-20:00; desde las 20:30, 0 pantallas).${pcDomingoTxt(iso)}` }
+    ? { franja: franjaDesde('07:15', min), aviso: `Sábado: A/B/C a las 07:15, tras la rutina de la mañana (${esSabadoSinGimnasio(iso) ? 'sin gimnasio: la mañana es para ENCAPS' : 'gimnasio 08:30-14:00'} · 14:00 revisión${vivoTxt} · baile 17:00-20:00; desde las 20:30, 0 pantallas).${pcDomingoTxt(iso)}` }
     // v6.08 (14-nov-2026): F2 (ene-mar) — 15:00-17:00 es la clase EN VIVO de Theomed (repasos) y 14:00-15:00 el carril SÁBADO ENCAPS → A/B/C a las 21:00
     : faseV6(iso) === 'F2'
       ? { franja: franjaDesde('21:00', min), aviso: `Sábado de la intensiva: A/B/C a las 21:00, al volver del baile (${usmleMantDe(iso) ? '04:15 USMLE mantenimiento · ' : '' /* v7.00: la sesión USMLE de mantenimiento (antes el STEP 1 VIVO), hasta el sáb 27-feb */}07:15 revisión · gimnasio 08:30-14:00${tardeSabadoF2Txt(iso, !!vivoTxt)}${vivoTxt} · baile 17:00-20:00).${pcDomingoTxt(iso)}` }

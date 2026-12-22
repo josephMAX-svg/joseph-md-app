@@ -160,7 +160,7 @@
  *  el nombre («tramo k/n (qué lleva)»); (2) un día con lo SUYO más PIEZAS SUELTAS (reparto[r].de = r, partes con resto: sáb 12 y dom 13) = su plantilla nativa
  *  (título, notas y bloques) + esas piezas, con la nota de corrida_s1 arriba.
  */
-import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, corteFrenteDe, corteRecuperadoPorDe, vuelveTrasDe, cortesRecuperadosDe, porCorteDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
+import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, corteFrenteDe, corteRecuperadoPorDe, vuelveTrasDe, cortesRecuperadosDe, porCorteDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, esSabadoSinGimnasio, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
 import { fechasRealesEnTexto, relativosReales } from './corridaTexto'; // v6.10d: títulos, notas y nombres de bloque con fechas de PLAN → su día real (como las guías)
 import { FRANJAS_F4, FRANJA_F3_REENTRADA, estadoUSMLE, esHito, esFilaT2, DIAS_TODOS } from './usmleStep1Daily'; // v6.09b: sin diaPorD (el domingo de llegada ya no lleva Anki) · v6.10b: + DIAS_TODOS (nombres de los bloques de Step del nivel 0-1)
@@ -474,8 +474,10 @@ const listaY = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).joi
 function cortesTxt(iso: string, conPor = true): string {
   const r = cortesQueRecupera(iso) ?? [];
   const cs = [...new Set(r.map((y) => y.corte))].sort();
-  if (cs.length <= 1) return `la sesión que se cortó el ${fCorta(cs[0] ?? iso)}${conPor ? ` (${porCorteDe(cs[0] ?? iso)})` : ''}`;
-  return `las sesiones que se cortaron ${listaY(cs.map((c) => `el ${fCorta(c)} (${listaY(r.filter((y) => y.corte === c).map((y) => ETQ_EXTRA[y.frente] ?? y.frente))} · ${porCorteDe(c)})`))}`;
+  // v7.05e: un mismo corte puede llevar reglas distintas por frente (porFrente: el vibecoding del mar 22-dic) → un grupo por (corte, regla)
+  const gs = cs.flatMap((c) => { const fr = r.filter((y) => y.corte === c).map((y) => y.frente); return [...new Set(fr.map((f) => porCorteDe(c, false, f)))].map((p) => ({ c, p, fr: fr.filter((f) => porCorteDe(c, false, f) === p) })); });
+  if (gs.length <= 1) return `la sesión que se cortó el ${fCorta(cs[0] ?? iso)}${conPor ? ` (${gs[0]?.p ?? porCorteDe(cs[0] ?? iso)})` : ''}`;
+  return `las sesiones que se cortaron ${listaY(gs.map((g) => `el ${fCorta(g.c)} (${listaY(g.fr.map((f) => ETQ_EXTRA[f] ?? f))} · ${g.p})`))}`;
 }
 /** v7.05d: «con esta, desde el lunes cada uno vuelve a sus fechas» solo si es verdad (fechasV6.vuelveTrasDe); si no, la excepción de cada frente */
 function vuelveTxt(iso: string): string {
@@ -556,7 +558,7 @@ function notaExtraDe(iso: string): string | null {
     const trans = faseV6(iso) === 'TRANSICION';
     // v7.05c (lun 21-dic-2026): el domingo que además recupera un paso del vibecoding por el mismo corte (dom 27-dic 15:30-16:15: el 4/5 de S1) lo dice
     const vxD = dow(iso) === 0 ? xs.find((x) => x.frente === 'vibecoding' && x.plan === iso) : undefined, vdD = vxD ? vibeDiaDe(iso) : undefined;
-    const vibeDomTxt = vxD ? ` El vibecoding de las ${vxD.ini} hace el paso ${vdD ? `${vdD.k}/5 de S${vdD.semana}` : 'que toca'} (corrió uno por el mismo corte), dentro del IA del domingo.` : '';
+    const vibeDomTxt = vxD ? ` El vibecoding de las ${vxD.ini} hace el paso ${vdD ? `${vdD.k}/5 de S${vdD.semana}` : 'que toca'} (corrió uno por ${(() => { const cv = corteRecuperadoPorDe(iso, 'vibecoding'), cs = corteQueRecupera(iso); return cv && cv !== cs ? `el corte del ${fCorta(cv)}` : 'el mismo corte'; })()}), dentro del IA del domingo.` : ''; // v7.05e: el dom 27-dic el vibecoding recupera el corte del mar 22 y el SYNAPSE, el del lun 21
     // v6.11 fase 2: cada fecha de plan con sus frentes (sáb 2-ene: el ENCAPS de las 16:15 del mié 30-dic y MIR, AURUM, LIVIANO y Business del jue 31-dic; los demás
     //   frentes hacen el plan del mié 30-dic el vie 1-ene)
     const yN = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
@@ -1121,10 +1123,12 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       //   (eso solo lo es el sábado de la TRANSICIÓN, sáb 2-ene de la v6.10c)
       const mSab = addDias(iso, 1), cMan = xMan.length ? corteQueRecupera(mSab) : null;
       const etqMan = ((xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? ''))(xMan.map((x) => ETQ_EXTRA[x.frente] ?? x.frente));
+      // v7.05e (mar 22-dic-2026): el sábado SIN GIMNASIO (corrida_s1.sin_gimnasio: sáb 26-dic) tiene la mañana para ENCAPS
+      const gymTxt = esSabadoSinGimnasio(mSab) ? 'sin gimnasio: la mañana es para ENCAPS; baile 17:00-20:00, como siempre' : 'gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre';
       const manTxt = !xMan.length || dow(mSab) !== 6 ? ''
-        : cMan ? ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan}, ${cortesTxt(mSab, false)} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).` // v7.05d: cortesTxt
-        : faseV6(mSab) === 'TRANSICION' ? ` Mañana, ${fCorta(mSab)}: la última sesión de F1 de cada plan, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}; gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`
-        : ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`;
+        : cMan ? ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan}, ${cortesTxt(mSab, false)} (${gymTxt}).` // v7.05d: cortesTxt
+        : faseV6(mSab) === 'TRANSICION' ? ` Mañana, ${fCorta(mSab)}: la última sesión de F1 de cada plan, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}; ${gymTxt}).`
+        : ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan} (${gymTxt}).`;
       // v6.10d (18-nov-2026): con el alias de corrida_s1 el 1-ene hace el plan del 31-dic → ya no es «sin sesión» (la nota no lo lista; «el jue 31-dic» se pinta «el vie 1-ene»)
       const uno = `${d31.slice(0, 4) === iso.slice(0, 4) && iso.slice(5, 7) === '12' ? Number(iso.slice(0, 4)) + 1 : iso.slice(0, 4)}-01-01`;
       const unoTxt = corridaS1De(uno)?.tipo === 'alias' ? '' : ' · 1-ene';
