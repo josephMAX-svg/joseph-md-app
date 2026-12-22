@@ -22,7 +22,7 @@ import { researchObsUrlEntregable } from '../../lib/obsidianResearchMap';
 import { getResearchEngineState } from '../../lib/supabase';
 import { ResearchFonts, ensureResearchFonts, serifTitle, InkColors } from './researchTheme';
 import ResearchTodayPlan from './ResearchTodayPlan';
-import { FECHAS_V6, motivoProtegido, fechaPlanDe, fechaRealDe } from '../../lib/fechasV6';
+import { FECHAS_V6, motivoProtegido, fechaPlanDe, fechaRealDe, corteFrenteDe } from '../../lib/fechasV6'; // v7.05d: + corteFrenteDe
 import { fechasRealesEnTexto } from '../../lib/corridaTexto';
 import { esResearchMinimo } from '../../lib/plantillasV6';
 import ResearchAgenticSystem from './ResearchAgenticSystem';
@@ -47,6 +47,7 @@ import AIFirstPanel from './AIFirstPanel';
 /** v6.00: nota de duración del bloque Research ↔ Derma de una fecha (para el chip HOY). */
 function notaRDDe(iso: string, hoy: 'research' | 'derma' | 'descanso'): string {
   if (motivoProtegido(iso)) return 'DÍA PROTEGIDO · sin sesión';
+  if (hoy === 'derma' && corteFrenteDe(iso, 'derma')) return 'cortado hoy · sin sesión Derma'; // v7.05d: corte de Derma (frentes.cortes)
   if (hoy === 'descanso') return iso >= FECHAS_V6.serums.inicio ? 'domingo libre' : 'finde libre';
   if (iso >= FECHAS_V6.serums.inicio) return "30' en tiempo muerto (posta)";
   if (hoy === 'research' && esResearchMinimo(iso)) return "30' mínimo (DJ-4) · pausa de átomos";

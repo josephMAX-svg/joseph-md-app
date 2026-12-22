@@ -35,7 +35,7 @@ import { mirPoolDisponible } from '../../lib/mirPreguntasOficiales';
 import { MirPoolLista, MirPoolEvalCompacta, poolConFallback } from './MirPoolEval';
 import DermaAnkiCola from '../derma/DermaAnkiCola';
 import { useDermaLedger, dermaHoyISO, dermaCopiar, dermaDescargar, dermaEsViernes, DERMA_AREA_LABEL, DERMA_AREA_COLOR } from '../derma/dermaLedgerBus';
-import { FECHAS_V6, motivoProtegido, fechaPlanDe, fechaRealDe } from '../../lib/fechasV6';
+import { FECHAS_V6, motivoProtegido, fechaPlanDe, fechaRealDe, corteFrenteDe } from '../../lib/fechasV6'; // v7.05d: + corteFrenteDe
 import GuiaBloqueCard from '../GuiaBloqueCard';
 import type { GuiaBloque } from '../../lib/guia';
 import { reemplazosCorrida } from '../../lib/corridaTexto'; // v6.10g: la guía de un día de plan pintada en su día real («mañana», «ayer», corrida_s1.reemplazos), como el Home y el hub MIR
@@ -770,6 +770,8 @@ export default function DermaTodayPlan({ tone, jump }: { tone?: SkinTone; jump?:
   const iso = fechaPlanDe(hoyReal, 'research-derma'); // v6.02d: semana 1 corrida → fila de la fecha de plan
   const tipoHoy = diaEstudioTipo(new Date(iso + 'T12:00:00')); // v6.02d: semana 1 corrida → tipo (Derma/Research) de la fecha de plan
   const protegidoHoy = motivoProtegido(iso); // v6.00: día protegido = sin sesión Derma (§A3)
+  // v7.05d: día-Derma CORTADO (frentes.cortes, como plantillasV6.rdCortado): hoy no hay Derma; la sesión sigue en el próximo día-Derma (la fila de hoyD)
+  const cortadoHoy = !protegidoHoy && tipoHoy === 'derma' && corteFrenteDe(iso, 'derma');
   // Fallback al CICLO 2: cuando la fecha pasa del último átomo del ciclo 1 (d73), planHoyD cae en dermaCiclo2.ts.
   const hoyD = planHoyD(DERMA_DIAS_TODOS, iso, 'research-derma');
   const [sel, setSel] = useSelDeHoy(hoyReal, hoyD); // vuelve a la fila de hoy cuando cambia el día
@@ -790,9 +792,9 @@ export default function DermaTodayPlan({ tone, jump }: { tone?: SkinTone; jump?:
     <View>
       {/* Banner interdiario Derma/Research */}
       <View style={st.interRow}>
-        <View style={[st.interBtn, tipoHoy === 'derma' ? st.interOn : st.interOff]}>
+        <View style={[st.interBtn, tipoHoy === 'derma' && !cortadoHoy ? st.interOn : st.interOff]}>
           <View style={st.interHead}><DermaLineIcon name="loupe" size={14} color={tipoHoy === 'derma' ? PURPLE : Colors.muted} /><Text numberOfLines={1} style={[st.interBig, { color: tipoHoy === 'derma' ? PURPLE : Colors.muted }]}>DERMA</Text></View>
-          <Text style={st.interSub}>{tipoHoy === 'derma' ? 'HOY te toca' : 'día alterno'}</Text>
+          <Text style={st.interSub}>{tipoHoy === 'derma' ? (cortadoHoy ? 'cortado hoy' : 'HOY te toca') : 'día alterno'}</Text>
         </View>
         <View style={[st.interBtn, tipoHoy === 'research' ? { backgroundColor: TEAL + '1A', borderColor: TEAL + '88' } : st.interOff]}>
           <View style={st.interHead}><DermaLineIcon name="flask" size={14} color={tipoHoy === 'research' ? TEAL : Colors.muted} /><Text numberOfLines={1} style={[st.interBig, { color: tipoHoy === 'research' ? TEAL : Colors.muted }]}>RESEARCH →</Text></View>
@@ -808,6 +810,10 @@ export default function DermaTodayPlan({ tone, jump }: { tone?: SkinTone; jump?:
           <Text style={[st.artefactoTxt, { color: Colors.coral }]}>🛡 DÍA PROTEGIDO · {protegidoHoy}: sin sesión Derma ni Research (§A3).</Text>
         </View>
       )}
+      {cortadoHoy && (() => { const sig = DERMA_DIAS_TODOS.find((x) => x.fecha > iso); const f = sig ? new Date(sig.fecha + 'T12:00:00') : null; return (
+        <View style={[st.artefactoBar, { borderLeftColor: Colors.coral }]}>
+          <Text style={[st.artefactoTxt, { color: Colors.coral }]}>✂ HOY NO HAY DERMA (corte del 📌): la sesión que tocaba hoy sigue {f ? `el ${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][f.getDay()]} ${f.getDate()}-${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][f.getMonth()]}` : 'en el próximo día-Derma'}.</Text>
+        </View>); })()}
       {enF4(iso) && !protegidoHoy && tipoHoy === 'derma' && (
         <View style={st.artefactoBar}>
           <Text style={st.artefactoTxt}>🏥 SERUMS (F4): Derma = 30' en tiempo muerto de la posta (DJ-4) · núcleo = casos ciegos + imagen; review ~10Q y lectura 10' opcionales.</Text>

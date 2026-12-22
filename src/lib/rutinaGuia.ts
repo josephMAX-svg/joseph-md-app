@@ -135,7 +135,7 @@ import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from
 import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
 import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe, ENCAPS_MANANA_FECHAS } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
 import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS, estadoRunnerEncaps, ENCAPS_GUIA_META } from './encapsGuia'; // v7.02e (revisión 2): + ENCAPS_GUIA_META (su evalDiaHasta: la receta de runners de la revisión S01 pide la entrada eval_dia de las evals que genera) · v7.02e: + estadoRunnerEncaps (estado REAL de los runners ciegos, _runners_estado.json: la métrica 4 ENCAPS de la revisión) · v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
-import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
+import { FECHAS_V6, DERIVADOS_V6, SKIP_V6, faseV6, ultimoHabilAntes, fechaRealDe, fechaPlanDe, motivoProtegido, corridaS1De, extraCorridaDe, extraDePlan, enShipDe, shipHoraDe, ordenRealDe, esSabadoHabil, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, cortesRecuperadosDe, corteRecuperadoPorDe, vuelveTrasDe, porCorteDe } from './fechasV6'; // v6.10: + extraCorridaDe (bloques de fin de semana que recuperan el mar 17) · v6.10y: + enShipDe (el paso 5/5 de S1 va PRIMERO en el SHIP del dom 29) y fechaPlanDe (día de la configuración del Anki, en el paso 2 de S1)
 
 // ─────────────────────────────────────────── utilidades ───────────────────────────────────────────
 const PPM_EN = 100;                       // palabras/min leyendo en inglés (nivel de arranque)
@@ -157,11 +157,21 @@ const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 const fCorta = (iso: string): string => `${WD_C[dow(iso)]} ${Number(iso.slice(8, 10))}-${MES_C[Number(iso.slice(5, 7)) - 1]}`;
 /** v7.05a (lun 21-dic-2026): el CORTE (frentes.cortes) de `frente` que recupera un día extra (`real`): el último anterior a `real`, o null (entonces es el día
  *  perdido de siempre: el mar 17-nov de la v6.10). Sáb 26-dic 04:30 Business / 04:55 LIVIANO = el corte del lun 21-dic. */
-const corteQueRecuperaDe = (real: string, frente: string): string | null => {
-  const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < real && c.frentes.includes(frente)).map((c) => c.fecha).sort();
-  return cs.length ? (cs[cs.length - 1] as string) : null;
+// v7.05d: el que le toca EN ORDEN (fechasV6.corteRecuperadoPorDe), no el último anterior: con dos cortes (lun 21 y mar 22-dic), el sáb 26-dic Business recupera
+//   el del lun 21 y el sáb 2-ene, el del mar 22
+const corteQueRecuperaDe = (real: string, frente: string): string | null => corteRecuperadoPorDe(real, frente);
+/** v7.05d: «… y con esta, desde el lunes, vuelven a sus fechas» solo si es verdad (fechasV6.vuelveTrasDe): si falta otro día extra, cuándo vuelven; si otro corte
+ *  no tiene hueco (AURUM, mar 22-dic), que el plan sigue una sesión por detrás. */
+const corteRecTxt = (real: string, frente: string, que: string): string => {
+  const c = corteQueRecuperaDe(real, frente) as string, v = vuelveTrasDe(real, frente);
+  const base = `la ${que} que toca en orden: es la sesión que se cortó el ${fCorta(c)} (${porCorteDe(c, true)}); `; // v7.05d: la regla de ESE corte
+  if (v === 'ya') return `${base}cada ${que} siguió en orden en su próxima sesión y con esta, desde el lunes, vuelven a sus fechas`;
+  // corto a propósito: el Calendar corta el aviso a 240 caracteres y las fechas de destino tienen que caer antes del 230 (check_rutina_guia › 26j)
+  const ps = cortesRecuperadosDe(frente).filter((p) => p.corte <= real && p.corte !== c);
+  const sig = v ? ps.find((p) => p.extra === v)?.corte : ps.find((p) => p.extra === null)?.corte;
+  if (v) return `${base}la del ${sig ? fCorta(sig) : 'corte siguiente'} va el ${fCorta(v)} y desde el ${fCorta(addDias(v, dow(v) === 6 ? 2 : 1))} vuelven a sus fechas`;
+  return `${base}la del ${sig ? fCorta(sig) : 'otro corte'} no tiene hueco: el plan sigue una sesión por detrás (su fin se corre un hábil)`;
 };
-const corteRecTxt = (c: string, que: string): string => `la ${que} que toca en orden: es la sesión que se cortó el ${fCorta(c)} (orden de corte del 📌); cada ${que} siguió en orden en su próxima sesión y con esta, desde el lunes, vuelven a sus fechas`;
 /** Siguiente día de la semana `wd` (0 = dom … 6 = sáb) estrictamente posterior a `iso`. */
 const siguienteDow = (iso: string, wd: number): string => addDias(iso, ((wd - dow(iso) + 6) % 7) + 1);
 /** v6.07: sábado de F1 o de la transición = sábado con la clase EN VIVO de Theomed 15:00-17:00 (14:00 revisión · 14:30 Business · 13:30 SYNAPSE).
@@ -2115,6 +2125,7 @@ const sabSinLAurum = (s: string): boolean => {
 function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab> } {
   if (AURUM_F1_CACHE) return AURUM_F1_CACHE;
   const W = 60, INI_SAB = '04:15';
+  const L_SAB_2: [string, string] = ['07:45', '08:25']; // v7.05d: 2.ª ventana del sábado (tras el SYNAPSE de las 07:15-07:45 y antes del gimnasio de las 08:30)
   const xs = AURUM_DIAS.filter((x) => !x.min30 && x.fecha <= FECHAS_V6.transicion.hasta);
   const dias = new Map<string, AurumF1Dia>();
   const sabs = new Map<string, AurumLSab>();
@@ -2206,6 +2217,9 @@ function aurumF1(): { dias: Map<string, AurumF1Dia>; sabs: Map<string, AurumLSab
     if (esSabadoHabil(S.sab) && !eS) S.ini = L_SAB_HABIL[0]; // v6.12: sábado hábil → 12:30 (el Anki es a las 05:00)
     else if (eS && (aMin(eS.fin) + S.min <= aMin('05:45') || !eD)) S.ini = eS.fin;
     else if (eS && eD) { S.dia = addDias(S.sab, 1); S.ini = eD.fin; }
+    // v7.05d (corte del mar 22-dic): sin AURUM a hora fija ese sábado, si a las 04:15 no cabe antes del carril ENCAPS (sáb 2-ene: 31′ y el carril a las 04:45) o
+    //   la ocupa otra sesión a hora fija (Business 04:15-04:40, que recupera ese corte), la L va a las 07:45, si cabe antes de las 08:25
+    else if (!eS && !esSabadoHabil(S.sab) && (S.min > venSab(S.sab) || extraCorridaDe(S.sab).some((y) => y.frente !== 'aurum' && aMin(y.ini) < aMin(INI_SAB) + S.min && aMin(y.fin) > aMin(INI_SAB))) && aMin(L_SAB_2[0]) + S.min <= aMin(L_SAB_2[1])) S.ini = L_SAB_2[0];
     S.fin = aHHMM(aMin(S.ini) + S.min);
   }
   return (AURUM_F1_CACHE = { dias, sabs });
@@ -2274,7 +2288,9 @@ export function guiaAurumSabadoDe(iso: string): GuiaBloque | null {
       // v6.12: el sábado hábil (día de estudio completo, sin gimnasio ni baile) la L va tras la mañana ENCAPS y el almuerzo, antes de la revisión de las 14:00
       : esSabadoHabil(S.sab) && S.ini === L_SAB_HABIL[0] ? `Sábado hábil ${S.ini}, tras la mañana ENCAPS y el almuerzo y antes de la revisión semanal (14:00): la lectura L de AURUM que no cupo ${aurumLCupoDe(S) === 'a las 14:15' ? 'en las 14:15 de esta semana' : 'en su sesión'} (hoy el Anki es a las 05:00). Ya no queda nada como «lectura de huecos» sin fecha.`
       // v7.05b (revisión): detrás de una sesión de TARDE (sáb 26-dic 15:45-16:45) la L va antes del baile, no antes de la rutina ni del gimnasio
-      : aMin(S.ini) >= aMin('14:00') ? `Sábado ${S.ini}, al terminar la sesión de AURUM de hoy y antes del baile (17:00): la lectura L de AURUM que no cupo en las sesiones de esta semana (también la de hoy), en orden. Ya no queda nada como «lectura de huecos» sin fecha.`
+      // v7.05d: la 2.ª ventana del sábado (07:45, tras el SYNAPSE): a las 04:15 no cabía antes del carril ENCAPS o la ocupaba otra sesión a hora fija
+      : S.ini === '07:45' ? `Sábado ${S.ini}, tras el SYNAPSE y antes del gimnasio (08:30): la lectura L de AURUM que no cupo ${aurumLCupoDe(S) === 'a las 14:15' ? 'en las 14:15 de esta semana' : 'en su sesión'}, en orden (${((x) => (x ? `a las 04:15 va ${({ business: 'Business', liviano: 'LIVIANO', vibecoding: 'el vibecoding', synapse: 'el SYNAPSE', mir: 'el MIR' } as Record<string, string>)[x.frente] ?? x.frente} a hora fija` : 'a las 04:15 no cabe antes del carril ENCAPS'))(extraCorridaDe(iso).find((y) => y.frente !== 'aurum' && aMin(y.ini) < aMin('04:45')))}). Ya no queda nada como «lectura de huecos» sin fecha.`
+      : aMin(S.ini) >= aMin('14:00') ? `Sábado ${S.ini}, al terminar la sesión de AURUM de hoy y antes del baile (17:00): la lectura L de AURUM que no cupo en las sesiones de esta semana${S.items.some((it) => fechaRealDe(it.x.fecha, 'aurum') === S.sab) ? ' (también la de hoy)' : ''}, en orden. Ya no queda nada como «lectura de huecos» sin fecha.` /* v7.05d: «también la de hoy» solo si la de hoy dejó L */
       : `Sábado ${S.ini}, ${S.ini !== '04:15' ? 'al terminar la sesión de AURUM de hoy y ' : ''}antes de la rutina (05:45-07:15) y del gimnasio (08:30): la lectura L de AURUM que no cupo ${aurumLCupoDe(S) === 'a las 14:15' ? 'en las 14:15 de esta semana' : 'en su sesión'}${S.ini !== '04:15' ? ' ni en la sesión de hoy' : ''}${sabadoLibre(addDias(iso, -7)) && [...aurumF1().dias.values()].some((r) => { const x = fechaRealDe(r.fecha, 'aurum'); return x > addDias(iso, -13) && x < addDias(iso, -7); }) ? ` y de la anterior (el ${fCorta(addDias(iso, -7))} no hubo sesión: viaje)` : ''}. Ya no queda nada como «lectura de huecos» sin fecha.` });
 }
 /** v6.05 (fix 24-oct-2026): AURUM en F4 (SERUMS) = 30′ en el TIEMPO MUERTO del turno, justo DESPUÉS de los 30′ de R↔D (DJ-4), y no a la franja
@@ -2451,7 +2467,7 @@ export function guiaAurumDe(iso: string, ini?: string | null): GuiaBloque | null
       : extraOtroDia(iso, fxA)
       ? `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): la lección que toca en orden (su día de plan ya tiene otra lección de AURUM: nada se compacta). Mismo reparto que entre semana.`
       : corteQueRecuperaDe(fxA.real, 'aurum') // v7.05b: sáb 26-dic 15:45, recupera el corte del lun 21-dic
-      ? `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): ${corteRecTxt(corteQueRecuperaDe(fxA.real, 'aurum') as string, 'lección')}. Mismo reparto que entre semana.`
+      ? `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): ${corteRecTxt(fxA.real, 'aurum', 'lección')}. Mismo reparto que entre semana.`
       : `Hoy ${DIA_LARGO[dow(fxA.real)]}, a hora fija (${horaTrasMover(fxA.ini)}-${horaTrasMover(fxA.fin)}): la lección que toca en orden (el mar 17-nov fue sin sesión y cada lección de F1 corrió un día; desde el D${a.d + 1}, las fechas de siempre). Misma hora y mismo reparto que entre semana.`);
     franja = '14:15–15:15';
   } else {
@@ -2505,11 +2521,12 @@ export function guiaAurumDe(iso: string, ini?: string | null): GuiaBloque | null
   }
   // v6.09 (rev. joseph 10): en F1 cada sesión corrió un hábil (D1 mar 17-nov) y el ciclo de 5 sesiones de cada semana del plan CIERRA EN LUNES (síntesis /
   //   cierre de semana / PITCH v1): se acepta el desfase, pero el texto dice qué es «la semana» de ese cierre
-  if (iso <= FECHAS_V6.transicion.hasta && dow(iso) === 1) {
+  // v7.05d: cualquier día L-V (con los cortes del lun 21 y el mar 22-dic, el D5 de la semana 1 cae en MARTES 29-dic)
+  if (iso <= FECHAS_V6.transicion.hasta && dow(iso) >= 1 && dow(iso) <= 5) {
     const sem = AURUM_DIAS.filter((x) => x.semana === a.semana);
     const ult = sem[sem.length - 1], pri = sem[0];
     // v6.09b lote 1-quater FX1 (revisión V2): en F1 el «cierre de la semana en lunes» va DETRÁS del destino de la L (antes delante: «→ sáb 28-nov» quedaba en la pos. 236-330)
-    if (ult && pri && ult.d === a.d && pri.fecha < lunesDeIso(iso)) avisos[iso <= FECHAS_V6.transicion.hasta ? 'push' : 'unshift'](`Cierre de la semana ${a.semana} del plan en LUNES: sus ${sem.length} sesiones van del ${fCorta(pri.fecha)} (D${pri.d}) a hoy (D${a.d}) ${motivoCierreLunes(iso)}; «la semana» del drill = esas ${sem.length} sesiones, no la de calendario.`);
+    if (ult && pri && ult.d === a.d && pri.fecha < lunesDeIso(iso)) avisos[iso <= FECHAS_V6.transicion.hasta ? 'push' : 'unshift'](`Cierre de la semana ${a.semana} del plan en ${DIA_LARGO[dow(iso)].toUpperCase()}: sus ${sem.length} sesiones van del ${fCorta(pri.fecha)} (D${pri.d}) a hoy (D${a.d}) ${dow(iso) === 1 ? motivoCierreLunes(iso) : motivoCierreDe(pri.fecha, iso, 'aurum')}; «la semana» del drill = esas ${sem.length} sesiones, no la de calendario.`);
   }
   // v6.10 (17-nov-2026): en F1, si el destino de la L («L: N′ no caben en la hora → sáb …») queda más allá del carácter 230 del aviso (el Calendar lo corta
   //   en 240: jue 19 UWSA1 · dom 6-dic · mar 15-dic NBME 25), sube justo detrás del aviso del hito (o al principio); si ya cabe, el orden no cambia
@@ -2784,7 +2801,7 @@ export function guiaLivianoDe(iso: string): GuiaBloque | null {
     : extraOtroDia(iso, fxL)
     ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la lección que toca en orden (su día de plan ya tiene otra lección de LIVIANO: nada se compacta). Mismo paso a paso que entre semana.`
     : corteQueRecuperaDe(fxL.real, 'liviano') // v7.05a
-    ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): ${corteRecTxt(corteQueRecuperaDe(fxL.real, 'liviano') as string, 'lección')}. Mismo paso a paso que entre semana.`
+    ? `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): ${corteRecTxt(fxL.real, 'liviano', 'lección')}. Mismo paso a paso que entre semana.`
     : `Hoy ${DIA_LARGO[dow(fxL.real)]}, a hora fija (${fxL.ini}-${fxL.fin}): la lección que toca en orden (el mar 17-nov fue sin sesión y cada lección de F1 corrió un día; desde el D${l.d + 1}, las fechas de siempre). Mismo paso a paso que entre semana.`);
   // v6.10e (18-nov-2026 · BASE CERO): en F1 la fase de LIVIANO (fisiología → farmacología → casos integrados) y el criterio de paso, AL FINAL del aviso
   if (iso <= FECHAS_V6.transicion.hasta) {
@@ -2861,7 +2878,7 @@ const BIZ_TRAMO_F1: Record<string, { piezas: BizPiezaF1[]; nota: string; min?: n
   //   (NREM en 4 fases, REM, ciclos de 90 min, husos) + el clip de FoundMyFitness sobre qué aporta el sueño profundo y el REM = 18,0′ → paso 18′ + acción 6′.
   //   26-nov: solo la TED (19,3′ → 20′) y la acción vuelve a 4′; el clip del apetito (1:53) pasa al 27-nov: 1,9′ + 18,4′ = 20,3′ en 20′ (min fijo).
   '8#2': { piezas: [ytF1('y9F47gANUEw', 'Sleep Diplomat (Matt Walker) · «Episode 01: What is Sleep? (What’s going to happen when you fall asleep tonight)» (13:08)', 0, 788), ytF1('x3a0O8F6ZuQ', 'FoundMyFitness Clips · «REM sleep vs. deep sleep and their importance for cardiovascular and emotional health | Matt Walker» (4:54)', 0, 294), ytF1('6TyIY6u31gk', 'TED · «Hacking your memory — with sleep | Sleeping with Science» (4:43)', 0, 283)], min: 21, nota: 'La arquitectura del sueño y lo que hace cada fase, contadas por el propio Walker: las 2 clases de sueño (NREM en 4 fases y REM), el ciclo de 90 minutos y los husos (episodio 01 de su podcast) · qué aporta el sueño profundo y el REM al corazón y a las emociones (clip de FoundMyFitness) · cómo guarda la memoria el sueño antes y después de aprender (Sleeping with Science, TED): es la tarjeta de la acción.' },
-  '8#3': { piezas: [ytF1('5MuIMqhT8DM', 'TED · «Sleep Is Your Superpower | Matt Walker» (19:18)', 0, 1158)], nota: 'El clip del apetito (1:53, grelina/leptina) → {{rel:8#4}} 13:00, al empezar su sesión (hoy no cabe con la acción de 4′). La privación de sueño (memoria, testosterona, inmunidad, riesgo cardiovascular) contada por el propio Walker: es también el «para qué dormimos» que la sesión del {{fecha:8#1}} deja para hoy.' },
+  '8#3': { piezas: [ytF1('5MuIMqhT8DM', 'TED · «Sleep Is Your Superpower | Matt Walker» (19:18)', 0, 1158)], nota: 'El clip del apetito (1:53, grelina/leptina) → {{rel:8#4}}, al empezar su sesión (hoy no cabe con la acción de 4′). La privación de sueño (memoria, testosterona, inmunidad, riesgo cardiovascular) contada por el propio Walker: es también el «para qué dormimos» que la sesión del {{fecha:8#1}} deja para hoy.' },
   '8#4': { piezas: [ytF1('r6pItuOoGxc', 'TED · «How sleep affects what — and how much — you eat» (1:53)', 0, 113), ytF1('lRp5AC9W_F8', 'Penguin Books UK · «How To Improve Your Sleep | Matthew Walker» (8:24)', 0, 504), ytF1('nJHzLUZXiDQ', 'Penguin Books UK · «Is Alcohol A Good Sleep Aid?» (1:18)', 0, 78), ytF1('MZLo5N3vco8', 'Penguin Books UK · «Is Melatonin A Good Sleep Aid?» (2:09)', 0, 129), ytF1('_lSNEjA-Drk', 'London Real · «What you need to know about sleeping pills — Matthew Walker» (6:32)', 0, 392)], min: 20, nota: 'Primero el clip del apetito de la serie Sleeping with Science (grelina/leptina), que en la sesión anterior no cupo junto a la TED: completa la nota sueño↔peso de esa sesión. Después, los consejos de higiene del sueño, el alcohol, la melatonina y las pastillas, en boca del propio Walker (4 vídeos cortos, en este orden).' },
   '9#1': { piezas: [ytF1('LJ9Ae_j_kjI', 'Salk Institute · «Satchin Panda – Circadian Theory of Health» (55:08)', 0, 1103)], nota: 'La charla de Panda (Salk, 2018) en 3 tramos iguales, en orden (sin marcas de capítulo): hoy el 1/3.' },
   '9#2': { piezas: [ytF1('LJ9Ae_j_kjI', 'Salk Institute · «Satchin Panda – Circadian Theory of Health» (55:08)', 1103, 2206)], nota: 'Tramo 2/3 de la charla de Panda: sigue donde paraste {{rel:9#1}} (min 18:23).' },
@@ -2915,6 +2932,15 @@ const bizNotaF1 = (nota: string, iso: string): string => nota.replace(/\{\{(rel|
   return f === addDias(iso, -1) ? 'ayer' : f === addDias(iso, 1) ? `mañana (${fCorta(f)})` : `el ${fCorta(f)}`;
 });
 /** v7.00 (corrector): por qué una semana de F1 cierra en LUNES: el día SIN sesión (SKIP) de la semana anterior al `lunes` (vie 25-dic). */
+/** v7.05d: por qué la semana del plan (de su 1.ª sesión `desde` a `hasta`) no cabe en una de calendario: los cortes del frente desde el lunes de esa
+ *  1.ª sesión y los feriados (SKIP) L-V entre medias. */
+const motivoCierreDe = (desde: string, hasta: string, frente: string): string => {
+  const l0 = lunesDeIso(desde);
+  const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.frentes.includes(frente) && c.fecha >= l0 && c.fecha <= hasta).map((c) => c.fecha).sort();
+  const sk: string[] = []; for (let d = l0; d <= hasta; d = addDias(d, 1)) if (dow(d) >= 1 && dow(d) <= 5 && SKIP_V6.has(d)) sk.push(d);
+  const partes = [...(cs.length ? [`${cs.length > 1 ? 'los cortes' : 'el corte'} del ${cs.map(fCorta).join(' y el ')}`] : []), ...(sk.length ? [`el feriado del ${sk.map(fCorta).join(' y el ')}`] : [])];
+  return partes.length ? `por ${partes.join(' y ')}` : 'porque su semana perdió un día hábil';
+};
 const motivoCierreLunes = (lunes: string): string => {
   const sk = [0, 1, 2, 3, 4].map((k) => addDias(lunes, k - 7)).filter((x) => SKIP_V6.has(x));
   return sk.length ? `por el feriado del ${sk.map((x) => fCorta(x)).join(' y ')}` : 'porque su semana perdió un día hábil';
@@ -3138,7 +3164,7 @@ export function guiaBusinessDe(iso: string): GuiaBloque | null {
   // v6.11 fase 2: el OUTPUT del sábado de F1 que recupera (sáb 28-nov 07:15: OUTPUT S1 1/2) va justo antes de su cierre del mismo sábado
   else if (fx && extraOtroDia(iso, fx) && faseV6(fx.real) !== 'TRANSICION') { const cX = bizCierreDe(fx.real); avisos.push(modo === 'OUTPUT' ? `Va a hora fija (${fx.ini}-${fx.fin})${cX && cX.fecha === fx.real ? `, justo antes de su cierre de las ${cX.ini}` : ''}; desde el lunes, una sesión por día.` : `Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}): la lectura que toca en orden; desde el lunes, una sesión por día.`); }
   else if (fx && extraOtroDia(iso, fx)) avisos.push(`Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}${dow(fx.real) === 6 && fx.ini >= '21:00' ? ', al terminar el SYNAPSE de las 21:00' : ''}): la lectura que toca en orden (su día de plan ya tiene otra lectura de Business: nada se compacta).`);
-  else if (fx && corteQueRecuperaDe(fx.real, 'business')) avisos.push(`Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}): ${corteRecTxt(corteQueRecuperaDe(fx.real, 'business') as string, 'lectura')}.`); // v7.05a
+  else if (fx && corteQueRecuperaDe(fx.real, 'business')) avisos.push(`Hoy ${DIA_LARGO[dow(fx.real)]}, a hora fija (${fx.ini}-${fx.fin}): ${corteRecTxt(fx.real, 'business', 'lectura')}.`); // v7.05a
   else if (fx) avisos.push(dow(fx.real) === 6
     ? `Hoy sábado, a hora fija (${fx.ini}-${fx.fin}, al terminar el SYNAPSE de las 21:00): la lectura que toca en orden (el mar 17-nov fue sin sesión y cada lectura de F1 corrió un día hasta fin de año: hoy, la última de F1; desde el lunes, las fechas de siempre).`
     : `Hoy domingo, a hora fija (${fx.ini}-${fx.fin}, antes de la rutina de las 05:45): la lectura que toca en orden (el mar 17-nov fue sin sesión y cada lectura de F1 corrió un día; desde el lun 30-nov, las fechas de siempre).`);

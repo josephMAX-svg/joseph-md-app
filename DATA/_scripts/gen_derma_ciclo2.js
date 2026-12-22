@@ -92,9 +92,11 @@ function tipoDia(s) {
   while (cur < d) { const wd = cur.getUTCDay(); if ((wd >= 1 && wd <= 5) || (wd === 6 && iso(cur) >= SERUMS_INICIO)) cnt++; cur.setUTCDate(cur.getUTCDate() + 1); }
   return cnt % 2 === 0 ? 'research' : 'derma';
 }
+// v7.05d (lun 21-dic-2026): como remap_inicio.js › slots, los cortes de Derma (frentes.cortes) no son ranura (hoy ninguno cae en el ciclo 2)
+const CORTES_DERMA = V6.cortesDe('derma', F6);
 function slots(start, n) {
   const o = []; let c = start;
-  while (o.length < n) { if (tipoDia(c) === 'derma' && !SKIP_FIJOS.has(c) && !PROTEGIDOS.has(c)) o.push(c); c = addDays(c, 1); }
+  while (o.length < n) { if (tipoDia(c) === 'derma' && !SKIP_FIJOS.has(c) && !PROTEGIDOS.has(c) && !CORTES_DERMA.has(c)) o.push(c); c = addDays(c, 1); }
   return o;
 }
 /** Lunes ISO de la semana de una fecha (clave de "1 G+ por semana"). */

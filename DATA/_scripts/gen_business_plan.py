@@ -123,6 +123,20 @@ def _fechas_v6_extra():
 #   su lectura pasa a la próxima sesión y el plan se corre una sesión (solo se alarga la fecha de fin, salvo que un corrida_s1.extra de fin de semana recupere
 #   la sesión: sáb 26-dic 04:30 → desde el lun 28-dic, las fechas de siempre). El día protegido / D-2 del ENCAPS manda sobre el corte (rama anterior)
 SKIP_V6, PROTEGIDOS_V6, D2_ENCAPS, SIN_SESION_V6, TRANS_HASTA, EXTRA_BIZ_V6, CORTES_BIZ = _fechas_v6_extra()
+# v7.05d (lun 21-dic-2026): con DOS cortes (lun 21 y mar 22-dic) y dos días extra (sáb 26-dic 04:30 y sáb 2-ene 04:15), cada corte lo recupera el 1.er extra
+#   posterior que no recupera ya otro (gemelo de fechasV6.cortesRecuperadosDe): 21-dic → sáb 26 · 22-dic → sáb 2-ene; sin extra = el plan se corre una sesión
+def _pares_corte_extra(cortes, extras):
+    cs = sorted(cortes); usados = set(); out = {}
+    if not cs: return out
+    xs = sorted(x for x in extras if x > cs[0])
+    for c in cs:
+        e = next((x for x in xs if x > c and x not in usados), None)
+        if e: usados.add(e)
+        out[c] = e
+    return out
+REC_CORTE_BIZ = _pares_corte_extra(CORTES_BIZ, EXTRA_BIZ_V6)
+# v7.05d: la regla que cortó cada día (frentes.cortes › por; = fechasV6.porCorteDe): sin «por», «orden de corte del 📌: el día no dio»
+POR_CORTE = {c['fecha']: c.get('por') for c in ((json.loads((Path(__file__).resolve().parent / '_fechas_v6.json').read_text(encoding='utf-8')).get('frentes') or {}).get('cortes') or [])}
 
 def ts_str(s): return json.dumps(s, ensure_ascii=False)
 
@@ -207,9 +221,9 @@ def gen_v3(start_iso):
         elif iso in CORTES_BIZ:  # v7.05a: corte del día (orden del 📌): DESCANSO; su lectura va a la próxima sesión
             _dc = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']; _mc = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
             _fc = lambda x: '%s %d-%s' % (_dc[dt.date.fromisoformat(x).weekday()], int(x[8:]), _mc[int(x[5:7]) - 1])
-            _rx = sorted(x for x in EXTRA_BIZ_V6 if x > iso)  # el día extra que recupera la sesión cortada (corrida_s1.extra › business), si lo hay
-            _rec = (' y la sesión que falta se recupera el %s a las %s' % (_fc(_rx[0]), EXTRA_BIZ_V6[_rx[0]].split('-')[0])) if _rx else ''
-            rows.append(fila(d, iso, wd, 'DESCANSO', 'CORTADO hoy (orden de corte del 📌: el día no dio): no hay Business; su lectura va en la próxima sesión%s. Sin lectura ni output.' % _rec, '', 0, None, None, 'DESCANSO'))
+            _e = REC_CORTE_BIZ.get(iso)  # v7.05d: el día extra que recupera ESTE corte (antes, el 1.º posterior: con dos cortes, los dos decían sáb 26-dic)
+            _rec = (' y la sesión que falta se recupera el %s a las %s' % (_fc(_e), EXTRA_BIZ_V6[_e].split('-')[0])) if _e else ' (sin día que la recupere: el plan se corre una sesión y su fin, un hábil)'
+            rows.append(fila(d, iso, wd, 'DESCANSO', 'CORTADO hoy (%s): no hay Business; su lectura va en la próxima sesión%s. Sin lectura ni output.' % (POR_CORTE.get(iso) or 'orden de corte del 📌: el día no dio', _rec), '', 0, None, None, 'DESCANSO'))
         else:
             # viernes → OUTPUT (si quedan); L-J → lectura (si quedan); si una cola se agota, sigue la otra
             # v6.09: en F1 / transición el OUTPUT nunca antes de su última lectura (req): viernes corto → lectura y el OUTPUT al siguiente hábil

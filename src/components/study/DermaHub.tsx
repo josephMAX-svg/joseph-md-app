@@ -33,7 +33,7 @@ import DermaMorphologyFilter, { DermaFilters } from '../derma/DermaMorphologyFil
 import DermaDermoscopyKey from '../derma/DermaDermoscopyKey';
 import DermaLineIcon from '../derma/DermaLineIcons';
 import { HeroBackdrop } from '../HeroBackdrop';
-import { FECHAS_V6, motivoProtegido, fechaPlanDe, fechaRealDe } from '../../lib/fechasV6';
+import { FECHAS_V6, motivoProtegido, fechaPlanDe, fechaRealDe, corteFrenteDe } from '../../lib/fechasV6'; // v7.05d: + corteFrenteDe
 import {
   DERMA_LIBROS_ESTETICA, DERMA_VIDEOS, DERMA_QBANKS_ACCESS, DERMA_CASES_ACCESS,
   DERMA_QBANKLY_RESUMEN, srcBook, srcCap, srcMm, srcQa, srcCases,
@@ -737,7 +737,8 @@ export default function DermaHub({ variant = 'mobile' }: { variant?: 'mobile' | 
   // (isoHoy = fecha de plan, arriba · v6.02d)
   const f4 = isoHoy >= FECHAS_V6.serums.inicio;
   const protegidoHoy = motivoProtegido(isoHoy);
-  const hoyLabel = protegidoHoy ? `DÍA PROTEGIDO · ${protegidoHoy}` : hoy === 'derma' ? (f4 ? "DERMA · hoy · 30' en tiempo muerto (posta)" : 'DERMA · hoy te toca') : hoy === 'research' ? 'RESEARCH · día alterno →' : (f4 ? 'Descanso · domingo' : 'Descanso · finde');
+  const cortadoHoy = !protegidoHoy && hoy === 'derma' && corteFrenteDe(isoHoy, 'derma'); // v7.05d: día-Derma cortado (frentes.cortes, como plantillasV6.rdCortado)
+  const hoyLabel = protegidoHoy ? `DÍA PROTEGIDO · ${protegidoHoy}` : cortadoHoy ? 'DERMA · cortado hoy (la sesión sigue el próximo día-Derma)' : hoy === 'derma' ? (f4 ? "DERMA · hoy · 30' en tiempo muerto (posta)" : 'DERMA · hoy te toca') : hoy === 'research' ? 'RESEARCH · día alterno →' : (f4 ? 'Descanso · domingo' : 'Descanso · finde');
 
   // Día de HOY en la numeración continua (ciclo 1 → ciclo 2 cuando la fecha pasa del d73).
   const hoyD = planHoyD(DERMA_DIAS_TODOS, isoHoy, 'research-derma'); // v6.02d: semana 1 corrida → fila de la fecha de plan

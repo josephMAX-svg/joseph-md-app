@@ -160,7 +160,7 @@
  *  el nombre («tramo k/n (qué lleva)»); (2) un día con lo SUYO más PIEZAS SUELTAS (reparto[r].de = r, partes con resto: sáb 12 y dom 13) = su plantilla nativa
  *  (título, notas y bloques) + esas piezas, con la nota de corrida_s1 arriba.
  */
-import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, corteFrenteDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
+import { FECHAS_V6, FRENTES_INICIO, DERIVADOS_V6, SKIP_V6, faseV6, motivoProtegido, esFeriado, corridaS1De, fechaRealDe, esDiaStepF1, extraCorridaDe, corteFrenteDe, corteRecuperadoPorDe, vuelveTrasDe, cortesRecuperadosDe, porCorteDe, fechaPlanDe, PRINCIPAL_POR_FRENTE, planSabadoHabilDe, usmleMantDe, USMLE_MANT_SESIONES, shipHoraDe, tramosRepartoDe } from './fechasV6'; // v6.10: + extraCorridaDe · v6.10y: + fechaPlanDe, PRINCIPAL_POR_FRENTE (alias propio de un frente) · v7.00: + usmleMantDe (sesión USMLE de mantenimiento)
 import type { FaseV6, Turno, CorridaS1 } from './fechasV6';
 import { fechasRealesEnTexto, relativosReales } from './corridaTexto'; // v6.10d: títulos, notas y nombres de bloque con fechas de PLAN → su día real (como las guías)
 import { FRANJAS_F4, FRANJA_F3_REENTRADA, estadoUSMLE, esHito, esFilaT2, DIAS_TODOS } from './usmleStep1Daily'; // v6.09b: sin diaPorD (el domingo de llegada ya no lleva Anki) · v6.10b: + DIAS_TODOS (nombres de los bloques de Step del nivel 0-1)
@@ -269,6 +269,9 @@ export function esResearchMinimo(iso: string): boolean {
   return !!PAUSA_RESEARCH && iso >= PAUSA_RESEARCH.desde && iso <= PAUSA_RESEARCH.hasta && diaEstudioTipo(isoADate(iso)) === 'research';
 }
 /** Bloque Research ↔ Derma del día (interdiario; 45' en F1-F3, 30' en la pausa de Research y en F4). */
+/** v7.05d (corte del mar 22-dic): un día de paridad Derma CORTADO para Derma (frentes.cortes) no lleva bloque R↔D: su sesión sigue en el próximo día Derma
+ *  (remap_inicio.js › slots salta el corte; la paridad R↔D no cambia) y la franja es de lo que el corte deja (mar 22-dic: la recuperación ENCAPS 13:00-15:15). */
+const rdCortado = (iso: string): boolean => corteFrenteDe(iso, 'derma') && diaEstudioTipo(isoADate(iso)) === 'derma';
 function bloqueRD(iso: string, ini: string, minutos: number): BloqueV6 {
   const tipo = diaEstudioTipo(isoADate(iso));
   if (esResearchMinimo(iso)) return bloque('rd', ini, aHHMM(aMin(ini) + 30), "RESEARCH · mínimo 30' (DJ-4) — pausa de átomos", 'research-derma', 'research-derma', 'inbox de revisores/editorial + 1 lectura de la cola del ciclo 2 + pendientes del case report para CR-3 (sin átomo nuevo)');
@@ -351,7 +354,7 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
     // v6.02c (E5): en días de hito el SYNAPSE va donde lo pone la guía USMLE (UWSA1 → 07:25: v6.05 lun 26-oct · v6.03 mié 21-oct · v6.02 lun 19-oct · NBME → 13:00, en v6.05 los viernes 6-nov / 27-nov / 18-dic y el mié 30-dic · v6.03: martes 3-nov / 24-nov / 15-dic); Calendar alineado el 18-oct (CAL_V6 §12, re-fechar a v6.05)
     // v7.05b: sin bloque el día de su CORTE (frentes.cortes: el SYNAPSE corre en cadena hasta su sesión a hora fija; AURUM, al hábil extra)
     ...(corteFrenteDe(iso, 'synapse') ? [] : [(() => { const [si, sf] = synFranjaDe(iso).franja.split('–'); return bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30' (A pantalla · B audio · C lectura)", 'synapse', 'synapse'); })()]),
-    bloqueRD(iso, '13:30', 45),
+    ...(rdCortado(iso) ? [] : [bloqueRD(iso, '13:30', 45)]), // v7.05d: + el corte de Derma
     ...(corteFrenteDe(iso, 'aurum') ? [] : [bloque('aurum', '14:15', '15:15', "AURUM · closer de ventas (60')", 'aurum', 'aurum')]),
     ...(corteFrenteDe(iso, 'mir') ? [] : [bloque('mir', '15:15', '16:15', mirNombreF1(iso), 'mir', 'mir')]), // v7.05c: sin bloque el día de su corte
     bloque('encaps', '16:15', '17:15', 'ENCAPS · 1h banqueo (mantenimiento 2027-I)', 'encaps', 'encaps'),
@@ -452,18 +455,50 @@ const EXTRA_INI_LV: Record<string, string> = { vibecoding: '04:15', 'research-de
  *  trae la franja real). [] si el día no trae nada. */
 /** v7.05a (lun 21-dic-2026): el CORTE (frentes.cortes) que recupera un día con bloques a hora fija = el último corte anterior a `iso` que corta TODOS los frentes de
  *  su corrida_s1.extra (sáb 26-dic 04:30-05:40 Business + LIVIANO = el corte del lun 21-dic); null si no es eso (entonces, el día perdido de siempre). */
+//  v7.05d (corte del mar 22-dic): cada frente recupera SU corte, en orden (fechasV6.corteRecuperadoPorDe): el sáb 2-ene, MIR el del lun 21 y Business el del
+//  mar 22 → ya no hace falta un corte que corte todos los frentes del día; null si alguno de sus frentes no recupera un corte. Devuelve el más antiguo.
+function cortesQueRecupera(iso: string): { frente: string; corte: string }[] | null {
+  const xs = extraCorridaDe(iso);
+  if (!xs.length) return null;
+  const r = xs.map((x) => ({ frente: x.frente, corte: corteRecuperadoPorDe(iso, x.frente) }));
+  return r.every((y) => !!y.corte) ? (r as { frente: string; corte: string }[]) : null;
+}
 function corteQueRecupera(iso: string): string | null {
-  const fr = extraCorridaDe(iso).map((x) => x.frente);
-  if (!fr.length) return null;
-  const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < iso && fr.every((f) => c.frentes.includes(f))).map((c) => c.fecha).sort();
-  return cs.length ? (cs[cs.length - 1] as string) : null;
+  const r = cortesQueRecupera(iso);
+  return r ? ([...new Set(r.map((y) => y.corte))].sort()[0] as string) : null;
+}
+const listaY = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
+/** v7.05d: «la sesión que se cortó el lun 21-dic (orden de corte del 📌: el día no dio)» · con cortes distintos, «las sesiones que se cortaron el lun 21-dic
+ *  (MIR · orden de corte del 📌: el día no dio) y el mar 22-dic (Business · regla del 📌: tarde de recuperación ENCAPS)»; cada corte con SU regla
+ *  (fechasV6.porCorteDe). conPor = false: sin la regla cuando hay un solo corte (la nota del viernes, que ya lleva su propio paréntesis). */
+function cortesTxt(iso: string, conPor = true): string {
+  const r = cortesQueRecupera(iso) ?? [];
+  const cs = [...new Set(r.map((y) => y.corte))].sort();
+  if (cs.length <= 1) return `la sesión que se cortó el ${fCorta(cs[0] ?? iso)}${conPor ? ` (${porCorteDe(cs[0] ?? iso)})` : ''}`;
+  return `las sesiones que se cortaron ${listaY(cs.map((c) => `el ${fCorta(c)} (${listaY(r.filter((y) => y.corte === c).map((y) => ETQ_EXTRA[y.frente] ?? y.frente))} · ${porCorteDe(c)})`))}`;
+}
+/** v7.05d: «con esta, desde el lunes cada uno vuelve a sus fechas» solo si es verdad (fechasV6.vuelveTrasDe); si no, la excepción de cada frente */
+function vuelveTxt(iso: string): string {
+  const fr = [...new Set(extraCorridaDe(iso).map((x) => x.frente))];
+  const v = fr.map((f) => ({ f, e: ETQ_EXTRA[f] ?? f, v: vuelveTrasDe(iso, f) }));
+  if (v.every((y) => y.v === 'ya')) return 'con esta, desde el lunes cada uno vuelve a sus fechas';
+  const ya = v.filter((y) => y.v === 'ya').map((y) => y.e);
+  const partes = [
+    ...(ya.length ? [`desde el lunes ${listaY(ya)} ${ya.length > 1 ? 'vuelven' : 'vuelve'} a sus fechas`] : []),
+    ...v.filter((y) => y.v && y.v !== 'ya').map((y) => { const x = y.v as string, c = cortesRecuperadosDe(y.f).find((p) => p.extra === x)?.corte; return `${y.e} vuelve a sus fechas el ${fCorta(addDias(x, dow(x) === 6 ? 2 : 1))} (el ${fCorta(x)} recupera ${c ? `el corte del ${fCorta(c)}` : 'otro corte'})`; }),
+    ...v.filter((y) => y.v === null).map((y) => { const c = cortesRecuperadosDe(y.f).find((p) => p.extra === null && p.corte <= iso)?.corte; return `${y.e} sigue una sesión por detrás (${c ? `el corte del ${fCorta(c)}` : 'otro corte'} no tiene hueco para recuperarse: su fin se corre un hábil)`; }),
+  ];
+  return `con esta, ${partes.join('; ')}`;
 }
 function bloquesExtraDe(iso: string): BloqueV6[] {
   const out: BloqueV6[] = [];
   const perd = (CORR_REFECHA?.perdidos ?? [])[0] /* v6.10d: el último que re-fecha */;
   const cRec = corteQueRecupera(iso); // v7.05a
-  const recPerd = cRec ? ` · recupera el corte del ${fCorta(cRec)}` : perd ? ` · recupera el ${fCorta(perd)}` : '';
+  const recPerd0 = perd ? ` · recupera el ${fCorta(perd)}` : '';
   for (const x of extraCorridaDe(iso)) {
+    // v7.05d: cada bloque nombra SU corte (sáb 2-ene: MIR el del lun 21-dic y Business el del mar 22-dic)
+    const cF = cRec ? corteRecuperadoPorDe(iso, x.frente) : null;
+    const recPerd = cF ? ` · recupera el corte del ${fCorta(cF)}` : recPerd0;
     // v6.10w (dom 22-nov): cada entrada hace la fila de SU fecha de plan (x.plan): sáb 2-ene = la del jue 31-dic (sin día propio) · dom 3-ene = la del
     //   sáb 2-ene · lun 4-ene ENCAPS = la del sáb 2-ene. El nombre dice de qué día es (fCorta del plan; corridaTexto no la traduce: no es fecha de alias)
     const p = x.plan;
@@ -556,8 +591,10 @@ function notaExtraDe(iso: string): string | null {
   // v7.05b (revisión): el sábado de una CADENA del SYNAPSE por ese corte (sáb 26-dic) su sesión de siempre lleva la que toca en orden y la suya va mañana a hora fija
   const synSig = dow(iso) === 6 ? synRecsDe(addDias(iso, 1)).find((y) => y.cadena && y.plan === iso) : undefined;
   const gSyn = synSig ? guiaSynapseDe(iso) : null, mSyn = gSyn ? /^(\d{2}:\d{2})–(\d{2}:\d{2})$/.exec(gSyn.franja) : null;
-  const synTxt = synSig && mSyn ? ` El SYNAPSE de las ${mSyn[1]} hace la sesión que toca en orden (corrió una por el mismo corte) y la de hoy va mañana a las ${synSig.ini}.` : '';
-  if (cRec) return `Hoy, a hora fija, la sesión que se cortó el ${fCorta(cRec)} (orden de corte del 📌: el día no dio): ${lista}. Cada plan siguió en orden en su próxima sesión; con esta, desde el lunes cada uno vuelve a sus fechas.${synTxt}`;
+  // v7.05d: el corte del SYNAPSE por su fecha (con dos cortes, «el mismo corte» se leía como el último nombrado, el del mar 22-dic, que no cortó el SYNAPSE)
+  const cSyn = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < iso && c.frentes.includes('synapse')).map((c) => c.fecha).sort().pop();
+  const synTxt = synSig && mSyn ? ` El SYNAPSE de las ${mSyn[1]} hace la sesión que toca en orden (corrió una por ${cSyn ? `el corte del ${fCorta(cSyn)}` : 'el mismo corte'}) y la de hoy va mañana a las ${synSig.ini}.` : '';
+  if (cRec) return `Hoy, a hora fija, ${cortesTxt(iso)}: ${lista}. Cada plan siguió en orden en su próxima sesión; ${vuelveTxt(iso)}.${synTxt}`; // v7.05d: cortesTxt y vuelveTxt
   // v6.10c: el SÁBADO de la transición (sáb 2-ene) = la última sesión de F1 de cada plan · el domingo siguiente (dom 3-ene) = lo que ese sábado no tenía sitio
   if (faseV6(iso) === 'TRANSICION' && dow(iso) === 6) return `Hoy, a hora fija, la ÚLTIMA sesión de F1 de cada plan: ${lista} (el ${pTxt} fue sin sesión: cada plan corrió un día hasta fin de año y hoy cierra su F1; desde el lunes, las fechas de siempre).`;
   if (dow(iso) === 0 && extraCorridaDe(addDias(iso, -1)).length) return `Hoy, a hora fija, lo que recupera el ${pTxt} y ayer no tenía sitio: ${lista} (antes de la rutina de la mañana; desde el lunes, las fechas de siempre).`;
@@ -697,7 +734,7 @@ function bloquesF2(iso: string): { id: PlantillaId; bs: BloqueV6[]; titulo?: str
     // v6.05 (fix 24-oct): la franja del SYNAPSE sale de rutinaGuia.synFranjaDe, como en F1 — los días con el ENCAPS a 11:00-13:00 (SIM 100Q #7/#8:
     //   vie 26-feb y vie 5-mar-2027 · D-2) va a 13:00-13:30; antes quedaba fija a 12:30-13:00, solapada 30′ con el SIM
     if (enRango(iso, SYN_PLAN_META.fin) && !corteFrenteDe(iso, 'synapse')) { const [si, sf] = synFranjaDe(iso).franja.split('–'); bs.push(bloque('syn', si ?? '12:30', sf ?? '13:00', "SYNAPSE · 30'", 'synapse', 'synapse')); } // v7.05b: + el corte
-    bs.push(bloqueRD(iso, '13:30', 45));
+    if (!rdCortado(iso)) bs.push(bloqueRD(iso, '13:30', 45)); // v7.05d: + el corte de Derma
     if (enRango(iso, AURUM_PLAN_META.fin) && !corteFrenteDe(iso, 'aurum')) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum')); // v7.05b: + el corte
     if (!corteFrenteDe(iso, 'mir')) bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir')); // v7.05c: + el corte
     if (enRango(iso, LIV_META.fin) && !corteFrenteDe(iso, 'liviano')) bs.push(bloque('liv', '17:15', '18:00', 'LIVIANO · Academia', 'liviano', 'liviano')); // v7.05a: sin bloque el día de su corte (frentes.cortes)
@@ -811,7 +848,7 @@ function bloquesF3(iso: string, usmle: DiaUSMLEPlan | null): BloqueV6[] {
     hito
       ? bloque('usmle', r ? (r[1] as string) : '07:00', r ? (r[2] as string) : '12:30', 'USMLE · HITO (sustituye al bloque de la mañana)', 'usmle', 'usmle-principal')
       : bloque('usmle', '07:15', '12:00', 'USMLE · BLOQUE PRINCIPAL (Anki → Pre-test → Deep Prime → 30Q)', 'usmle', 'usmle-principal'),
-    bloqueRD(iso, '13:30', 45),
+    ...(rdCortado(iso) ? [] : [bloqueRD(iso, '13:30', 45)]), // v7.05d: + el corte de Derma
   ];
   if (enRango(iso, AURUM_PLAN_META.fin) && !corteFrenteDe(iso, 'aurum')) bs.push(bloque('aurum', '14:15', '14:45', "AURUM · 30' (núcleo · DJ-4)", 'aurum', 'aurum')); // v7.05b (revisión): + el corte (como F2)
   if (!corteFrenteDe(iso, 'mir')) bs.push(bloque('mir', '15:15', '16:15', 'MIR · 1 h (DJ-4)', 'mir', 'mir')); // v7.05c: + el corte (como F2)
@@ -1085,7 +1122,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       const mSab = addDias(iso, 1), cMan = xMan.length ? corteQueRecupera(mSab) : null;
       const etqMan = ((xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? ''))(xMan.map((x) => ETQ_EXTRA[x.frente] ?? x.frente));
       const manTxt = !xMan.length || dow(mSab) !== 6 ? ''
-        : cMan ? ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan}, la sesión que se cortó el ${fCorta(cMan)} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`
+        : cMan ? ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan}, ${cortesTxt(mSab, false)} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).` // v7.05d: cortesTxt
         : faseV6(mSab) === 'TRANSICION' ? ` Mañana, ${fCorta(mSab)}: la última sesión de F1 de cada plan, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}; gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`
         : ` Mañana, ${fCorta(mSab)}, a hora fija (${xMan[0]!.ini} → ${xMan[xMan.length - 1]!.fin}): ${etqMan} (gimnasio 08:30-14:00 y baile 17:00-20:00, como siempre).`;
       // v6.10d (18-nov-2026): con el alias de corrida_s1 el 1-ene hace el plan del 31-dic → ya no es «sin sesión» (la nota no lo lista; «el jue 31-dic» se pinta «el vie 1-ene»)

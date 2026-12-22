@@ -1460,6 +1460,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       const horaEx = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' && !Array.isArray(v) ? String(v.hora || '') : '');
       const exT = horaEx(((FVs.FECHAS_V6.corrida_s1.extra || {})[s] || {}).aurum).split('-');
       if (exT[1] && hm(exT[0]) >= hm('14:00')) { if (l.ini !== exT[1] || hm(l.fin) > hm('17:00')) secErr.push(`(v610-s3) ${s}: la L de AURUM ${l.ini}-${l.fin} no va justo detrás de su sesión de tarde (${exT.join('-')}) o pasa de las 17:00`); continue; }
+      // v7.05d: la 2.ª ventana del sábado (07:45, tras el SYNAPSE de las 07:15-07:45; sáb 2-ene: a las 04:15 va Business, que recupera el corte del mar 22-dic) → ≤ 08:25 (gimnasio 08:30)
+      if (l.ini === '07:45') { if (hm(l.fin) > hm('08:25') || exT[1]) secErr.push(`(v610-s3) ${s}: la L de AURUM a las 07:45 (${l.ini}-${l.fin}) pasa de las 08:25 o el sábado ya tiene AURUM a hora fija`); continue; }
       if (hm(l.fin) > hm('05:45')) secErr.push(`(v610-s3) ${s}: la L de AURUM termina a las ${l.fin} (> 05:45, rutina)`);
       const vx = EX[s] && horaEx(EX[s].vibecoding); // revisión v7.05b: también la forma { hora, plan }
       if (vx) { const [vi, vf] = vx.split('-'); if (hm(l.fin) > hm(vi)) secErr.push(`(v610-s3) ${s}: la L de AURUM (${l.ini}-${l.fin}) pisa el vibecoding ${vx}`); if (hm(vf) - Math.max(hm(vi), hm(l.fin)) < 39) secErr.push(`(v610-s3) ${s}: el vibecoding queda con < 39′`); }
@@ -1956,7 +1958,11 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };
   // v7.05a (lun 21-dic-2026): con el D1 CORTADO (frentes.cortes › business / liviano) su D1 es el 1.er hábil sin corte desde frentes.inicio
   const corte7 = (k) => { const fr = { Business: 'business', LIVIANO: 'liviano', AURUM: 'aurum', SYNAPSE: 'synapse', vibecoding: 'vibecoding', MIR: 'mir' }[k]; /* v7.05c: + vibecoding y MIR */ if (!fr) return D1F; let d = D1F; while (F7.corteFrenteDe && F7.corteFrenteDe(d, fr)) d = sigHab(d); return d; };
-  for (const [k, f] of Object.entries(d1s)) if (f !== corte7(k) && !(k === 'Derma' && f === sigHab(D1F))) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ ${corte7(k) === D1F ? `frentes.inicio ${D1F}` : `${corte7(k)}, 1.er hábil tras su corte del ${D1F}`})`);
+  // v7.05d (corte de Derma del mar 22-dic): el D1 de Derma = 1.er día-Derma por paridad (RD7.diaEstudioTipo), sin SKIP ni protegido ni corte de Derma, desde D1F
+  const d1Derma = (() => { const sk = new Set(F7.SKIP_V6 || []), pr = new Set(((F7.FECHAS_V6 && F7.FECHAS_V6.protegidos) || []).map((x) => x.fecha)); let d = D1F;
+    for (let i = 0; i < 30; i++, d = addDias(d, 1)) if (RD7.diaEstudioTipo(new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)))) === 'derma' && !sk.has(d) && !pr.has(d) && !(F7.corteFrenteDe && F7.corteFrenteDe(d, 'derma'))) return d;
+    return null; })();
+  for (const [k, f] of Object.entries(d1s)) if (f !== corte7(k) && !(k === 'Derma' && f === d1Derma)) fErr.push(`(v700-f1) ${k}: su D1 es el ${f} (≠ ${corte7(k) === D1F ? `frentes.inicio ${D1F}` : `${corte7(k)}, 1.er hábil tras su corte del ${D1F}`})`);
   const conA = S.SYN_DIAS.filter((x) => x.bloques.some((b) => b.tag === 'A'));
   const a1 = conA[0] && conA[0].bloques.find((b) => b.tag === 'A');
   if (!a1 || !/Introduction to AI Fluency/.test(a1.leccion)) fErr.push(`(v700-f2) SYNAPSE: la 1.ª A no es «Introduction to AI Fluency» (${a1 ? a1.leccion.slice(0, 60) : '—'})`);

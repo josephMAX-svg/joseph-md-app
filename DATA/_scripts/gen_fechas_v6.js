@@ -321,13 +321,16 @@ function comprobarFrentes(F) {
 /** v7.05a (lun 21-dic-2026, orden de corte del 📌 «si un día no da»): `frentes.cortes` = [{ fecha, frentes[], motivo }] → ese día real esos frentes NO tienen
  *  sesión y su fila pasa a su próxima sesión: el generador de cada frente salta la fecha como un día sin plan y el plan entero se corre una sesión (solo se
  *  alarga su fecha de fin). Solo para los frentes cuyo generador lo lee (FRENTES_CON_CORTES): otro frente aquí sería un corte que nadie aplica. */
-const FRENTES_CON_CORTES = ['business', 'liviano', 'aurum', 'synapse', 'vibecoding', 'mir']; // v7.05c: + vibecoding (gen_vibecoding_plan lo salta: el paso corre al siguiente hábil y el que falta lo hace un hábil extra) y mir (STUDY_HUB/_scrape/gen_mir_daily.js, ídem) · v7.05b: + aurum (gen_aurum_plan lo salta y su sesión se recupera en un hábil extra) y synapse (gen_synapse_plan abre una CADENA hasta su sesión a hora fija)
+const FRENTES_CON_CORTES = ['business', 'liviano', 'aurum', 'synapse', 'vibecoding', 'mir', 'derma']; // v7.05d: + derma (remap_inicio.js › slots('derma') salta el día: el ciclo corre un hueco de su paridad R↔D, que no cambia; plantillasV6 no pinta su bloque ese día) · v7.05c: + vibecoding (gen_vibecoding_plan lo salta: el paso corre al siguiente hábil y el que falta lo hace un hábil extra) y mir (STUDY_HUB/_scrape/gen_mir_daily.js, ídem) · v7.05b: + aurum (gen_aurum_plan lo salta y su sesión se recupera en un hábil extra) y synapse (gen_synapse_plan abre una CADENA hasta su sesión a hora fija)
 function comprobarCortes(F) {
   const err = [], x = F.frentes, q = '«frentes.cortes»', skip = new Set(F.skip || []), prot = new Set((F.protegidos || []).map((p) => p.fecha)), visto = new Set();
   if (!Array.isArray(x.cortes)) return [`${q} debe ser una lista de { fecha, frentes[], motivo }`];
   for (const c of x.cortes) {
     if (!c || typeof c !== 'object' || Array.isArray(c)) { err.push(`${q}: cada corte es un objeto { fecha, frentes[], motivo }`); continue; }
-    for (const k of Object.keys(c)) if (!['fecha', 'frentes', 'motivo'].includes(k)) err.push(`${q} ${c.fecha}: clave no prevista «${k}»`);
+    for (const k of Object.keys(c)) if (!['fecha', 'frentes', 'motivo', 'por'].includes(k)) err.push(`${q} ${c.fecha}: clave no prevista «${k}»`);
+    // v7.05d: `por` (opcional) = rótulo corto de la regla que cortó, para los textos («… se cortó el mar 22-dic (regla del 📌: tarde de recuperación ENCAPS)»);
+    //   sin él, «orden de corte del 📌: el día no dio» (los cortes del lun 21-dic)
+    if ('por' in c && (typeof c.por !== 'string' || !c.por || c.por.length > 60 || /[()]/.test(c.por))) err.push(`${q} ${c.fecha}: por = texto de ≤ 60 caracteres sin paréntesis`);
     if (!esISO(c.fecha) || wd(c.fecha) === 0 || wd(c.fecha) === 6) err.push(`${q} ${c.fecha}: debe ser un L-V AAAA-MM-DD`);
     else if (c.fecha < x.inicio) err.push(`${q} ${c.fecha}: anterior a frentes.inicio (${x.inicio})`);
     if (skip.has(c.fecha) || prot.has(c.fecha)) err.push(`${q} ${c.fecha}: es SKIP o protegido (ese día ya no hay plan)`);
@@ -1239,7 +1242,7 @@ export interface FechasV6 {
     recortes?: Record<string, { frentes: string[]; motivo: string }>;
   };
   /** v7.02 (sáb 12-dic-2026): D1 PROPIO de los frentes de tarde (vibecoding · SYNAPSE · Business · Derma · AURUM · MIR · LIVIANO); ENCAPS y el USMLE siguen en f1.inicio */
-  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string }[] };
+  frentes?: { decidido: string; version: string; motivo: string; inicio: string; perdidos: string[]; frentes: string[]; cortes?: { fecha: string; frentes: string[]; motivo: string; por?: string }[] };
 }
 export const FECHAS_V6: FechasV6 = ${JSON.stringify(F, null, 2)};
 /** v7.02: D1 de los frentes de tarde (FECHAS_V6.frentes.inicio; sin la capa, f1.inicio). ENCAPS y el USMLE siguen leyendo FECHAS_V6.f1.inicio. */
@@ -1629,6 +1632,34 @@ export function planSabadoHabilDe(iso: string): string | null {
  *  sesión y su plan sigue en la próxima: lo hacen los generadores de Business y LIVIANO). Gemelo de cortesDe de gen_fechas_v6.js. */
 export function corteFrenteDe(iso: string, frente: string): boolean {
   return (FECHAS_V6.frentes?.cortes ?? []).some((c) => c.fecha === iso && c.frentes.includes(frente));
+}
+/** v7.05d (lun 21-dic-2026) · cada CORTE de \`frente\` (frentes.cortes, en orden) con el día extra que lo recupera: el 1.er día de corrida_s1.extra de ese
+ *  frente posterior al corte que no recupera ya otro (sáb 26-dic Business = el lun 21-dic · sáb 2-ene Business = el mar 22-dic). extra null = ese corte no se
+ *  recupera: el plan del frente queda una sesión por detrás hasta el final (AURUM, mar 22-dic: no hay otro hueco de 60′ hasta el 3-ene). */
+/** v7.05d · rótulo de la regla que cortó el día «fecha» (frentes.cortes › por): «regla del 📌: tarde de recuperación ENCAPS» · sin «por», el de los
+ *  cortes del lun 21-dic: «orden de corte del 📌: el día no dio» (corto = «orden de corte del 📌», el de los avisos de las guías) */
+export function porCorteDe(fecha: string, corto = false): string {
+  const c = (FECHAS_V6.frentes?.cortes ?? []).find((x) => x.fecha === fecha);
+  return c?.por ?? (corto ? 'orden de corte del 📌' : 'orden de corte del 📌: el día no dio');
+}
+export function cortesRecuperadosDe(frente: string): { corte: string; extra: string | null }[] {
+  const cs = (FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.frentes.includes(frente)).map((c) => c.fecha).sort();
+  if (!cs.length) return [];
+  const xs = Object.keys(FECHAS_V6.corrida_s1.extra ?? {}).filter((d) => d > (cs[0] as string) && extraCorridaDe(d).some((x) => x.frente === frente)).sort();
+  const usados = new Set<string>();
+  return cs.map((c) => { const e = xs.find((d) => d > c && !usados.has(d)) ?? null; if (e) usados.add(e); return { corte: c, extra: e }; });
+}
+/** v7.05d · el corte que recupera el día extra \`iso\` de \`frente\` (cortesRecuperadosDe), o null si ese extra no recupera un corte. */
+export function corteRecuperadoPorDe(iso: string, frente: string): string | null {
+  return cortesRecuperadosDe(frente).find((p) => p.extra === iso)?.corte ?? null;
+}
+/** v7.05d · después del día \`iso\`, ¿cuándo vuelve \`frente\` a sus fechas? 'ya' (no le queda ningún corte sin recuperar) · la fecha del último extra que aún
+ *  falta (vuelve al hábil siguiente) · null (un corte sin recuperar: su plan queda una sesión por detrás y su fin se corre). */
+export function vuelveTrasDe(iso: string, frente: string): 'ya' | string | null {
+  const pend = cortesRecuperadosDe(frente).filter((p) => p.corte <= iso && (p.extra === null || p.extra > iso));
+  if (!pend.length) return 'ya';
+  if (pend.some((p) => p.extra === null)) return null;
+  return pend.map((p) => p.extra as string).sort().pop() as string;
 }
 /** v6.10 · bloques que un día de fin de semana recupera a hora fija (corrida_s1.extra): [{ frente, ini, fin, plan }] por hora; [] si ninguno.
  *  v6.10w: \`plan\` = la fecha de PLAN cuya fila de ese frente se hace a esa hora (la propia fecha si la entrada es solo la franja). */
