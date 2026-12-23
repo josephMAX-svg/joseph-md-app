@@ -225,6 +225,21 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       aviso: 'La tarea sale del proyecto que elegiste el jue 24-dic. Si no lo elegiste, pide un resumen de 150 palabras de un tema que domines.',
     },
   },
+  '2026-12-30': {
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Conclusion y «Course quiz» oficial de AI Fluency (insignia)', totalMin: 30,
+      pasos: [
+        { min: 6, que: 'Lección 13 · «Conclusion» (vídeo 5:51)', como: '1,0× con subtítulos en inglés. Es el repaso de las 4D antes del quiz.', enlace: { t: 'L13 ↗', url: `${AIF}/conclusion` } },
+        { min: 9, que: 'GATE de la fase 1 · «Course quiz» oficial de la Academy: 10 preguntas, 8′ + 1′ para apuntar lo fallado', como: 'Sin mirar notas: hoy el quiz hace de recall. Se aprueba con 8 de 10 y da la insignia. No lo partas: si a las 12:45 te falta, acábalo y recorta la lectura.', enlace: { t: 'Quiz ↗', url: `${AIF}/certificate-of-completion` } },
+        { min: 10, que: 'AUDIO · Lex #452 con Dario Amodei · cap. 2 «Scaling laws» → desde 10:19 hasta 19:25', como: 'El cap. 3 va el mié 6-ene. Auriculares, 1,0×. Esos minutos son los del podcast; en YouTube el mismo capítulo va de 3:14 a 12:20.', enlace: { t: 'Audio ↗', url: 'https://lexfridman.com/dario-amodei' } },
+        { min: 5, que: 'LECTURA · The Python Tutorial › 2 «Using the Python Interpreter» → hasta justo antes de «2.1.1. Argument Passing»', como: 'Es lo primero que se recorta si el quiz se alarga. Anota dónde paras.', enlace: { t: 'Lectura ↗', url: 'https://docs.python.org/3/tutorial/interpreter.html' } },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: 'última lección · 5:51 de vídeo + quiz de 10 preguntas' }],
+      hecho: 'el quiz hecho con su nota apuntada, el audio y la lectura con su parada anotada, y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 15′: el vídeo y el quiz. Sin PC, el audio y la lectura en el móvil; el vídeo y el quiz pasan a la siguiente A.',
+      aviso: 'GATE 1/6. Si sacas menos de 8 de 10, apunta lo fallado y repites el quiz en la siguiente A, no hoy. Página del chat SYNAPSE: enlace en el Calendar.',
+    },
+  },
   '2026-12-31': {
     'usmle-mant': {
       franja: '18:00–18:45', plan: 'usmle', titulo: 'USMLE MANT 4/12 · S2 TB y micobacterias · free recall + 1Q de S1 + First Aid', totalMin: 45,
