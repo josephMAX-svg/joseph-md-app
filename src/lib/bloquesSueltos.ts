@@ -158,7 +158,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 19:30 de vídeo' }],
       hecho: '4 lecciones hechas, el proyecto elegido y ✓ en SYNAPSE › ⚡ run',
-      planB: 'Con 25′: deja la lección 7 para antes del sáb 26. Con 10′: solo la lección 6.',
+      planB: 'Con 25′: deja la lección 7 para antes del lun 28 a las 12:30. Con 10′: solo la lección 6.',
       aviso: 'El audio y la lectura del mié 23 y el jue 24 quedan opcionales. Desde el sáb 26, una sesión por día en sus fechas.',
     },
     'usmle-mant': {
