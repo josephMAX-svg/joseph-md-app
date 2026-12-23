@@ -986,7 +986,7 @@ export const LIV_RECALL: Record<number, LivAnkiCard[]> = {
       "modulo": "GLP-1",
       "deck": "APEX::LIVIANO::glp1",
       "q": "RECALL · D22 · «SELECT: −20% de eventos cardiovasculares mayores»: el mecanismo (causa → efecto) en 1 línea, sin mirar",
-      "a": "Corrige PRIMERO con lo que leíste ese día: PMC9542252 · la tarjeta, solo como resumen (la escribió el generador del plan): Obesidad + enfermedad cardiovascular sin diabetes: ~−20 % de eventos cardiovasculares mayores con semaglutida. · Porque demuestra reducción de eventos cardiovasculares mayores en personas con obesidad y enfermedad cardiovascular sin diabetes: el beneficio no depende solo de los kilos; se trata una enfermedad, no una apariencia. · A quien no tiene enfermedad cardiovascular establecida (población distinta): decir 'te protege el corazón' a un paciente sano de 30 años es extrapolar fuera del estudio (regla anti-alucinación)."
+      "a": "Corrige PRIMERO con lo que leíste ese día: PubMed 37952131 + ficha FDA de WEGOVY (DailyMed) · la tarjeta, solo como resumen (la escribió el generador del plan): Obesidad + enfermedad cardiovascular sin diabetes: ~−20 % de eventos cardiovasculares mayores con semaglutida. · Porque demuestra reducción de eventos cardiovasculares mayores en personas con obesidad y enfermedad cardiovascular sin diabetes: el beneficio no depende solo de los kilos; se trata una enfermedad, no una apariencia. · A quien no tiene enfermedad cardiovascular establecida (población distinta): decir 'te protege el corazón' a un paciente sano de 30 años es extrapolar fuera del estudio (regla anti-alucinación)."
     },
     {
       "d": 23,
@@ -1028,7 +1028,7 @@ export const LIV_RECALL: Record<number, LivAnkiCard[]> = {
       "modulo": "GLP-1",
       "deck": "APEX::LIVIANO::glp1",
       "q": "RECALL · D27 · «Efectos adversos GI y la escalada lenta como manejo»: el mecanismo (causa → efecto) en 1 línea, sin mirar",
-      "a": "Corrige PRIMERO con lo que leíste ese día: PubMed 40353578 + PMC12448458 · la tarjeta, solo como resumen (la escribió el generador del plan): Gastrointestinales (náusea, vómito, estreñimiento). El manejo es la escalada LENTA de dosis + porciones pequeñas, menos grasa, hidratación. · Da tiempo a la adaptación al enlentecimiento gástrico y a la saciedad central antes de subir la dosis (esquema exacto: ficha técnica — A VERIFICAR). · Vaciamiento gástrico enlentecido + acción central sobre el tronco encefálico: el estómago se llena antes y el cerebro recibe señal de 'demasiado'; por eso porciones pequeñas, menos grasa y comer lento reducen el síntoma."
+      "a": "Corrige PRIMERO con lo que leíste ese día: ficha FDA de WEGOVY (DailyMed) + PubMed 34775881 · la tarjeta, solo como resumen (la escribió el generador del plan): Gastrointestinales (náusea, vómito, estreñimiento). El manejo es la escalada LENTA de dosis + porciones pequeñas, menos grasa, hidratación. · Da tiempo a la adaptación al enlentecimiento gástrico y a la saciedad central antes de subir la dosis (esquema exacto: ficha técnica — A VERIFICAR). · Vaciamiento gástrico enlentecido + acción central sobre el tronco encefálico: el estómago se llena antes y el cerebro recibe señal de 'demasiado'; por eso porciones pequeñas, menos grasa y comer lento reducen el síntoma."
     },
     {
       "d": 28,
@@ -1070,7 +1070,7 @@ export const LIV_RECALL: Record<number, LivAnkiCard[]> = {
       "modulo": "GLP-1",
       "deck": "APEX::LIVIANO::glp1",
       "q": "RECALL · D32 · «Orforglipron (FDA abr-2026) y pipeline: retatrutide, CagriSema — qué NO prometer»: el mecanismo (causa → efecto) en 1 línea, sin mirar",
-      "a": "Corrige PRIMERO con lo que leíste ese día: ficha FDA de WEGOVY (DailyMed) + PubMed 40934115 · la tarjeta, solo como resumen (la escribió el generador del plan): GLP-1 ORAL no peptídico (FDA abr-2026): ~8 % en diabéticos, EA GI 44-70 %. · Retatrutide y CagriSema (en desarrollo). Se explica que no se prescribe lo no aprobado ni se prometen cifras de estudios en curso. · Porque la tolerancia decide la adherencia: una molécula oral 'cómoda' con alta tasa de EA GI puede abandonarse; el paciente debe saberlo antes, no después."
+      "a": "Corrige PRIMERO con lo que leíste ese día: STEP 1 · Wilding 2021 NEJM (PubMed 33567185) + SELECT · Lincoff 2023 NEJM (PubMed 37952131) + SURMOUNT-1 · Jastreboff 2022 NEJM (PubMed 35658024) · la tarjeta, solo como resumen (la escribió el generador del plan): GLP-1 ORAL no peptídico (FDA abr-2026): ~8 % en diabéticos, EA GI 44-70 %. · Retatrutide y CagriSema (en desarrollo). Se explica que no se prescribe lo no aprobado ni se prometen cifras de estudios en curso. · Porque la tolerancia decide la adherencia: una molécula oral 'cómoda' con alta tasa de EA GI puede abandonarse; el paciente debe saberlo antes, no después."
     },
     {
       "d": 33,

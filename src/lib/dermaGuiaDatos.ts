@@ -26,8 +26,8 @@ export const DERMA_GUIA_DATOS_META = {
   5
  ],
  "velocidad": {
-  "s1Hasta": "2027-01-07",
-  "s23Hasta": "2027-02-04",
+  "s1Hasta": "2027-01-05",
+  "s23Hasta": "2027-02-02",
   "regla": "hasta s1Hasta 1,0× (×1,2 pausas) · hasta s23Hasta 1,25× (×1,15) · después 1,5× (×1,15) — la misma regla que el Step 1 (E1)"
  },
  "pictorial": {
@@ -50,7 +50,7 @@ export const BB_DERM: Record<number, { nombre: string; s: number; ruta: string }
 /** uWorld Step 1 · Test Composer · Systems de Dermatology (nº reales de preguntas). */
 export const UW_DERM: Record<number, { nombre: string; q: number }> = {"1027":{"nombre":"Dermatology (Disorders of epidermal appendages)","q":11},"1028":{"nombre":"Dermatology (Inflammatory dermatoses and bullous diseases)","q":28},"1029":{"nombre":"Dermatology (Miscellaneous)","q":4},"1030":{"nombre":"Dermatology (Normal structure and function of skin)","q":6},"1031":{"nombre":"Dermatology (Skin and soft tissue infections)","q":18},"1032":{"nombre":"Dermatology (Skin tumors and tumor-like lesions)","q":32}};
 /** Cambios de velocidad de vídeo (fechas de D5 y D15 del Step 1). */
-export const DERMA_VELOCIDAD = {"s1Hasta":"2027-01-07","s23Hasta":"2027-02-04"};
+export const DERMA_VELOCIDAD = {"s1Hasta":"2027-01-05","s23Hasta":"2027-02-02"};
 
 /** ProMIR Dermatología cap. 1: test del d3 (preguntas MIR citadas en el capítulo, más recientes primero; E2). */
 export const DERMA_TEST_PROMIR_D3 = {"nQ":8,"citadas":11,"preguntas":[{"id":"2024-051","url":"https://promir.medicapanamericana.com/pregunta/MIR/2024-051","seccion":"4.3. Terapéutica física"},{"id":"2023-057","url":"https://promir.medicapanamericana.com/pregunta/MIR/2023-057","seccion":"4.3. Terapéutica física"},{"id":"2022-061","url":"https://promir.medicapanamericana.com/pregunta/MIR/2022-061","seccion":"4.3. Terapéutica física"},{"id":"2020-004","url":"https://promir.medicapanamericana.com/pregunta/MIR/2020-004","seccion":"3. Nociones de Anatomía Patológica. Alteraciones histológicas básicas"},{"id":"2017-041","url":"https://promir.medicapanamericana.com/pregunta/MIR/2017-041","seccion":"4.2. Terapéutica oral"},{"id":"2011-225","url":"https://promir.medicapanamericana.com/pregunta/MIR/2011-225","seccion":"1.2. Dermis"},{"id":"2010-019","url":"https://promir.medicapanamericana.com/pregunta/MIR/2010-019","seccion":"2.2. Lesiones secundarias"},{"id":"2009-016","url":"https://promir.medicapanamericana.com/pregunta/MIR/2009-016","seccion":"2.1. Lesiones primarias"},{"id":"2008-144","url":"https://promir.medicapanamericana.com/pregunta/MIR/2008-144","seccion":"4.2. Terapéutica oral"},{"id":"2005-144","url":"https://promir.medicapanamericana.com/pregunta/MIR/2005-144","seccion":"4.2. Terapéutica oral"},{"id":"2003-142","url":"https://promir.medicapanamericana.com/pregunta/MIR/2003-142","seccion":"2.1. Lesiones primarias"}]};
@@ -74,7 +74,7 @@ export const DERMNET_DERMOSCOPY = "https://dermnetnz.org/topics/dermoscopy";
  *  no cabe hoy, con su fecha (la sesión destino lo lee con «de»). Lo usa el paso «DermNet · atlas del átomo» del plan B de F1 (dermaGuia.ts, ≤ LOTE1_HASTA). */
 export interface DermnetLectura { pag: string; url: string; texto: string[]; soloImagenes?: string[]; palabras: number; imagenes: number; de?: string }
 export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLectura[]; palabras: number; imagenes: number; necesario: number; min: number; fuera: { palabras: number; temas: string[] }; aOtroDia?: { fecha: string; pag: string; texto: string[]; palabras: number; imagenes: number; necesario: number }; motivo?: string }> = {
- "2027-01-11": {
+ "2027-01-07": {
   "atlas": "dermoscopy",
   "lecturas": [
    {
@@ -99,7 +99,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "la página no tiene «clinical features» ni diferencial: su equivalente son los patrones dermatoscópicos; se lee entera (también «Dermatoscopes»: con qué se mira)"
  },
- "2027-01-13": {
+ "2027-01-11": {
   "atlas": "psoriasis",
   "lecturas": [
    {
@@ -128,7 +128,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
    ]
   },
   "aOtroDia": {
-   "fecha": "2027-01-19",
+   "fecha": "2027-01-15",
    "pag": "psoriasis",
    "texto": [
     "How is psoriasis classified?",
@@ -139,9 +139,9 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
    "imagenes": 3,
    "necesario": 4.33
   },
-  "motivo": "la página no tiene «differential diagnosis» ni complicaciones (su sustituto, el diagnóstico, va con la clasificación y la piel de color al mar 19-ene); la franja deja 9′ (uWorld 12′ + B&B «Skin Disorders I» 19′): hoy no queda hueco para el paso de casos reales"
+  "motivo": "la página no tiene «differential diagnosis» ni complicaciones (su sustituto, el diagnóstico, va con la clasificación y la piel de color al vie 15-ene); la franja deja 9′ (uWorld 12′ + B&B «Skin Disorders I» 19′): hoy no queda hueco para el paso de casos reales"
  },
- "2027-01-15": {
+ "2027-01-13": {
   "atlas": "atopic-dermatitis",
   "lecturas": [
    {
@@ -177,7 +177,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "con la variación en piel de color y las complicaciones visibles; hoy no queda hueco para el paso de casos reales"
  },
- "2027-01-19": {
+ "2027-01-15": {
   "atlas": "acne",
   "lecturas": [
    {
@@ -203,7 +203,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
     ],
     "palabras": 358,
     "imagenes": 3,
-    "de": "2027-01-13"
+    "de": "2027-01-11"
    }
   ],
   "palabras": 751,
@@ -219,7 +219,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "acné sin «differential diagnosis» ni complicaciones: entra «What tests…» (con sus 3 imágenes); el átomo es «mecanismo → tratamiento»: causa + clínica + tratamiento"
  },
- "2027-01-21": {
+ "2027-01-19": {
   "atlas": "pemphigus-vulgaris",
   "lecturas": [
    {
@@ -250,7 +250,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "sin «differential diagnosis»: «How is … diagnosed?» (inmunofluorescencia, biopsia) es lo que separa pénfigo de penfigoide"
  },
- "2027-01-25": {
+ "2027-01-21": {
   "atlas": "urticaria-an-overview",
   "lecturas": [
    {
@@ -281,7 +281,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
    ]
   }
  },
- "2027-01-27": {
+ "2027-01-25": {
   "atlas": "stevens-johnson-syndrome-toxic-epidermal-necrolysis",
   "lecturas": [
    {
@@ -318,7 +318,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "«What causes SJS/TEN?» entra: los fármacos culpables son el átomo («farmacodermias graves, no errar»)"
  },
- "2027-01-29": {
+ "2027-01-27": {
   "atlas": "cutaneous-lupus-erythematosus",
   "lecturas": [
    {
@@ -350,7 +350,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "sin «differential diagnosis»"
  },
- "2027-02-02": {
+ "2027-01-29": {
   "atlas": "cellulitis",
   "lecturas": [
    {
@@ -381,7 +381,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "«How is the diagnosis … made?» entra: el átomo pide «cuándo NO es celulitis»"
  },
- "2027-02-04": {
+ "2027-02-02": {
   "atlas": "syphilis",
   "lecturas": [
    {
@@ -411,7 +411,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
    ]
   }
  },
- "2027-02-08": {
+ "2027-02-04": {
   "atlas": "herpes-simplex",
   "lecturas": [
    {
@@ -442,7 +442,7 @@ export const DERMNET_MEDIDO: Record<string, { atlas: string; lecturas: DermnetLe
   },
   "motivo": "sin «differential diagnosis»: complicaciones (eccema herpético, queratitis), diagnóstico y causa (HSV-1 / HSV-2) son lo que el átomo pide"
  },
- "2027-02-10": {
+ "2027-02-08": {
   "atlas": "fungal-skin-infections",
   "lecturas": [
    {
@@ -960,8 +960,8 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
     },
     {
      "min": 6,
-     "que": "LECTURA (español) · ProMIR Dermatología › cap. 1 › 2.3. Exploración dermatológica (6,1′ medidos a 150 palabras/min · 359 palabras · 5 figuras · tabla 1-1 de signos)",
-     "como": "Whole Page Rule; los signos de la tabla 1-1 (Darier, Nikolsky, Koebner…) → 1 tarjeta cada uno que no supieras.",
+     "que": "LECTURA (español) · ProMIR Dermatología › cap. 1 › 2.3. Exploración dermatológica · Tabla 1-1 de signos: 2′ a ciegas + 3′ de lectura + 1′ de corrección",
+     "como": "Antes de leer, di qué es cada signo (Darier, Nikolsky, Koebner…) y dónde aparece; después lee la sección y corrígete con la propia tabla. Las 5 figuras de al lado ya las nombraste en el d1. Cada signo que no supieras → 1 tarjeta.",
      "enlace": {
       "t": "ProMIR · Dermatología cap. 1",
       "url": "https://promir.medicapanamericana.com/capitulo/570779c8f4d68bf008dbc646"
@@ -979,7 +979,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
     {
      "min": 13,
      "que": "B&B Step 1 › Dermatology › «06 - Vascular Lesions» (11:04) — color y distribución de las lesiones vasculares (por título; contenido no verificado)",
-     "como": "Qbankly › Video Library › B&B Step 1 › Dermatology › General Topics › 06 - Vascular Lesions · 1,0× = 13′ con pausas · al terminar, free recall de 60 s en el cuaderno (con subtítulos en inglés, CC; regla de velocidad del Step 1).",
+     "como": "Qbankly › Video Library › B&B Step 1 › Dermatology › General Topics › 06 - Vascular Lesions · 1,0× = 13′ con pausas · al terminar, free recall de 60 s en el cuaderno (con subtítulos en inglés, CC; regla de velocidad del Step 1). Si no aparece en Qbankly: DermNet «Annular plaque – 12 cases», casos 1-5. Es lo primero que se salta si vas tarde.",
      "enlace": {
       "t": "B&B · 06 - Vascular Lesions",
       "url": "https://qbankly.app/videos"
@@ -988,7 +988,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
     {
      "min": 3,
      "que": "DermNet › «Blaschko lines» › «What are the Blaschko lines?» + «What is the distribution of Blaschko lines?» + dibujo del patrón (2,94′ medidos: 94 palabras + 2 figuras = 1,44′ + dibujo ≈1,5′)",
-     "como": "Lee esos 2 apartados y mira sus 2 figuras (tronco y extremidad); después dibuja el patrón en V/S sobre una silueta · «History…» y «Which skin conditions…» (164 palabras + 9 imágenes, el catálogo de enfermedades blaschkoides) no forman parte del átomo: el átomo es la configuración.",
+     "como": "Lee esos 2 apartados y mira sus 2 figuras (el cuerpo entero y la cara); después dibuja el patrón en V/S sobre una silueta · «History…» y «Which skin conditions…» (164 palabras + 9 imágenes, el catálogo de enfermedades blaschkoides) no forman parte del átomo: el átomo es la configuración.",
      "enlace": {
       "t": "DermNet · Blaschko lines",
       "url": "https://dermnetnz.org/topics/blaschko-lines"
@@ -1045,7 +1045,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  },
  "3": {
   "d": 3,
-  "fecha": "2026-12-30",
+  "fecha": "2026-12-29",
   "casoIds": [
    25,
    165
@@ -1223,7 +1223,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  },
  "4": {
   "d": 4,
-  "fecha": "2027-01-05",
+  "fecha": "2026-12-30",
   "casoIds": [
    21,
    194
@@ -1418,7 +1418,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  },
  "5": {
   "d": 5,
-  "fecha": "2027-01-07",
+  "fecha": "2027-01-05",
   "casoIds": [
    36,
    84
