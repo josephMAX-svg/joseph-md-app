@@ -261,7 +261,7 @@ function validarTodo(tsDatos) {
   const MDD = cargarModuloTS(path.join('src', 'lib', 'mirDailyPlan.ts'), c2);
   let n = 0;
   for (const d of MDD.MIR_DIAS) {
-    const g = MG.mirGuiaDe(d.fecha);
+    const g = MG.mirGuiaDe(d.fecha, undefined, d.d);
     if (!g) { errores.push(`D${d.d} ${d.fecha}: sin guía`); continue; }
     const e = GG.validarGuia(g); if (e.length) errores.push(`D${d.d} ${d.fecha}: ${e.join(' · ')}`);
     if (d.d <= MDD.MIR_TEMAS_TOTAL && !MG.mirGuiaMedido(d.d)) errores.push(`D${d.d}: debería estar medido (v6.03 · v7.02b: los 76 capítulos del plan tienen medición; capítulo nuevo → analiza_cap.js → medicion_promir_*/)`);
@@ -283,13 +283,13 @@ function validarTodo(tsDatos) {
   const tiene = (g, re) => g.pasos.some((p) => re.test(sinH(p.que)));
   let nRel = 0;
   for (const b of MDD.mirBloques()) {
-    const gi = MG.mirGuiaDe(MDD.mirDiaN(b.dIni).fecha); const gf = MG.mirGuiaDe(MDD.mirDiaN(b.dFin).fecha);
+    const gi = MG.mirGuiaDe(MDD.mirDiaN(b.dIni).fecha, undefined, b.dIni); const gf = MG.mirGuiaDe(MDD.mirDiaN(b.dFin).fecha, undefined, b.dFin);
     if (b.dIni > 1) { if (!tiene(gi, /^REPASO RELACIONAL · ANTES/)) errores.push(`D${b.dIni} (${b.asignatura}): falta el repaso relacional ANTES de empezar`); else nRel++; }
     if (!tiene(gf, /^REPASO RELACIONAL · AL TERMINAR/)) errores.push(`D${b.dFin} (${b.asignatura}): falta el repaso relacional AL TERMINAR`); else nRel++;
   }
   for (const d of MDD.MIR_DIAS) {
     if (d.d > MDD.MIR_TEMAS_TOTAL) continue;
-    const g = MG.mirGuiaDe(d.fecha);
+    const g = MG.mirGuiaDe(d.fecha, undefined, d.d);
     const anki = g.pasos.find((p) => /^Anki /.test(sinH(p.que)));
     if (anki && !(anki.que.includes(metodo.mazoPersonal) && anki.que.includes(metodo.mazoBase))) errores.push(`D${d.d}: el paso Anki no lleva el mazo personal y el de Ravi`);
     // v7.01 (rev. chat de plan, sáb 5-dic · orden de Joseph: «siempre cada día debe haber uno de mantenimiento»): todo día del plan con capítulo (D1-D76) lleva su
@@ -305,7 +305,7 @@ function validarTodo(tsDatos) {
   const RX_INVENTADAS = /genera\w*\s+\d+\s*(preguntas|Q\b)|preguntas (propias|inventadas|generadas|de Claude)|proyecto claude|viñetas? (propias|de Claude|espejo)/i;
   let nFase = 0; let nCob = 0;
   for (const d of MDD.MIR_DIAS) {
-    const g = MG.mirGuiaDe(d.fecha);
+    const g = MG.mirGuiaDe(d.fecha, undefined, d.d);
     const fz = metodo.fases.find((f) => d.d >= f.dDesde && d.d <= f.dHasta);
     if (!fz) { errores.push(`D${d.d}: sin fase`); continue; }
     if (!(g.aviso || '').includes(`FASE ${fz.n} de la 1.ª vuelta`)) errores.push(`D${d.d}: la guía no dice su fase (FASE ${fz.n} de la 1.ª vuelta)`); else nFase++;
@@ -340,7 +340,7 @@ function validarTodo(tsDatos) {
   // v6.10e (revisión del 18-nov · mir-5): la 2.ª vuelta va «tras el handoff del vie 3-dic-2027» en TODO (guía D1-D78, avisos de fase y las 220 sesiones del
   //   banqueo): ningún texto visible con «oct-2027» (fecha de la v6.00 que ya no es)
   const txtGuia = (g) => [g.titulo, g.aviso || '', g.hecho || '', g.planB || '', ...g.pasos.flatMap((p) => [p.que, p.como]), ...(g.recursos || []).map((r) => r.t)].join(' ');
-  for (const d of MDD.MIR_DIAS) if (/oct-2027/.test(txtGuia(MG.mirGuiaDe(d.fecha)))) errores.push(`D${d.d}: la guía todavía dice «oct-2027» (la 2.ª vuelta va tras el handoff del vie 3-dic-2027)`);
+  for (const d of MDD.MIR_DIAS) if (/oct-2027/.test(txtGuia(MG.mirGuiaDe(d.fecha, undefined, d.d)))) errores.push(`D${d.d}: la guía todavía dice «oct-2027» (la 2.ª vuelta va tras el handoff del vie 3-dic-2027)`);
   for (const m of MM.MIR_MANT_DIAS) if (/oct-2027/.test(txtGuia(MG.mirGuiaMant(m, '15:15')))) errores.push(`M${m.d}: el banqueo todavía dice «oct-2027» (la 2.ª vuelta va tras el handoff del vie 3-dic-2027)`);
   for (const m of MM.MIR_MANT_DIAS) {
     const g = MG.mirGuiaMant(m, '15:15');
@@ -351,7 +351,7 @@ function validarTodo(tsDatos) {
   // v6.10r (19-nov-2026 · chat MIR, hallazgo 9): con ProMIR caído el plan B usa solo preguntas de HOY: en D1-D78 no remite al pool oficial de la app ni a la
   //   nota madre de Obsidian, los ids que nombra son los 5 de su propio pre-test (MIR_GUIA_MEDIDA) y en D1-D76 aplaza el quiz; en el banqueo, sus Q son «de hoy»
   for (const d of MDD.MIR_DIAS) {
-    const pb = String(MG.mirGuiaDe(d.fecha).planB || ''); const ids = [...new Set(pb.match(/\b(?:19|20)\d{2}-\d{3}\b/g) || [])]; const pq = MG.mirGuiaPreguntas(d.d);
+    const pb = String(MG.mirGuiaDe(d.fecha, undefined, d.d).planB || ''); const ids = [...new Set(pb.match(/\b(?:19|20)\d{2}-\d{3}\b/g) || [])]; const pq = MG.mirGuiaPreguntas(d.d);
     if (/pool oficial de la app|nota madre|◆ Obsidian/i.test(pb)) errores.push(`D${d.d}: el plan B remite al pool oficial de la app o a la nota madre (sus preguntas son de otros días; la nota, vacía)`);
     if (ids.length && (!pq || JSON.stringify(ids) !== JSON.stringify(pq.pretest.map((q) => q.id)))) errores.push(`D${d.d}: el plan B nombra preguntas que no son las de su pre-test (${ids.join(' · ')})`);
     if (d.d <= MDD.MIR_TEMAS_TOTAL && (!/SUS MISMAS 5Q/.test(pb) || !/el quiz se aplaza hasta que ProMIR vuelva/.test(pb))) errores.push(`D${d.d}: el plan B no da el pre-test con sus mismas 5Q o no aplaza el quiz`);
@@ -360,11 +360,11 @@ function validarTodo(tsDatos) {
   // v6.10 · tanda C (decidido con Joseph en el chat MIR, 17-nov): (A) la hora MIR empieza SIEMPRE con preguntas (cierre · eval · pre-test) y Anki solo
   //   repasa lo ya estudiado · (B) el mazo de Ravi ya está en Anki: nada de importar; se reactiva POR SUBTEMA al terminarlo (último paso del día-tema) ·
   //   (D) el pre-test no muestra la sección de la pregunta antes de contestarla
-  const g1 = MG.mirGuiaDe(MDD.mirDiaN(1).fecha);
+  const g1 = MG.mirGuiaDe(MDD.mirDiaN(1).fecha, undefined, 1);
   if (g1.pasos.some((p) => /import/i.test(p.que + ' ' + p.como) && p.que.includes(metodo.mazoBase))) errores.push('D1: el arranque todavía importa el mazo de Ravi (ya está en Anki)');
   for (const d of MDD.MIR_DIAS) {
     if (d.d > MDD.MIR_TEMAS_TOTAL) continue;
-    const g = MG.mirGuiaDe(d.fecha);
+    const g = MG.mirGuiaDe(d.fecha, undefined, d.d);
     if (!/^(TEST DE CIERRE|EVAL ANCLADA|PRE-TEST)/.test(sinH(g.pasos[0].que))) errores.push(`D${d.d}: la hora MIR no empieza con preguntas (regla A): «${sinH(g.pasos[0].que).slice(0, 50)}…»`);
     const iAnki = g.pasos.findIndex((p) => /^Anki /.test(sinH(p.que)));
     if (iAnki === 0) errores.push(`D${d.d}: el Anki va antes de las preguntas (regla A)`);
@@ -374,7 +374,7 @@ function validarTodo(tsDatos) {
     const pre = g.pasos.find((p) => /^PRE-TEST/.test(sinH(p.que)));
     if (!pre || /la guía dice en qué sección/.test(pre.como) || !/DESPUÉS de contestar/.test(pre.como)) errores.push(`D${d.d}: el pre-test no avisa de que la sección se mira DESPUÉS de contestar (regla D)`);
   }
-  const g77 = MG.mirGuiaDe(MDD.mirDiaN(77).fecha); const g78 = MG.mirGuiaDe(MDD.mirDiaN(78).fecha);
+  const g77 = MG.mirGuiaDe(MDD.mirDiaN(77).fecha, undefined, 77); const g78 = MG.mirGuiaDe(MDD.mirDiaN(78).fecha, undefined, 78);
   if (!tiene(g77, /REVISIÓN FORMAL/) || !g77.pasos.some((p) => /reloj/i.test(p.como))) errores.push('D77: falta la técnica de simulacro (reloj + revisión formal)');
   if (!tiene(g78, /EN BLANCO/) || !tiene(g78, /FALLADAS/)) errores.push('D78: falta el orden de corrección de Ravi');
   // v7.01 (2.ª revisión · orden de Joseph «siempre cada día debe haber uno de mantenimiento»): también el D77 (mini-MIR, el Anki DESPUÉS del test) y el D78

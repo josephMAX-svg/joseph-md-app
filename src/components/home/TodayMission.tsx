@@ -26,7 +26,7 @@ import {
 import { DIAS as RESEARCH_DIAS } from '../../lib/researchDailyPlan';
 import { DIAS_2027 as RESEARCH_DIAS_2027 } from '../../lib/researchDailyPlan2027';
 import { dermaDiaDeConCiclo2 } from '../../lib/dermaCiclo2';
-import { mirGuiaDe } from '../../lib/mirGuia';
+import { mirGuiasDe } from '../../lib/mirGuia';
 import { dermaGuiaPar, accessDermaOK, dermaCasoUrl } from '../../lib/dermaGuia';
 import { aurumDiaDe } from '../../lib/aurumDailyPlan';
 import { livDiaDe } from '../../lib/livianoStudyPlan';
@@ -460,7 +460,8 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
   switch (b.plan) {
     case 'vibecoding': {
       const vibeDia = vibeDiaDe(iso), vibeP = vibeProyectoEnFecha(iso), vibeT = vibeTaperEnFecha(iso);
-      const tema = vibeP
+      const fijaV = guiaFijaDe(iso, 'vibecoding'); // v7.07
+      const tema = fijaV ? fijaV.titulo : vibeP
         ? (vibeDia
           ? `S${vibeP.s} · ${vibeP.nombre} — hoy (${VIBE_TIPO_LABEL[vibeDia.tipo]}${vibeDia.min !== 45 ? ` ${vibeDia.min}'` : ''}): ${vibeDia.paso}`
           : `S${vibeP.s} · ${vibeP.nombre} — fuera de L-V · SHIP dom ${vibeP.ship.slice(8)}-${vibeP.ship.slice(5, 7)} (PC del domingo, 2 h, flexible · node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js ${vibeP.s}) + Feynman`) // v6.01 (10-oct): la fecha real del SHIP (sáb 26-dic = avance de S11, su SHIP es el sáb 2-ene; ver vibePCSabado) · v6.07: el SHIP es el DOMINGO (vibePCDomingo; el sábado 15:00-17:00 es la clase EN VIVO de Theomed)
@@ -541,14 +542,14 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const s = mirSesionDe(iso);
       if (!s) return { tema: p.protegido ? 'día protegido: sin MIR' : 'sin sesión MIR hoy', sub: '1 h/día (DJ-4)', acciones: [] };
       // v6.02c (E3): guía qué · cuánto · cómo del bloque (D1-D10 medidos por E2 · D11+ y banqueo por regla) a la hora real del bloque
-      const gMir = mirGuiaDe(iso, b.ini);
-      const guiasMir = gMir ? [gMir] : undefined;
+      const gsMir = mirGuiasDe(iso, b.ini), gMir = gsMir[0]; // v7.07: dos sesiones el sáb 26-dic
+      const guiasMir = gsMir.length ? gsMir : undefined;
       // v6.02c F2 (E6): D1 (lun 19) 15:23 «5Q CIEGAS extra» → botón directo a la 1.ª pregunta (las 5 están en la tarjeta de la guía)
       const extraQ = gMir?.pasos.find((x) => /5Q CIEGAS extra/.test(x.que) && x.enlace)?.enlace;
       if (s.tipo === 'plan') {
         const mir = s.dia;
         return {
-          tema: `D${mir.d}/${MIR_DIAS.length} · ${mir.asignatura} — ${mir.tema}`,
+          tema: MIR_DIAS.filter((x) => x.fecha === iso).map((x) => `D${x.d}/${MIR_DIAS.length} · ${x.asignatura} — ${x.tema}`).join(' + '),
           sub: mir.peso != null ? `Peso MIR ${mir.peso}% · ${mir.vuelta}ª vuelta` : '1ª vuelta',
           acciones: [
             { lbl: 'ProMIR ↗', color: AMBER, url: capUrl(mir.capId), fill: true },
@@ -755,7 +756,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const vid = primerEnlace(gAu, /youtube\.com\/(watch|@|user|c\/)/);
       const obsA = a ? aurumObsUrl(a.obs) : null;
       return {
-        tema: a ? `D${a.d} · ${a.titulo}` : 'sin lección hoy',
+        tema: a ? (guiaFijaDe(iso, 'aurum')?.titulo ?? `D${a.d} · ${a.titulo}`) : 'sin lección hoy',
         sub: a ? (a.min30 ? `30' (núcleo)${faseV6(iso) === 'F4' ? ' en tiempo muerto de la posta, tras el R↔D' : ''}${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} · bloques extra opcionales` : `${a.min}' núcleo (ver + practicar)${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} + lectura L en los minutos libres`) : '',
         acciones: [...(vid ? [{ lbl: /watch/.test(vid) ? '▶ Vídeo ↗' : 'Canal ↗', color: Colors.gold, url: vid, fill: true }] : []), ...(obsA ? [{ lbl: '◆ Obsidian', color: OBS, url: obsA }] : [])],
         ...(gAu ? { guias: [gAu] } : {}),
@@ -768,7 +769,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const lect = primerEnlace(gL);
       const obsL = primerEnlace(gL, /^obsidian:/);
       return {
-        tema: l ? `${l.modulo} — ${l.tema}` : 'Módulo del día — ver Business → LIVIANO → Academia',
+        tema: l ? (guiaFijaDe(iso, 'liviano')?.titulo ?? `${l.modulo} — ${l.tema}`) : 'Módulo del día — ver Business → LIVIANO → Academia',
         sub: l?.casoId ? `VIERNES · caso ${l.casoId}/16 + rúbrica 0-2 × 4` : '25 min estudio + 20 min aplicación (explicárselo a un paciente)',
         acciones: [...(lect ? [{ lbl: 'Lectura ↗', color: AMBER, url: lect, fill: true }] : []), ...(obsL ? [{ lbl: '◆ Obsidian', color: OBS, url: obsL }] : [])],
         ...(gL ? { guias: [gL] } : {}),
@@ -788,6 +789,8 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
         const url = gC?.pasos.find((p) => p.enlace)?.enlace?.url;
         return { tema: gC ? gC.titulo : 'SYNAPSE · cola', sub: 'audio que no cupo en su día (tramo exacto)', acciones: url ? [{ lbl: '▶ abrir', color: OBS, url, fill: true }] : [], ...(gC ? { guias: [gC] } : {}) };
       }
+      const s2 = b.id === 'syn-2' ? guiaFijaDe(iso, 'syn-2') : null; // v7.07: jue 24-dic 17:15, la 2.ª sesión del día
+      if (s2) { const url = s2.pasos.find((p) => p.enlace)?.enlace?.url; return { tema: s2.titulo, sub: 'La 2.ª sesión de hoy: un solo ✓, al terminar', acciones: url ? [{ lbl: '▶ abrir', color: OBS, url, fill: true }] : [], guias: [s2] }; }
       const s = synDiaDe(iso);
       // v6.02c (E5): A/B/C con qué y cuánto exactos; el día del UWSA1 (v6.06: lun 2-nov · v6.05: lun 26-oct · v6.03: mié 21-oct · v6.02: lun 19-oct) se hace a las 07:25 · días de NBME a las 13:00
       const gS = guiaSynapseDe(iso);

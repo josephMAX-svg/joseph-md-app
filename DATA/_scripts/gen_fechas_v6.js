@@ -324,8 +324,10 @@ function comprobarFrentes(F) {
  *   · modo «doble»: ese día el frente hace su sesión y `sesiones` más dentro de su mismo bloque (AURUM 2 × 30′ · Business dos lecturas del mismo libro en una ·
  *     SYNAPSE las lecciones A de los `planes`, que son sus fechas de plan, la propia incluida);
  *   · modo «hueco»: ese día el frente no tenía sesión y usa el hueco de otro (Derma en el de Research, EN SUSPENSO: researchData.TIPO_RD_FORZADO).
- *  Cada una cuenta como un día extra al emparejar los cortes (cortesRecuperadosDe). Solo para los frentes cuyo generador lo lee. */
-const RECUPERA_MODO = { synapse: ['doble'], aurum: ['doble'], business: ['doble'], derma: ['hueco'] };
+ *  Cada una cuenta como un día extra al emparejar los cortes (cortesRecuperadosDe). Solo para los frentes cuyo generador lo lee.
+ *  v7.07 (mié 23-dic-2026, orden de Joseph: «reorganiza el día de hoy a partir de las 10:45… solo ENCAPS»): + MIR, LIVIANO y vibecoding (dos sesiones el mismo
+ *  día) y, en el SYNAPSE, hasta 4 `planes` en un día (jue 24-dic: dos bloques de 30′, 12:30 y 17:15; sesiones = planes − 1). */
+const RECUPERA_MODO = { synapse: ['doble'], aurum: ['doble'], business: ['doble'], mir: ['doble'], liviano: ['doble'], vibecoding: ['doble'], derma: ['hueco'] };
 function comprobarRecuperaciones(F) {
   const err = [], xs = F.frentes.recuperaciones, q = '«frentes.recuperaciones»', visto = new Set();
   if (!Array.isArray(xs)) return [`${q} debe ser una lista de { fecha, frente, sesiones, modo, planes? }`];
@@ -335,13 +337,13 @@ function comprobarRecuperaciones(F) {
     for (const k of Object.keys(r)) if (!['fecha', 'frente', 'sesiones', 'modo', 'planes'].includes(k)) err.push(`${q} ${r.fecha}: clave no prevista «${k}»`);
     if (!esISO(r.fecha)) { err.push(`${q}: fecha «${r.fecha}» inválida`); continue; }
     if (!(RECUPERA_MODO[r.frente] || []).includes(r.modo)) err.push(`${q} ${r.fecha}: «${r.frente}» no admite el modo «${r.modo}»`);
-    if (!Number.isInteger(r.sesiones) || r.sesiones !== 1) err.push(`${q} ${r.fecha} ${r.frente}: sesiones = 1 (la que se recupera; los generadores doblan, no triplican)`);
+    if (!Number.isInteger(r.sesiones) || (r.frente === 'synapse' ? !(Array.isArray(r.planes) && r.sesiones === r.planes.length - 1) : r.sesiones !== 1)) err.push(`${q} ${r.fecha} ${r.frente}: sesiones = 1 (la que se recupera; los generadores doblan, no triplican) · SYNAPSE: sus planes menos uno`);
     if ((F.skip || []).includes(r.fecha) || (F.protegidos || []).some((p) => p.fecha === r.fecha)) err.push(`${q} ${r.fecha}: es SKIP o protegido`);
     if (cort(r.frente).includes(r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» está cortado ese día`);
     if (!cort(r.frente).some((c) => c < r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» no tiene un corte anterior que recuperar`);
     const finde = wd(r.fecha) === 0 || wd(r.fecha) === 6;
     if (r.modo === 'doble' && finde && !(((F.corrida_s1 || {}).extra || {})[r.fecha] || {})[r.frente]) err.push(`${q} ${r.fecha}: en fin de semana la sesión doble va dentro de su día extra (corrida_s1.extra › ${r.frente})`);
-    if (r.frente === 'synapse' && !(Array.isArray(r.planes) && r.planes.length === 2 && r.planes.every(esISO) && r.planes[0] < r.planes[1])) err.push(`${q} ${r.fecha}: SYNAPSE lleva \`planes\` = las 2 fechas de plan que hace, en orden`);
+    if (r.frente === 'synapse' && !(Array.isArray(r.planes) && [2, 4].includes(r.planes.length) && r.planes.every((p, i) => esISO(p) && (i === 0 || r.planes[i - 1] < p)))) err.push(`${q} ${r.fecha}: SYNAPSE lleva \`planes\` = las 2 fechas de plan que hace (4 si ese día tiene dos bloques), en orden`);
     if (r.frente !== 'synapse' && 'planes' in r) err.push(`${q} ${r.fecha}: \`planes\` solo lo usa el SYNAPSE`);
     if (visto.has(`${r.fecha}|${r.frente}`)) err.push(`${q} ${r.fecha}: «${r.frente}» repetido`);
     visto.add(`${r.fecha}|${r.frente}`);
@@ -565,6 +567,8 @@ const tramosRepartoDe = (de, id, F = fechasPorDefecto()) => {
 /** v6.10 · ventanas fijas de estudio del fin de semana: sáb (gimnasio 08:30-14:00 y baile 17:00-20:00) y dom (baile desde las 17:00; el día
  *  empieza a las 05:00 porque el sábado acaba a las 22:00). La rutina personal 05:45-07:15 queda fuera de ambas. */
 const VENTANAS_FINDE = { 6: [['04:15', '05:45'], ['07:15', '08:25'], ['14:00', '17:00'], ['21:00', '22:00']], 0: [['04:15', '05:45'], ['07:15', '17:15']] }; // v7.06: el domingo, desde las 04:15 (dom 27-dic, Joseph ya está en pie con el ENCAPS de las 04:15) y hasta las 17:15 (el MIR de las 16:15; la práctica de baile empieza a las 17:15)
+/** v7.07 (mié 23-dic-2026) · Business del dom 27-dic en AUDIO y opcional, en el viaje de vuelta del baile (19:30-19:55): sin pantalla, así que no es una ventana de estudio. */
+const VENTANA_AUDIO_DOM = { business: [['18:55', '20:30']] };
 const hm = (t) => { const m = /^(\d{2}):(\d{2})$/.exec(t); return m ? +m[1] * 60 + +m[2] : NaN; };
 /** v6.10w · franja «HH:MM-HH:MM» y fecha de PLAN de una entrada de corrida_s1.extra (texto = la propia fecha; { hora, plan } = la fecha de plan que hace). */
 const extraNorm = (v, dia) => (typeof v === 'string' ? { hora: v, plan: dia } : v && typeof v === 'object' && !Array.isArray(v) ? { hora: v.hora, plan: v.plan || dia } : { hora: null, plan: dia });
@@ -631,7 +635,7 @@ function comprobarExtra(c, F) {
       if (!m || !(a < b)) { err.push(`«corrida_s1.extra» ${d} ${k}: franja «${hv}» inválida (HH:MM-HH:MM)`); continue; }
       const habil = Array.isArray(c.sabado_habil) && c.sabado_habil.includes(d); // v6.12
       const sinGym = Array.isArray(c.sin_gimnasio) && c.sin_gimnasio.includes(d); // v7.05e
-      const ven = rescan ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : habil ? VENTANA_SABADO_HABIL : sinGym ? VENTANA_SABADO_SIN_GYM : VENTANAS_FINDE[w] || [];
+      const ven = rescan ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : habil ? VENTANA_SABADO_HABIL : sinGym ? VENTANA_SABADO_SIN_GYM : [...(VENTANAS_FINDE[w] || []), ...(w === 0 ? VENTANA_AUDIO_DOM[k] || [] : [])];
       if (!ven.some(([i, f2]) => a >= hm(i) && b <= hm(f2))) err.push(`«corrida_s1.extra» ${d} ${k}: ${hv} fuera de las ventanas fijas del ${rescan ? 'lunes del RE-SCAN' : lvCorr ? 'L-V de la semana corrida' : w === 6 ? 'sábado' : 'domingo'} (${ven.map((y) => y.join('-')).join(' · ')})`);
       tramos.push([a, b, k]);
     }

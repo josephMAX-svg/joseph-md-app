@@ -407,17 +407,16 @@
     ],
     "extra": {
       "2026-12-26": {
-        "business": "04:30-04:55",
-        "liviano": "04:55-05:40",
+        "liviano": "04:30-05:40",
+        "business": "12:50-13:15",
         "vibecoding": "13:15-14:00",
-        "mir": "14:45-15:45",
-        "aurum": "15:45-16:45"
+        "mir": "14:45-16:45"
       },
       "2026-12-27": {
-        "business": "04:32-04:57",
-        "liviano": "04:57-05:42",
+        "liviano": "04:32-05:42",
         "vibecoding": "15:30-16:15",
-        "mir": "16:15-17:00"
+        "mir": "16:15-17:00",
+        "business": "19:30-19:55"
       }
     },
     "notas": {
@@ -425,16 +424,16 @@
         "HOY NO SE AVANZÓ (salvo lo poco de ENCAPS que tiene registrado su chat): mañana, mié 23-dic, es «como el primer día». Lo cortado el lun 21 y hoy se reparte entre el mié 23 y el mar 29-dic; el sáb 2 y el dom 3-ene no se tocan y desde enero todo va en sus fechas originales."
       ],
       "2026-12-24": [
-        "13:00-13:25 y 14:15-15:15 · ENCAPS: lo de CI que no cupo antes (85′; el detalle con enlaces está en el evento del Calendar y en la página del chat ENCAPS). Hoy no hay Business ni AURUM: sus sesiones van el dom 27 y el sáb 26. SYNAPSE 12:30 lleva hoy dos sesiones (solo las lecciones A). USMLE 18:00: las sesiones de mantenimiento 1/12 y 2/12, juntas."
+        "12:30 y 17:15 · SYNAPSE: hoy van sus dos sesiones (lecciones 1 a 3 y 4 a 7), porque ayer fue solo ENCAPS; el ✓ se pulsa una vez, al acabar la de las 17:15. 04:15 vibecoding: respaldo de n8n y redeploy en la misma sesión. 13:00-13:25 y 14:15-15:15 · ENCAPS: el cierre de CI (el detalle con enlaces está en el evento del Calendar y en la página del chat ENCAPS). Hoy no hay Business, AURUM ni LIVIANO. USMLE 18:00: las sesiones de mantenimiento 1/12 y 2/12, juntas."
       ],
       "2026-12-26": [
-        "07:45-12:45 · COLCHÓN ENCAPS (orden de Joseph del mar 22-dic: hoy no hay gimnasio): lo de Gestión que no cupo el mar 22 (≈300′: cifras GES, vídeos y textos GES S1-S4, Theoesencial, guía CEPLAN, post-tests, banqueo DR LÓPEZ de Gestión con su corrección, banco V-2 y V-6 telesalud), en el orden del chat ENCAPS y con sus pausas; el detalle está en el evento del Calendar y en su página. 12:45 preset «APEX USMLE» en Anki (3′) · almuerzo · 14:00 revisión semanal. AURUM lleva hoy DOS sesiones (15:45 y 16:15)."
+        "07:45-12:45 · COLCHÓN ENCAPS (hoy no hay gimnasio): la mañana de Gestión (GES S1-S4, banqueo de DR LÓPEZ con su corrección, banco V-2 y V-6), en el orden del chat ENCAPS y con sus pausas; el detalle está en el evento del Calendar y en su página. 12:45 preset «APEX USMLE» en Anki (3′) · almuerzo (con el audio de Business, opcional) · 14:00 revisión semanal. MIR lleva hoy DOS sesiones (14:45 D2 y 15:45 D3) y AURUM no va: empieza el lun 28."
       ],
       "2026-12-23": [
         "HOY EMPIEZA A LAS 10:45 Y ES SOLO ENCAPS (orden de Joseph, 10:24): 8 bloques de 10:45 a 18:45, con almuerzo a las 12:00 y tres pausas; el minuto a minuto está en la página del chat ENCAPS (enlace en el evento del Calendar). Vibecoding, SYNAPSE, Business, AURUM, MIR y LIVIANO no van hoy."
       ],
       "2026-12-27": [
-        "Hoy acaba la recuperación de la semana: Business (dos lecturas en una), LIVIANO, vibecoding 4/5 y MIR. Desde mañana, lun 28-dic, cada plan va en sus fechas de siempre (Derma recupera la suya el mar 29)."
+        "Hoy acaba la recuperación de la semana: LIVIANO (dos temas), vibecoding 4/5, MIR D4 y Business en audio, opcional, en el viaje de vuelta. Desde mañana, lun 28-dic, cada plan va en sus fechas de siempre; AURUM hace dos lecciones al día hasta el jue 31 y Derma recupera la suya el mar 29."
       ]
     }
   },
@@ -487,51 +486,102 @@
         }
       },
       {
+        "fecha": "2026-12-23",
+        "por": "hoy, solo ENCAPS",
+        "frentes": [
+          "business",
+          "liviano",
+          "aurum",
+          "synapse",
+          "vibecoding",
+          "mir"
+        ],
+        "motivo": "v7.07 (mié 23-dic-2026, 10:24, orden directa de Joseph en el chat de plan: «reorganiza el día de hoy… a partir de las 10:45… si es que no da ENCAPS en el tiempo que queda, tal vez eliminas AURUM o eliminas SYNAPSE… ENCAPS tiene que terminar hoy lo planeado para hoy»): de 10:45 a 18:45 solo ENCAPS (≈456′ de contenido en 450′). Se cortan vibecoding, SYNAPSE, Business, AURUM, MIR y LIVIANO. Todo se absorbe antes del 1-ene y sin añadir horas (su orden del mar 22: «del 1 ya todo tiene que estar igual»): SYNAPSE hace el jue 24 sus cuatro sesiones en dos bloques (12:30 y 17:15, el hueco de LIVIANO); el vibecoding junta el jue 24 el respaldo del paso 1 y el redeploy; MIR hace D1 el jue 24, D2 y D3 el sáb 26 (la hora de AURUM) y D4 el dom 27; AURUM hace dos lecciones de 30′ el lun 28, mar 29, mié 30 y jue 31; LIVIANO, dos temas el sáb 26 y dos el dom 27; Business, dos lecturas en audio el sáb 26 y dos el dom 27. Desde el lun 28 todos van en sus fechas (AURUM, desde el lun 4-ene)."
+      },
+      {
         "fecha": "2026-12-24",
         "por": "regla del 📌: recuperación ENCAPS",
         "frentes": [
           "business",
-          "aurum"
+          "aurum",
+          "liviano"
         ],
-        "motivo": "v7.05f (mar 22-dic 13:2x, chat de plan por delegación de Joseph; su orden de las 11:03: «trata de acomodar, sobre todo en caps… una vez que empiece el 27 ya todo vuelve a la normalidad»): el mar 22 arrancó a las 15:00 y al chat ENCAPS le quedan ≈128′ de CI que no caben ni el mar 22 (ENCAPS 15:00-15:15, 16:15-17:15 y la hora de LIVIANO 17:15-18:00) ni en el colchón del sáb 26 (lleno con Gestión). Regla del 📌 «si pierdes una mañana ENCAPS» (13:00-15:15 de los días siguientes, sin Business ni AURUM): el jue 24 se cortan Business D4 (13:00-13:25) y AURUM (14:15-15:15) y esas dos franjas (85′) son ENCAPS; Derma d1 sigue a las 13:30-14:15 (tiene su página y va después en el orden de corte), y SYNAPSE 12:30 y MIR 15:15 no cambian. Business y AURUM corren una sesión más; su fin se corre un hábil."
+        "motivo": "v7.05f (mar 22-dic 13:2x, chat de plan por delegación de Joseph; su orden de las 11:03: «trata de acomodar, sobre todo en caps… una vez que empiece el 27 ya todo vuelve a la normalidad»): el mar 22 arrancó a las 15:00 y al chat ENCAPS le quedan ≈128′ de CI que no caben ni el mar 22 (ENCAPS 15:00-15:15, 16:15-17:15 y la hora de LIVIANO 17:15-18:00) ni en el colchón del sáb 26 (lleno con Gestión). Regla del 📌 «si pierdes una mañana ENCAPS» (13:00-15:15 de los días siguientes, sin Business ni AURUM): el jue 24 se cortan Business D4 (13:00-13:25) y AURUM (14:15-15:15) y esas dos franjas (85′) son ENCAPS; Derma d1 sigue a las 13:30-14:15 (tiene su página y va después en el orden de corte), y SYNAPSE 12:30 y MIR 15:15 no cambian. Business y AURUM corren una sesión más; su fin se corre un hábil. v7.07 (mié 23-dic): se corta también LIVIANO (17:15-18:00): su media hora la usa el SYNAPSE que se cayó el mié 23 (lecciones 4 a 7, 17:15-17:45).",
+        "porFrente": {
+          "liviano": "su hora es del SYNAPSE"
+        }
       }
     ],
     "recuperaciones": [
       {
-        "fecha": "2026-12-23",
+        "fecha": "2026-12-24",
         "frente": "synapse",
-        "sesiones": 1,
+        "sesiones": 3,
         "modo": "doble",
         "planes": [
           "2026-12-21",
-          "2026-12-22"
-        ]
-      },
-      {
-        "fecha": "2026-12-24",
-        "frente": "synapse",
-        "sesiones": 1,
-        "modo": "doble",
-        "planes": [
+          "2026-12-22",
           "2026-12-23",
           "2026-12-24"
         ]
       },
       {
-        "fecha": "2026-12-23",
-        "frente": "aurum",
+        "fecha": "2026-12-24",
+        "frente": "vibecoding",
         "sesiones": 1,
         "modo": "doble"
       },
       {
         "fecha": "2026-12-26",
-        "frente": "aurum",
+        "frente": "mir",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-26",
+        "frente": "liviano",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-26",
+        "frente": "business",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-27",
+        "frente": "liviano",
         "sesiones": 1,
         "modo": "doble"
       },
       {
         "fecha": "2026-12-27",
         "frente": "business",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-28",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-29",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-30",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-31",
+        "frente": "aurum",
         "sesiones": 1,
         "modo": "doble"
       },

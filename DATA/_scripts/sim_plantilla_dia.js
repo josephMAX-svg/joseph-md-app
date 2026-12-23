@@ -59,12 +59,12 @@ if (!dias.length) { console.error('uso: node DATA/_scripts/sim_plantilla_dia.js 
 function guiasDe(b, p, iso) {
   switch (b.plan) {
     case 'vibecoding': { const g = b.id === 'pc' ? RT.guiaShipDe(iso) : b.id === 'feynman' ? RT.guiaFeynmanDe(iso) : VB.vibeDiaDe(iso) ? RT.guiaVibeDe(iso) : null; const gF = g && b.id === 'pc' && RT.feynmanDentroShipDe(iso) ? RT.guiaFeynmanDe(iso) : null; /* v7.01g: Feynman dentro del PC (dom 13 y 27-dic) */ return g ? (gF ? [g, gF] : [g]) : null; }
-    case 'synapse': { const g = b.id === 'syn-cola' ? RT.guiaSynapseColaDe(iso) /* v6.09b lote 1-ter: cola del SYNAPSE de F1 con franja real */ : b.id === 'syn-rec' || b.id === 'syn-rec2' ? RT.guiaSynapseRecDe(iso, b.ini) /* v6.10w: + syn-rec2 */ /* v6.10: recuperación del mar 17 (sáb 28-nov 07:15) */ : RT.guiaSynapseDe(iso); return g ? [g] : null; }
+    case 'synapse': { const g = b.id === 'syn-2' ? L('bloquesSueltos').guiaFijaDe(iso, 'syn-2') /* v7.07 */ : b.id === 'syn-cola' ? RT.guiaSynapseColaDe(iso) /* v6.09b lote 1-ter: cola del SYNAPSE de F1 con franja real */ : b.id === 'syn-rec' || b.id === 'syn-rec2' ? RT.guiaSynapseRecDe(iso, b.ini) /* v6.10w: + syn-rec2 */ /* v6.10: recuperación del mar 17 (sáb 28-nov 07:15) */ : RT.guiaSynapseDe(iso); return g ? [g] : null; }
     case 'business': { const g = RT.guiaBusinessDe(iso); return g ? [g] : null; }
     case 'aurum': { const g = b.id === 'aurum-l' ? RT.guiaAurumSabadoDe(iso) /* v6.09b lote 1-bis S2: sábado 04:15 de F1 */ : AU.aurumDiaDe(iso) ? RT.guiaAurumDe(iso, F6.faseV6(iso) === 'F4' ? b.ini : undefined) : null; return g ? [g] : null; }
     case 'liviano': { const g = LV.livDiaDe(iso) ? RT.guiaLivianoDe(iso) : null; return g ? [g] : null; }
     case 'revision': { const g = RT.guiaRevisionDe(iso); return g ? [g] : null; }
-    case 'mir': { if (!MD.mirSesionDe(iso)) return null; const g = MG.mirGuiaDe(iso, b.ini); return g ? [g] : []; }
+    case 'mir': { if (!MD.mirSesionDe(iso)) return null; return MG.mirGuiasDe(iso, b.ini); /* v7.07: dos el sáb 26-dic */ }
     case 'encaps': {
       if (/^encaps-x\d$/.test(b.id)) { const g = L('bloquesSueltos').guiaSueltaDe(iso, b.id); return g ? [g] : null; } // v7.06: ENCAPS a hora exacta del 23 al 31-dic
       if (/^encaps-am\d*$/.test(b.id)) { const gs = EM.guiaEncapsMananaEnRango(iso, b.ini, b.fin); return gs.length ? gs : null; } // v6.09 (fix 2): domingo de plan en tramos = un bloque por tramo (como TodayMission)
@@ -254,7 +254,7 @@ function controlExtra(iso, p) {
     // v7.00b: + con la fecha de plan de la entrada (un L-V lleva además el bloque del mismo frente de su propia fecha de plan, a su hora)
     const b = p.bloques.find((y) => (ID_EXTRA[x.frente] || []).includes(y.id) && y.ini === x.ini && y.fin === x.fin && (!y.fechaPlan || y.fechaPlan === x.plan));
     if (!b) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin} (plan del ${x.plan})`);
-    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : F6.esSabadoSinGimnasio(iso) ? VENTANA_SABADO_SIN_GYM : [...(VENTANAS_FINDE[w] || []), ...(iso === '2026-12-27' ? [['04:15', '05:45']] : []) /* v7.06: Business y LIVIANO van detrás del ENCAPS de las 04:15 */];
+    const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : F6.esSabadoSinGimnasio(iso) ? VENTANA_SABADO_SIN_GYM : [...(VENTANAS_FINDE[w] || []), ...(iso === '2026-12-27' ? [['04:15', '05:45'], ...(x.frente === 'business' ? [['18:55', '20:30']] : [])] : []) /* v7.06: LIVIANO va detrás del ENCAPS de las 04:15 · v7.07: Business, en audio, en el viaje de vuelta */];
     if (!ven.some(([a, z]) => hm(x.ini) >= hm(a) && hm(x.fin) <= hm(z))) e.push(`corrida_s1.extra: ${x.frente} ${x.ini}-${x.fin} fuera de las ventanas fijas del fin de semana (o de la holgura del RE-SCAN, del sábado hábil o del L-V de la semana corrida)`);
   }
   const conHora = p.bloques.filter((b) => b.ini && b.fin && b.ini !== b.fin);

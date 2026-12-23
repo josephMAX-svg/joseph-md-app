@@ -896,6 +896,7 @@ function shipPBDesbordaDe(dom: string): { dest: string; sig: string; a: NonNulla
   return sig ? { dest, sig, a } : null;
 }
 export function guiaVibeDe(iso: string): GuiaBloque | null {
+  const fijaV = guiaFijaDe(iso, 'vibecoding'); if (fijaV) return fijaV; // v7.07: jue 24-dic, respaldo + redeploy (bloquesSueltos.ts)
   const dia: DiaVibe | undefined = vibeDiaDe(iso);
   if (!dia) return null;
   const p: VibeProyecto | undefined = dia.semana <= 12 ? vibeProyectoDe(dia.semana) : undefined;
@@ -1447,7 +1448,7 @@ export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja
   return { franja: franjaDesde('12:30', min) };
 }
 export function guiaSynapseDe(iso: string): GuiaBloque | null {
-  const fijaS = guiaFijaDe(iso, 'synapse'); if (fijaS) return fijaS; // v7.06: mié 23 y jue 24-dic (sesión doble), sáb 26, lun 28 y mié 30, escritas a mano (bloquesSueltos.ts)
+  const fijaS = guiaFijaDe(iso, 'synapse'); if (fijaS) return fijaS; // v7.07: jue 24-dic (12:30; la de las 17:15 es «syn-2»), sáb 26, lun 28 y mié 30, escritas a mano (bloquesSueltos.ts)
   const s = synDiaDe(iso);
   const w = dow(iso);
   // v6.09b (17-nov · a2-14): el DOMINGO DE LLEGADA (dom 22-nov) sí sale de aquí: el A/B/C que recupera el lun 16 y el sáb 21 (gen_synapse_plan.js ›
@@ -2043,7 +2044,7 @@ const AURUM_VID: Record<number, { vids: Vid[]; nota: string }> = {
   5: { vids: [{ id: '9hdptAKBUoI', t: 'THE 10X RULE (by Grant Cardone) Top 7 Lessons | Book Summary', canal: 'TopSevenLessons', s: 312 }, { id: 'u9OhOsyHYVI', t: 'How to 10X Your Life - Grant Cardone', canal: 'Grant Cardone', s: 146 }], nota: 'Los 4′ que sobran: las 7 lecciones, 1 línea cada una (sin mirar).' },
   // semana 2 del plan (D6-D10; v6.06: lun 9 → vie 13-nov · v6.05: lun 2 → vie 6-nov · v6.03: mié 28-oct → mar 3-nov · v6.02: lun 26 → vie 30-oct), mismo criterio
   6: { vids: [{ id: 'JwdQw6jCJ0I', t: 'How to Handle Rejection - Grant Cardone', canal: 'Grant Cardone', s: 109 }, { id: 'jHa7B_Gc1p0', t: 'The Secret of How to Get Over Rejection - Grant Rant #182', canal: 'Grant Cardone', s: 140 }, { id: 'GpvI8Cnzzws', t: 'How to Handle Rejection in Sell or Be Sold Audio', canal: 'Grant Cardone', s: 72 }, { id: 'sBy4KCBpBkQ', t: 'How to Always Get a Yes - Grant Cardone', canal: 'Grant Cardone', s: 140 }], nota: 'Los 4′ que sobran: escribe tu frase para el próximo «no» de un lead (sin discutir).' },
-  7: { vids: [{ id: 'NCH-iDdD9MU', t: 'How to Pitch Your Products with Enthusiasm', canal: 'Grant Cardone', s: 285 }, { id: 'iUEzMXQeT0k', t: 'How to Win in Anything--Grant Cardone', canal: 'Grant Cardone', s: 133 }, { id: 'cqwyIVmSM5A', t: 'What it Takes to be Successful', canal: 'Grant Cardone', s: 154 }], nota: 'Anota 1 gesto de energía GENUINA que copiarás en la toma de hoy.' },
+  7: { vids: [{ id: '8qoCoq62q2o', t: "Frank Bettger's Enthusiasm", canal: 'Applied Character Training', s: 259 } /* v7.07: el anterior era un anuncio */, { id: 'iUEzMXQeT0k', t: 'How to Win in Anything--Grant Cardone', canal: 'Grant Cardone', s: 133 }], nota: 'Anota 1 gesto de energía GENUINA que copiarás en la toma de hoy.' },
   8: { vids: [{ id: 'SBF0nZ_Kfag', t: '5 Tips to Become the BEST Salesperson - Grant Cardone', canal: 'Grant Cardone', s: 855 }], nota: 'Anota los 5 tips en 5 líneas; marca el que más te cuesta.' },
   9: { vids: [{ id: 'ThSFgC_4NVA', t: 'How to sell a product - The most PURSUASIVE tactic you can use...', canal: 'Alex Hormozi', s: 575 }, { id: 'bx48qPlaGvE', t: 'My Best Sales Tactic (to Make a TON of Money)', canal: 'Alex Hormozi', s: 491 }], nota: 'Anota el RESULTADO que venderás en el PITCH (no el producto), en 1 línea.' },
   10: { vids: [{ id: 'VO9BkqF2ta8', t: 'Your Numbers Matter - Grant Cardone Coaching', canal: 'Grant Cardone', s: 822 }], nota: 'Anota los 3 números que medirá tu tablero.' },
@@ -2370,7 +2371,7 @@ const AURUM_BASE_CERO: Record<string, { etapa: string; que: string; pasa: string
 };
 /** `ini` (solo F4): inicio de la ventana de AURUM del bloque del día (plantillasV6 · ventanaAurumF4); sin él, el del turno M (PISO). */
 export function guiaAurumDe(iso: string, ini?: string | null): GuiaBloque | null {
-  const fijaA = guiaFijaDe(iso, 'aurum'); if (fijaA) return fijaA; // v7.06: D1+D2 (mié 23) y D3+D4 (sáb 26-dic), dos lecciones en la hora (bloquesSueltos.ts)
+  const fijaA = guiaFijaDe(iso, 'aurum'); if (fijaA) return fijaA; // v7.07: D1 a D8, dos lecciones en la hora (lun 28 a jue 31-dic) (bloquesSueltos.ts)
   const a: DiaAurum | undefined = aurumDiaDe(iso);
   if (!a) return null;
   const A = a.bloques.find((b) => b.tag === 'A');
@@ -2709,6 +2710,7 @@ export function livFuenteLeidaDe(l: DiaLiviano): string | null {
   return libres.length ? libres.map((r) => r.t).join(' + ') : null;
 }
 export function guiaLivianoDe(iso: string): GuiaBloque | null {
+  const fijaL = guiaFijaDe(iso, 'liviano'); if (fijaL) return fijaL; // v7.07: sáb 26 y dom 27-dic, dos temas (bloquesSueltos.ts)
   const l: DiaLiviano | undefined = livDiaDe(iso);
   if (!l) return null;
   const { recursos, notas } = livFuentesDe(l.fuente);
@@ -3118,6 +3120,7 @@ export function bizFranjaDe(iso: string, hIso: string = iso): { ini: string; fin
   return { ini: '13:00', fin: '13:25' };
 }
 export function guiaBusinessDe(iso: string): GuiaBloque | null {
+  const fijaB = guiaFijaDe(iso, 'business'); if (fijaB) return fijaB; // v7.07: sáb 26 y dom 27-dic, en audio (bloquesSueltos.ts)
   const f = bizFranjaDe(iso, planDelDiaReal(iso, 'business')); // v6.11 fase 2: con el formato del día real
   if (!f) return null;
   const franja = `${f.ini}–${f.fin}`;

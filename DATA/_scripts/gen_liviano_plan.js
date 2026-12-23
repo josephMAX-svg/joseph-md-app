@@ -157,7 +157,9 @@ for (const f of EXTRA_LIV.keys()) {
   if (!isWeekend(f)) throw new Error(`corrida_s1.extra ${f}: el hábil extra de LIVIANO debe ser sábado o domingo`);
   if (SKIP.has(f) || F6.corrida_s1.sin_sesion.includes(f)) throw new Error(`corrida_s1.extra ${f}: cae en SKIP / protegido / D-2 / sin sesión`);
 }
-function calNoWeekend(start, n) { const o = []; let c = start; while (o.length < n) { if (EXTRA_LIV.has(c) || (!isWeekend(c) && !SKIP.has(c))) o.push(c); c = addDays(c, 1); } return o; } // v6.10: + extras
+// v7.07 (mié 23-dic-2026): días con DOS temas (_fechas_v6.json › frentes.recuperaciones, modo «doble»: sáb 26 y dom 27-dic, 35′ + 35′): su fecha entra dos veces
+const DOBLE_LIV = new Set(V6.recuperacionesDe('liviano', F6).keys());
+function calNoWeekend(start, n) { const o = []; let c = start; while (o.length < n) { if (EXTRA_LIV.has(c) || (!isWeekend(c) && !SKIP.has(c))) { o.push(c); if (DOBLE_LIV.has(c) && o.length < n) o.push(c); } c = addDays(c, 1); } return o; } // v6.10: + extras
 
 const fechas = calNoWeekend(START, TOTAL);
 // v6.08 (14-nov-2026): si los TOTAL hábiles no traen un viernes por caso (con START = lun 16-nov acaban el mié 31-mar y solo hay 15 viernes:
@@ -278,7 +280,8 @@ if (rows[rows.length - 1].fecha !== fechas[fechas.length - 1]) throw new Error('
 // ─── verificaciones duras ───
 for (const r of rows) {
   if (isWeekend(r.fecha) && !EXTRA_LIV.has(r.fecha)) throw new Error('fin de semana: ' + r.fecha);
-  if (EXTRA_LIV.has(r.fecha)) { const [a, b] = EXTRA_LIV.get(r.fecha).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); if (r.casoId || b - a !== r.min) throw new Error(`v6.10: el día extra ${r.fecha} (${EXTRA_LIV.get(r.fecha)}) recibe ${r.casoId ? 'un CASO' : `una lección de ${r.min}′`}`); }
+  if (DOBLE_LIV.has(r.fecha)) r.min = 35; // v7.07: dos temas en los 70′ del día
+  if (EXTRA_LIV.has(r.fecha)) { const [a, b] = EXTRA_LIV.get(r.fecha).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); if (r.casoId || b - a !== r.min * (DOBLE_LIV.has(r.fecha) ? 2 : 1)) throw new Error(`v6.10: el día extra ${r.fecha} (${EXTRA_LIV.get(r.fecha)}) recibe ${r.casoId ? 'un CASO' : `una lección de ${r.min}′`}`); }
   if (SKIP.has(r.fecha)) throw new Error('feriado: ' + r.fecha);
   if (r.casoId && r.wd !== 'Vie' && !(casosDiferidos.has(r.d) && r.fecha <= TRANS_HASTA)) throw new Error('caso fuera de viernes: D' + r.d); // v6.09: salvo el diferido de F1 (lunes)
   if (r.pretest && r.wd !== 'Lun') throw new Error('pretest fuera de lunes: D' + r.d);

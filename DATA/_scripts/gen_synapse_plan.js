@@ -1357,14 +1357,17 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
     const audit = as.filter((b) => /^AUDITORÍA F0/.test(b.leccion)), lecc = as.filter((b) => !audit.includes(b));
     if (new Set(lecc.map((b) => b.url)).size !== 1) throw new Error(`v7.06 · día doble del SYNAPSE ${r.fecha}: sus dos lecciones A no son del mismo curso`);
     const minA = audit.reduce((a, b) => a + b.min, 0);
+    // v7.07 (mié 23-dic-2026): un día con 4 fechas de plan (jue 24-dic) = DOS bloques de 30′ (12:30 y 17:15), dos fechas en cada uno
+    const partes = r.planes.length === 4 ? [r.planes.slice(0, 2), r.planes.slice(2)] : [r.planes];
+    const lecDe = (ps) => filas.filter((x) => ps.includes(x.fecha)).flatMap((x) => x.bloques.filter((b) => b.tag === 'A' && !audit.includes(b)));
     const limpio = (t) => t.replace(/^Lecci(?:ones|ón) /, '').replace(/ — el vocabulario interno de Anthropic$/, '');
-    salida.push({ fecha: r.fecha, bloques: [...audit, { tag: 'A', min: 30 - minA, formato: 'pantalla', material: lecc[0].material, leccion: `Sesión doble (${r.planes.map(fD).join(' + ')}): ${lecc.map((b) => limpio(b.leccion)).join(' → ')}`, url: lecc[0].url, real: true, audit: true }] });
+    salida.push({ fecha: r.fecha, bloques: [...audit, ...partes.map((ps, i) => ({ tag: 'A', min: 30 - (i ? 0 : minA), formato: 'pantalla', material: lecc[0].material, leccion: `${partes.length > 1 ? `Sesión ${i + 1} de 2 (${i ? '17:15' : '12:30'} · ${ps.map(fD).join(' + ')})` : `Sesión doble (${ps.map(fD).join(' + ')})`}: ${lecDe(ps).map((b) => limpio(b.leccion)).join(' → ')}`, url: lecc[0].url, real: true, audit: true }))] });
     for (let i = 0; i < aDia.length; i++) if (r.planes.includes(aDia0[i])) aDia[i] = r.fecha;
   }
   for (const s of salida) dias.find((x) => x.fecha === s.fecha).bloques = s.bloques;
   for (const c of [...cort].sort()) if (usados.has(c) && !salida.some((s) => s.fecha === c)) {
     const r = DOBLES_SYN.find((x) => x.planes.includes(c));
-    dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en la sesión doble del ${fD(r.fecha)}, de 12:30 a 13:00; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
+    dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en ${r.planes.length === 4 ? `las dos sesiones del ${fD(r.fecha)} (12:30 y 17:15)` : `la sesión doble del ${fD(r.fecha)}, de 12:30 a 13:00`}; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
   }
   // el audio y la lectura de las fechas de plan juntadas son opcionales: quien no los hizo empieza la pieza desde el principio (chat SYNAPSE, 22-dic)
   //   la fecha que se nombra es la del día en que ese tramo se OFRECE (la sesión doble), no la de plan: el lun 21 y el mar 22 no hubo sesión

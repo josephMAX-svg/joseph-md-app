@@ -174,7 +174,7 @@ import { DERMA_CICLO2_META } from './dermaCiclo2';                              
 import { AURUM_PLAN_META, aurumDiaDe } from './aurumDailyPlan';
 import { LIV_META, livDiaDe } from './livianoStudyPlan';
 import { SYN_PLAN_META, synColaDe, SYN_COLA_POST_STEP1, synRecsDe } from './synapseDailyPlan'; // v6.10w: + synRecsDe (dom 3-ene: dos sesiones a hora fija) // v6.09b lote 1-ter: + la cola del SYNAPSE de F1 con franja real
-import { VIBE_META, vibePCDomingo, vibeDiaDe } from './vibecodingPlan';
+import { VIBE_META, vibePCDomingo, vibeDiaDe, VIBE_DIAS } from './vibecodingPlan';
 import type { Frente } from './homeBriefing';
 import { cortesPendientesDe, bizFranjaDe, bizOutputEnteroDomingoDe, synCadenaNombreDe, guiaShipDe, guiaFeynmanDe, feynmanDentroShipDe, guiaSynapseDe, synFranjaDe, SIM_F2_11, D2_ENCAPS, ventanaAurumF4, revisionIniDe, SIM_QUINCENA_F2, REPASO_QUINCENA_F2, COLA_F2, bizAvisoOutputEnteroDe, aurumLSabadoDe, guiaRevisionDe, revisionSabadoDe, revisionFicheroDe } from './rutinaGuia'; // v6.02c (E5): Business en el día + PC + Feynman del domingo · v6.05 (fix): SIM 11:00 y AURUM en F4 · v6.07: SYNAPSE del sábado y revisión 14:00 · v6.07 (fix): quincena final del ENCAPS · v6.07 (fix 3): franja de la corrección del SIM 11:00
 import { sueltosDe } from './bloquesSueltos'; // v7.06
@@ -336,7 +336,7 @@ function bloquesF1(iso: string, usmle: DiaUSMLEPlan | null = null): BloqueV6[] {
   // v7.00 (28-nov): mar · jue con sesión USMLE a las 18:00 y mañana ENCAPS → las cifras ENCAPS abren el Anki de las 05:00 (05:00-05:10; USMLE 05:10-05:13)
   const cifrasAm = !!(mant && am && !step);
   // v6.09b lote 1-quater FX1: un día de DELOAD del vibecoding de menos de 45′ lleva un bloque de esos minutos (04:15-04:xx), no 45′ con minutos vacíos
-  const vMin = vibeDiaDe(iso)?.min ?? 45;
+  const vMin = VIBE_DIAS.filter((x) => x.fecha === iso).reduce((t, x) => t + x.min, 0) || 45; // v7.07: un día con dos pasos (jue 24-dic: 15′ + 30′) suma los dos
   const bs: BloqueV6[] = [
     // v7.05c: sin bloque el día de su corte (frentes.cortes: el paso corre al siguiente hábil)
     ...(corteFrenteDe(iso, 'vibecoding') ? [] : [vMin < 45
@@ -1438,7 +1438,7 @@ function conSueltos(iso: string, p: PlantillaDia): PlantillaDia {
   const s = sueltosDe(iso);
   if (!s) return p;
   const bs = p.bloques.filter((b) => !s.quitar?.includes(b.id)).map((b) => { const n = s.renombrar?.[b.id]; return n ? { ...b, nombre: n, ...(b.detalle ? { detalle: n } : {}) } : b; });
-  return { ...p, titulo: s.titulo ?? p.titulo, notas: s.notas ?? p.notas, bloques: ordenar([...bs, ...s.bloques.map((b) => bloque(b.id, b.ini, b.fin, b.nombre, 'encaps', 'encaps'))]) };
+  return { ...p, titulo: s.titulo ?? p.titulo, notas: s.notas ?? p.notas, bloques: ordenar([...bs, ...s.bloques.map((b) => bloque(b.id, b.ini, b.fin, b.nombre, 'encaps', 'encaps')), ...(s.otros ?? []).map((b) => bloque(b.id, b.ini, b.fin, b.nombre, b.plan, b.plan)) /* v7.07 */]) };
 }
 /** v7.03 (sáb 19-dic-2026): f1.inicio y frentes.inicio vuelven a ser el mismo día (lun 21-dic) → esta regla no quita nada; queda por si se separan otra vez.
  *  v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): los frentes de tarde (_fechas_v6.json › frentes: IA/vibecoding, SYNAPSE, Business, Derma,

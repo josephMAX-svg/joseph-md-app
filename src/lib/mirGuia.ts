@@ -483,9 +483,9 @@ export function mirGuiaMant(dia: DiaMIRMant, ini: string = FRANJA_BASE): GuiaBlo
 }
 
 /** Guía MIR de una fecha (plan o banqueo). `ini` = inicio real de la franja (plantilla/turno); null = sin hora fija (guardia). */
-export function mirGuiaDe(iso: string, ini?: string | null): GuiaBloque | null {
+export function mirGuiaDe(iso: string, ini?: string | null, d?: number /* v7.07: la D pedida, en un día con dos sesiones (sáb 26-dic) */): GuiaBloque | null {
   const i0 = ini ?? FRANJA_BASE;
-  const p = mirDiaDe(iso);
+  const p = MIR_DIAS.find((x) => x.fecha === iso && x.d === d) ?? mirDiaDe(iso);
   let g: GuiaBloque | null = null;
   if (p) g = mirGuiaPlan(p, i0);
   else { const m = mirMantDiaDe(iso); if (m) g = mirGuiaMant(m, i0); }
@@ -499,7 +499,7 @@ export function mirGuiaDe(iso: string, ini?: string | null): GuiaBloque | null {
   const f1x = !!fx && fx.real !== iso && fx.real < FECHAS_V6.transicion.desde;
   // v7.05c (lun 21-dic-2026): la sesión a hora fija que recupera un CORTE (frentes.cortes: sáb 2-ene 15:45 = D8, corte del lun 21-dic) dice ese porqué, no el del mar 17-nov
   const corteMir = fx ? ((FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < fx.real && c.frentes.includes('mir')).map((c) => c.fecha).sort().pop() ?? null) : null;
-  if (g && fx && fx.real === '2026-12-26') return { ...g, aviso: [`Hoy, sáb 26-dic ${fx.ini} (60′), a hora fija: la sesión que se cortó el lun 21-dic; mañana, dom 27-dic, va la del mar 22 (45′) y desde el lun 28-dic, una por día en sus fechas.`, g.aviso].filter(Boolean).join(' · ') }; // v7.06
+  if (g && fx && fx.real === '2026-12-26') return { ...g, aviso: [`Hoy, sáb 26-dic ${fx.ini} (60′ + 60′), a hora fija: dos sesiones seguidas, la D2 y la D3. ${p?.d === 3 ? 'Empieza con 5′ de descanso en vez del Anki, que ya hiciste en la D2, y en el repaso entran 2 preguntas del quiz de la D2.' : 'El quiz de la D2 es de 6 preguntas; las otras 2 van en el repaso de la D3.'} Si difiere, manda la página del día. Mañana, dom 27-dic, la D4 (45′) y desde el lun 28-dic, una por día en sus fechas.`, g.aviso].filter(Boolean).join(' · ') }; // v7.06
   // v7.06 (mar 22-dic-2026, con el chat MIR): el dom 27-dic la sesión es de 45′ (16:15-17:00; a las 17:00 cena y baile): sin Anki, sin tarjetas y sin los dos
   //   repasos relacionales, que van el lun 28 con el D5
   if (g && fx && ini !== undefined /* gen_mir_guia valida la sesión entera, sin hora */ && aMinutos(fx.fin) - aMinutos(fx.ini) === 45) {
@@ -517,6 +517,14 @@ export function mirGuiaDe(iso: string, ini?: string | null): GuiaBloque | null {
     : corteMir ? `Hoy, ${fCortaMir(fx.real)} ${fx.ini}-${fx.fin}, a hora fija: la sesión que toca en orden (el ${fCortaMir(corteMir)} se cortó —orden de corte del 📌— y cada día MIR corrió uno; con esta, desde el lunes, las fechas de siempre). Mismo reparto que entre semana.` // v7.05c (sáb 2-ene = D8)
     : `Hoy ${diaFx}, a hora fija (${fx.ini}-${fx.fin}): la sesión que toca en orden (el mar 17-nov fue sin sesión y cada día MIR de F1 corrió uno; desde mañana, las fechas de siempre). Mismo reparto que entre semana.`, g.aviso].filter(Boolean).join(' · ') };
   return g;
+}
+/** v7.07 (mié 23-dic-2026): las guías del bloque MIR de un día; dos si ese día hace dos sesiones seguidas (sáb 26-dic: D2 y D3, 60′ + 60′). */
+export function mirGuiasDe(iso: string, ini?: string | null): GuiaBloque[] {
+  const ds = MIR_DIAS.filter((x) => x.fecha === iso);
+  if (ds.length < 2) { const g = mirGuiaDe(iso, ini); return g ? [g] : []; }
+  const t0 = aMinutos(ini ?? FRANJA_BASE);
+  const hhmm = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return ds.map((x, i) => mirGuiaDe(iso, hhmm(t0 + 60 * i), x.d)).filter((g): g is GuiaBloque => !!g);
 }
 /** Preguntas exactas de la guía medida (D1-D76 desde v6.03); undefined en los días por regla (las da la app desde el pool). */
 export function mirGuiaPreguntas(d: number): MirGuiaPreguntas | undefined {
