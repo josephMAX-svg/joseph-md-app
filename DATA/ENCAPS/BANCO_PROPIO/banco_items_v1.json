@@ -96,7 +96,7 @@
    "enunciado": "Lactante de 6 meses, eutrófico, con esquema de vacunación al día, acude al vacunatorio del C.S. I-3 de Paracas (Ica) para su cita. ¿Qué vacuna le corresponde en esta atención?",
    "opciones": { "A": "1.ª dosis de influenza", "B": "2.ª dosis de influenza", "C": "1.ª dosis de SPR", "D": "Antiamarílica (dosis única)" },
    "clave": "B", "respuesta": "2.ª dosis de influenza",
-   "explicacion": "Con esquema AL DÍA la 1.ª dosis de influenza se puso a los 6 meses en la cita previa (o la primera del ciclo) y a los 6 meses corresponde completar la 2.ª. SPR y AMA son a los 12 meses. Hecho del gate §3-bis (la GUÍA decía 1.ª dosis: error).",
+   "explicacion": "Con esquema AL DÍA la 1.ª dosis de influenza (6 meses) ya está puesta y corresponde completar la 2.ª (7 meses). SPR es a los 12 meses y AMA a los 15, dosis única (NTS 246-2026, p. 30 y 46). Hecho del gate §3-bis (la GUÍA decía 1.ª dosis: error).",
    "fuente": "Examen real 2025-2 Q97 · Esquema Nacional de Vacunación (NTS 196-MINSA/DGIESP-2022 y actualizaciones)",
    "verificado_contra": "CLAVE OFICIAL 2025-2 Q97 (A: 2da dosis de influenza)",
    "molde": "2025-2 Q97"
