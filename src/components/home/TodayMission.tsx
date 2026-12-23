@@ -757,7 +757,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const obsA = a ? aurumObsUrl(a.obs) : null;
       return {
         tema: a ? (guiaFijaDe(iso, 'aurum')?.titulo ?? `D${a.d} · ${a.titulo}`) : 'sin lección hoy',
-        sub: a ? (a.min30 ? `30' (núcleo)${faseV6(iso) === 'F4' ? ' en tiempo muerto de la posta, tras el R↔D' : ''}${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} · bloques extra opcionales` : `${a.min}' núcleo (ver + practicar)${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} + lectura L en los minutos libres`) : '',
+        sub: a ? (guiaFijaDe(iso, 'aurum') ? `2 lecciones · 30' + 30'${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} · la lectura L es opcional` : a.min30 ? `30' (núcleo)${faseV6(iso) === 'F4' ? ' en tiempo muerto de la posta, tras el R↔D' : ''}${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} · bloques extra opcionales` : `${a.min}' núcleo (ver + practicar)${a.pitch ? ` · 🎙 PITCH v${a.pitch}` : ''} + lectura L en los minutos libres`) : '',
         acciones: [...(vid ? [{ lbl: /watch/.test(vid) ? '▶ Vídeo ↗' : 'Canal ↗', color: Colors.gold, url: vid, fill: true }] : []), ...(obsA ? [{ lbl: '◆ Obsidian', color: OBS, url: obsA }] : [])],
         ...(gAu ? { guias: [gAu] } : {}),
       };
@@ -770,7 +770,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const obsL = primerEnlace(gL, /^obsidian:/);
       return {
         tema: l ? (guiaFijaDe(iso, 'liviano')?.titulo ?? `${l.modulo} — ${l.tema}`) : 'Módulo del día — ver Business → LIVIANO → Academia',
-        sub: l?.casoId ? `VIERNES · caso ${l.casoId}/16 + rúbrica 0-2 × 4` : '25 min estudio + 20 min aplicación (explicárselo a un paciente)',
+        sub: guiaFijaDe(iso, 'liviano') ? "2 temas · 35' + 35' (lectura, tarjetas y aplicación de cada uno)" : l?.casoId ? `VIERNES · caso ${l.casoId}/16 + rúbrica 0-2 × 4` : '25 min estudio + 20 min aplicación (explicárselo a un paciente)',
         acciones: [...(lect ? [{ lbl: 'Lectura ↗', color: AMBER, url: lect, fill: true }] : []), ...(obsL ? [{ lbl: '◆ Obsidian', color: OBS, url: obsL }] : [])],
         ...(gL ? { guias: [gL] } : {}),
       };
