@@ -32,6 +32,7 @@ import { useHoyReal, useSelDeHoy } from '../../lib/useHoyReal'; // c45: la pesta
 import { usmleObsUrl } from '../../lib/obsidianMap';
 import { usmleAnkiDeck, ANKIWEB, sysTag, DERMA_STEP1_QUERY } from '../../lib/ankiLinks';
 import { guiaUsmleDe, GUIA_USMLE_META } from '../../lib/usmleGuia';
+import { guiaFijaDe } from '../../lib/bloquesSueltos';
 import { fasePalmertonDe, faseInfo, metodoSistemaDe, ajustesDe, notaDe } from '../../lib/usmlePalmertonFases';
 /** semana 1 estructurada (18-oct): en días de hito la hora del texto de la fila (p. ej. «UWSA1 … 09:00-13:00») cede a la de la guía (08:50-13:00). */
 function subConGuia(sub: string, fecha: string): string {
@@ -210,7 +211,9 @@ function HoyView({ dia, onOpenTemario, hecho, onToggle, done, onPick, hoy }: { d
   const rv = bc && prev ? bloqueRevalidacion(dia.fecha) : undefined;
   // v6.02c · 🧭 guía «qué · cuánto · cómo» de cada franja (usmleGuia.ts). Fin de semana: la de HOY (no hay fila del plan ese día).
   const guia = guiaUsmleDe(dia.fecha);
-  const guiaHoyFuera = hoy !== dia.fecha && !DIAS_TODOS.some((x) => x.fecha === hoy) ? guiaUsmleDe(hoy) : [];
+  // v7.09: la guía fija del día (bloquesSueltos: lun 28 = 1/12 + 2/12 · jue 31 = 4/12) sustituye a la de usmleGuia, igual que en la portada
+  const fijaHoy = guiaFijaDe(hoy, 'usmle-mant');
+  const guiaHoyFuera = hoy !== dia.fecha && !DIAS_TODOS.some((x) => x.fecha === hoy) ? (fijaHoy ? [...guiaUsmleDe(hoy).filter((g) => !/^USMLE MANT /.test(g.titulo)), fijaHoy] : guiaUsmleDe(hoy)) : [];
   const ahoraMin = (() => { try { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); } catch { return -1; } })();
   const enCurso = (franja: string): boolean => {
     const m = /^(\d{2}):(\d{2})–(\d{2}):(\d{2})$/.exec(franja); if (!m) return false;
@@ -908,7 +911,9 @@ export default function UsmleTodayPlan() {
   const pausa = enPausaStep1(iso);
   // v7.02b: semana del mantenimiento (S1-S10) que toca esta semana (lun-dom de hoy; si no hay, la próxima) + el bloque MIR de la semana
   const lunIso = addDiasISO(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7)), domIso = addDiasISO(lunIso, 6);
-  const mantSem = pausa ? (GUIA_USMLE_META.mantenimientoSemanas.find((w) => w.fechas.some((f) => f >= lunIso && f <= domIso)) || GUIA_USMLE_META.mantenimientoSemanas.find((w) => w.fechas.some((f) => f > iso)) || null) : null;
+  const semsMant = GUIA_USMLE_META.mantenimientoSemanas.map((w) => (w.s === 'S1' ? { ...w, fechas: ['2026-12-28'] } : w)); // v7.09: la S1 entera va el lun 28-dic
+  const deEstaSemana = semsMant.filter((w) => w.fechas.some((f) => f >= lunIso && f <= domIso)), proxima = semsMant.find((w) => w.fechas.some((f) => f > iso));
+  const mantSems = !pausa ? [] : deEstaSemana.length ? deEstaSemana : proxima ? [proxima] : [];
   const mirSem = pausa ? usmleMirParalelo(iso) : null;
   const hoyD = pausa ? -1 : planHoyD(DIAS_TODOS, iso);
   // F4: la fila de hoy es la del reorden de la semana (ordenSemana con los turnos marcados)
@@ -958,8 +963,8 @@ export default function UsmleTodayPlan() {
       {pausa && (
         <View style={[st.anchor, { borderLeftColor: Colors.gold, marginBottom: Spacing.sm }]}>
           <Text style={[st.anchorLbl, { color: Colors.gold }]}>⏸ Step 1 en PAUSA · {fmtFecha(DAILY_META.pausa.desde)} → {fmtFecha(DAILY_META.pausa.hasta)} · {DAILY_META.pausa.motivo}</Text>
-          <Text style={st.anchorSub}>{`Mantenimiento (${faseV6(iso)}): Anki USMLE 05:00-05:10 L-V solo si hay vencidas o nuevas (Good / Again, FSRS 90 %; los mar · jue con sesión, 05:10-05:13 y ≤3′: su 05:00 es de las cifras ENCAPS) + sesión USMLE, 1 subtema por semana elegido por su solape con ENAM · ENCAPS y el bloque MIR de esas fechas (Mehlman en Tutor y sin reloj si su System ya está leído; si no, B&B + First Aid sin Qs; uWorld reservado para el reinicio): ${MANT_F1.length ? `mar 18:00-18:30 y jue 18:00-18:45 del ${fmtFecha(MANT_F1[0]!.fecha)} al ${fmtFecha(MANT_F1[MANT_F1.length - 1]!.fecha)}` : ''}${MANT_F2.length ? ` · sáb 04:15-05:45 del ${fmtFecha(MANT_F2[0]!.fecha)} al ${fmtFecha(MANT_F2[MANT_F2.length - 1]!.fecha)}` : ''}. Sin NBME/UWSA.`}</Text>
-          {mantSem && <Text style={[st.anchorSub, { color: Colors.gold }]}>{`Esta semana: USMLE MANT ${mantSem.s} · ${mantSem.tema}${mantSem.conQs ? '' : ' (sin Qs)'} (${mantSem.fechas.map(fmtFecha).join(' · ')})${mirSem ? ` · 🇪🇸 MIR: ${mirSem.asignatura} (D${mirSem.dIni}-D${mirSem.dFin})` : ''}`}</Text>}
+          <Text style={st.anchorSub}>{`Mantenimiento (${faseV6(iso)}): Anki USMLE 05:00-05:10 L-V solo si hay vencidas o nuevas (Good / Again, FSRS 90 %; los mar · jue con sesión, 05:10-05:13 y ≤3′: su 05:00 es de las cifras ENCAPS) + sesión USMLE, 1 subtema por semana elegido por su solape con ENAM · ENCAPS y el bloque MIR de esas fechas (Mehlman en Tutor y sin reloj si su System ya está leído; si no, B&B + First Aid sin Qs; uWorld reservado para el reinicio): ${MANT_F1.length ? 'lun 28-dic 17:15-18:00 (1/12 + 2/12), mar 29-dic 18:00-18:30 (3/12) y jue 31-dic 18:00-18:45 (4/12)' /* v7.09 */ : ''}${MANT_F2.length ? ` · sáb 04:15-05:45 del ${fmtFecha(MANT_F2[0]!.fecha)} al ${fmtFecha(MANT_F2[MANT_F2.length - 1]!.fecha)}` : ''}. Sin NBME/UWSA.`}</Text>
+          {mantSems.length > 0 && <Text style={[st.anchorSub, { color: Colors.gold }]}>{`${deEstaSemana.length ? 'Esta semana' : 'Lo próximo'}: USMLE MANT ${mantSems.map((w) => `${w.s} · ${w.tema}${w.conQs ? '' : ' (sin Qs nuevas)'} (${w.fechas.map(fmtFecha).join(' · ')})`).join(' + ')}${mirSem ? ` · 🇪🇸 MIR: ${mirSem.asignatura} (D${mirSem.dIni}-D${mirSem.dFin})` : ''}`}</Text>}
           <Text style={st.anchorSub}>Reinicio: {fmtFecha(FECHAS_V6.step1.reinicio)} (T1, partiendo de cero) · línea base = NBME 25{NBME25_T2 ? ` (T${NBME25_T2.t}, ${fmtFecha(NBME25_T2.fecha)})` : ''} · FSRS a 90 % todo el tiempo. Abajo puedes navegar el plan; ninguna fila es «hoy» durante la pausa.</Text>
         </View>
       )}

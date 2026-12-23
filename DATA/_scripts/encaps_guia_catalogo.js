@@ -595,9 +595,9 @@ const PIZARRA = {
    *  vie 11-dic». Fechas de PLAN; sin hora ni punto (RX_LIN de gen_encaps_manana.js: la línea acaba en su primer «.») */
   pendTxt: (x, corta) => {
     const ps = x.pendTodos && x.pendTodos.length ? x.pendTodos : [x];
-    if (ps.length === 1) return `solo queda el ${PIZARRA.nombre(ps[0])} del ${corta(ESTADO.diaProg(ps[0].f, ps[0].plan))}`;
+    if (ps.length === 1) return `solo queda el ${PIZARRA.nombre(ps[0])} del ${corta(ESTADO.diaProg(ps[0].f, ps[0].plan))}; si ya lo hiciste, destápala`; // v7.09: el texto vale aunque nadie haya registrado el test
     const ds = ps.map((y) => ESTADO.diaProg(y.f, y.plan)).sort(), a = ds[0], b = ds[ds.length - 1];
-    return `${ps.length}, ${a === b ? `del ${corta(a)}` : `del ${corta(a)} al ${corta(b)}`}`;
+    return `${ps.length}, ${a === b ? `del ${corta(a)}` : `del ${corta(a)} al ${corta(b)}`}; si ya los hiciste, destápala`;
   },
   /** número del runner: el de su JSON (_meta.parte/_meta.de: pre-test de arranque 1/2 y 2/2) · el de un mini-sim de F1, su orden entre las filas mini_sim del
    *  SQL de mantenimiento (= «MINI-SIM n/N» de su guía, gen_encaps_guia.js › MS_F1) · null si no tiene */

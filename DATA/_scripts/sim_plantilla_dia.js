@@ -212,6 +212,7 @@ function controlCifrasAm(iso0, p) {
   // v7.00d (mar 1-dic-2026): un día real SIN SESIÓN (corrida_s1.sin_sesion: el mar 1-dic, un martes con cifras a las 05:00 en su plan) no tiene bloques: su plan lo
   //   hace otro día real (el alias: jue 3), que es donde se comprueba. Antes ningún día sin sesión era un mar · jue con cifras (el lun 30 de la v7.00a no lo es)
   if (p.corrida === 'sin_sesion') return [];
+  if (/^Día libre/.test(p.titulo) && !p.bloques.length) return []; // v7.09: mié 23 y jue 24-dic (bloquesSueltos.ts)
   const iso = fechaPlanAnki(iso0, p); // v7.00a: el de la fecha de plan del día corrido (mié 2 = mar 1: cifras 05:00 + USMLE 18:00)
   const gC = EM.guiaEncapsCifrasAmDe(iso);
   const mant = p.bloques.some((b) => b.id === 'usmle-mant' && b.ini === '18:00'), am = p.bloques.some((b) => b.id === 'encaps-am');

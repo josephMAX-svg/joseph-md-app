@@ -498,8 +498,18 @@ const PROG16 = (() => { try { return CAT.ESTADO.programados(); } catch (e) { ret
 const RX16 = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)(?: \(corrección (\d\d:\d\d)\))?$/;
 // días reales de F1 con algún «… (corrección 16:15)» (su 16:15 es la de la corrección)
 const DIAS_CORR16 = new Set(Object.entries(PROG16).filter(([f]) => !CAT.ESTADO.anulado(f)).map(([, h]) => RX16.exec(String(h))).filter((m) => m && m[3] === '16:15' && m[1] < F6.encaps.intensiva_desde).map((m) => m[1]));
+// v7.09 (mié 23-dic-2026): la 16:15 del lun 21-dic queda como estaba programada (es historia: ese día ya pasó). De sus 4 runners, 2 se hicieron ese día y los otros 2 pasan
+//   al sáb 26-dic (_runners_estado.json › programados): sin esta línea, esa guía volvería a ser el banco del día.
+const CORR16_HISTORIA = { '2026-12-21': [['pretest_arranque_2026-12-07', '12:12', true], ['eval_2026-12-07', '10:40', true], ['pretest_arranque_2026-12-08', '07:17', true], ['eval_2026-12-08', '16:15', false]] };
+for (const [d, L] of Object.entries(CORR16_HISTORIA)) {
+  const fila = FILAS.find((r) => realE(r.fecha) === d);
+  if (!fila || fila.tipo !== 'banqueo1h') aborta(`CORR16_HISTORIA: el ${d} no es una sesión de banco de F1`);
+  DIAS_CORR16.add(d);
+  CORR16.set(fila.fecha, L.map(([f, ini, manana]) => ({ f, ini, manana })));
+}
 for (const [f, h] of Object.entries(PROG16)) {
   if (CAT.ESTADO.anulado(f)) continue;
+  if (CORR16_HISTORIA[String(h).slice(0, 10)]) continue; // v7.09: ya está en su día (arriba)
   const m = RX16.exec(String(h)), d0 = /^(\d{4}-\d\d-\d\d)\b/.exec(String(h));
   if (!m && d0 && d0[1] < F6.encaps.intensiva_desde) aborta(`_runners_estado.json › programados de ${f}: «${h}» empieza por una fecha de F1 pero no es «AAAA-MM-DD HH:MM» ni «AAAA-MM-DD HH:MM (corrección HH:MM)»: corrígelo (si no, la sesión de corrección de las 16:15 volvería en silencio al plan viejo)`);
   const esCorr = !!m && m[1] < F6.encaps.intensiva_desde && (m[3] ? m[3] === '16:15' : m[2] === '16:15' && DIAS_CORR16.has(m[1]));
@@ -1193,7 +1203,7 @@ function construirGuia(fila, sab = null) {
             ? `NO gen_encaps_minisim.js --semana ${cmdSemana}: la semana del carril B ya tiene runners armados y los re-sortearía. Runners por generar ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --banco ${fila.fecha} (+ gemelos «cruzados» + gen_encaps_manana) → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy.`
             // v6.10l (auditoría c15 · vetadas-cortes #24): la cadena «--semana → sync → guía → deploy» va SEGUIDA (el Calendar la protege entera como un solo comando) y el
             //   paréntesis, detrás de «→ deploy» (antes, en medio: más de 60 caracteres entre dos comandos rompían la cadena y solo se veía el primer comando)
-            : `Runners ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --semana ${cmdSemana}${pasoSem(false)} (+ gemelos «cruzados» + gen_encaps_manana) → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy (con el carril B lun-jue, --semana arma también el banco del sábado: banco_${fila.fecha}; la eval del sábado es el re-test de los fallos del simulacro, sin runner propio).`);
+            : `Runners ANTES del ${corta(fila.fecha)}: node DATA/_scripts/gen_encaps_minisim.js --semana ${cmdSemana}${pasoSem(false)} (+ gemelos «cruzados» + gen_encaps_manana) → node DATA/_scripts/sync_encaps_bp_web.js → node DATA/_scripts/gen_encaps_guia.js → deploy (con el carril B lun-jue, --semana arma también el banco del sábado: banco_${fila.fecha}; la eval del sábado es el re-test de 5 fallos de la sesión anterior, sin runner propio).`);
           // v7.02e: semana de la CORRECCIÓN de los pre-tests → NO --semana (armaría el banco de esa fila, que pasa a F2, y re-sortearía): los runners del día, y la eval del
           //   día siguiente a la corrección, tras su registro. Va antes que la regla de la semana armada y sin «(regla: el …)» (el sáb 12-dic no es día de plan)
           else if (pendiente && corrSem) av.push(`${noSem}: el ${corta(corrSem)} es la corrección de los pre-tests (su banco pasa a F2). Runners ANTES del ${corta(fila.fecha)}: ${cmdDia}${SYNC_GUIA}.${evCorr}${evMs}`);

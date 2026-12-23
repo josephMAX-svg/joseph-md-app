@@ -849,9 +849,7 @@
             },
             {
               "norma": "libreta CRED",
-              "corto": "CRED",
-              "dp": "II-4",
-              "fecha": "2027-02-24"
+              "corto": "CRED"
             }
           ]
         },
@@ -1096,7 +1094,7 @@
         "n": 40
       },
       "norma": "ASIS y sala situacional; indicadores (definiciones y fórmulas)",
-      "extra": "SP 5/11 + CI 3/8 enteras; la SP 2/11, 15′ hoy (su PPT, el dom 10-ene); el resto, en audio si quieres."
+      "extra": "SP 5/11 + CI 3/8 enteras; la SP 2/11, 15′ hoy (su PPT ya lo viste el domingo); el resto, en audio si quieres."
     },
     {
       "fecha": "2027-01-13",

@@ -1,0 +1,539 @@
+{
+ "_meta": {
+  "version": "v7.09",
+  "decidido": "Joseph, mié 23-dic-2026: todo empieza el sáb 26-dic; lo pendiente del 21 al 24-dic se acopla hasta el vie 15-ene. Reparto del chat ENCAPS, aceptado por el chat de plan.",
+  "que_es": "Capa de datos que gen_encaps_manana.js pone encima de lo ya generado (después de los textos del método y antes de emitir). pasos[] = lista completa de pasos de una franja (usa = paso ya generado, por el principio de su «qué»; quita = pasos generados que salen). dia{} = datos del día para la app. textos[] = frases que nombran los días que ya no se hicieron (aborta si no las encuentra). Para deshacerlo, borrar este fichero y regenerar."
+ },
+ "pasos": [
+  {
+   "fecha": "2026-12-28",
+   "franja": "07:30–09:15",
+   "titulo": "TEORÍA · SP S5-S7 + CI S7 en texto (SP S8 → 18:00)",
+   "quita": [
+    "SP 1/11"
+   ],
+   "lista": [
+    {
+     "usa": "SP S5"
+    },
+    {
+     "usa": "SP S6"
+    },
+    {
+     "usa": "SP S7"
+    },
+    {
+     "min": 27,
+     "que": "CI S7 · en texto: anemia, embarazo y emergencias obstétricas → 27′ (PPT + Theoesencial)",
+     "como": "En el sitio de la grabación de la SP 1/11 (esa, en audio si quieres). Las tablas de anemia, de la NTS 213: algunas cifras del PPT no coinciden con la norma. Notas solo en forma de pregunta; lo que no salga, al chat ENCAPS: la tarjeta la hace él. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-28",
+   "franja": "09:15–09:30",
+   "titulo": "POST-TEST de Theomed · SP S5 · SP S6 · SP S7",
+   "lista": [
+    {
+     "usa": "Post-tests de SP S5",
+     "que": "Post-tests de SP S5, SP S6, SP S7 · 15′ = hasta 12 preguntas a 72 s/Q"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-29",
+   "franja": "07:30–09:15",
+   "titulo": "TEORÍA · GES S1-S2 y S5-S7 + MCI (PDF) + CI S6, 1.ª parte",
+   "quita": [
+    "Banqueo 1/19",
+    "Revisión normativa 1"
+   ],
+   "lista": [
+    {
+     "min": 26,
+     "que": "GES S1 y S2 · en texto: planeamiento, PEI y POI → 26′ (2 PPT + Theoesencial de Gestión p. 2-6)",
+     "como": "Primero, y antes que la GES S5: es la base del banco V-2 de mañana. PPT de la S1 y de la S2, y después el Theoesencial. Notas solo en forma de pregunta; lo que no salga, al chat ENCAPS: la tarjeta la hace él. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    },
+    {
+     "usa": "GES S5"
+    },
+    {
+     "usa": "GES S6"
+    },
+    {
+     "usa": "GES S7"
+    },
+    {
+     "min": 22,
+     "que": "Modelo de Cuidado Integral (MCI) · revisión normativa 1: PDF de 11 p → 22′ (2′ por página), sin el vídeo",
+     "como": "Definiciones de las primeras páginas, tablas y flujogramas. El vídeo no hace falta: el PDF lo trae todo. Notas solo en forma de pregunta; lo que no salga, al chat ENCAPS: la tarjeta la hace él. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "adicionales"
+    },
+    {
+     "min": 15,
+     "que": "CI S6 · en texto, 1.ª parte: ESAVI, cadena de frío e ITS → 15′ (PPT; la 2.ª parte, mié 6-ene)",
+     "como": "Criterios de gravedad y plazos del ESAVI, qué hacer ante una ruptura de la cadena de frío y esquema de cada síndrome de ITS. Notas solo en forma de pregunta; lo que no salga, al chat ENCAPS: la tarjeta la hace él. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    }
+   ],
+   "hecho": "sesiones leídas, con notas SOLO en forma de pregunta"
+  },
+  {
+   "fecha": "2026-12-29",
+   "franja": "09:45–10:45",
+   "lista": [
+    {
+     "usa": "30Q de GES + MCI",
+     "antes": "Hoy, el banqueo de Gestión de DR LOPEZ que ya está preparado en la página del día (35 preguntas; las 30 primeras en este paso y las otras 5 en el siguiente). Lo de abajo, solo si la página no abre. "
+    },
+    {
+     "usa": "Vuelta a las marcadas"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-29",
+   "franja": "10:45–11:40",
+   "quita": [
+    "Verificación en la norma"
+   ],
+   "lista": [
+    {
+     "usa": "Cada fallo y cada dudosa"
+    },
+    {
+     "min": 21,
+     "que": "Guía de planeamiento institucional (CEPLAN, 2024): definiciones y ciclo → 21′",
+     "como": "En el sitio de la verificación del MCI, que ya lees a las 07:30. Ciclo y sus 4 fases, cadena de resultados, PEI frente a POI, misión y objetivos, etapas del POI: es la norma del banco V-2 de mañana. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-30",
+   "franja": "07:30–09:15",
+   "titulo": "BANCO V-2 + TEORÍA · ET S1-S3",
+   "quita": [
+    "Banqueo 4/19"
+   ],
+   "lista": [
+    {
+     "min": 32,
+     "que": "BANCO V-2 · planeamiento estratégico · 21 preguntas reales a ciegas (banco_2026-12-22) → 32′, a 90 s/Q",
+     "como": "En la página del día, sin material abierto y con tu seguridad en cada una (3 = segura · 2 = dudosa · 1 = adivinada). El solucionario sale al terminar. Plan B, si la página no abre: este enlace; al terminar, el fichero que te da, al chat ENCAPS.",
+     "runner": "banco_2026-12-22"
+    },
+    {
+     "min": 8,
+     "que": "V-6 · Telesalud: 4 preguntas de DR LOPEZ → 8′",
+     "como": "En la página del día: lees el PosTest y marcas ahí. Solo esas 4; las demás de ese PosTest son de otros días."
+    },
+    {
+     "min": 17,
+     "que": "Corrección del banco: cada fallo y cada dudosa → 17′",
+     "como": "Tipo de error (concepto, cifra, lectura o confusión entre vecinos) y regla de 1 línea, dicha al chat ENCAPS: él registra el banco y hace las tarjetas. Si fallaste 2 o más, la sección de la guía CEPLAN de tus fallos (≤3 p)."
+    },
+    {
+     "usa": "ET S1"
+    },
+    {
+     "usa": "ET S2"
+    },
+    {
+     "usa": "ET S3"
+    }
+   ],
+   "hecho": "el banco V-2 y las 4 de V-6 respondidos con confianza y corregidos · la ET S1-S3 leída, con notas SOLO en forma de pregunta"
+  },
+  {
+   "fecha": "2026-12-30",
+   "franja": "10:45–11:40",
+   "lista": [
+    {
+     "usa": "Cada fallo y cada dudosa"
+    },
+    {
+     "usa": "Verificación en la norma",
+     "que": "Norma del día: Directiva 261-MINSA/2019, servicios con pertinencia cultural en el primer nivel → 21′",
+     "antes": "Definiciones, prioridades y plazos, dimensiones con sus criterios y tabla de calificación. Primero, las páginas de tus fallos del banco III-5 del sáb 26-dic. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar). "
+    }
+   ]
+  },
+  {
+   "fecha": "2027-01-04",
+   "franja": "07:30–09:15",
+   "titulo": "TEORÍA · CI 1/8 + Normas de Cuidado Integral: vacunas, anemia y CRED (CI 2/8 → 18:00)",
+   "quita": [
+    "Normas de la semana"
+   ],
+   "lista": [
+    {
+     "usa": "CI 1/8"
+    },
+    {
+     "min": 28,
+     "que": "NTS 246-2026 de vacunas (y Cuadro 03 de la NTS 242) → 28′",
+     "como": "Calendario del niño, intervalos, dosis de rescate, frascos abiertos, definiciones y ESAVI. Tapa la columna de la edad y dila antes de mirar. Lo no leído → DEEP PRIME 09:00 del lun 1-feb (II-3). Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    },
+    {
+     "min": 21,
+     "que": "NTS 213 de anemia: las tablas que se preguntan → 21′",
+     "como": "Hemoglobina, dosis preventiva y de tratamiento, y controles de cada grupo. Si una cifra no coincide con el PPT de la CI S7, manda la norma. Lo no leído → DEEP PRIME 09:00 del jue 21-ene (II-4). Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    },
+    {
+     "min": 11,
+     "que": "Libreta CRED: controles por edad y tamizajes → 11′",
+     "como": "Lectura de verificación: cuántos controles tocan a cada edad y qué se tamiza en cada uno. Se lee entera hoy. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    }
+   ]
+  },
+  {
+   "fecha": "2027-01-04",
+   "franja": "09:45–10:45",
+   "lista": [
+    {
+     "usa": "50Q",
+     "antes": "Hoy, 30 de las 50 son el banqueo de Cuidado Integral de DR LOPEZ que ya está preparado en la página del día; las otras 20, de las fuentes de abajo. "
+    }
+   ]
+  },
+  {
+   "fecha": "2027-01-05",
+   "franja": "07:30–09:15",
+   "titulo": "TEORÍA · GES S3-S4 + post-tests de GES S1-S4 y CI S5 + INV 3/4",
+   "quita": [
+    "Banqueo 6/19"
+   ],
+   "lista": [
+    {
+     "min": 29,
+     "que": "GES S3 y S4 · en texto: documentos de gestión, categorías, cartera, referencia e historia clínica → 29′ (2 PPT + Theoesencial)",
+     "como": "PPT de la S3 y su Theoesencial (15′); después, la S4 y el suyo (14′). Notas solo en forma de pregunta; lo que no salga, al chat ENCAPS: la tarjeta la hace él. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    },
+    {
+     "min": 15,
+     "que": "Post-tests de GES S1, GES S2, GES S3 y GES S4 → 15′ = hasta 12 preguntas a 72 s/Q",
+     "como": "Primer intento a ciegas, sin apuntes. Termínalos y envíalos a las 10:40, con el de la INV 3/4: al enviarlos, el campus enseña las respuestas. La nota, en captura al chat ENCAPS.",
+     "campus": "curso"
+    },
+    {
+     "min": 15,
+     "que": "Post-test de CI S5 → 15′ = hasta 12 preguntas a 72 s/Q",
+     "como": "Primer intento a ciegas, sin apuntes. Envíalo a las 10:40, con los demás. La nota, en captura al chat ENCAPS. Si vas tarde, es lo primero que se quita.",
+     "campus": "curso"
+    },
+    {
+     "usa": "INV 3/4"
+    }
+   ],
+   "hecho": "GES S3-S4 leídas · los post-tests hechos a ciegas · la INV 3/4 vista en los tramos que el PPT no explica"
+  },
+  {
+   "fecha": "2027-01-06",
+   "franja": "07:30–09:15",
+   "titulo": "TEORÍA · INV 4/4 + CI S6, 2.ª parte + post-tests de CI S6-S8 + colchón",
+   "quita": [
+    "INV 1/4",
+    "INV 2/4"
+   ],
+   "lista": [
+    {
+     "usa": "INV 4/4"
+    },
+    {
+     "min": 10,
+     "que": "CI S6 · en texto, 2.ª parte: VIH, sífilis en la gestante y hepatitis B → 10′ (PPT)",
+     "como": "Prevención combinada, PrEP y PPE; tamizaje de la gestante, vía del parto y profilaxis del recién nacido. Notas solo en forma de pregunta; lo que no salga, al chat ENCAPS: la tarjeta la hace él. Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).",
+     "campus": "curso"
+    },
+    {
+     "min": 15,
+     "que": "Post-tests de CI S6, CI S7 y CI S8 → 15′ = hasta 12 preguntas a 72 s/Q",
+     "como": "Primer intento a ciegas, sin apuntes. Envíalos al terminar: el banqueo de hoy no lleva Cuidado Integral. La nota, en captura al chat ENCAPS. Si vas tarde, es lo primero que se quita.",
+     "campus": "curso"
+    },
+    {
+     "min": 35,
+     "que": "COLCHÓN 35′ · lo que se haya quedado sin hacer esta semana (el chat ENCAPS te dice qué)",
+     "como": "Si no queda nada: la grabación de la INV 1/4 o de la INV 2/4 a 2×, solo donde el PPT no explica (el PPT de las dos ya lo leíste el domingo).",
+     "campus": "curso"
+    }
+   ],
+   "hecho": "la INV 4/4 vista en los tramos que el PPT no explica · la CI S6 terminada · los 3 post-tests hechos a ciegas · lo atrasado de la semana, al día"
+  },
+  {
+   "fecha": "2027-01-07",
+   "franja": "07:30–09:15",
+   "titulo": "TEORÍA · SP 3/11 + post-tests de CI S1, S2 y S4",
+   "quita": [
+    "Banqueo 7/19"
+   ],
+   "lista": [
+    {
+     "min": 17,
+     "que": "Post-test de CI S1 → 17′",
+     "como": "Primer intento a ciegas, sin apuntes. Envíalo al terminar: el banqueo de hoy es de Salud Pública. La nota y la captura de cada fallo, al chat ENCAPS. Si vas tarde, los post-tests son lo primero que se quita.",
+     "campus": "curso"
+    },
+    {
+     "min": 17,
+     "que": "Post-test de CI S2 → 17′",
+     "como": "Igual que el de CI S1: a ciegas, enviarlo al terminar y la captura al chat ENCAPS.",
+     "campus": "curso"
+    },
+    {
+     "min": 15,
+     "que": "Post-test de CI S4 → 15′",
+     "como": "Igual: a ciegas, enviarlo al terminar y la captura al chat ENCAPS. (La CI S3 no tiene post-test.)",
+     "campus": "curso"
+    },
+    {
+     "min": 10,
+     "que": "COLCHÓN 10′ · las páginas de tus fallos de los tres post-tests",
+     "como": "El chat ENCAPS te dice cuáles. Si no fallaste ninguna, empieza la SP 3/11."
+    },
+    {
+     "usa": "SP 3/11"
+    }
+   ],
+   "hecho": "los 3 post-tests hechos a ciegas · la SP 3/11 vista en los tramos que el PPT no explica"
+  },
+  {
+   "fecha": "2027-01-13",
+   "franja": "09:45–10:45",
+   "lista": [
+    {
+     "usa": "40Q",
+     "antes": "Hoy, 29 de las 40 son el banqueo de Cuidado Integral de DR LOPEZ que ya está preparado en la página del día; las otras 11, de Gestión, de las fuentes de abajo. "
+    },
+    {
+     "usa": "Vuelta a las marcadas"
+    }
+   ]
+  }
+ ],
+ "dia": {
+  "2026-12-28": {
+   "resumen": [
+    "SP S5-S7 + SP 1/11 (SP S8",
+    "SP S5-S7 + CI S7 (SP S8"
+   ],
+   "extra": [
+    "SP 1/11: 27′ hoy; el resto, en audio si quieres.",
+    "CI S7 en texto, en el sitio de la SP 1/11 (esa grabación, en audio si quieres)."
+   ],
+   "teoria": [
+    null,
+    {
+     "item": "CI S7 (en texto)",
+     "area": "CI",
+     "duracion": "27′",
+     "modo": "texto",
+     "min": 27
+    }
+   ]
+  },
+  "2026-12-29": {
+   "resumen": [
+    "GES S5-S7 + Banqueo 1/19 grabado + Revisión normativa 1: Modelo de Cuidado Integral (MCI) + PDF 11 p",
+    "GES S1-S2 y S5-S7 + MCI (PDF) + CI S6, 1.ª parte"
+   ],
+   "extra": [
+    "GES S5-S7 en texto primero + el Banqueo 1/19 + la revisión normativa del MCI.",
+    "GES S1-S2 y S5-S7 en texto + el PDF del MCI + la 1.ª parte de la CI S6; a las 10:45, la guía CEPLAN."
+   ],
+   "norma": "Guía de planeamiento institucional (CEPLAN): definiciones y ciclo",
+   "teoria": [
+    {
+     "item": "GES S1-S2 y S5-S7",
+     "area": "GES",
+     "duracion": "1 h 08",
+     "modo": "texto",
+     "codigos": [
+      "V-2",
+      "V-6",
+      "I-11+I-12",
+      "V-7+V-10"
+     ]
+    },
+    {
+     "item": "Revisión normativa 1: Modelo de Cuidado Integral (MCI), PDF 11 p",
+     "area": "CI",
+     "duracion": "22′",
+     "modo": "texto",
+     "codigos": [
+      "II-5"
+     ]
+    },
+    {
+     "item": "CI S6 (en texto, 1.ª parte)",
+     "area": "CI",
+     "duracion": "15′",
+     "modo": "texto",
+     "min": 15
+    }
+   ]
+  },
+  "2026-12-30": {
+   "resumen": [
+    "Banqueo 4/19 + ET S1-S3",
+    "Banco V-2 (21Q reales) + ET S1-S3"
+   ],
+   "extra": [
+    "Banqueo 4/19: sin grabación en el campus (escaneo del 19-dic): va su alternativa, en su paso, mismos minutos.",
+    "A las 07:30, el banco V-2 a ciegas, en el sitio del Banqueo 4/19 (sin grabación en el campus)."
+   ],
+   "norma": "Directiva 261-MINSA/2019: servicios con pertinencia cultural",
+   "teoria": [
+    {
+     "item": "Banco V-2: 21 preguntas reales a ciegas",
+     "area": "GES",
+     "duracion": "57′",
+     "modo": "activo",
+     "n": 21,
+     "codigos": [
+      "V-2",
+      "V-6"
+     ]
+    },
+    null
+   ]
+  },
+  "2027-01-04": {
+   "resumen": [
+    "Normas de la semana (CI): inmunizaciones, libreta CRED, anemia",
+    "Normas de Cuidado Integral (vacunas, anemia, CRED)"
+   ],
+   "extra": [
+    "Normas: 1 h 00.",
+    "Normas: vacunas 28′, anemia 21′ y CRED 11′."
+   ]
+  },
+  "2027-01-05": {
+   "resumen": [
+    "Banqueo 6/19 + INV 3/4",
+    "GES S3-S4 + post-tests de GES S1-S4 y CI S5 + INV 3/4"
+   ],
+   "extra": [
+    "Banqueo 6/19: sin grabación en el campus (escaneo del 19-dic): va su alternativa, en su paso, mismos minutos.",
+    "En el sitio del Banqueo 6/19 (sin grabación en el campus): GES S3-S4 en texto y los post-tests de GES S1-S4 y CI S5."
+   ],
+   "teoria": [
+    {
+     "item": "GES S3-S4 (en texto) + post-tests de GES S1-S4 y CI S5",
+     "area": "GES",
+     "duracion": "59′",
+     "modo": "texto",
+     "min": 59
+    },
+    null
+   ]
+  },
+  "2027-01-06": {
+   "resumen": [
+    "INV 4/4 + INV 1/4 + INV 2/4",
+    "INV 4/4 + CI S6, 2.ª parte + post-tests de CI S6-S8 + colchón 35′"
+   ],
+   "extra": [
+    "INV 4/4 + INV 1/4 e INV 2/4: 30′ c/u hoy; el resto, en audio si quieres.",
+    "INV 4/4 + la 2.ª parte de la CI S6 + los post-tests de CI S6-S8 + 35′ de colchón (las grabaciones de INV 1/4 e INV 2/4, solo si no queda nada atrasado)."
+   ],
+   "teoria": [
+    null,
+    {
+     "item": "CI S6 (en texto, 2.ª parte) + post-tests de CI S6-S8",
+     "area": "CI",
+     "duracion": "25′",
+     "modo": "texto",
+     "min": 25
+    },
+    {
+     "item": "Colchón 35′",
+     "area": "mixto",
+     "duracion": "35′",
+     "modo": "activo",
+     "min": 35
+    }
+   ]
+  },
+  "2027-01-07": {
+   "resumen": [
+    "Banqueo 7/19 + SP 3/11",
+    "Post-tests de CI S1, S2 y S4 + SP 3/11"
+   ],
+   "extra": [
+    "Banqueo 7/19: sin grabación en el campus (escaneo del 19-dic): va su alternativa, en su paso, mismos minutos.",
+    "En el sitio del Banqueo 7/19 (sin grabación en el campus): los post-tests de CI S1, S2 y S4."
+   ],
+   "teoria": [
+    {
+     "item": "Post-tests de CI S1, S2 y S4",
+     "area": "CI",
+     "duracion": "59′",
+     "modo": "activo",
+     "min": 59
+    },
+    null
+   ]
+  },
+  "2026-12-31": {
+   "extra": [
+    "PPT → dom 3-ene 04:15 · grabación → mié 6-ene.",
+    "PPT → dom 3-ene 04:15 · grabación, solo si sobra el colchón del mié 6-ene."
+   ]
+  }
+ },
+ "textos": [
+  {
+   "fecha": "2026-12-27",
+   "de": "Las tarjetas de las 11:40 del jue 24-dic (el último día ENCAPS), de memoria",
+   "a": "Las tarjetas de tus fallos de ayer, sáb 26-dic, de memoria"
+  },
+  {
+   "fecha": "2026-12-27",
+   "de": "El vie 25-dic fue SKIP, sin mañana ENCAPS. ",
+   "a": ""
+  },
+  {
+   "fecha": "2026-12-27",
+   "de": "Reglas de los errores del último día ENCAPS, jue 24-dic, sin mirar",
+   "a": "Reglas de los errores de ayer, sáb 26-dic, sin mirar"
+  },
+  {
+   "fecha": "2026-12-27",
+   "de": "No cupo en la mañana 4/21 (jue 24-dic): esa mañana lleva la CI S6 a 2× y la CI S8. Va al bloque de las 04:15 del dom 27-dic.",
+   "a": "Son las 17 p de los temas de la CI S6: hoy se leen aquí y su PPT se ve después, en dos partes."
+  },
+  {
+   "fecha": "2026-12-27",
+   "de": ", que no cupo en la mañana del jue 24-dic",
+   "a": ", con los temas de la CI S6"
+  },
+  {
+   "fecha": "2026-12-28",
+   "de": "(y las ★ del jue 24-dic y del dom 27-dic)",
+   "a": "(y las ★ del sáb 26-dic y del dom 27-dic)"
+  },
+  {
+   "fecha": "2026-12-28",
+   "de": "las nuevas del jue 24-dic (sus 18:00 fueron USMLE) hasta 25′",
+   "a": "las nuevas del sáb 26-dic y del dom 27-dic, hasta 25′"
+  },
+  {
+   "fecha": "2026-12-28",
+   "de": "después las tuyas del jue 24-dic y, si queda tiempo",
+   "a": "después las tuyas del sáb 26-dic y, si queda tiempo"
+  },
+  {
+   "fecha": "2027-01-13",
+   "de": "(de la CI S5: salieron del mié 23-dic)",
+   "a": "(de la CI S5)"
+  }
+ ]
+}

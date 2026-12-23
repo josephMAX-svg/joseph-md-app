@@ -1252,7 +1252,7 @@ function plantillaBase(iso: string, turno?: Turno): PlantillaDia {
       const lstTr = bsTr.filter((b) => b.ini).sort((a, b) => aMin(a.ini!) - aMin(b.ini!)).map((b) => `${b.nombre.split(/ · | \(/)[0]} ${b.ini}`);
       const proxMant = USMLE_MANT_SESIONES.find((x) => x.fecha > iso);
       return out('TRANSICION', lstTr.length ? `TRANSICIÓN · sábado sin plan de día hábil: ${lstTr.join(' · ')}${w === 6 ? ' · gimnasio 08:30-14:00 y baile 17:00-20:00 fijos' : ''}` : 'TRANSICIÓN · sin sesión (Anki opcional)', bsTr,
-        { notas: [...(nxTr ? [nxTr] : []), `Step 1 en mantenimiento desde el ${fCorta(FECHAS_V6.step1.pausa_desde)}: hoy sin sesión USMLE (Anki opcional)${proxMant ? `; la próxima, el ${fCorta(proxMant.fecha)} ${proxMant.ini}` : ''}; la intensiva ENCAPS arranca el ${fCorta(addDias(FECHAS_V6.transicion.hasta, 1))}.`] });
+        { notas: [...(nxTr ? [nxTr] : []), `Step 1 en mantenimiento desde el lun 28-dic: hoy sin sesión USMLE (Anki opcional)${proxMant ? `; la próxima, el ${fCorta(proxMant.fecha)} ${proxMant.ini}` : ''}; la intensiva ENCAPS arranca el ${fCorta(addDias(FECHAS_V6.transicion.hasta, 1))}.`] });
     }
     case 'LIBRE_POST_ENCAPS':
       return out('PROTEGIDO', 'LIBRE post-ENCAPS', []);
@@ -1437,8 +1437,9 @@ export function plantillaDelDia(iso: string, turno?: Turno): PlantillaDia {
 function conSueltos(iso: string, p: PlantillaDia): PlantillaDia {
   const s = sueltosDe(iso);
   if (!s) return p;
-  const bs = p.bloques.filter((b) => !s.quitar?.includes(b.id)).map((b) => { const n = s.renombrar?.[b.id]; return n ? { ...b, nombre: n, ...(b.detalle ? { detalle: n } : {}) } : b; });
-  return { ...p, titulo: s.titulo ?? p.titulo, notas: s.notas ?? p.notas, bloques: ordenar([...bs, ...s.bloques.map((b) => bloque(b.id, b.ini, b.fin, b.nombre, 'encaps', 'encaps')), ...(s.otros ?? []).map((b) => bloque(b.id, b.ini, b.fin, b.nombre, b.plan, b.plan)) /* v7.07 */]) };
+  const bs = p.bloques.filter((b) => !s.quitar?.includes(b.id)).map((b) => { const n = s.renombrar?.[b.id]; return n ? { ...b, nombre: n, ...(b.detalle ? { detalle: n } : {}) } : b; })
+    .map((b) => { const m = s.mover?.[b.id]; if (!m || !b.ini) return b; /* v7.09: lun 4-ene, AURUM 13:30 y MIR 14:15-16:15 */ return { ...bloqueCorrido(b, iso, aMin(m.ini) - aMin(b.ini)), ini: m.ini, fin: m.fin, hora: `${m.ini}–${m.fin}`, min: aMin(m.fin) - aMin(m.ini) }; });
+  return { ...p, titulo: s.titulo ?? p.titulo, notas: s.notas ?? p.notas, bloques: ordenar([...bs, ...s.bloques.map((b) => bloque(b.id, b.ini, b.fin, b.nombre, 'encaps', 'encaps')), ...(s.otros ?? []).map((b) => bloque(b.id, b.ini, b.fin, b.nombre, b.plan, b.plan === 'usmle' ? 'usmle-principal' : b.plan)) /* v7.07 · v7.09: + USMLE (lun 28-dic) */]) };
 }
 /** v7.03 (sáb 19-dic-2026): f1.inicio y frentes.inicio vuelven a ser el mismo día (lun 21-dic) → esta regla no quita nada; queda por si se separan otra vez.
  *  v7.02 (sáb 12-dic-2026, orden de Joseph: «todo inicia el 14»): los frentes de tarde (_fechas_v6.json › frentes: IA/vibecoding, SYNAPSE, Business, Derma,

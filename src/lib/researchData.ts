@@ -65,9 +65,9 @@ export const PRIORIDAD_COLOR: Record<Prioridad, string> = {
  *  31-dic vuelve a ser día-Research por paridad (antes forzado a Derma: recuperaba la sesión del lun 16-nov) y el sáb 2-ene, descanso (antes día-Research a hora
  *  fija). Historial: v6.09 { '2026-12-31': 'derma' } · v6.10c + { '2027-01-02': 'research' }. FUENTE ÚNICA (la leen por regex gen_research_plan.js ·
  *  gen_derma_ciclo2.js · remap_inicio.js): no cambies el formato de la línea. */
-// v7.06 (mar 22-dic-2026, orden de Joseph: absorber en diciembre lo perdido el 21 y el 22): el MAR 29-DIC —día-Research, EN SUSPENSO— es día-DERMA: hace el d3 y
-//   desde el mié 30-dic (d4) Derma va en sus fechas originales (_fechas_v6.json › frentes.recuperaciones, modo «hueco»)
-export const TIPO_RD_FORZADO: Record<string, 'research' | 'derma'> = { '2026-12-29': 'derma' };
+// v7.06 (mar 22-dic-2026, orden de Joseph: absorber en diciembre lo perdido el 21 y el 22): el MAR 29-DIC —día-Research, EN SUSPENSO— es día-DERMA.
+// v7.09 (mié 23-dic-2026): Derma empieza el lun 28-dic (d1); el MAR 29-DIC hace el d2 y el VIE 8-ENE, el d6 (los dos eran día-Research); desde el lun 11-ene (d7) va en sus fechas originales
+export const TIPO_RD_FORZADO: Record<string, 'research' | 'derma'> = { '2026-12-29': 'derma', '2027-01-08': 'derma' };
 /** v7.00 (28-nov-2026): RESEARCH EN SUSPENSO. El plan Research (researchDailyPlan*.ts) parte de una premisa vieja y se rediseña con Joseph antes de retomarlo
  *  (decisión del 24-nov, confirmada en la reorganización del 28-nov): NO se regenera ni se re-fecha. Desde `desde`, sus días de paridad Research quedan como
  *  «Research en suspenso · hueco libre» (plantillasV6.bloqueRD; sin átomo ni tarea inventada) y gen_research_plan.js no escribe nada sin --forzar-suspendido.

@@ -230,10 +230,10 @@ for (const p of P) {
     const tipo = TIPO_POR_K[k];
     // deload: días 2 y 4 de la semana a 15' (el catálogo ya lo refleja en el texto del paso)
     const min = p.deload ? (k === 0 || k === 2 ? 45 : 15) : 45;
-    // v7.07 (mié 23-dic-2026): día DOBLE (_fechas_v6.json › frentes.recuperaciones: jue 24-dic = el paso 1/5, solo su respaldo, + el 2/5): dos filas con la misma fecha que
+    // v7.07 (mié 23-dic-2026): día DOBLE (_fechas_v6.json › frentes.recuperaciones: sáb 26-dic = el paso 1/5, solo su respaldo, + el 2/5 · lun 28-dic = 4/5 + 5/5): dos filas con la misma fecha que
     //   suman los 45′ del bloque; la guía del día está escrita a mano (bloquesSueltos.ts)
     const doble = DOBLE_VIBE.has(cur), primera = doble && !dias.some((x) => x.fecha === cur);
-    dias.push({ d, fecha: cur, wd, semana: p.s, proyecto: p.id, k: k + 1, tipo, min: doble ? (primera ? 15 : 30) : min, paso: p.pasos[k], deload: !!p.deload });
+    dias.push({ d, fecha: cur, wd, semana: p.s, proyecto: p.id, k: k + 1, tipo, min: doble ? [15, 30, 30, 30, 15][k] /* v7.09: sáb 26-dic, respaldo 15′ + redeploy 30′ · lun 28-dic, verificar 30′ + commit 15′ */ : min, paso: p.pasos[k], deload: !!p.deload });
     if (!primera) cur = addDays(cur, 1);
   }
 }

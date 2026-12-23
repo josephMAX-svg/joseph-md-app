@@ -281,6 +281,8 @@ function validarTodo(tsDatos) {
   // v6.03b: el método RaviMedTest está DENTRO de la guía real de cada día (no solo en el .md)
   const sinH = (q) => q.replace(/^\d{2}:\d{2}–\d{2}:\d{2} · /, '');
   const tiene = (g, re) => g.pasos.some((p) => re.test(sinH(p.que)));
+  // v7.09: la 2.ª sesión MIR de un mismo día (D2 sáb 26-dic · D9 lun 4-ene) abre con DESCANSO: el Anki del día ya se hizo en la 1.ª; las preguntas van justo después
+  const esSegunda = (d, g) => MDD.MIR_DIAS.some((x) => x.d === d.d - 1 && x.fecha === d.fecha) && /^DESCANSO/.test(sinH(g.pasos[0].que));
   let nRel = 0;
   for (const b of MDD.mirBloques()) {
     const gi = MG.mirGuiaDe(MDD.mirDiaN(b.dIni).fecha, undefined, b.dIni); const gf = MG.mirGuiaDe(MDD.mirDiaN(b.dFin).fecha, undefined, b.dFin);
@@ -294,7 +296,7 @@ function validarTodo(tsDatos) {
     if (anki && !(anki.que.includes(metodo.mazoPersonal) && anki.que.includes(metodo.mazoBase))) errores.push(`D${d.d}: el paso Anki no lleva el mazo personal y el de Ravi`);
     // v7.01 (rev. chat de plan, sáb 5-dic · orden de Joseph: «siempre cada día debe haber uno de mantenimiento»): todo día del plan con capítulo (D1-D76) lleva su
     //   Anki FSRS de ≥ ANKI_MANT_MIN′ dentro de los 60′ (antes el D1 y los días de TEST DE CIERRE no lo tenían)
-    if (!anki || anki.min < MG.ANKI_MANT_MIN) errores.push(`D${d.d}: sin mantenimiento mínimo (Anki FSRS ≥ ${MG.ANKI_MANT_MIN}′)`);
+    if (!esSegunda(d, g) && (!anki || anki.min < MG.ANKI_MANT_MIN)) errores.push(`D${d.d}: sin mantenimiento mínimo (Anki FSRS ≥ ${MG.ANKI_MANT_MIN}′)`);
     // v6.10 · base cero: el criterio de tarjeta es el de la FASE del día (fase 1-2: solo fallos; los detalles de nivel 3-4/5 son de la fase 3)
     const fz = metodo.fases.find((f) => d.d >= f.dDesde && d.d <= f.dHasta);
     if (!g.pasos.some((p) => /APEX en /.test(p.que) && p.como.includes(`Criterio de la fase ${fz.n}`) && /nivel 3-4\/5/.test(p.como))) errores.push(`D${d.d}: el paso APEX no lleva el criterio de tarjeta de la fase ${fz.n} (Ravi)`);
@@ -365,7 +367,7 @@ function validarTodo(tsDatos) {
   for (const d of MDD.MIR_DIAS) {
     if (d.d > MDD.MIR_TEMAS_TOTAL) continue;
     const g = MG.mirGuiaDe(d.fecha, undefined, d.d);
-    if (!/^(TEST DE CIERRE|EVAL ANCLADA|PRE-TEST)/.test(sinH(g.pasos[0].que))) errores.push(`D${d.d}: la hora MIR no empieza con preguntas (regla A): «${sinH(g.pasos[0].que).slice(0, 50)}…»`);
+    if (!/^(TEST DE CIERRE|EVAL ANCLADA|PRE-TEST)/.test(sinH(g.pasos[esSegunda(d, g) ? 1 : 0].que))) errores.push(`D${d.d}: la hora MIR no empieza con preguntas (regla A): «${sinH(g.pasos[0].que).slice(0, 50)}…»`);
     const iAnki = g.pasos.findIndex((p) => /^Anki /.test(sinH(p.que)));
     if (iAnki === 0) errores.push(`D${d.d}: el Anki va antes de las preguntas (regla A)`);
     const ult = g.pasos.slice(-2).map((p) => `${p.que} ${p.como}`).join(' ');

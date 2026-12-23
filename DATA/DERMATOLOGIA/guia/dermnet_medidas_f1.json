@@ -12,7 +12,8 @@
     "v701": "v7.01 (5-dic-2026): sesiones re-fechadas POR d (d1 Derma = mar 8-dic; las medidas no cambian)",
     "v702": "v7.02 (12-dic-2026, frentes D1 = lun 14-dic): sesiones re-fechadas POR d (d1 Derma = lun 14-dic … d17 = vie 29-ene; las medidas no cambian)",
     "v703": "v7.03 (19-dic-2026, todo desde cero el lun 21-dic): sesiones re-fechadas POR d (d1 Derma = mar 22-dic; el lun 21 es día-Research, en suspenso … d17 = lun 8-feb; las medidas no cambian)",
-    "v706": "v7.06 (22-dic-2026, el mié 23-dic como primer día): d1 jue 24 · d2 lun 28 · d3 mar 29 · d4 mié 30-dic y, desde el d5 (mar 5-ene), las fechas de la v7.03 … d17 = lun 8-feb; las medidas no cambian"
+    "v706": "v7.06 (22-dic-2026, el mié 23-dic como primer día): d1 jue 24 · d2 lun 28 · d3 mar 29 · d4 mié 30-dic y, desde el d5 (mar 5-ene), las fechas de la v7.03 … d17 = lun 8-feb; las medidas no cambian",
+    "v709": "v7.09 (23-dic-2026, todo desde cero el sáb 26): d1 lun 28 · d2 mar 29 · d3 mié 30-dic · d4 mar 5-ene · d5 jue 7 · d6 vie 8-ene (hueco de Research) y, desde el d7 (lun 11-ene), las fechas de la v7.03 … d17 = lun 8-feb; las medidas no cambian"
   },
   "paginas": {
     "dermoscopy": {
@@ -677,7 +678,7 @@
     }
   },
   "sesiones": {
-    "2027-01-07": {
+    "2027-01-08": {
       "atlas": "dermoscopy",
       "min": 6,
       "lee": [

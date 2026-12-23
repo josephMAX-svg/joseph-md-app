@@ -1824,7 +1824,7 @@ const slugMH = (id) => ((/\(([^()]*)\)\s*$/.exec(MH.get(id).nombre) || [])[1] ||
 // v7.02b: espMant vive arriba, con MANT_SEMANAS (d ≥ 5 → la ESPECIALIDAD de su fila del tramo 2); SUBTEMA = el slug de la semana o el de su 1.er System
 const cabMant = (w) => cabApex(espMant(w), `${nn(w.d)}_${w.slug || slugMH(w.mh[0])}`, 'mix_examen_usmle', 'estudio');
 /** v7.02b: semana sin preguntas (su System de Mehlman aún no está en el catálogo leído) */
-const sinqAviso = (corta, vid = true) => `Semana SIN preguntas: el System de Mehlman de este subtema aún no está en el catálogo leído de Qbankly (no se inventan filtros) → ${corta ? '30′ con vídeo B&B, free recall y tarjetas' : `45′ con ${vid ? 'vídeo B&B, ' : ''}free recall, First Aid y tarjetas`} (lo que quepa de cada uno); uWorld sigue reservado para el reinicio.`;
+const sinqAviso = (corta, vid = true) => `Semana SIN preguntas nuevas: el System de Mehlman de este subtema aún no está en el catálogo leído de Qbankly (no se inventan filtros) → ${corta ? '30′ con vídeo B&B, free recall y tarjetas' : `45′ con ${vid ? 'vídeo B&B, ' : ''}free recall, First Aid y tarjetas`} (lo que quepa de cada uno); uWorld sigue reservado para el reinicio.`;
 /** v7.02b: First Aid de la sección del subtema (semana sin preguntas: no hay fallos que acotar) */
 const faSeccion = (min, fa, destino) => P(min, `First Aid 2026 › ${fa}: la sección del subtema, Whole Page Rule (acotado a ${min}′)`, `Lee la página entera de cada tema del subtema (Whole Page Rule), en inglés y en voz baja: cada línea que no entiendas → shopping list · marca dónde paras; lo que no llegue → ${destino}.`);
 /** v7.02b: aviso de los B&B de una semana d ≥ 5 que no caben → su fila del tramo 2 (nada se recorta) · t2FilaD: las filas de un D# v5.20 */
@@ -1868,7 +1868,7 @@ function mantParte1(x, franja) {
       : `Sin mirar, en 1 hoja (${fr}′): la cadena causal ${vids.length > 1 ? 'de cada vídeo' : 'del vídeo'} en 3 ideas y después todo lo que recuerdes; compáralo con tus notas: lo que faltó → shopping list y candidato a tarjeta.`)] : []),
     ...(faMin > 0 ? [conQ ? faAcotado(faMin, w.fa, 'la sección del subtema (Whole Page Rule)', 'la parte 2 (First Aid de los fallos)') : faSeccion(faMin, w.fa, 'la shopping list de la próxima sesión')] : []),
     pasoTarjetas(w, corta && conQ ? 7 : 8, n0, faMin > 0, corta && conQ ? 2 : 3),
-    P(3, 'Bitácora en 📏 Medición', conQ ? 'Minutos de la pregunta · relecturas · seguridad · tipo de error (knowledge / transfer / unforced) · palabras nuevas.' : `Sin preguntas esta semana: ${lista([V ? 'minutos de vídeo' : '', faMin ? 'de First Aid' : '']) ? `${lista([V ? 'minutos de vídeo' : '', faMin ? (V ? 'de First Aid' : 'minutos de First Aid') : ''])} · ` : ''}ideas del free recall · palabras nuevas.`),
+    P(3, 'Bitácora en 📏 Medición', conQ ? 'Minutos de la pregunta · relecturas · seguridad · tipo de error (knowledge / transfer / unforced) · palabras nuevas.' : `Hoy sin preguntas: ${lista([V ? 'minutos de vídeo' : '', faMin ? 'de First Aid' : '']) ? `${lista([V ? 'minutos de vídeo' : '', faMin ? (V ? 'de First Aid' : 'minutos de First Aid') : ''])} · ` : ''}ideas del free recall · palabras nuevas.`),
   ];
   const que = conQ ? `1Q a fondo${V ? ' + B&B' : faMin ? ' + First Aid' : ''}` : `${lista([V ? 'B&B' : '', fr ? 'free recall' : '', faMin ? 'First Aid' : '']).replace(/, | y /g, ' + ')} (sin Qs)`;
   const avisos = [corta && conQ ? `Hoy ${minSesMant(x)}′, sin vídeo: el B&B ${MANT_PEND.map((it, i) => (it.k === x.k && it.id === w.bb[0] ? `«${bbRuta(it.id).split(' › ').pop()}» → cola del reinicio (${MANT_PEND_DEST[i]})` : '')).filter(Boolean).join('') || aborta(`MANT ${x.n}: el B&B ${w.bb[0]} no está en la cola del reinicio`)}.` : '',
@@ -1915,6 +1915,8 @@ const VOCAB_AM = 'Vocabulario: USMLE::Vocabulario › Study Now si tiene vencida
  *  05:00-05:10 es de las CIFRAS ENCAPS de ese día (encapsManana: antes iban a las 12:00-12:20 y dejaban el almuerzo en 10′) → el Anki USMLE de esos días va
  *  DENTRO del Anki 05:10-05:45, primero y en ≤3′ (05:10-05:13: en la pausa el mazo USMLE tiene ≤3 tarjetas por sesión) y el Anki ENCAPS sigue a las 05:13
  *  (contrato con gen_encaps_manana.js › gaIni). Lun · mié · vie (y el preset del lun 30-nov), sin cambios: 05:00-05:10. */
+/** v7.09 (mié 23-dic-2026): la 1/12 y la 2/12 van juntas el lun 28-dic a las 17:15 (src/lib/bloquesSueltos.ts): los Anki citan esa fecha y el del lun 28 aún no tiene tarjetas */
+const PREV_REAL = (x, iso) => (!x || x.fecha > '2026-12-24' ? x : iso <= '2026-12-28' ? undefined : { ...x, fecha: '2026-12-28', ini: '17:15' });
 const ANKI_CORTO = new Set(MANT.filter((x) => x.tramo === 'f1').map((x) => x.fecha));
 const ANKI_CORTO_FR = ['05:10', '05:13'];
 /** Anki 05:00-05:10 de un L-V de la pausa (F1 · transición · intensiva): USMLE solo si hay vencidas o nuevas · el D1 (lun 30-nov), el PRESET · los mar · jue
@@ -1922,13 +1924,13 @@ const ANKI_CORTO_FR = ['05:10', '05:13'];
 function ankiMant(iso) {
   if (ANKI_CORTO.has(iso)) {
     const fr = ANKI_CORTO_FR.join('–'), [, fin] = ANKI_CORTO_FR;
-    const prevC = [...MANT].reverse().find((x) => x.fecha < iso);
+    const prevC = PREV_REAL([...MANT].reverse().find((x) => x.fecha < iso), iso);
     // fecha del Anki USMLE de 05:00 siguiente (lun · mié · vie): las que no quepan en los 3′ esperan ahí (FSRS las guarda)
     let sig = V6.add(iso, 1); const protS = new Set(FV6.protegidos.map((x) => x.fecha));
     while ([0, 6].includes(new Date(sig + 'T12:00:00Z').getUTCDay()) || FV6.skip.includes(sig) || protS.has(sig) || ANKI_CORTO.has(sig)) sig = V6.add(sig, 1);
     const avisoC = `Hoy (${new Date(iso + 'T12:00:00Z').getUTCDay() === 2 ? 'martes' : 'jueves'}: las 18:00 son la sesión de mantenimiento) el 05:00-05:10 es de las CIFRAS ENCAPS; el USMLE va aquí, primero y en ≤3′, y a las ${fin}, el Anki ENCAPS (su guía).`;
     if (!prevC) return B(iso, fr, 'ANKI USMLE · mazo aún vacío (0′ de USMLE)', [
-      P(3, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd(MANT[0].fecha)} a las ${MANT[0].ini}. Hoy estos 3′ son del Anki ENCAPS (su guía empieza a las ${fin}: puedes adelantarla).`),
+      P(3, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd('2026-12-28')} a las 17:15. Hoy estos 3′ son del Anki ENCAPS (su guía empieza a las ${fin}: puedes adelantarla).`),
     ], [R_ANKI], 'nada (mazo USMLE vacío)', { aviso: avisoC });
     return B(iso, fr, 'ANKI USMLE · ≤3′, primero (vencidas o nuevas; hoy el 05:00 es de las cifras ENCAPS)', [
       P(1, 'Sync + APEX::USMLE (mazo PADRE) › Study Now', 'Anki escritorio · un solo clic en el padre (USMLE::Vocabulario va aparte, en el paso siguiente).'),
@@ -1940,9 +1942,9 @@ function ankiMant(iso) {
     P(7, `⚙ de la fila APEX::USMLE (NUNCA el de APEX, padre de ENCAPS y MIR) › Options › Save ▾ Add Preset «APEX USMLE» · ${AK.ret} · ${AK.nuevasDia} nuevas · ${AK.maxRev} repasos`, `FSRS ya activado (vale para toda la colección): no lo toques · Desired retention ${AK.ret} (en un preset nuevo ya viene así; no teclees 0,90) · New cards/day ${AK.nuevasDia} · Maximum reviews/day ${AK.maxRev} · repasos antes que nuevas · Save ▾ «Save to All Subdecks».`),
     P(2, 'Comprobación: «used by 9 decks»', 'Reabre el ⚙ de APEX::USMLE: el preset «APEX USMLE» tiene que decir «used by 9 decks» (el padre + sus 8 submazos). Si dice otra cosa, repite Save to All Subdecks desde la fila APEX::USMLE.'),
   ], [R_ANKI], 'preset «APEX USMLE» en APEX::USMLE y sus 8 submazos («used by 9 decks»)', { aviso: `Una sola vez. Los vídeos de MÉTODO («Anki Almost Broke Me…» y «The ONLY Video…») van al reinicio del ${fd(FV6.step1.reinicio)}. A las 05:10, el Anki ENCAPS (su guía).` });
-  const prev = [...MANT].reverse().find((x) => x.fecha < iso);
+  const prev = PREV_REAL([...MANT].reverse().find((x) => x.fecha < iso), iso);
   if (!prev) return B(iso, '05:00–05:10', 'ANKI USMLE · mazo aún vacío (0′ de USMLE)', [
-    P(10, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd(MANT[0].fecha)} a las ${MANT[0].ini}. Hoy estos 10′ son del Anki ENCAPS (su guía empieza a las 05:10: puedes adelantarla).`),
+    P(10, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd('2026-12-28')} a las 17:15. Hoy estos 10′ son del Anki ENCAPS (su guía empieza a las 05:10: puedes adelantarla).`),
   ], [R_ANKI], 'nada (mazo USMLE vacío)');
   // v7.00 (fix, 28-nov): las ≤3 palabras de cada sesión nacen NUEVAS en USMLE::Vocabulario, un mazo aparte (fuera de APEX::USMLE): el Study Now del padre no las
   //   trae → su propio Study Now, vencidas o nuevas, dentro de los mismos ≤10′. El «qué» lo nombra (el Calendar corta el «cómo» a 110 y la frase va al final)

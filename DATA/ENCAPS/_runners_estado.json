@@ -9,19 +9,20 @@
       "un runner que no está en ninguna lista: si la fecha de su NOMBRE (sin fecha en el nombre, como pretest_2026-II.json, la de su JSON) es ≥ 2026-12-14 y es de un tipo con retención (pretest · mini_sim · simulacro · eval_anclada · banco_dia) no sustituido, retiene como «hasta_hecho» sin escribirlo (v7.02g: la lista «hasta_hecho» queda redundante y se valida igual); si es anterior, sigue con la lógica por fecha."
     ],
     "al_terminar_un_runner": "pasarlo de «pendientes» a «hechos» con su hora de fin real, CONSERVANDO su línea en «programados» (la sesión de corrección de las 16:15 y la eval siguiente se construyen con ella), y regenerar (gen_encaps_manana → gen_encaps_guia, con sus --check). Una eval nueva (p. ej. eval_2026-12-28) lleva antes su entrada eval_dia en _cifras_anexo_f1.json y su lista de Anki (v7.02g: su «reactivar» sale solo de eval_dia), y todo runner nuevo, el cruce de sus ítems con el mapa de gemelos de academia (chat ENCAPS: sus entradas en _qx_f2_retenidas.json › retenidas y el runner en «cruzados»; si no, encaps_retenidas aborta) (v7.02g: «hasta_hecho» por defecto desde el 14-dic: no hace falta escribirlo). Un runner de «hasta_hecho» (los 10 de la lista): se AÑADE a «hechos» con su fin real esa misma tarde, tras su registro, SIN quitarlo de «hasta_hecho», y regenerar (si no, sus retenciones siguen en las guías de los días siguientes: de más, nunca de menos).",
-    "version": "v7.03 · 19-dic-2026 (chat ENCAPS): nada se hizo del 14 al 18-dic; los 14 runners vigentes van en orden desde el lun 21: los 4 del arranque ese día (conservan su nombre; «programados») y los otros 10, re-nombrados a su día nuevo con los mismos ítems (bancos 22, 23, 28, 29 y 30-dic · evals 29 y 30-dic · mini-sims 24-dic, 31-dic y 8-ene)."
+    "version": "v7.09 · 23-dic-2026 (chat ENCAPS): el lun 21 se hicieron 2 (eval_2026-12-07 y pretest_arranque_2026-12-07; el resto, sin empezar) y todo arranca el sáb 26-dic (orden de Joseph, 23-dic 14:33). Cambian de día 5, con el nombre y los ítems de siempre: eval_2026-12-08, pretest_arranque_2026-12-08 y banco_2026-12-23 al sáb 26 · minisim_2026-12-24 al dom 27 · banco_2026-12-22 al mié 30. Los demás, en su fecha. (v7.03: los 14 runners vigentes, re-nombrados a su día desde el lun 21.)"
   },
-  "hechos": {},
+  "hechos": {
+    "eval_2026-12-07.json": "2026-12-21 10:47",
+    "pretest_arranque_2026-12-07.json": "2026-12-21 12:15"
+  },
   "pendientes": [
-    "pretest_arranque_2026-12-07.json",
-    "eval_2026-12-07.json",
     "pretest_arranque_2026-12-08.json",
     "eval_2026-12-08.json",
-    "banco_2026-12-22.json"
+    "banco_2026-12-22.json",
+    "banco_2026-12-23.json",
+    "minisim_2026-12-24.json"
   ],
   "hasta_hecho": [
-    "banco_2026-12-23.json",
-    "minisim_2026-12-24.json",
     "banco_2026-12-28.json",
     "eval_2026-12-29.json",
     "banco_2026-12-29.json",
@@ -36,10 +37,12 @@
   },
   "programados": {
     "_nota": "Dónde va cada pendiente (textos y la sesión de corrección de las 16:15: gen_encaps_guia › CORR16). NO libera nada: un pendiente sigue retenido hasta que pase a «hechos». Todo runner de «pendientes» o «hechos» conserva aquí su línea (salvo el que está en «hechos» y también en «hasta_hecho»: ese no la necesita).",
-    "pretest_arranque_2026-12-07.json": "2026-12-21 12:12 (corrección 16:15)",
     "eval_2026-12-07.json": "2026-12-21 10:40 (corrección 16:15)",
-    "pretest_arranque_2026-12-08.json": "2026-12-21 07:17 (corrección 16:15)",
-    "eval_2026-12-08.json": "2026-12-21 16:15",
-    "banco_2026-12-22.json": "2026-12-26 11:54"
+    "pretest_arranque_2026-12-07.json": "2026-12-21 12:12 (corrección 16:15)",
+    "eval_2026-12-08.json": "2026-12-26 07:48",
+    "pretest_arranque_2026-12-08.json": "2026-12-26 07:58",
+    "banco_2026-12-23.json": "2026-12-26 11:20",
+    "minisim_2026-12-24.json": "2026-12-27 04:32",
+    "banco_2026-12-22.json": "2026-12-30 07:30"
   }
 }

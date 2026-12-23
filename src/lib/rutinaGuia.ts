@@ -132,7 +132,7 @@ import { livCasoDeDia, livCardsDeDia, livCardsSemanaPrevia, livDrillDe, livAnkiD
 import { BIZ_DIAS, bizDiaDe, bizModo, BIZ_META } from './businessStudyPlan';
 import type { DiaBiz } from './businessStudyPlan';
 import { DIAS as USMLE_DIAS, DIAS_T2 as USMLE_DIAS_T2, esHito, FRANJAS_F4 } from './usmleStep1Daily';
-import { guiaUsmleDe } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
+import { guiaUsmleDe, GUIA_USMLE_META } from './usmleGuia'; // remate v6.10j: la eval 10Q del DAY-AFTER 6/6 en la métrica 1 de la revisión
 import { theomedSabadoDe, guiaEncapsDomingoDe, encapsRecuperaDe, encapsMananaDe, encapsDomingoDe, ENCAPS_MANANA_FECHAS } from './encapsManana'; // v6.08 (rev. dia5/dia7): clase en vivo del sábado (aviso del SYNAPSE) · franja de ejemplo del ENCAPS del domingo (ejemplo del SHIP)
 import { guiaEncapsDe, encapsSabadoDe, sesionEncapsDe, encapsF2De, ENCAPS_F2_FECHAS, estadoRunnerEncaps, ENCAPS_GUIA_META } from './encapsGuia'; // v7.02e (revisión 2): + ENCAPS_GUIA_META (su evalDiaHasta: la receta de runners de la revisión S01 pide la entrada eval_dia de las evals que genera) · v7.02e: + estadoRunnerEncaps (estado REAL de los runners ciegos, _runners_estado.json: la métrica 4 ENCAPS de la revisión) · v6.10: + sesionEncapsDe (runners ENCAPS por generar de la semana 2, en la revisión S01) // v6.06 (fix): AURUM en día de hito USMLE avisa del CHECKPOINT ENCAPS de esa tarde · v6.07 (fix): el cierre Business del sábado F2 va tras el CARRIL SÁBADO ENCAPS (09:30-10:30, hora del SQL)
 import { guiaFijaDe, sueltosDe } from './bloquesSueltos'; // v7.06
@@ -390,8 +390,8 @@ function usmleRevDe(sab: string): string {
     out.push(`% de lo hecho en Tutor (preguntas a fondo o bloques de 5Q · validación · revalidación) y el gate de 10 consecutivas (nivel 0-1: sin pre-test /10 ni eval cronometrada)${da.length ? ` + eval 10Q Tutor del Day-After del ${da.join(' y ')} (% de las 10 nuevas)` : ''}`);
   }
   // v7.00: la sesión USMLE de mantenimiento del sábado (usmleMantDe; antes el STEP 1 VIVO de F2) y las de mar · jue de la semana (F1 y la transición)
-  { const ms = USMLE_MANT_SESIONES.filter((x) => x.fecha >= a && x.fecha < b && x.fecha !== '2026-12-22'); // v7.07: la del mar 22-dic se cortó y va junta con la del jue 24 (bloquesSueltos.ts)
-    if (ms.length) out.push(`USMLE mantenimiento: ${ms.map((x) => `${fCorta(x.fecha)} ${x.ini}`).join(' · ')} (% de las preguntas Mehlman en Tutor, solo tendencia: el Step 1 está en pausa)`); }
+  { const ms = USMLE_MANT_SESIONES.filter((x) => x.fecha !== '2026-12-22').map((x) => x.fecha === '2026-12-24' ? { ...x, fecha: '2026-12-28', ini: '17:15' } : x).filter((x) => x.fecha >= a && x.fecha < b); // v7.09: la 1/12 y la 2/12 van juntas el lun 28-dic a las 17:15 (bloquesSueltos.ts)
+    if (ms.length) out.push(`USMLE mantenimiento: ${ms.map((x) => `${fCorta(x.fecha)} ${x.ini}`).join(' · ')} (${ms.some((x) => x.fecha === '2026-12-28' || (GUIA_USMLE_META.mantenimientoSemanas as readonly { conQs: boolean; fechas: readonly string[] }[]).some((w) => w.conQs && w.fechas.includes(x.fecha))) ? '% de las preguntas Mehlman en Tutor, solo tendencia' : 'sin preguntas; apunta los minutos de vídeo y de First Aid'}; el Step 1 está en pausa)`); }
   if (USMLE_DIAS_T2.some((x) => !esHito(x) && enV(x.fecha))) out.push('pre-test /10, consolidación % y eval');
   return out.join(' + ') || 'sin sesión de Step 1 esta semana (pausa: solo Anki)';
 }
@@ -1583,7 +1583,8 @@ function synFaseAvisoDe(iso: string): string {
   // un día sin gate: la fase y su gate, con CUÁNDO va (al terminar …); su 1.er día de plan no «empieza hoy» si el GATE anterior sigue pendiente (lo siguiente corre)
   const prev = SYN_FASES_BC[SYN_FASES_BC.indexOf(f) - 1];
   const nombres = [...new Set(f.gateFechas.map(synANombreDe))].join(' y ');
-  return `Base cero · fase ${f.id}/${n}${f.desde === iso ? (prev ? ` (su fecha es hoy; empieza al cerrar el GATE ${prev.id}/${n})` : ' (empieza hoy)') : ''} · ${f.corto} · gate al terminar ${nombres}: ${f.gateCorto}.`;
+  const quizAyer = iso === '2026-12-31' ? 'Si ayer no hiciste el «Course quiz» de AI Fluency o sacaste menos de 8 de 10, hoy va eso en lugar de la A (la lección 13 y el quiz) y Claude 101 pasa a la sesión siguiente. · ' : ''; // v7.09 (chat SYNAPSE)
+  return `${quizAyer}Base cero · fase ${f.id}/${n}${f.desde === iso ? (prev ? ` (su fecha es hoy; empieza al cerrar el GATE ${prev.id}/${n})` : ' (empieza hoy)') : ''} · ${f.corto} · gate al terminar ${nombres}: ${f.gateCorto}.`;
 }
 /** v7.00 · ítem 46 (decidido por el chat de plan el 24-nov, consecuencia de «la A sigue donde paraste»): plan B del SYNAPSE = sin PC, ese día no hay A y la PRÓXIMA A
  *  sigue donde paraste (como el plan B de la 1.ª sesión de la v6.11); ya no se manda el A al PC del domingo (antes «el A pasa al PC del dom …» en F1 y «al bloque PC
@@ -1611,7 +1612,7 @@ export function guiaSynapseColaDe(iso: string): GuiaBloque | null {
     const tipos = [...new Set(p.piezas.map((z) => z.tipo))];
     const que = `${tipos.map((t) => (t === 'audio' ? 'Audio' : 'Lectura')).join(' + ')} · ${p.piezas.map((z) => (z.tipo === 'audio' ? `${z.titulo} → min ${z.desde}-${z.hasta} a ${v(z.vel ?? 1)}×` : `${z.titulo} → ${z.desde} (≈${Math.round((z.palabras ?? 0) / 10) * 10} palabras)`)).join(' + ')}`;
     const como = p.piezas.map((z) => (z.tipo === 'audio'
-      ? `${p.piezas.length > 1 ? `${z.titulo.replace(/^.*· /, '')}: ` : 'Auriculares, '}${v(z.vel ?? 1)}×${z.vel === 1 ? ' con subtítulos en inglés' : ''}, ${m1(z.med)}′ de reloj. Retoma donde paraste el ${fL(z.retoma)}.`
+      ? `${p.piezas.length > 1 ? `${z.titulo.replace(/^.*· /, '')}: ` : 'Auriculares, '}${v(z.vel ?? 1)}×${z.vel === 1 ? ' con subtítulos en inglés' : ''}, ${m1(z.med)}′ de reloj. ${z.retoma === iso ? 'Sigue donde paraste esta mañana (si no la empezaste, desde el principio) y para a la hora, aunque no llegues al final.' /* v7.09 */ : `Retoma donde paraste el ${fL(z.retoma)}.`}`
       : `${p.piezas.length > 1 ? `${z.titulo.replace(/^.*«|».*$/g, '')}: ` : ''}${z.palabras} palabras a 100/min ≈ ${m1(z.med)}′. Retoma donde quedaste el ${fL(z.retoma)}.`)).join(' ') + ' Anota dónde paras.';
     const z0 = p.piezas[0]!;
     return P(p.min, que, como, { t: z0.tipo === 'audio' ? `▶ desde ${z0.desde}` : '📄 abrir', url: z0.url });
@@ -2984,6 +2985,7 @@ const motivoCierreDe = (desde: string, hasta: string, frente: string): string =>
   return partes.length ? `por ${partes.join(' y ')}` : 'porque su semana perdió un día hábil';
 };
 const motivoCierreLunes = (lunes: string): string => {
+  if (lunes === '2026-12-28') return 'empezó el sáb 26-dic'; // v7.09
   const sk = [0, 1, 2, 3, 4].map((k) => addDias(lunes, k - 7)).filter((x) => SKIP_V6.has(x));
   return sk.length ? `por el feriado del ${sk.map((x) => fCorta(x)).join(' y ')}` : 'porque su semana perdió un día hábil';
 };

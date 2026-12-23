@@ -117,6 +117,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { SKIP_V6, FECHAS_V6, fechaPlanDe, fechaRealDe, esSabadoHabil } from './fechasV6';
+import { sueltosDe } from './bloquesSueltos'; // v7.09: un carril del sábado que ese día no va
 import { ENCAPS_FICHAS_POR_TEMA, ENCAPS_VIDEO_DRIVE, ENCAPS_THEOMED_AREA, ENCAPS_THEOMED_VIDEOS, ENCAPS_COMPENDIO, ENCAPS_AREA_PREFIJO, ENCAPS_THEOMED_TEMA_SESION } from './encapsFuentes';
 import { ENCAPS_VIDEOS_POR_TEMA } from './encapsVideosPorTema';
 import { ENCAPS_THEOMED_RESUMENES, ENCAPS_BANCOS, ENCAPS_MAPAS_PDF, ENCAPS_POSTESTS, ENCAPS_BIBLIOTECA_QX, ENCAPS_MANUALES_THEOMED } from './encapsResumenes';
@@ -1854,6 +1855,13 @@ export function itemsDelTotal(day: StudyScheduleDay | null | undefined, items: P
 }
 
 // ── Queries Supabase ──
+/** v7.09: la fila D4 conserva en Supabase el carril del sáb 26-dic (banco II-8, 14:45), que va el jue 31 a las 13:25: si ese sábado quita «encaps-sab», la app no lo lee. */
+function sinCarrilQuitado(d: StudyScheduleDay): StudyScheduleDay {
+  const cs = (d.extra as Record<string, unknown> | undefined)?.carril_sabado as { fecha?: string } | undefined;
+  if (!cs?.fecha || !sueltosDe(String(cs.fecha).slice(0, 10))?.quitar?.includes('encaps-sab')) return d;
+  const { carril_sabado: _fuera, ...extra } = d.extra as Record<string, unknown>;
+  return { ...d, extra };
+}
 async function fetchSchedule(examen: string): Promise<StudyScheduleDay[]> {
   const { data, error } = await supabase
     .from('study_schedule')
@@ -1861,7 +1869,7 @@ async function fetchSchedule(examen: string): Promise<StudyScheduleDay[]> {
     .eq('examen', examen)
     .order('dia', { ascending: true });
   if (error || !data) return [];
-  return (data as StudyScheduleDay[]).map(conSubtemaCompleto); // v6.10i: subtema ENTERO en toda la vista (HOY, semana); solo lectura, no se escribe
+  return (data as StudyScheduleDay[]).map(conSubtemaCompleto).map(sinCarrilQuitado); // v6.10i: subtema ENTERO en toda la vista (HOY, semana); solo lectura, no se escribe
 }
 async function fetchMetrics(examen: string): Promise<StudyMetrics | null> {
   const { data, error } = await supabase

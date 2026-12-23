@@ -1027,6 +1027,8 @@ const CRITICOS = 'I-3 · V-2 · IV-1+IV-2 · I-4 · II-3 · III-5 · II-5 · II-
 //   recuperación ENCAPS (= rutinaGuia.revisionDomingoDe: «revisión S01 del dom 22-nov 14:30»); antes se saltaba al sábado siguiente (sáb 28-nov = la S02)
 // v6.10h (revisión del 18-nov · c10 MEDIA): el sábado siguiente al día REAL del registro (alias de corrida_s1): la mañana 2/21 es de plan vie 20-nov y se hace
 //   el lun 23 → su revisión es la del sáb 28-nov 14:00 («sábado 14:00»), no la del dom 22-nov 14:30 (un día antes del propio registro)
+// v7.09 (mié 23-dic): la hora la manda la transición COMPARTIDA (rutinaGuia.revisionIniDe: 14:00 hasta el sáb 2-ene; el sáb 9 y el sáb 16-ene, 07:15), no la de ENCAPS (→ 17-ene)
+const TRANS_HASTA = require('./encaps_fechas').compartidas().transicion.hasta;
 const revSab = (iso0) => {
   const iso = realDe(iso0);
   let s = addDias(iso, ((6 - dow(iso)) + 7) % 7 || 7), salto = false;
@@ -1035,7 +1037,7 @@ const revSab = (iso0) => {
     if (dom) { const [h, m] = dom.recupera.franja[0].split(':').map(Number), t = h * 60 + m - 30; return `${corta(dom.fecha)} ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
     s = addDias(s, 7); salto = true;
   }
-  return s <= F6.transicion.hasta ? (salto ? `${corta(s)} 14:00` : 'sábado 14:00') : `${corta(s)} 07:15`;
+  return s <= TRANS_HASTA ? (salto ? `${corta(s)} 14:00` : 'sábado 14:00') : s <= F6.transicion.hasta && !salto ? 'sábado 07:15' : `${corta(s)} 07:15`;
 };
 /** v6.10h (c11 · 5-ene): «Hecho» de la TEORÍA según lo que lleva: sesiones (lo de siempre) · hoja de reglas · preguntas en bloque (con su corrección).
  *  Antes, «sesiones vistas o leídas» también el mar 5-ene, que no tiene sesiones (hoja de reglas + 10Q). */
@@ -1712,7 +1714,8 @@ for (const d of DIAS_GA) {
   //   siguiente a una mañana de mar · jue (sus 18:00 fueron USMLE), los 25′ de APEX::ENCAPS llevan también las nuevas de esa mañana (FLASH_ANKI)
   if (EN_PAUSA(d)) {
     const fa = FLASH_ANKI.find((x) => x.a === d) || null;
-    const sig18 = J.mananas.filter((x) => _ORD(x.fecha) >= _ORD(d) && x.fase !== 'cierre' && !esColchon(x) && !cifrasAm(x.fecha)).map((x) => x.fecha).sort()[0] || null;
+    const sig18 = J.mananas.filter((x) => _ORD(x.fecha) >= _ORD(d) && x.fase !== 'cierre' && !esColchon(x) && !cifrasAm(x.fecha)
+      && !DESPL.some((y) => y.tipo === 'flash' && y.de === x.fecha && !y.paso && !y.cond)).map((x) => x.fecha).sort()[0] || null; // v7.09: una 18:00 sin paso de flashcards (lun 4-ene: entera de la CI 2/8) no las recibe
     const resto = sig18 ? `Las nuevas que no quepan → ${destPm(sig18)}, por delante de las de ese día` : 'Las nuevas que no quepan esperan en la cola del mazo';
     GA[d] = guia(fr(ini, '05:45'), `ANKI · repasos ENCAPS ${minGA}′ (después del USMLE)`, [
       cif,
@@ -3631,6 +3634,58 @@ for (const fam of [GM, GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GR_SAB]) for (cons
   for (const x of MC.restos(v)) MC_RESTOS.push(`${f} · ${x.campo}: «${x.frase.slice(0, 160)}»`);
 }
 if (MC_RESTOS.length) aborta(`queda el método viejo en ${MC_RESTOS.length} frase(s) (añade sus reglas a encaps_metodo_chat.js):\n  ${[...new Set(MC_RESTOS)].slice(0, 60).join('\n  ')}`);
+// v7.09 (mié 23-dic-2026, orden de Joseph: todo empieza el sáb 26-dic; reparto del chat ENCAPS aceptado por el chat de plan): CAPA DE REPARTO sobre lo ya generado
+//   (DATA/ENCAPS/_reparto_v709.json: pasos por franja, datos del día y frases que nombraban los días no hechos). Sin el fichero, todo queda como antes. Aborta si un paso,
+//   un título o una frase que espera no está: nada cambia en silencio.
+const F_REPARTO = path.join(ROOT, 'DATA', 'ENCAPS', '_reparto_v709.json');
+let N_REP = 0;
+if (fs.existsSync(F_REPARTO)) {
+  const RP = JSON.parse(fs.readFileSync(F_REPARTO, 'utf8')), CAMPUS_L = { curso: L99, adicionales: L116 };
+  const DIAS_RP = new Set();
+  for (const x of RP.pasos) {
+    const tag = `reparto ${RP._meta.version} · ${x.fecha} ${x.franja}`, g = (GM[x.fecha] || []).find((y) => y.franja === x.franja);
+    if (!g) aborta(`${tag}: esa franja no existe`);
+    const viejos = [...g.pasos], coge = (ini) => { const k = viejos.findIndex((p) => p.que.startsWith(ini)); if (k < 0) aborta(`${tag}: no hay ningún paso que empiece por «${ini}»`); return viejos.splice(k, 1)[0]; };
+    const lista = x.lista.map((q) => {
+      if (q.usa) { const p = { ...coge(q.usa) }; if (q.min) p.min = q.min; if (q.que) p.que = q.que; if (q.antes) p.como = `${q.antes}${p.como || ''}`.trim(); return p; }
+      if (q.runner && !fs.existsSync(path.join(ROOT, 'public', 'encaps', 'bp', `${q.runner}.html`))) aborta(`${tag}: el runner ${q.runner} no está publicado`);
+      const enlace = q.runner ? { t: 'Plan B · Banco', url: `https://joseph-md-app.vercel.app/encaps/bp/${q.runner}.html` } : q.campus ? CAMPUS_L[q.campus] : null;
+      return { min: q.min, que: q.que, como: q.como, ...(enlace ? { enlace } : {}) };
+    });
+    for (const q of x.quita || []) coge(q);
+    if (viejos.length) aborta(`${tag}: ${viejos.length} paso(s) sin decidir (ni «usa» ni «quita»): ${viejos.map((p) => p.que.slice(0, 60)).join(' · ')}`);
+    g.pasos = lista;
+    if (x.titulo) { const m = /^(ENCAPS · mañana \d+\/\d+ · )/.exec(g.titulo); if (!m) aborta(`${tag}: título inesperado «${g.titulo}»`); g.titulo = `${m[1]}${x.titulo}`; }
+    for (const k of ['hecho', 'planB', 'aviso']) if (x[k]) g[k] = x[k];
+    DIAS_RP.add(x.fecha); N_REP++;
+  }
+  /** cambia «de» por «a» en todos los textos de un día (guías, datos del día y domingo); devuelve cuántas veces */
+  const enDia = (f, de, a) => {
+    let n = 0; const vistos = new Set();
+    const w = (o) => { if (!o || typeof o !== 'object' || vistos.has(o)) return; vistos.add(o); for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') { if (v.includes(de)) { n += v.split(de).length - 1; o[k] = v.split(de).join(a); } } else w(v); } };
+    for (const fam of [GM, GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GR_SAB, M, DOM]) w((fam || {})[f]);
+    return n;
+  };
+  for (const [f, d] of Object.entries(RP.dia)) {
+    if (!M[f]) aborta(`reparto ${RP._meta.version}: el ${f} no es una mañana`);
+    if (d.resumen) { if (!M[f].resumen.includes(d.resumen[0])) aborta(`reparto: el resumen del ${f} no dice «${d.resumen[0]}» (${M[f].resumen})`); M[f].resumen = M[f].resumen.replace(d.resumen[0], () => d.resumen[1]); }
+    if (d.extra && enDia(f, d.extra[0], d.extra[1]) < 2) aborta(`reparto: la nota del ${f} no dice «${d.extra[0]}» en el día y en el arranque`);
+    if (d.norma) M[f].norma = d.norma;
+    if (d.teoria) { if (d.teoria.length < M[f].teoria.filter((t) => !M[f].pendiente18.some((p) => t.item.startsWith(p))).length - 1) aborta(`reparto: la teoría del ${f} trae menos piezas de las que hay`); M[f].teoria = d.teoria.map((t, k) => t || M[f].teoria[k]); }
+    N_REP++;
+  }
+  for (const t of RP.textos) { if (!enDia(t.fecha, t.de, t.a)) aborta(`reparto: el ${t.fecha} ya no dice «${t.de}» (quita la línea de _reparto_v709.json)`); N_REP++; }
+  // los pasos nuevos pasan por los mismos controles que los generados: ⛔ del material retenido, método del chat, forma y enlaces
+  for (const f of DIAS_RP) {
+    avisoTheo(GM[f], realDe(f)); MC.aplica(GM[f]);
+    const restos = MC.restos(GM[f]); if (restos.length) aborta(`reparto ${f}: queda el método viejo: ${restos.map((x) => `${x.campo}: «${x.frase.slice(0, 120)}»`).join(' · ')}`);
+    for (const g of GM[f]) {
+      const e = G.validarGuia(g); if (e.length) aborta(`reparto ${f} ${g.franja}: ${e.join(' · ')}`);
+      const suma = g.pasos.reduce((t, p) => t + p.min, 0); if (suma !== g.totalMin) aborta(`reparto ${f} ${g.franja}: los pasos suman ${suma}′ y la franja es de ${g.totalMin}′`);
+      if (/drive\.google|docs\.google|goodnotes\.com/.test(JSON.stringify(g))) aborta(`reparto ${f} ${g.franja}: enlace privado en un fichero público`);
+    }
+  }
+}
 const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GRS: GR_SAB }; // v7.01 (rev.): + GDT (domingo a hora fija en tramos) // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
 walk(GUIAS);
 const T = [...tabla].filter(([, n]) => n >= 2).map(([s]) => s);

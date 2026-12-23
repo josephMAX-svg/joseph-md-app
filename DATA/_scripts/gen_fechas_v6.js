@@ -342,7 +342,7 @@ function comprobarRecuperaciones(F) {
     if (cort(r.frente).includes(r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» está cortado ese día`);
     if (!cort(r.frente).some((c) => c < r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» no tiene un corte anterior que recuperar`);
     const finde = wd(r.fecha) === 0 || wd(r.fecha) === 6;
-    if (r.modo === 'doble' && finde && !(((F.corrida_s1 || {}).extra || {})[r.fecha] || {})[r.frente]) err.push(`${q} ${r.fecha}: en fin de semana la sesión doble va dentro de su día extra (corrida_s1.extra › ${r.frente})`);
+    if (r.modo === 'doble' && finde && !(r.frente === 'synapse' && wd(r.fecha) === 6) /* v7.09: el sábado ya es día de SYNAPSE (07:15) */ && !(((F.corrida_s1 || {}).extra || {})[r.fecha] || {})[r.frente]) err.push(`${q} ${r.fecha}: en fin de semana la sesión doble va dentro de su día extra (corrida_s1.extra › ${r.frente})`);
     if (r.frente === 'synapse' && !(Array.isArray(r.planes) && [2, 4].includes(r.planes.length) && r.planes.every((p, i) => esISO(p) && (i === 0 || r.planes[i - 1] < p)))) err.push(`${q} ${r.fecha}: SYNAPSE lleva \`planes\` = las 2 fechas de plan que hace (4 si ese día tiene dos bloques), en orden`);
     if (r.frente !== 'synapse' && 'planes' in r) err.push(`${q} ${r.fecha}: \`planes\` solo lo usa el SYNAPSE`);
     if (visto.has(`${r.fecha}|${r.frente}`)) err.push(`${q} ${r.fecha}: «${r.frente}» repetido`);
