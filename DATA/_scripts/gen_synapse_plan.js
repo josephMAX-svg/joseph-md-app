@@ -1367,9 +1367,10 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
     dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en la sesión doble del ${fD(r.fecha)}, de 12:30 a 13:00; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
   }
   // el audio y la lectura de las fechas de plan juntadas son opcionales: quien no los hizo empieza la pieza desde el principio (chat SYNAPSE, 22-dic)
-  const opc = [...usados].map(fD).join('|');
+  //   la fecha que se nombra es la del día en que ese tramo se OFRECE (la sesión doble), no la de plan: el lun 21 y el mar 22 no hubo sesión
+  const opc = [...usados].map(fD).join('|'), ofrecido = new Map(DOBLES_SYN.flatMap((r) => r.planes.map((f) => [fD(f), fD(r.fecha)])));
   if (opc) for (const x of dias) if (!usados.has(x.fecha)) for (const b of x.bloques) if (b.guia && typeof b.guia.como === 'string')
-    b.guia.como = b.guia.como.replace(new RegExp(`Retoma donde (?:quedaste|paraste) el (${opc})`), (_, f) => `Si hiciste el tramo opcional del ${f}, sigue desde ahí; si no, empieza la pieza por el principio`);
+    b.guia.como = b.guia.como.replace(new RegExp(`Retoma donde (?:quedaste|paraste) el (${opc})`), (_, f) => `Si hiciste el tramo opcional del ${ofrecido.get(f) ?? f}, sigue desde ahí; si no, empieza la pieza por el principio`);
   // el dom 27-dic no lleva AVANCE del vibecoding: a las 16:15 va el MIR que faltaba (bloquesSueltos.ts)
   const d27 = DOBLES_SYN.length ? dias.find((x) => x.fecha === '2026-12-27') : null;
   if (d27) for (const b of d27.bloques) {

@@ -177,6 +177,19 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
     },
   },
   '2026-12-26': {
+    synapse: {
+      franja: '07:15–07:45', plan: 'synapse', titulo: 'SYNAPSE S1 · F0 — Description y las 6 técnicas de prompting (lecciones 8 y 9)', totalMin: 30,
+      pasos: [
+        { min: 5, que: 'Lección 8 · «A closer look at Description» (vídeo 4:21)', como: '1,0× con subtítulos en inglés. Anota cuál de las tres partes (Product · Process · Performance) sueles olvidar.', enlace: { t: 'L8 ↗', url: `${AIF}/a-closer-look-at-description` } },
+        { min: 12, que: 'Lección 9 · «Effective prompting techniques» (vídeo 11:54) · la clave de hoy', como: 'Entera, sin cortarla: seis técnicas. Sigue la lista de la página del chat SYNAPSE (enlace en el Calendar).', enlace: { t: 'L9 ↗', url: `${AIF}/effective-prompting-techniques` } },
+        { min: 3, que: 'CIERRE · recordar sin mirar', como: 'Las preguntas de la página, en voz alta o con una línea.' },
+        { min: 10, que: 'AUDIO · Canal Anthropic · «AI prompt engineering: A deep dive» → minutos 0:00-10:00', como: '1,0× con subtítulos en inglés. Anota dónde paras: sigue el sáb 2-ene. A las 07:45 empieza el ENCAPS. La lectura (C), «The lethal trifecta for AI agents», es opcional: otro día.', enlace: { t: 'Audio ↗', url: YT('T9aRN5JkmL8', 0) } },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '2 lecciones · 16:15 de vídeo' }, { t: 'Opcional, otro día · The lethal trifecta for AI agents (Simon Willison)', url: 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/' }],
+      hecho: 'los 2 vídeos con su recall, el audio con la parada anotada y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 20′: sin audio. Con 12′: solo la lección 9. Sin PC, los mismos vídeos están en YouTube (página del chat).',
+      aviso: 'Los vídeos de hoy duran 16′, así que la lectura (C) es opcional. Con esta sesión, SYNAPSE ya va en sus fechas de siempre.',
+    },
     aurum: {
       franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D3 + D4 · Vender es transferir certeza · Identidad de operador real', totalMin: 60,
       pasos: [
@@ -194,6 +207,22 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'Sell or Be Sold (Grant Cardone)', url: YT('-8W_BQai2aw', 63) }, { t: "Believe In What You're Selling (Grant Cardone)", url: YT('YqT2Kb3jUIQ', 48) }, { t: 'Sell Anything To Anyone (Alex Hormozi)', url: YT('JfbtySq6_B4', 77) }, { t: 'Giving Away Free Stuff (Alex Hormozi)', url: YT('7NMH1oAkgLY', 88) }],
       hecho: 'la declaración de convicción y el guion del PITCH v1 escritos, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D4: la D5 del lun 28 graba su guion.',
       aviso: 'Dos lecciones a hora fija (15:45-16:45): la D3 (corte del jue 24) y la D4 de hoy. La lectura L de las dos es opcional, sin hora. El lun 28, la D5, en su fecha.',
+    },
+  },
+  '2026-12-28': {
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Discernment y una vuelta del bucle (lecciones 10 y 11)', totalMin: 30,
+      pasos: [
+        { min: 6, que: 'Lección 10 · «A closer look at Discernment» (vídeo 5:23)', como: '1,0× con subtítulos en inglés. Las mismas tres partes de Description, para juzgar lo que recibes.', enlace: { t: 'L10 ↗', url: `${AIF}/a-closer-look-at-discernment` } },
+        { min: 6, que: 'Lección 11 · «The Description-Discernment loop» · UNA sola tarea de tu proyecto', como: 'Una vuelta del bucle con Claude: pide (2′), juzga (2′) y corrige (2′). A las 12:42, para: el proyecto entero no va hoy.', enlace: { t: 'L11 ↗', url: `${AIF}/the-description-discernment-loop` } },
+        { min: 3, que: 'CIERRE · recordar sin mirar', como: 'Las 3 preguntas de la página del chat SYNAPSE (enlace en el Calendar).' },
+        { min: 10, que: 'AUDIO · No Priors, con Greg Brockman → minutos 0:00-10:00', como: 'Sigue el lun 4-ene: anota el minuto. Auriculares, 1,0×. Si ya los oíste el mié 23-dic, del 10:00 al 20:00.', enlace: { t: 'Audio ↗', url: 'https://podcasts.apple.com/us/podcast/the-changing-physics-of-cybersecurity-and/id1668002688?i=1000796472163' } },
+        { min: 5, que: 'LECTURA · Pro Git › 1.1 «About Version Control»', como: 'Si no lo empezaste el mié 23-dic, desde el principio; si lo empezaste, desde «Centralized Version Control Systems», párrafo 2. Para a las 12:59: el último minuto es para copiar tus notas y el ✓.', enlace: { t: 'Lectura ↗', url: 'https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control' } },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '2 lecciones · 5:23 de vídeo + 1 tarea' }],
+      hecho: 'el vídeo, la tarea y el recall, el audio y la lectura con su parada anotada, y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 25′: sin lectura. Con 15′: el vídeo, la tarea y el cierre. Con 10′: el vídeo y el cierre; la tarea queda pendiente (dilo en el chat SYNAPSE).',
+      aviso: 'La tarea sale del proyecto que elegiste el jue 24-dic. Si no lo elegiste, pide un resumen de 150 palabras de un tema que domines.',
     },
   },
   '2026-12-31': {

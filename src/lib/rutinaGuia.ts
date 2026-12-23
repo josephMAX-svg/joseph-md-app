@@ -1447,7 +1447,7 @@ export function synFranjaDe(iso: string, min = 30, hIso: string = iso): { franja
   return { franja: franjaDesde('12:30', min) };
 }
 export function guiaSynapseDe(iso: string): GuiaBloque | null {
-  const fijaS = guiaFijaDe(iso, 'synapse'); if (fijaS) return fijaS; // v7.06: mié 23 y jue 24-dic, sesión doble escrita a mano (bloquesSueltos.ts)
+  const fijaS = guiaFijaDe(iso, 'synapse'); if (fijaS) return fijaS; // v7.06: mié 23 y jue 24-dic (sesión doble), sáb 26 y lun 28, escritas a mano (bloquesSueltos.ts)
   const s = synDiaDe(iso);
   const w = dow(iso);
   // v6.09b (17-nov · a2-14): el DOMINGO DE LLEGADA (dom 22-nov) sí sale de aquí: el A/B/C que recupera el lun 16 y el sáb 21 (gen_synapse_plan.js ›
