@@ -26,46 +26,48 @@ const enam = (n: number, tema: string, foco: string): DiaSuelto => ({
 });
 
 export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
+  // v7.07 (mié 23-dic-2026, 10:24, orden de Joseph: «reorganiza el día de hoy a partir de las 10:45… ENCAPS tiene que terminar hoy lo planeado para hoy»): el día entero es ENCAPS, de 10:45 a
+  // 18:45, con el almuerzo de las 12:00. Fuera de hoy: vibecoding, SYNAPSE, Business, AURUM, MIR y LIVIANO.
   '2026-12-23': {
-    quitar: ['anki', 'encaps-am', 'encaps', 'encaps-pm', 'rd'],
-    renombrar: { syn: "SYNAPSE · sesión doble 30' (lecciones 1, 2 y 3 de AI Fluency)", aurum: "AURUM · closer de ventas (60': D1 + D2)" },
-    titulo: 'Primer día · ENCAPS: Cuidado Integral S1-S5 + los planes de la tarde desde su D1',
+    quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv'],
+    titulo: 'Solo ENCAPS, de 10:45 a 18:45 · Cuidado Integral S1-S5 completo',
     notas: [],
     bloques: [
-      { id: 'encaps-x0', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · 25 preguntas a ciegas: vacunas 5Q + pre-test 2/2 20Q', hecho: 'las 25 respondidas con su seguridad, antes de leer nada de CI', aviso: `${PAG} USMLE aún no tiene tarjetas: hoy no hay Anki USMLE.`, pasos: [
-        [10, 'ARRANQUE · la página del día abierta', 'Agua, luz y nada de material. Si estás listo antes, empieza.'],
-        [8, 'EVAL DE VACUNAS · 5 preguntas reales, a ciegas', '72 s por pregunta; el solucionario sale al final.'],
-        [27, 'PRE-TEST 2/2 · 20 preguntas reales', '72 s por pregunta. Sin buscar nada y con tu seguridad: segura, dudosa o adivinada.']] },
-      { id: 'encaps-x1', ini: '07:15', fin: '09:45', nombre: 'ENCAPS · TEORÍA CI S1 + S2 + S3 + S5, en texto y con sus controles', hecho: 'las 4 sesiones leídas y subrayadas, los 3 tests respondidos y el post-test de CI S5 terminado sin enviar', aviso: `${PAG} CI S4 va a las 13:25, guiada por lo que falles en el banqueo. Los vídeos, solo para dudas.`, pasos: [
-        [8, 'TARJETAS · las 5 de tus fallos del lunes', 'De memoria, en Anki › APEX::ENCAPS.'],
+      { id: 'encaps-x0', ini: '10:45', fin: '11:20', nombre: 'ENCAPS 1/8 · 25 preguntas a ciegas: vacunas 5Q + pre-test 2/2 20Q', hecho: 'las 25 respondidas con su seguridad, antes de leer nada de CI', aviso: PAG, pasos: [
+        [3, 'ARRANQUE · la página del día, GoodNotes y Theomed abiertos', 'Escribe «listo» en el chat ENCAPS.'],
+        [6, 'VACUNAS · 5 preguntas reales, otra vez', '72 s por pregunta, sin mirar nada.'],
+        [24, 'PRE-TEST 2/2 · 20 preguntas reales', '72 s por pregunta. Sin buscar nada y con tu seguridad: segura, dudosa o adivinada.'],
+        [2, 'MARGEN', 'Las que falles se ven a las 15:10.']] },
+      { id: 'encaps-x1', ini: '11:20', fin: '12:00', nombre: 'ENCAPS 2/8 · re-test 5Q + CI S1 y su control', hecho: 'CI S1 leída y subrayada, y sus dos tests respondidos', aviso: PAG, pasos: [
         [7, 'RE-TEST · las 5 preguntas de la eval del lunes', 'Otra vez, sin mirar el solucionario.'],
         [18, 'LECTURA CI S1 · Theoesencial CI p. 8-9 → 4-5 → 7 → 32 → 34 → 35', 'Una pasada activa: subraya cifra, plazo y responsable.'],
         [10, 'CONTROL 3a · 7 preguntas cerradas de CI S1', 'Sin volver a las páginas.'],
+        [5, 'MARGEN', 'Lo que se haya alargado.']] },
+      { id: 'encaps-x2', ini: '12:30', fin: '14:00', nombre: 'ENCAPS 3/8 · CI S2 + S3 + S5, control 3b y post-test CI S5', hecho: 'S2, S3 y S5 leídas, el control respondido y el post-test terminado sin enviar', aviso: `${PAG} De 14:00 a 14:10, pausa. Los vídeos, solo para dudas.`, pasos: [
         [23, 'LECTURA CI S2 · Theoesencial CI p. 61 → 62-64 → 65-66', 'Una pasada activa.'],
         [10, 'CONTROL 3b · 5 preguntas cerradas de CI S2', 'Sin volver a las páginas.'],
-        [24, 'LECTURA CI S3 · PPT p. 2-31 y Theoesencial CI p. 43-49, 58-60, 101-102 y 127-129', 'El texto primero; el PPT, para lo que no quede claro.'],
-        [16, 'LECTURA CI S5 · PPT p. 1-26 y Theoesencial CI p. 125-126 y 67-70', 'TB va antes del banco de las 16:15.'],
-        [4, 'MARGEN', 'Lo que se haya alargado.'],
-        [15, 'POST-TEST de CI S5 (campus Theomed)', 'Termínalo, pero no lo envíes hasta las 10:40: al enviarlo, el campus enseña la revisión.'],
-        [15, 'PAUSA', 'De pie, agua, sin pantalla.']] },
-      { id: 'encaps-x2', ini: '09:45', fin: '12:00', nombre: 'ENCAPS · BANQUEO 29Q de Cuidado Integral + corrección + norma de vacunas', hecho: '29Q respondidas, cada fallo con su tipo y su regla, y las tarjetas revisadas', aviso: PAG, pasos: [
-        [55, 'BANQUEO · 29 preguntas de CI (DR LÓPEZ)', '72 s por pregunta (35′) y después vuelta a las dudosas. Las de adulto, adulto mayor, HTA y DM son tu pre-test de CI S4.'],
+        [22, 'LECTURA CI S3 · PPT p. 2-31 y Theoesencial CI p. 43-49 y 58-60', 'El texto primero; el PPT, para lo que no quede claro.'],
+        [18, 'LECTURA CI S5 · PPT p. 1-26 y Theoesencial CI p. 125-126 y 67-70', 'TB va antes del banco de las 17:10.'],
+        [2, 'MARGEN', 'Abre el campus.'],
+        [15, 'POST-TEST de CI S5 (campus Theomed)', 'Termínalo, pero no lo envíes hasta las 15:05: al enviarlo, el campus enseña la revisión.']] },
+      { id: 'encaps-x3', ini: '14:10', fin: '15:05', nombre: 'ENCAPS 4/8 · BANQUEO 29Q de Cuidado Integral', hecho: '29Q respondidas con su seguridad', aviso: PAG, pasos: [
+        [35, 'BANQUEO · 29 preguntas de CI (DR LÓPEZ)', '72 s por pregunta. Las de adulto, adulto mayor, HTA y DM son tu pre-test de CI S4.'],
+        [20, 'VUELTA a las dudosas', 'Sin mirar nada y con tu seguridad en cada una.']] },
+      { id: 'encaps-x4', ini: '15:05', fin: '16:15', nombre: 'ENCAPS 5/8 · corrección + norma de vacunas', hecho: 'cada fallo con su tipo y su regla, y la norma leída', aviso: `${PAG} Las tarjetas y el registro los hace el chat ENCAPS mientras tú sigues.`, pasos: [
         [5, 'ENVIAR el post-test de CI S5', 'La captura de la nota, al chat ENCAPS.'],
-        [34, 'CORRECCIÓN del banqueo y del post-test', 'Cada fallo y cada dudosa: tipo de error (concepto, cifra, lectura o confusión entre vecinos) y su regla de una línea, al chat ENCAPS.'],
-        [21, 'NORMA · NTS 246 de vacunas 2026 y temperaturas de la NTS 242', 'Definiciones, calendario, intervalos, dosis de rescate y frascos abiertos.'],
-        [15, 'TARJETAS de tus fallos en APEX::ENCAPS', 'Las hace el chat ENCAPS; tú las revisas.'],
-        [5, 'CIERRE · escribe «listo» en el chat ENCAPS', 'El registro lo cierra él.']] },
-      { id: 'encaps-x3', ini: '13:25', fin: '14:15', nombre: 'ENCAPS · CI S4 en texto + post-test', hecho: 'CI S4 leída y su post-test enviado: quedan vistas CI S1 a S5', aviso: PAG, pasos: [
+        [35, 'CORRECCIÓN del banqueo, del post-test y del pre-test', 'Cada fallo y cada dudosa: tipo de error (concepto, cifra, lectura o confusión entre vecinos) y su regla de una línea, al chat ENCAPS.'],
+        [10, 'PAUSA', 'De pie, agua, sin pantalla.'],
+        [20, 'NORMA · NTS 246 de vacunas 2026 y temperaturas de la NTS 242', 'Definiciones, calendario, intervalos, dosis de rescate y frascos abiertos.']] },
+      { id: 'encaps-x5', ini: '16:15', fin: '17:00', nombre: 'ENCAPS 6/8 · CI S4 en texto + post-test', hecho: 'CI S4 leída y su post-test enviado: quedan vistas CI S1 a S5', aviso: `${PAG} De 17:00 a 17:10, pausa.`, pasos: [
         [20, 'LECTURA · Theoesencial CI p. 50-52 (adulto) → 53-57 (adulto mayor) → 89-93 (DM) → 94-95 (HTA)', 'Empieza por el tema donde más fallaste en el banqueo.'],
-        [15, 'PPT de CI S4 · solo los bloques donde fallaste, dos como máximo', 'El vídeo de 85′ no va.'],
+        [10, 'PPT de CI S4 · un solo bloque, el que más fallaste', 'Si vas con retraso, esto es lo primero que se quita.'],
         [15, 'POST-TEST de CI S4 (campus Theomed)', 'Envíalo al terminar y manda la captura de la nota.']] },
-      { id: 'encaps-x4', ini: '16:15', fin: '17:15', nombre: 'ENCAPS · BANCO III-5 pertinencia cultural + II-6 TB (25Q)', hecho: 'las 25 respondidas con su seguridad y la norma leída', aviso: `${PAG} La eval de V-2 no va hoy: V-2 aún no está estudiado. Nada del 2026-II antes del vie 22-ene.`, pasos: [
-        [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
-        [38, '25 PREGUNTAS en un solo test cerrado (≈90 s cada una)', '21 reales (III-5, cola larga del área III y TB) + 4 de DR LÓPEZ de pertinencia cultural. El solucionario sale al final.'],
-        [10, 'NORMA · Directiva 261-MINSA/2019, p. 15-17, 20 y 23-27 del PDF', 'Con tus fallos delante.'],
-        [10, 'REGISTRO Y TARJETAS', 'Los hace el chat ENCAPS; tú revisas.']] },
-      { id: 'encaps-x5', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · tarjetas, cifras y tabla de vacunas', hecho: 'tarjetas del día repasadas, cifras dichas y las dos tablas leídas', aviso: PAG, pasos: [
-        [25, 'ANKI · APEX::ENCAPS (primero las de hoy) y ENCAPS::Cifras', 'En voz alta; Good o Again, nunca Hard ni Easy.'],
+      { id: 'encaps-x6', ini: '17:10', fin: '18:00', nombre: 'ENCAPS 7/8 · BANCO III-5 pertinencia cultural + II-6 TB (25Q)', hecho: 'las 25 respondidas con su seguridad y la norma leída', aviso: `${PAG} Nada del 2026-II antes del vie 22-ene.`, pasos: [
+        [30, '25 PREGUNTAS en un solo test cerrado (72 s cada una)', '21 reales (III-5, cola larga del área III y TB) + 4 de DR LÓPEZ de pertinencia cultural. El solucionario sale al final.'],
+        [9, 'CORRECCIÓN de tus fallos y dudosas', 'También los del post-test de CI S4.'],
+        [11, 'NORMA · Directiva 261-MINSA/2019, p. 15-17, 24, media 25 y 20 del PDF', 'Con tus fallos delante.']] },
+      { id: 'encaps-x7', ini: '18:00', fin: '18:45', nombre: 'ENCAPS 8/8 · tarjetas, cifras y tabla de vacunas', hecho: 'tarjetas del día repasadas: el ENCAPS de hoy, terminado', aviso: `${PAG} Con retraso: primero Anki; las cifras y los anexos, si queda tiempo.`, pasos: [
+        [25, 'ANKI · APEX::ENCAPS (las 5 del lunes y las de hoy) y ENCAPS::Cifras', 'En voz alta; Good o Again, nunca Hard ni Easy.'],
         [10, 'CIFRAS del día en voz alta', 'Desde el anexo que enlaza la página. Las que no salgan, con ★.'],
         [10, 'NORMA · NTS 246: Anexo 9 (p. 100) y Anexo 8 (p. 98-99)', 'Dile al chat ENCAPS la fila que no te salga.']] },
     ],
