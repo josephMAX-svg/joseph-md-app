@@ -67,13 +67,14 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     renombrar: { syn: "SYNAPSE 1/2 · auditoría + lecciones 1 a 3 de AI Fluency (30')", vibe: 'IA · VIBECODING · respaldo de n8n (15′) + redeploy (30′)', 'usmle-mant': 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)' },
     otros: [{ id: 'syn-2', ini: '17:15', fin: '17:45', nombre: "SYNAPSE 2/2 · lecciones 4 a 7 de AI Fluency (30')", plan: 'synapse' }],
     bloques: [
-      { id: 'encaps-x1', ini: '13:00', fin: '13:25', nombre: 'ENCAPS · post-test CI S1 + 5 preguntas otra vez', hecho: 'post-test enviado y las 5 respondidas', aviso: `${PAG} Hoy no hay Business ni AURUM.`, pasos: [
+      { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · post-test CI S1 + 5 preguntas otra vez + norma de vacunas', hecho: 'post-test enviado, las 5 respondidas y las definiciones leídas', aviso: `${PAG} Hoy no hay Business ni AURUM.`, pasos: [
         [17, 'POST-TEST de CI S1 (campus Theomed)', 'La nota y una captura, al chat ENCAPS.'],
-        [8, 'EVAL ANCLADA · 5 reales que fallaste en el pre-test 2/2', 'Otra vez, sin la clave.']] },
-      { id: 'encaps-x2', ini: '14:15', fin: '15:15', nombre: 'ENCAPS · cierre de CI: post-test CI S2, revisión, cifras, repaso y resumen MCI', hecho: 'los dos post-tests revisados y CI cerrada', aviso: PAG, pasos: [
+        [8, 'EVAL ANCLADA · 5 reales que fallaste en el pre-test 2/2', 'Otra vez, sin la clave.'],
+        [5, 'NORMA · NTS 246 p. 5-6 (definiciones) y NTS 242, Cuadro 03 (temperaturas)', 'Si vas tarde, sáltala: la lees el sáb 26 a las 16:56.']] },
+      { id: 'encaps-x2', ini: '14:15', fin: '15:15', nombre: 'ENCAPS · cierre de CI: post-test CI S2, revisión, vacunas, repaso y resumen MCI', hecho: 'los dos post-tests revisados y CI cerrada', aviso: PAG, pasos: [
         [17, 'POST-TEST de CI S2 (campus Theomed)', 'La nota y una captura, al chat ENCAPS.'],
         [10, 'REVISIÓN de los fallos de los dos post-tests', 'Relee esas páginas y las de vacunas p. 40-41.'],
-        [8, 'CIFRAS de CI', 'Las filas que lista el evento del Calendar.'],
+        [8, 'NORMA · NTS 246: Anexo 9 (p. 100) y Anexo 8 (p. 98-99)', 'Dile al chat ENCAPS la fila que no te salga.'],
         [10, 'REPASO de tus fallos de CI del mié 23', 'Dentro de la página del día.'],
         [10, 'RESUMEN MCI de Theomed, de corrido', 'Una pasada, sin parar.'],
         [5, 'ANKI · tus tarjetas nuevas en APEX::ENCAPS', 'Las hace el chat ENCAPS. Escribe «listo».']] },
@@ -84,6 +85,14 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     renombrar: { liv: "LIVIANO · Academia (70': D1 + D2)", mir: "MIR · dos sesiones: D2 (14:45) y D3 (15:45)", biz: "BUSINESS · audio opcional en el almuerzo (Spark, las dos lecturas)" },
     notas: ['A hora fija, lo que se cortó del lun 21 al jue 24: 04:30 LIVIANO D1 + D2 · 12:50 Business en audio, opcional · 13:15 vibecoding 3/5 · 14:45 MIR D2 y 15:45 MIR D3. Hoy no hay AURUM. SYNAPSE 07:15: la lectura (C) es opcional, porque los vídeos de la A duran 16′. El lun 28-dic cada plan vuelve a sus fechas; AURUM hace dos lecciones al día del lun 28 al jue 31 y Derma vuelve a las suyas el mié 30.'],
     bloques: [
+      { id: 'encaps-x0', ini: '04:15', fin: '04:30', nombre: 'ENCAPS · norma de vacunas (NTS 246): calendario, intervalos, rescate y frascos abiertos', hecho: 'las cuatro tablas dichas en voz alta', aviso: `Salió del mié 23. ${PAG}`, pasos: [
+        [6, 'CALENDARIO nacional de vacunación 2026', 'Tapa la columna de la edad y dila.'],
+        [4, 'ANEXO 1 · intervalos entre dosis', 'Mínimo y recomendado.'],
+        [3, 'ANEXO 2 · dosis de rescate', 'Hasta qué edad en cada vacuna.'],
+        [2, 'ANEXO 3 · frascos abiertos', 'Cuánto dura cada uno.']] },
+      { id: 'encaps-x2', ini: '16:45', fin: '17:00', nombre: 'ENCAPS · Directiva 261 de pertinencia cultural', hecho: 'leída con tus fallos del banco III-5 delante', aviso: `Salió del mié 23. ${PAG}`, pasos: [
+        [11, 'NORMA · Directiva 261-MINSA/2019, p. 15-17, 24, media 25 y 20 del PDF', 'Con tus fallos de III-5 delante.'],
+        [4, 'MARGEN', 'Si el jue 24 te saltaste NTS 246 p. 5-6 y NTS 242, Cuadro 03, léelas ahora.']] },
       { id: 'encaps-x1', ini: '07:45', fin: '12:45', nombre: 'ENCAPS · la mañana de Gestión que no cupo (GES S1-S4 + banqueo 35Q + banco V-2)', hecho: 'GES S1-S4 vistas, 35Q + 21Q + 4Q respondidas con su seguridad y los fallos con su regla', aviso: `Hoy sin gimnasio. ${PAG}`, pasos: [
         [10, 'CIFRAS GES · 38 filas (V-2, V-1, V-3, V-7 + V-10)', 'En voz alta.'],
         [30, 'VÍDEO GES S1 (22′) y GES S2 (8′) a 2×', 'Con su PPT delante.'],
