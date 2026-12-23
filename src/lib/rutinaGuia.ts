@@ -390,7 +390,7 @@ function usmleRevDe(sab: string): string {
     out.push(`% de lo hecho en Tutor (preguntas a fondo o bloques de 5Q · validación · revalidación) y el gate de 10 consecutivas (nivel 0-1: sin pre-test /10 ni eval cronometrada)${da.length ? ` + eval 10Q Tutor del Day-After del ${da.join(' y ')} (% de las 10 nuevas)` : ''}`);
   }
   // v7.00: la sesión USMLE de mantenimiento del sábado (usmleMantDe; antes el STEP 1 VIVO de F2) y las de mar · jue de la semana (F1 y la transición)
-  { const ms = USMLE_MANT_SESIONES.filter((x) => x.fecha >= a && x.fecha < b);
+  { const ms = USMLE_MANT_SESIONES.filter((x) => x.fecha >= a && x.fecha < b && x.fecha !== '2026-12-22'); // v7.07: la del mar 22-dic se cortó y va junta con la del jue 24 (bloquesSueltos.ts)
     if (ms.length) out.push(`USMLE mantenimiento: ${ms.map((x) => `${fCorta(x.fecha)} ${x.ini}`).join(' · ')} (% de las preguntas Mehlman en Tutor, solo tendencia: el Step 1 está en pausa)`); }
   if (USMLE_DIAS_T2.some((x) => !esHito(x) && enV(x.fecha))) out.push('pre-test /10, consolidación % y eval');
   return out.join(' + ') || 'sin sesión de Step 1 esta semana (pausa: solo Anki)';
