@@ -7,7 +7,7 @@
 import type { GuiaBloque } from './guia';
 
 export interface BloqueSuelto { id: string; ini: string; fin: string; nombre: string; hecho: string; aviso?: string; pasos: [min: number, que: string, como: string][] }
-export interface DiaSuelto { quitar?: string[]; /** id del bloque → nombre de ese día */ renombrar?: Record<string, string>; titulo?: string; /** sustituyen a las notas de la plantilla (las de corrida_s1.notas siguen delante) */ notas?: string[]; bloques: BloqueSuelto[]; /** v7.07: otro bloque de un frente que NO es ENCAPS (su guía, en GUIAS_FIJAS con su id) */ otros?: { id: string; ini: string; fin: string; nombre: string; plan: 'synapse' | 'usmle' }[]; /** v7.09: bloque que ese día va a otra hora (su guía se mueve con él) */ mover?: Record<string, { ini: string; fin: string }> }
+export interface DiaSuelto { /** línea de la portada ese día (sustituye a la compuesta con ENCAPS + MIR) */ portada?: string; quitar?: string[]; /** id del bloque → nombre de ese día */ renombrar?: Record<string, string>; titulo?: string; /** sustituyen a las notas de la plantilla (las de corrida_s1.notas siguen delante) */ notas?: string[]; bloques: BloqueSuelto[]; /** v7.07: otro bloque de un frente que NO es ENCAPS (su guía, en GUIAS_FIJAS con su id) */ otros?: { id: string; ini: string; fin: string; nombre: string; plan: 'synapse' | 'usmle' }[]; /** v7.09: bloque que ese día va a otra hora (su guía se mueve con él) */ mover?: Record<string, { ini: string; fin: string }> }
 
 const PAG = 'La página del día (enlace en el Calendar) trae los enlaces y las preguntas dentro de su tramo; si difiere, manda la página.';
 
@@ -28,15 +28,18 @@ const enam = (n: number, tema: string, foco: string): DiaSuelto => ({
 export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
   // v7.09 (mié 23-dic-2026, 14:33, orden de Joseph: «reestructura para que todo inicie el 26… si avanzo, bien, y si no avanzo nada, también bien»): el mié 23 y el jue 24 son días libres
   '2026-12-23': {
+    portada: 'día libre: todo empieza el sáb 26-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv'],
     titulo: 'Día libre · todo empieza el sáb 26-dic', notas: [], bloques: [],
   },
   '2026-12-24': {
+    portada: 'día libre: todo empieza el sáb 26-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv', 'usmle-mant'],
     titulo: 'Día libre · todo empieza el sáb 26-dic', notas: [], bloques: [],
   },
-  '2026-12-25': { titulo: 'Feriado · día libre · todo empieza mañana, sáb 26-dic', notas: ['Mañana empieza todo, desde cero: 04:30 LIVIANO · 07:15 SYNAPSE · 07:45-12:45 ENCAPS (sin gimnasio) · 13:15 vibecoding · 14:45-16:45 MIR.', 'El jue 31-dic sí es día de plan.'], bloques: [] },
+  '2026-12-25': { portada: 'día libre: todo empieza mañana, sáb 26-dic, a las 04:30', titulo: 'Feriado · día libre · todo empieza mañana, sáb 26-dic', notas: ['Mañana empieza todo, desde cero: 04:30 LIVIANO · 07:15 SYNAPSE · 07:45-12:45 ENCAPS (sin gimnasio) · 13:15 vibecoding · 14:45-16:45 MIR.', 'El jue 31-dic sí es día de plan.'], bloques: [] },
   '2026-12-26': {
+    portada: 'hoy empieza todo: ENCAPS de 07:45 a 12:45 · MIR D1 + D2 de 14:45 a 16:45',
     quitar: ['encaps-sab', 'revision'],
     titulo: 'Sábado · HOY EMPIEZA TODO · ENCAPS de 07:45 a 12:45 (sin gimnasio)',
     renombrar: { liv: "LIVIANO · Academia (70': D1 + D2)", syn: "SYNAPSE · auditoría + lecciones 1 a 3 de AI Fluency (30')", vibe: 'IA · VIBECODING · respaldo de n8n (15′) + redeploy (30′)', mir: 'MIR · dos sesiones: D1 (14:45) y D2 (15:45)', biz: 'BUSINESS · audio opcional en el almuerzo (Spark, las dos lecturas)' },

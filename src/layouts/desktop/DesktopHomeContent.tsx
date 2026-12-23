@@ -27,6 +27,7 @@ import AnimatedCounter from '../../components/AnimatedCounter';
 import { useDataSource, useLocalTelemetry, mirCountdown } from '../../lib/dataSource';
 import { getApexQueueCount, getUnreadReports } from '../../lib/supabase';
 import { componerBriefing } from '../../lib/homeBriefing';
+import { sueltosDe } from '../../lib/bloquesSueltos'; // v7.09
 
 const TIMER_STORAGE_KEY = '@joseph_md_deep_work_seconds';
 const TIMER_START_KEY = '@joseph_md_deep_work_start';
@@ -145,6 +146,7 @@ export default function DesktopHomeContent({ onNavigate }: { onNavigate?: (scree
 
   // Briefing de 1 línea (Superhuman Morning Briefing) — compuesto de datos ya presentes.
   const briefing = componerBriefing({
+    fijo: sueltosDe(iso)?.portada, // v7.09: día libre o reorganizado
     encapsTema: encapsLabelDe(iso), // v6.05: la sesión real del día (null = sin sesión), no un texto fijo
     mirBloque: mirLabelDe(iso),
     unread: unreadReports?.length ?? 0,

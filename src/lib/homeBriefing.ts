@@ -72,6 +72,7 @@ function isoWeek(iso: string): number {
 // Compone un resumen accionable desde datos ya cargados por el Home. No pide
 // data nueva: recibe lo que el cockpit ya tiene en mano.
 export interface BriefingInput {
+  fijo?: string | null;           // v7.09: línea propia del día (bloquesSueltos › portada); sustituye a ENCAPS + MIR
   encapsTema?: string | null;     // tema ENCAPS del día (texto corto)
   mirBloque?: string | null;      // etiqueta MIR/USMLE (p.ej. "MIR D12 · Cardio")
   unread?: number;                // reports sin leer
@@ -83,8 +84,11 @@ export interface BriefingInput {
 /** Frase-briefing de 1 línea (estilo Superhuman). Vacía si no hay señales. */
 export function componerBriefing(inp: BriefingInput): string {
   const partes: string[] = [];
-  if (inp.encapsTema) partes.push(`hoy toca ${inp.encapsTema}`);
-  if (inp.mirBloque) partes.push(inp.mirBloque);
+  if (inp.fijo) partes.push(inp.fijo);
+  else {
+    if (inp.encapsTema) partes.push(`hoy toca ${inp.encapsTema}`);
+    if (inp.mirBloque) partes.push(inp.mirBloque);
+  }
   if ((inp.deepWorkH ?? 0) > 0) partes.push(`${Math.round((inp.deepWorkH ?? 0) * 10) / 10}h deep work`);
   if ((inp.apexQueue ?? 0) > 0) partes.push(`${inp.apexQueue} APEX en cola`);
   if ((inp.unread ?? 0) > 0) partes.push(`${inp.unread} reporte${(inp.unread ?? 0) > 1 ? 's' : ''} sin leer`);

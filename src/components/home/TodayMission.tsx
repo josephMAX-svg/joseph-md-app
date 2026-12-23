@@ -205,7 +205,8 @@ export function mirLabelDe(iso: string): string | null {
   if (corridaS1De(iso)?.tipo === 'sin_sesion') return null; // v6.02d: día corrido (lun 19) → sin sesión
   const s = mirSesionDe(fechaPlanDe(iso, 'mir')); // v6.02d: semana 1 corrida → la sesión de la fecha de plan
   if (!s) return null;
-  return s.tipo === 'plan' ? `MIR D${s.dia.d} · ${s.dia.asignatura}` : `MIR M${s.dia.d}/${MIR_MANT_META.totalDias} · ${s.dia.asignatura}`;
+  if (s.tipo === 'plan') return `MIR ${MIR_DIAS.filter((x) => x.fecha === s.dia.fecha).map((x) => `D${x.d}`).join(' + ')} · ${s.dia.asignatura}`; // v7.09: el lun 4-ene son dos (D8 + D9)
+  return `MIR M${s.dia.d}/${MIR_MANT_META.totalDias} · ${s.dia.asignatura}`;
 }
 /**
  * Etiqueta corta ENCAPS del día (para el briefing). F1 = la sesión de las 16:15 (encapsGuia) · F2 = la intensiva · null sin sesión.
@@ -994,7 +995,7 @@ export default function TodayMission({ onGo }: { onGo?: (screen: string) => void
         );
       })}
       {/* v6.02c · USMLE: franjas de la guía sin bloque en la plantilla de hoy (Anki del sábado 19:00 / domingo 17:00) */}
-      {usmleFuera.length > 0 && (
+      {usmleFuera.length > 0 && p.bloques.length > 0 && ( /* v7.09: en un día libre no se enseña */
         <View style={st.guias}>
           <Text style={st.bloqueSub}>🇺🇸 USMLE · fuera de los bloques de hoy</Text>
           {usmleFuera.map((g, k) => <GuiaBloqueCard key={k} g={g} color={GREEN} compacto={!enFranja(g.franja, ahora)} ahora={enFranja(g.franja, ahora)} />)}

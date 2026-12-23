@@ -32,6 +32,7 @@ import CockpitStatusBar, { limaHHMM } from '../components/home/CockpitStatusBar'
 import FlightDeckGauges from '../components/home/FlightDeckGauges';
 import { consumeNavIntent } from '../lib/navIntent';
 import { componerBriefing } from '../lib/homeBriefing';
+import { sueltosDe } from '../lib/bloquesSueltos'; // v7.09
 import { mirCountdown } from '../lib/dataSource';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -218,6 +219,7 @@ export default function HomeScreen({ navigation }: { navigation?: any }) {
   const accumProgress = Math.min((liveDeepWorkHours / 5) * 100, 100);
 
   const briefing = componerBriefing({
+    fijo: sueltosDe(iso)?.portada, // v7.09: día libre o reorganizado
     encapsTema: encapsLabelDe(iso), // v6.05: la sesión real del día (null = sin sesión), no un texto fijo
     mirBloque: mirLabelDe(iso),
     unread: unreadReports.length,
