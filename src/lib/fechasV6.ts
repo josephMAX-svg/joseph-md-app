@@ -529,7 +529,7 @@ export const FECHAS_V6: FechasV6 = {
         "DÍA LIBRE: todo empieza el dom 27-dic, contando desde cero."
       ],
       "2026-12-27": [
-        "HOY EMPIEZA TODO, desde cero. 04:15 ENCAPS, tres tests cortos y el Theoesencial · 07:15 la mañana ENCAPS · 14:45 mini-sim 1/3 · 15:30 vibecoding 1/5 + 2/5 · 16:15 MIR D1 en 45′ · 19:30 Business en audio, opcional."
+        "HOY EMPIEZA TODO, desde cero. 04:15 ENCAPS, mini-sim 1/3 y pre-test 2/2, antes de toda clase · 07:15 la mañana ENCAPS · 14:45 ENCAPS, dos tests cortos y el Theoesencial · 15:30 vibecoding 1/5 + 2/5 · 16:15 MIR D1 en 45′ · 19:30 Business en audio, opcional."
       ],
       "2026-12-28": [
         "04:15 vibecoding 3/5 · 05:00 ENCAPS, banco III-5 (y el preset «APEX USMLE» de Anki, 3′) · 07:30 SP S4 a S7 · 12:30 SYNAPSE, su primera sesión: lecciones 1 a 3 · 13:00 ENCAPS, CI S1 · 13:30 empieza Derma · 14:15 empieza AURUM, dos lecciones por día hasta el jue 31 · 17:15 USMLE, su primera sesión.",

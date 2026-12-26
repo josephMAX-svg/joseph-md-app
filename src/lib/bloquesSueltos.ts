@@ -28,7 +28,7 @@ const enam = (n: number, tema: string, foco: string): DiaSuelto => ({
 export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
   // v7.10 (sáb 26-dic-2026, orden de Joseph: «no se avanzó nada… todo inicia el día de mañana 27; lo que íbamos a hacer hoy puedes unirlo entre la semana, un poquito más cada día»):
   //   23 a 26, días libres. Los 257′ de ENCAPS del sáb 26 van el dom 27 a las 04:15 y a las 14:45, y del lun 28 al mié 30 a las 05:00, 13:00 y 18:00 (el hueco de las 13:00 es el de Business,
-  //   que esta semana queda en audio opcional); CI S5 y CI S8, el lun 4-ene. El mini-sim 1/3 pasa del dom 27 04:32 a las 14:45 (0 coincidencias con lo de ese día).
+  //   que esta semana queda en audio opcional); CI S5 y CI S8, el lun 4-ene. El mini-sim 1/3 y el pre-test 2/2 abren el dom 27 (04:15), antes de toda clase: la mañana enseña el concepto de 4 de sus 25 preguntas (v7.10b, chat ENCAPS).
   '2026-12-23': {
     portada: 'día libre: todo empieza el dom 27-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv'],
@@ -45,21 +45,21 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     quitar: ['encaps-sab', 'revision', 'biz', 'liv', 'syn', 'vibe', 'mir', 'aurum', 'syn-cola', 'anki-sab', 'pc', 'feynman'],
     titulo: 'Sábado · día libre · todo empieza mañana, dom 27-dic', notas: [], bloques: [],
   },
-  '2026-12-27': { portada: 'hoy empieza todo: ENCAPS 04:15, 07:15 y mini-sim 14:45 · MIR D1 16:15',
-    quitar: ['pc', 'feynman', 'anki-dom', 'encaps-dom', 'encaps-pm'], titulo: 'Domingo · HOY EMPIEZA TODO · ENCAPS 04:15 + 07:15 + mini-sim 14:45 · vibecoding y MIR',
+  '2026-12-27': { portada: 'hoy empieza todo: ENCAPS 04:15 (mini-sim 1/3), 07:15 y 14:45 · MIR D1 16:15',
+    quitar: ['pc', 'feynman', 'anki-dom', 'encaps-dom', 'encaps-pm'], titulo: 'Domingo · HOY EMPIEZA TODO · ENCAPS 04:15 (mini-sim 1/3) + 07:15 + 14:45 · vibecoding y MIR',
     renombrar: { 'encaps-am': 'ENCAPS · MAÑANA 5/21 · teoría SP S1-S3 (la SP S4, el lun 28 a las 07:30) → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · respaldo de n8n (15′) + redeploy (30′)', mir: 'MIR · D1 (45′)', biz: 'BUSINESS · audio opcional en el viaje de vuelta (In Defense of Food)' },
     notas: ['Hoy no hay AVANCE de S1, ni SYNAPSE, ni LIVIANO, ni Anki USMLE. El SHIP de S1 sigue el dom 3-ene. Después de las 17:00 no hay estudio (baile); el Business de las 19:30 es solo audio y opcional.'], bloques: [
-      { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · eval de vacunas + pre-test 2/2 + re-test + Theoesencial CI', hecho: 'los 3 tests terminados (se guardan solos) y «listo» escrito en el chat ENCAPS', aviso: `La página de los tests (enlace en el Calendar) lleva el rótulo y las horas del sáb 26: mandan las de aquí. Si vas tarde, los tres tests van siempre; el Theoesencial pasa al viaje de las 19:30.`, pasos: [
-        [3, 'ARRANQUE', 'Abre la página de los tests y escribe «listo» en el chat ENCAPS.'],
-        [10, 'EVAL DE VACUNAS · 5 preguntas reales', 'A 72 s, con tu seguridad. No cuenta en el % ciego.'],
-        [41, 'PRE-TEST 2/2 · 20 preguntas reales', '24′ a 72 s, sin buscar, y 17′ de corrección.'],
-        [10, 'RE-TEST de la primera eval · 5 preguntas', 'Cerrado: la solución sale al final.'],
-        [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del domingo.'],
-        [9, 'MARGEN', 'Acabas a las 05:36 si vas a tiempo.']] },
-      { id: 'encaps-x2', ini: '14:45', fin: '15:30', nombre: 'ENCAPS · MINI-SIM 1/3 · 25 preguntas a ciegas + corrección', hecho: 'las 25 terminadas y los fallos «seguros» corregidos', aviso: `La página del domingo (enlace en el Calendar) dice 04:32: hoy va a las 14:45. Las reglas que falten, mañana a las 07:15.`, pasos: [
+      { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3 + pre-test 2/2', hecho: 'los 2 tests terminados (se guardan solos) y «listo» escrito en el chat ENCAPS', aviso: `Los dos tests van antes de cualquier clase: la mañana enseña respuestas del mini-sim. La página del día, en el enlace del Calendar. Si vas tarde, el mini-sim va primero y entero; el pre-test pasa a las 14:45.`, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, 'MINI-SIM 1/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
-        [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.']] },
+        [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.'],
+        [41, 'PRE-TEST 2/2 · 20 preguntas reales', '24′ a ciegas y 17′ para leer la corrección.'],
+        [4, 'MARGEN', 'Acabas a las 05:41 si vas a tiempo.']] },
+      { id: 'encaps-x2', ini: '14:45', fin: '15:30', nombre: 'ENCAPS · eval de vacunas + re-test + Theoesencial CI', hecho: 'los 2 tests terminados y las páginas leídas', aviso: `En la página del día (enlace en el Calendar). Si vas tarde, los dos tests van siempre; la lectura pasa al viaje de las 19:30.`, pasos: [
+        [10, 'EVAL DE VACUNAS · 5 preguntas reales', 'Con tu seguridad. No cuenta en el % ciego.'],
+        [10, 'RE-TEST de la primera eval · 5 preguntas', 'Cerrado: la solución sale al final.'],
+        [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.'],
+        [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.']] },
   ] },
   '2026-12-28': { portada: 'hoy toca ENCAPS 05:00 banco III-5, mañana 6/21 · SP S4-S7, 13:00 CI S1, 16:15 banco I-4 y 18:00 SP S8 · MIR D2 · Epidemiología', quitar: ['liv', 'biz', 'anki'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA 6/21 · hoy TEORÍA SP S4, S5, S6 y S7 (la CI S7, el mié 30 a las 13:00) → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D1 + D2)", mir: 'MIR · D2: eval + Deep Work (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
       { id: 'encaps-x1', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · BANCO III-5 · 25 preguntas a ciegas (+ preset de Anki, 3′)', hecho: 'el banco terminado (se guarda solo) y el preset puesto', aviso: `La página de los tests (enlace en el Calendar) lleva el rótulo y las horas del sáb 26: mandan las de aquí. Tiene que estar hecho antes del mié 30-dic a las 07:15. Hoy el Anki va en el arranque de las 07:15 y a las 18:33.`, pasos: [
@@ -405,7 +405,7 @@ export function guiaFijaDe(iso: string, clave: string): GuiaBloque | null { retu
 /** v7.10 (sáb 26-dic-2026): retoques de los días 27-dic a 3-ene a las guías GENERADAS de la mañana ENCAPS (encapsManana.ts no se edita a mano): lo que decía «sáb 26-dic»
  *  y el cambio SP S4 ↔ CI S7. Sobra en cuanto el chat ENCAPS regenere con las fechas nuevas: si la frase no está, no cambia nada. */
 const RETOQUES_AM: Record<string, [string, string][]> = {
-  '2026-12-27': [['de tus fallos de ayer, sáb 26-dic, de memoria', 'de tus fallos de hoy (los tests de las 04:15), de memoria'], ['de los errores de ayer, sáb 26-dic, sin mirar', 'de los errores de los tests de las 04:15, sin mirar'], ['04:15 Theoesencial de CI (17 p); 07:15 SP S1-S4; 14:45 SP S4', '04:15 tests y Theoesencial de CI; 07:15 SP S1-S3; 14:45 mini-sim 1/3'], ['(SP S4 → 14:45)', '(SP S4 → lun 28)'], ['No cabe en 105′ → a las cifras, normas y flashcards de hoy (a las 14:45): SP S4.', 'La SP S4 va el lun 28-dic a las 07:30.']],
+  '2026-12-27': [['de tus fallos de ayer, sáb 26-dic, de memoria', 'de tus fallos de hoy (los tests de las 04:15), de memoria'], ['de los errores de ayer, sáb 26-dic, sin mirar', 'de los errores de los tests de las 04:15, sin mirar'], ['04:15 Theoesencial de CI (17 p); 07:15 SP S1-S4; 14:45 SP S4', '04:15 mini-sim 1/3 y pre-test 2/2; 07:15 SP S1-S3; 14:45 eval de vacunas, re-test y Theoesencial de CI'], ['(SP S4 → 14:45)', '(SP S4 → lun 28)'], ['No cabe en 105′ → a las cifras, normas y flashcards de hoy (a las 14:45): SP S4.', 'La SP S4 va el lun 28-dic a las 07:30.']],
   '2026-12-28': [['SP S5-S7 + CI S7 en texto', 'SP S4-S7'], ['SP S5 · vídeo 50:26 → 30′', 'SP S5 · vídeo 50:26 → 29′'], ['No cabe en 105′ → a las 18:00 de hoy: SP S8.', 'A las 18:00 de hoy: SP S8. La CI S7 va el mié 30-dic a las 13:00.']],
   '2026-12-29': [['la eval anclada del sáb 26-dic', 'la eval anclada del dom 27-dic']],
   '2026-12-30': [['banco III-5 del sáb 26-dic', 'banco III-5 del lun 28-dic']],
