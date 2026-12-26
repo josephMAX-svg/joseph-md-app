@@ -254,7 +254,7 @@ function controlExtra(iso, p) {
   for (const x of xs) {
     // v7.00b: + con la fecha de plan de la entrada (un L-V lleva además el bloque del mismo frente de su propia fecha de plan, a su hora)
     const b = p.bloques.find((y) => (ID_EXTRA[x.frente] || []).includes(y.id) && y.ini === x.ini && y.fin === x.fin && (!y.fechaPlan || y.fechaPlan === x.plan));
-    if (!b) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin} (plan del ${x.plan})`);
+    if (!b && !(x.frente === 'business' && (L('bloquesSueltos').sueltosDe(iso)?.quitar ?? []).includes('biz')) /* v7.10: sáb 26-dic, día libre */) e.push(`corrida_s1.extra: sin bloque de ${x.frente} en ${x.ini}-${x.fin} (plan del ${x.plan})`);
     const ven = iso === F6.FECHAS_V6.encaps.intensiva_desde && w >= 1 && w <= 5 ? VENTANA_RESCAN : lvCorr ? VENTANA_LV_CORRIDA : F6.esSabadoHabil(iso) ? VENTANA_SABADO_HABIL : F6.esSabadoSinGimnasio(iso) ? VENTANA_SABADO_SIN_GYM : [...(VENTANAS_FINDE[w] || []), ...(iso === '2026-12-27' ? [['04:15', '05:45'], ...(x.frente === 'business' ? [['18:55', '20:30']] : [])] : []) /* v7.06: LIVIANO va detrás del ENCAPS de las 04:15 · v7.07: Business, en audio, en el viaje de vuelta */];
     if (!ven.some(([a, z]) => hm(x.ini) >= hm(a) && hm(x.fin) <= hm(z))) e.push(`corrida_s1.extra: ${x.frente} ${x.ini}-${x.fin} fuera de las ventanas fijas del fin de semana (o de la holgura del RE-SCAN, del sábado hábil o del L-V de la semana corrida)`);
   }

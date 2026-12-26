@@ -37,7 +37,7 @@ import {
   encapsMananaDe, guiaEncapsMananaEnRango, guiaEncapsTardeDe, guiaEncapsAnkiDe, guiaEncapsCifrasAmDe, theomedSabadoDe, guiaTheomedPrepDe, guiaTheomedVivoDe, encapsDomingoDe,
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
 } from '../../lib/encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + 18:00 + Anki 05:30 + clase EN VIVO del sábado + ENCAPS opcional del domingo · v6.09 (fix): + recuperación fija del domingo
-import { guiaFijaDe, guiaSueltaDe } from '../../lib/bloquesSueltos'; // v7.06
+import { guiaFijaDe, guiaSueltaDe, retocarMananaDe } from '../../lib/bloquesSueltos'; // v7.06
 import { guiaResearchDe, GUIA_RESEARCH_MINIMO } from '../../lib/researchGuia';
 import { REC as RESEARCH_REC } from '../../lib/researchDailyPlan';
 import { researchObsUrlDay } from '../../lib/obsidianResearchMap';
@@ -579,11 +579,11 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       }
       if (/^encaps-am\d*$/.test(b.id)) { // v7.00d: + los tramos de un bloque repartido (encaps-am3 · encaps-am4: la mañana 4/21 entre el sáb 5 y el dom 6-dic)
         const am = encapsMananaDe(iso);
-        const gs = guiaEncapsMananaEnRango(iso, b.ini, b.fin);
+        const gs = retocarMananaDe(iso, guiaEncapsMananaEnRango(iso, b.ini, b.fin)); // v7.10
         if (am && gs.length) return {
           // v6.08: jue 31-dic (día extra SOLO ENCAPS) y mar 5-ene (en la intensiva) = mañanas de F1 que no cupieron en F1 (am.diaExtra)
           // v7.00: + el COLCHÓN (simulacro Theomed 100Q + corrección mientras no se gasta)
-          tema: am.fase === 'colchon' ? am.resumen : `Mañana ${am.n}/${am.de} · ${am.diaExtra ? 'mañana de F1 fuera de F1 (no cupo)' : am.fase === 'recuperacion' ? 'recuperación del atraso de Theomed' : am.fase === 'cierre' ? 'cierre del año' : 'ciclo semanal'} · ${am.resumen}`,
+          tema: am.fase === 'colchon' ? am.resumen : `Mañana ${am.n}/${am.de} · ${am.diaExtra ? 'mañana de F1 fuera de F1 (no cupo)' : am.fase === 'recuperacion' ? 'recuperación del atraso de Theomed' : am.fase === 'cierre' ? 'cierre del año' : 'ciclo semanal'} · ${iso === '2026-12-28' ? am.resumen.replace('SP S5-S7 + CI S7', 'SP S4-S7') : am.resumen}`, // v7.10
           sub: am.fase === 'cierre' || am.fase === 'colchon' ? 'simulacro 100Q en 2 h → corrección → reglas → tarjetas' : 'teoría (texto primero o vídeo 1,75×) → post-test ciego → banqueo 72 s/Q → corrección + norma → tarjetas',
           acciones: [campus('Campus ↗', ENCAPS_MANANA_META.campus.curso, true),
             ...(am.teoria.some((t) => /^Banqueo|^Revisión normativa/.test(t.item)) ? [campus('Adicionales ↗', ENCAPS_MANANA_META.campus.adicionales)] : [])],
@@ -771,7 +771,7 @@ function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema:
       const obsL = primerEnlace(gL, /^obsidian:/);
       return {
         tema: l ? (guiaFijaDe(iso, 'liviano')?.titulo ?? `${l.modulo} — ${l.tema}`) : 'Módulo del día — ver Business → LIVIANO → Academia',
-        sub: guiaFijaDe(iso, 'liviano') ? "2 temas · 35' + 35' (lectura, tarjetas y aplicación de cada uno)" : l?.casoId ? `VIERNES · caso ${l.casoId}/16 + rúbrica 0-2 × 4` : '25 min estudio + 20 min aplicación (explicárselo a un paciente)',
+        sub: guiaFijaDe(iso, 'liviano') ? "2 temas · 22' + 22' (lectura y tarjetas; la práctica en voz alta, en los viajes)" : l?.casoId ? `VIERNES · caso ${l.casoId}/16 + rúbrica 0-2 × 4` : '25 min estudio + 20 min aplicación (explicárselo a un paciente)',
         acciones: [...(lect ? [{ lbl: 'Lectura ↗', color: AMBER, url: lect, fill: true }] : []), ...(obsL ? [{ lbl: '◆ Obsidian', color: OBS, url: obsL }] : [])],
         ...(gL ? { guias: [gL] } : {}),
       };

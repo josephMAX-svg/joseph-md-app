@@ -180,6 +180,7 @@ const D1F = FV.FRENTES_INICIO || D1;
 // v7.05a (lun 21-dic-2026): Business y LIVIANO pueden tener CORTADO el D1 (frentes.cortes) → su 1.ª sesión es la de su plan (mar 22-dic), no frentes.inicio
 const D1_BIZ = (B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO') || {}).fecha || D1F;
 const D1_LIV = (L.LIV_DIAS[0] || {}).fecha || D1F;
+const suelto710 = (iso, id) => { const x = require('./_carga_sueltos').sueltosDe(iso); return !!x && (x.quitar || []).includes(id); }; // v7.10
 const D1_AUR = (() => { const F7c = require('./gen_fechas_v6').cargarFechasV6(), cs = new Set([...require('./gen_fechas_v6').cortesDe('aurum', F7c).keys(), ...(F7c.skip || [])]) /* v7.07: + SKIP */; let d = D1F; while (cs.has(d)) { d = require('./gen_fechas_v6').add(d, 1); while ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) d = require('./gen_fechas_v6').add(d, 1); } return d; })(); // v7.05b: el D1 de AURUM tras su corte (frentes.cortes)
 // v7.05c (lun 21-dic-2026): ídem el vibecoding (su 1.ª sesión, mar 22-dic, a las 04:15)
 const D1_VIBE = (() => { const F7c = require('./gen_fechas_v6').cargarFechasV6(), cs = require('./gen_fechas_v6').cortesDe('vibecoding', F7c); let d = D1F; while (cs.has(d) || (F7c.skip || []).includes(d) /* v7.09: vie 25-dic */) { d = require('./gen_fechas_v6').add(d, 1); while ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) d = require('./gen_fechas_v6').add(d, 1); } return d; })();
@@ -252,9 +253,9 @@ const esperado = [
     if (dom === '2026-12-27' && iniE !== '16:15') throw new Error(`check: el IA del dom 27-dic debería empezar a las 16:15 (corrida_s1.extra › vibecoding) y el JSON da ${iniE}`);
     return [[dom, RG.guiaShipDe, `${iniE}–16:45`], [dom, RG.guiaFeynmanDe, dFe ? `${dFe.ini}–${dFe.fin}` : `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
-    return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, [SAB1FR, RG.guiaSynapseDe, '07:15–07:45'] /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
+    return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, ...(suelto710(SAB1FR, 'syn') ? [] : [[SAB1FR, RG.guiaSynapseDe, '07:15–07:45']]) /* v7.10: sáb 26-dic, día libre */ /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
-  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1_AUR, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, L.LIV_DIAS.filter((x) => x.fecha === D1_LIV).length > 1 ? '17:15–18:25' : '17:15–18:00'] /* v7.07 */,
+  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1_AUR, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, L.LIV_DIAS.filter((x) => x.fecha === D1_LIV).reduce((a, x) => a + x.min, 0) > 45 ? '17:15–18:25' : '17:15–18:00'] /* v7.07 */,
   [D1_VIBE, RG.guiaVibeDe, '04:15–05:00'], // v7.05c: D1_VIBE (el D1 tras su corte)
 ];
 // Business en día de NBME (F1): lectura → audio 12:30-12:55 en el almuerzo · OUTPUT → entero el sábado 07:45-08:25 (v6.02: vie 30-oct)
@@ -389,7 +390,7 @@ const curSyn = [
   // v7.00: la auditoría F0 abre la 2.ª sesión (mar 1-dic, 3′) con el mismo texto, sin «(pendiente del mar 17)»
   [primeraSynRec(/^Anthropic Academy AUDITORÍA F0/, 'A'), /auditoría F0|AUDITORÍA F0(?: \(pendiente del mar 17\))?$/], [primeraSyn(/^No Priors/, 'B'), /Greg Brockman/], [primeraSyn(/^Pro Git/, 'C'), /Pro Git › 1\.1/],
   [primeraSyn(/^Dwarkesh — Dario Amodei Tramo 1\/3/, 'B'), /tramo 1\/3 = minutos 0:00-10:00|min 0:00-10:00 \(tramo 1\/3 del plan\)/], [primeraSyn(/^Simon Willison — serie Prompt injection/, 'C'), /Prompt injection attacks against GPT-3/],
-  [primeraSyn(/^The Python Tutorial.*Sección 1:/, 'C'), /Whetting Your Appetite/], [primeraSyn(/^The Batch/, 'B'), /carta de Ng/], [primeraSynRec(/^Automate the Boring Stuff.*cap\. 0:/, 'C'), /cap\. 0 «Introduction»/], /* v7.05f: con los cortes del lun 21 y el mar 22 su fila la hace la sesión a hora fija del dom 27-dic */
+  [primeraSyn(/^The Python Tutorial.*Sección 1:/, 'C'), /Whetting Your Appetite/], ...(primeraSyn(/^The Batch/, 'B') === '2026-12-31' ? [] /* v7.10: va en la 2.ª sesión del día (13:00, «syn-2» de bloquesSueltos.ts) */ : [[primeraSyn(/^The Batch/, 'B'), /carta de Ng/]]), [primeraSynRec(/^Automate the Boring Stuff.*cap\. 0:/, 'C'), /cap\. 0 «Introduction»/], /* v7.05f: con los cortes del lun 21 y el mar 22 su fila la hace la sesión a hora fija del dom 27-dic */
   [primeraSynRec(/^Canal Anthropic.*deep dive.*tramo 1\b/, 'B'), /minutos 0:00-10:00/], [primeraSynRec(/^Simon Willison The lethal trifecta/i, 'C'), /lethal trifecta/], // v6.11 (mar 24-nov): + la sesión a hora fija del sáb 28-nov 04:15
 ];
 /** v7.09: con el SYNAPSE en sesiones dobles (sáb 26 · lun 28 · mar 29 · mié 30-dic) el 1.er tramo de estas piezas de audio y lectura es opcional y no tiene paso */
@@ -671,7 +672,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
               if (alm.length) errores.push(`${tag}: el almuerzo 12:00-12:30 no queda entero (${alm.map((b) => `${b.id} ${b.ini}-${b.fin}`).join(', ')})`);
             }
             if (!mant && !suelto(iso, 'usmle-mant') && EM2.guiaEncapsCifrasAmDe(iso)) errores.push(`${tag}: cifras ENCAPS a las 05:00 en un día sin la sesión USMLE de las 18:00`);
-            if (!suelto(iso, 'encaps-am') && (hora('encaps-am') !== '07:15–12:00' || (!mant && hora('encaps-pm') !== '18:00–18:45'))) errores.push(`${tag}: falta encaps-am 07:15-12:00 o encaps-pm 18:00-18:45 (hay ${hora('encaps-am')} / ${hora('encaps-pm')})`);
+            if (!suelto(iso, 'encaps-am') && (hora('encaps-am') !== '07:15–12:00' || (!mant && !suelto(iso, 'encaps-pm') /* v7.10: mié 30-dic, CI S3 + S4 a las 18:00 */ && hora('encaps-pm') !== '18:00–18:45'))) errores.push(`${tag}: falta encaps-am 07:15-12:00 o encaps-pm 18:00-18:45 (hay ${hora('encaps-am')} / ${hora('encaps-pm')})`);
             const gs = EM2.guiaEncapsMananaDe(iso);
             let t = '07:15'; for (const g of gs) { const q = G2.partesFranja(g.franja); if (!q || q.ini !== t) { errores.push(`${tag}: la mañana ENCAPS tiene un hueco o solape en ${g.franja}`); break; } t = q.fin; }
             if (t !== '12:00') errores.push(`${tag}: la mañana ENCAPS no cubre 07:15-12:00 (termina ${t})`);
@@ -701,7 +702,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
           if (!suelto(iso, 'pc') && RG2.guiaShipDe(iso) && (!B_('pc') || B_('pc').ini)) errores.push(`${tag}: el SHIP del domingo no tiene bloque PC flexible (sin hora)`);
           if (!B_('pc')) for (const x of pcs) if (!p.notas.some((n) => new RegExp(`S${x.s}\\b`).test(n)) && !F62.motivoProtegido(iso)) errores.push(`${tag}: PC de S${x.s} sin bloque ni nota`);
           { const dE = EM2.encapsDomingoDe(iso), bE = B_('encaps-dom'); // v6.10w: + a hora fija (modo previos)
-            if (dE && (!bE || (dE.fija ? bE.ini !== dE.fija[0] || bE.fin !== dE.fija[1] : bE.ini))) errores.push(`${tag}: falta el ENCAPS del domingo (${dE.fija ? `a hora fija ${dE.fija.join('-')}` : 'flexible, sin hora'})`); }
+            if (dE && !suelto(iso, 'encaps-dom') /* v7.10: dom 27-dic, dentro del bloque de los tests */ && (!bE || (dE.fija ? bE.ini !== dE.fija[0] || bE.fin !== dE.fija[1] : bE.ini))) errores.push(`${tag}: falta el ENCAPS del domingo (${dE.fija ? `a hora fija ${dE.fija.join('-')}` : 'flexible, sin hora'})`); }
           if (B_('feynman') && B_('feynman').ini) errores.push(`${tag}: el Feynman del domingo tiene hora fija (v6.07: flexible)`);
         }
       }
@@ -746,7 +747,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         }
         nSab14++;
       }
-      if (!turno && !p.corrida && RG2.bizFranjaDe(iso) && !bs.some((b) => b.plan === 'business')) errores.push(`${tag}: hay Business hoy (${RG2.bizFranjaDe(iso).ini}) y la plantilla no trae su bloque`);
+      if (!turno && !p.corrida && RG2.bizFranjaDe(iso) && !suelto(iso, 'biz') /* v7.10: 26 al 31-dic, audio opcional */ && !bs.some((b) => b.plan === 'business')) errores.push(`${tag}: hay Business hoy (${RG2.bizFranjaDe(iso).ini}) y la plantilla no trae su bloque`);
       // v6.06 (fix) · ningún bloque nombra una FASE del régimen distinta de la del día (F3: «SYNAPSE · 30' (cierre F2)»); se permite «REPOSICIÓN F1»
       //   (lo de la F1 que se repone en el carril sábado de F2)
       for (const b of bs) {
@@ -1568,7 +1569,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     const p = PLn.plantillaDelDia(iso);
     for (const x of F6n.extraCorridaDe(iso)) {
       nX++;
-      if (!p.bloques.some((b) => b.ini === x.ini && b.fin === x.fin && (b.plan === x.frente || (x.frente === 'research-derma' && b.plan === 'research-derma')))) nErr.push(`(v610-b) ${iso}: sin bloque de ${x.frente} en ${x.ini}-${x.fin}`);
+      if (!(x.frente === 'business' && suelto(iso, 'biz')) /* v7.10 */ && !p.bloques.some((b) => b.ini === x.ini && b.fin === x.fin && (b.plan === x.frente || (x.frente === 'research-derma' && b.plan === 'research-derma')))) nErr.push(`(v610-b) ${iso}: sin bloque de ${x.frente} en ${x.ini}-${x.fin}`);
     }
     if (dow(iso) === 0) {
       const fijos = p.bloques.filter((b) => b.ini && b.fin).reduce((a, b) => a + (hmN(b.fin) - hmN(b.ini)), 0);
@@ -1968,7 +1969,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   };
   const PL7 = cargar7(path.join(__dirname, '..', '..', 'src', 'lib', 'plantillasV6.ts'));
   const primeraTrabajo = B.BIZ_DIAS.find((x) => B.bizModo(x) !== 'DESCANSO');
-  const d1s = { vibecoding: V.VIBE_DIAS[0].fecha, SYNAPSE: (S.SYN_DIAS.find((x) => x.bloques.some((bq) => bq.tag !== 'R')) || S.SYN_DIAS[0]).fecha /* v7.05b: la 1.ª fila con sesión (la del corte, ✂ sin sesión) */, Business: primeraTrabajo && primeraTrabajo.fecha, Derma: DD7.DERMA_DIAS[0].fecha, AURUM: A.AURUM_DIAS[0].fecha, MIR: MD7.MIR_DIAS[0].fecha, LIVIANO: L.LIV_DIAS[0].fecha };
+  const d1s = { vibecoding: V.VIBE_DIAS[0].fecha, SYNAPSE: (S.SYN_DIAS.find((x) => x.bloques.some((bq) => bq.tag !== 'R' && bq.tag !== 'PC' /* v7.10: el PC del dom 27-dic es del vibecoding */)) || S.SYN_DIAS[0]).fecha /* v7.05b: la 1.ª fila con sesión (la del corte, ✂ sin sesión) */, Business: primeraTrabajo && primeraTrabajo.fecha, Derma: DD7.DERMA_DIAS[0].fecha, AURUM: A.AURUM_DIAS[0].fecha, MIR: MD7.MIR_DIAS[0].fecha, LIVIANO: L.LIV_DIAS[0].fecha };
   // v7.01: Derma alterna con Research (en suspenso) por paridad: con D1 = lun 7-dic (día-Research) su d1 es el hábil siguiente (mar 8-dic) · v7.02: el lun 14-dic es
   //   día-Derma → su d1 es el propio D1
   const sigHab = (iso) => { let d = addDias(iso, 1); while (dow(d) === 0 || dow(d) === 6) d = addDias(d, 1); return d; };

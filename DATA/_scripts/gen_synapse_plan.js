@@ -1358,7 +1358,7 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
     if (new Set(lecc.map((b) => b.url)).size !== 1) throw new Error(`v7.06 · día doble del SYNAPSE ${r.fecha}: sus dos lecciones A no son del mismo curso`);
     const minA = audit.reduce((a, b) => a + b.min, 0);
     // v7.09: el rótulo dice qué lecciones van, no las fechas de plan que juntó
-    const LECC_V709 = { '2026-12-26': 'Lecciones 1 a 3', '2026-12-28': 'Lecciones 4 a 7', '2026-12-29': 'Lecciones 8 a 11', '2026-12-30': 'Lecciones 12, 13 y quiz' };
+    const LECC_V709 = { '2026-12-28': 'Lecciones 1 a 3', '2026-12-29': 'Lecciones 4 a 7', '2026-12-30': 'Lecciones 8 a 11', '2026-12-31': 'Lecciones 12, 13 y quiz' };
     // v7.07 (mié 23-dic-2026): un día con 4 fechas de plan (jue 24-dic) = DOS bloques de 30′ (12:30 y 17:15), dos fechas en cada uno
     const partes = r.planes.length === 4 ? [r.planes.slice(0, 2), r.planes.slice(2)] : [r.planes];
     const lecDe = (ps) => filas.filter((x) => ps.includes(x.fecha)).flatMap((x) => x.bloques.filter((b) => b.tag === 'A' && !audit.includes(b)));
@@ -1366,8 +1366,8 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
     salida.push({ fecha: r.fecha, bloques: [...audit, ...partes.map((ps, i) => ({ tag: 'A', min: 30 - (i ? 0 : minA), formato: 'pantalla', material: lecc[0].material, leccion: `${partes.length > 1 ? `Sesión ${i + 1} de 2 (${i ? '17:15' : '12:30'} · ${ps.map(fD).join(' + ')})` : (LECC_V709[r.fecha] || 'Sesión de 30′')}: ${lecDe(ps).map((b) => limpio(b.leccion)).join(' → ')}`, url: lecc[0].url, real: true, audit: true }))] });
     for (let i = 0; i < aDia.length; i++) if (r.planes.includes(aDia0[i])) aDia[i] = r.fecha;
   }
-  for (const s of salida) dias.find((x) => x.fecha === s.fecha).bloques = s.bloques;
-  for (const c of [...cort].sort()) if (usados.has(c) && !salida.some((s) => s.fecha === c)) {
+  for (const s of salida) { const x = dias.find((y) => y.fecha === s.fecha); x.bloques = usados.has(s.fecha) ? s.bloques : [...s.bloques, ...x.bloques]; } // v7.10: el jue 31-dic hace la doble (12:30) y además su propio plan (Claude 101, 13:00)
+  for (const c of [...usados].sort()) if (!salida.some((s) => s.fecha === c)) { // v7.10: también el sáb 26-dic (libre), que no es un corte L-V
     const r = DOBLES_SYN.find((x) => x.planes.includes(c));
     dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en ${r.planes.length === 4 ? `las dos sesiones del ${fD(r.fecha)} (12:30 y 17:15)` : `la sesión doble del ${fD(r.fecha)}, de ${new Date(r.fecha + 'T12:00:00Z').getUTCDay() === 6 ? '07:15 a 07:45' : '12:30 a 13:00'}` /* v7.09: el sáb 26-dic, 07:15 */}; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
   }
@@ -1379,7 +1379,7 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
   // el dom 27-dic no lleva AVANCE del vibecoding: a las 16:15 va el MIR que faltaba (bloquesSueltos.ts)
   const d27 = DOBLES_SYN.length ? dias.find((x) => x.fecha === '2026-12-27') : null;
   if (d27) for (const b of d27.bloques) {
-    if (b.tag === 'PC') { const t = b.leccion.replace(/^Hoy \d{2}:\d{2}-\d{2}:\d{2} \([^)]*\), tras [^.]*\. /, 'Hoy no hay AVANCE: el vibecoding es el paso 3/5 de las 15:30 y a las 16:15 va la D3 de MIR. '); if (t === b.leccion) throw new Error('v7.06 · dom 27-dic: el PC del vibecoding no trae el texto del AVANCE'); b.leccion = t; }
+    if (b.tag === 'PC') { const t = b.leccion.replace(/^Hoy \d{2}:\d{2}-\d{2}:\d{2} \([^)]*\), tras [^.]*\. /, 'Hoy no hay AVANCE: el vibecoding son los pasos 1/5 y 2/5 de las 15:30 y a las 16:15 va la D1 de MIR. '); if (t === b.leccion) throw new Error('v7.06 · dom 27-dic: el PC del vibecoding no trae el texto del AVANCE'); b.leccion = t; }
     if (b.tag === 'R') b.leccion = b.leccion.replace(/ Hoy va DENTRO del AVANZAR[^.]*\./, ' Hoy, solo si te sobra un hueco.');
   }
   for (const c of cort) if (c >= START_ISO && c <= FIN_PLAN && !usados.has(c) && !CADENAS_V610W.some((k) => k.deCorte && k.filas[0] === c)) throw new Error(`v7.06 · corte del SYNAPSE ${c}: ni día doble ni cadena`);
@@ -1416,7 +1416,7 @@ const SYN_FASES_BC = FASES_BC_DEF.map((f) => {
       que: 'Building with the Claude API, MCP (intro y avanzado), agent skills, subagentes, AI Capabilities and Limitations, Cowork y 3 ensayos de ingeniería de contexto.',
       gate: 'Simulacro con los quizzes oficiales de la Academy (Final assessment de Building with the Claude API + Course Quiz de Claude Code in Action) en modo examen, % por dominio.' });
 }
-for (let i = 1; i < SYN_FASES_BC.length; i++) if (realPostDe(SYN_FASES_BC[i].desde) <= realPostDe(SYN_FASES_BC[i - 1].hasta)) throw new Error(`v6.10 · base cero: la fase ${SYN_FASES_BC[i].id} empieza antes de que acabe la ${SYN_FASES_BC[i - 1].id}`);
+for (let i = 1; i < SYN_FASES_BC.length; i++) if (realPostDe(SYN_FASES_BC[i].desde) <= realPostDe(SYN_FASES_BC[i - 1].hasta) && !(SYN_FASES_BC[i].desde === '2026-12-31' && SYN_FASES_BC[i - 1].hasta === '2026-12-31') /* v7.10: ese día, el quiz (12:30) y después Claude 101 (13:00) */) throw new Error(`v6.10 · base cero: la fase ${SYN_FASES_BC[i].id} empieza antes de que acabe la ${SYN_FASES_BC[i - 1].id}`);
 
 // ─── Emitir TypeScript ───
 const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');

@@ -1583,7 +1583,7 @@ function synFaseAvisoDe(iso: string): string {
   // un día sin gate: la fase y su gate, con CUÁNDO va (al terminar …); su 1.er día de plan no «empieza hoy» si el GATE anterior sigue pendiente (lo siguiente corre)
   const prev = SYN_FASES_BC[SYN_FASES_BC.indexOf(f) - 1];
   const nombres = [...new Set(f.gateFechas.map(synANombreDe))].join(' y ');
-  const quizAyer = iso === '2026-12-31' ? 'Si ayer no hiciste el «Course quiz» de AI Fluency o sacaste menos de 8 de 10, hoy va eso en lugar de la A (la lección 13 y el quiz) y Claude 101 pasa a la sesión siguiente. · ' : ''; // v7.09 (chat SYNAPSE)
+  const quizAyer = iso === '2027-01-02' ? 'Si el jue 31-dic no hiciste el «Course quiz» de AI Fluency o sacaste menos de 8 de 10, hoy va eso en lugar de la A (la lección 13 y el quiz) y Claude 101 pasa a la sesión siguiente. · ' : ''; // v7.09 (chat SYNAPSE)
   return `${quizAyer}Base cero · fase ${f.id}/${n}${f.desde === iso ? (prev ? ` (su fecha es hoy; empieza al cerrar el GATE ${prev.id}/${n})` : ' (empieza hoy)') : ''} · ${f.corto} · gate al terminar ${nombres}: ${f.gateCorto}.`;
 }
 /** v7.00 · ítem 46 (decidido por el chat de plan el 24-nov, consecuencia de «la A sigue donde paraste»): plan B del SYNAPSE = sin PC, ese día no hay A y la PRÓXIMA A
@@ -2985,7 +2985,7 @@ const motivoCierreDe = (desde: string, hasta: string, frente: string): string =>
   return partes.length ? `por ${partes.join(' y ')}` : 'porque su semana perdió un día hábil';
 };
 const motivoCierreLunes = (lunes: string): string => {
-  if (lunes === '2026-12-28') return 'empezó el sáb 26-dic'; // v7.09
+  if (lunes === '2026-12-28') return 'empezó el dom 27-dic'; // v7.10
   const sk = [0, 1, 2, 3, 4].map((k) => addDias(lunes, k - 7)).filter((x) => SKIP_V6.has(x));
   return sk.length ? `por el feriado del ${sk.map((x) => fCorta(x)).join(' y ')}` : 'porque su semana perdió un día hábil';
 };
