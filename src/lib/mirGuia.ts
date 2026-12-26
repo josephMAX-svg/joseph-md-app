@@ -527,6 +527,7 @@ export function mirGuiaDe(iso: string, ini?: string | null, d?: number /* v7.07:
   // v7.05c (lun 21-dic-2026): la sesión a hora fija que recupera un CORTE (frentes.cortes: sáb 2-ene 15:45 = D8, corte del lun 21-dic) dice ese porqué, no el del mar 17-nov
   const corteMir = fx ? ((FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < fx.real && c.frentes.includes('mir')).map((c) => c.fecha).sort().pop() ?? null) : null;
   // v7.10: lun 4-ene 14:15-16:15, la D6 y la D7 seguidas (bloquesSueltos.ts › mover); desde el mar 5-ene, una por día
+  if (g && iso === '2026-12-31') return { ...g, pasos: g.pasos.map((p) => ({ ...p, como: p.como.replace('abre la eval de mañana (lun 4-ene 15:15)', () => 'abre la eval de la D6 (lun 4-ene 14:15)') })) }; // v7.10: la D6 va a las 14:15
   if (g && iso === '2027-01-04' && d) return { ...g, aviso: [`Hoy, lun 4-ene, dos sesiones seguidas (60′ + 60′): la D6 y la D7. ${esSegundaDelDia(d) ? 'Empieza con un descanso en vez del Anki, que ya hiciste en la D6.' : 'La D7 va justo después.'} Mañana, mar 5-ene 15:15, la D8; desde ahí, una por día.`, g.aviso].filter(Boolean).join(' · ') };
   // v7.06 · v7.10: el dom 27-dic la sesión (D1) es de 45′ (16:15-17:00; a las 17:00 cena y baile): sin Anki ni tarjetas, que van el lun 28 con la D2
   if (g && fx && ini !== undefined /* gen_mir_guia valida la sesión entera, sin hora */ && aMinutos(fx.fin) - aMinutos(fx.ini) === 45) {
