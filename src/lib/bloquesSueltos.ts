@@ -429,8 +429,8 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
         { min: 2, que: 'D8 · CIERRE', como: 'Hasta 3 tarjetas + ✓ en Empresa › AURUM.' },
         { min: 1, que: 'D9 · ARRANQUE', como: 'La mejor toma de ayer, a mano.' },
         { min: 3, que: 'D9 · VER 0:46 en dos tramos: «How to sell a product» (Alex Hormozi) 2:16-2:43 y 5:24-5:43', como: '1,0× con subtítulos en inglés. Cuenta un pitch que le salió mal: anota qué hizo mal.', enlace: { t: '▶ vídeo', url: YT('ThSFgC_4NVA', 136) } },
-        { min: 2, que: 'D9 · TÉCNICA', como: 'Baja el ritmo: una pausa después de cada idea. La técnica entera, en la página del día.' },
-        { min: 22, que: 'D9 · DRILL · el PITCH v1 de 60 s en VÍDEO, 3 tomas', como: 'Una corrección por toma: 1, el guion completo; 2, más despacio y con una pausa; 3, mirando a cámara. Marca la mejor.' },
+        { min: 2, que: 'D9 · TÉCNICA', como: 'Di el guion entero y sin correr, y acaba pidiendo una sola cosa, con claridad.' },
+        { min: 22, que: 'D9 · DRILL · el PITCH v1 de 60 s en VÍDEO, 3 tomas', como: 'Una corrección por toma: 1, el guion completo; 2, más despacio y con una pausa antes de la última frase; 3, mirando a cámara. Marca la mejor.' },
         { min: 2, que: 'D9 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D9).' },
       ],
       recursos: [{ t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }, { t: 'How to sell a product (Alex Hormozi)', url: YT('ThSFgC_4NVA', 136) }],
@@ -474,7 +474,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       pasos: [
         { min: 1, que: 'D10 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
         { min: 3, que: 'D10 · VER 1:18: «Sales Was Hard Until I Understood These 9 Concepts» (Alex Hormozi) 45:02-46:20', como: '1,0× con subtítulos en inglés. Anota los números que medirá tu tablero.', enlace: { t: '▶ vídeo', url: YT('cy2k1GdA-9o', 2702) } },
-        { min: 2, que: 'D10 · TÉCNICA', como: 'Lo que no se mide no mejora (Bettger): mide lo que haces cada día, no solo lo que cierras.' },
+        { min: 2, que: 'D10 · TÉCNICA', como: 'La venta es el final; lo que controlas cada día son los pasos de antes: contactos, conversaciones, visitas y seguimientos.' },
         { min: 21, que: 'D10 · DRILL · tu tablero de actividad diaria (hoja simple)', como: 'Contactos nuevos, visitas o llamadas, seguimientos y cierres por día, con tus números reales de ALLPA y Qori Golden. Fija tu meta diaria de ACTIVIDAD, no de resultados.' },
         { min: 3, que: 'D10 · CIERRE', como: '✓ en Empresa › AURUM.' },
         { min: 1, que: 'D11 · ARRANQUE', como: 'Lee el drill.' },
@@ -504,6 +504,19 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
     },
   },
   '2027-01-07': {
+    aurum: {
+      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D12 · El pitch en 6 formatos: la pregunta y la palabra', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'D12 · ARRANQUE', como: 'Tu PITCH v1 delante.' },
+        { min: 3, que: 'D12 · VER 1:52 en dos tramos: «To Sell Is Human, A Visual Summary» 11:08-11:29 → «The New ABCs of Selling» (entrevista a Dan Pink) 27:58-29:29', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('fduhoQwkoys', 668) } },
+        { min: 2, que: 'D12 · TÉCNICA', como: 'El pitch como pregunta (Pink): úsalo solo si la respuesta sincera te da la razón y tienes con qué probarlo.' },
+        { min: 22, que: 'D12 · DRILL · dos versiones cortas del PITCH v1, de unos 15 s', como: 'Una con pregunta; otra con una sola palabra y su prueba. Dilas en voz alta y elige la que mejor le llega a tu comprador a distancia.' },
+        { min: 2, que: 'D12 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+      ],
+      recursos: [{ t: 'To Sell Is Human, A Visual Summary (Verbal to Visual)', url: YT('fduhoQwkoys', 668) }, { t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 1678) }],
+      hecho: 'las dos versiones escritas y dichas en voz alta, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
+      aviso: 'Una lección al día desde hoy. Mañana, vie 8-ene, la D13.',
+    },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S3 · Espejo Supabase del progreso (plan_checks) — spec (1/5) + probar el sync (2/5)', totalMin: 45,
       pasos: [
@@ -516,6 +529,21 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       hecho: 'el sync probado con 3 días y la evidencia en el journal',
       planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van mañana, antes del 3/5.',
       aviso: 'Dos pasos en la sesión; mañana, vie 8-ene, el 3/5, y desde ahí las fechas de siempre.',
+    },
+  },
+  '2027-01-08': {
+    aurum: {
+      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D13 · Vender el resultado: la ecuación de valor', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'D13 · ARRANQUE', como: 'Tu oferta de ALLPA o de Qori delante.' },
+        { min: 3, que: 'D13 · VER 1:18 en dos tramos: «The New ABCs of Selling» (entrevista a Dan Pink) 32:13-32:34 → «This ONE Equation Will Make You RICH» (Alex Hormozi) 1:45-2:42', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('-GWatCOVDCk', 1933) } },
+        { min: 2, que: 'D13 · TÉCNICA', como: 'Valor = (resultado que quiere × cuánto se lo cree) ÷ (tiempo que espera × esfuerzo que le pide). El precio no entra.' },
+        { min: 22, que: 'D13 · DRILL · tu oferta de ALLPA o Qori, por la ecuación de valor', como: 'Escribe las cuatro partes; una palanca para subir lo de arriba (por ejemplo, enseñar el título saneado) y otra para bajar lo de abajo (acompañar el trámite). Después, escribe la oferta de nuevo.' },
+        { min: 2, que: 'D13 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+      ],
+      recursos: [{ t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 1933) }, { t: 'This ONE Equation Will Make You RICH (Alex Hormozi)', url: YT('5MHQr-Z17Hc', 105) }],
+      hecho: 'las cuatro partes, las dos palancas y la oferta escrita de nuevo, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
+      aviso: 'La D14, el lun 11-ene.',
     },
   },
   '2027-01-09': {
