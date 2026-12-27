@@ -373,10 +373,10 @@ function buildAUnits() {
   // v7.00 · ítem 46 (decidido por el chat de plan el 24-nov): el GATE de un curso es una CONDICIÓN, no una fecha → las 4 A-units de F0 con quiz lo dicen («al
   //   terminar el curso, no por fecha»); la A sigue donde paró la última A y lo siguiente corre (rutinaGuia.pasoSyn · synFaseAvisoDe)
   push('AI Fluency: Framework & Foundations', '"Conclusion" + «Course quiz» oficial de la Academy (preguntas reales) → insignia = GATE de la fase 1 (al terminar el curso, no por fecha; 1.er entregable de F0)', U.aif);
-  push('Claude 101', 'Módulo "Meet Claude": What is Claude? · Your first conversation · Getting better results · Desktop app (Chat, Cowork, Code)', U.c101);
-  push('Claude 101', 'Módulo "Organizing your work and knowledge": projects · artifacts · skills', U.c101);
-  push('Claude 101', 'Módulo "Expanding Claude\'s reach": connecting your tools · enterprise search · research mode', U.c101);
-  push('Claude 101', '"Putting it all together" (use-cases by role · other ways to work) + "What\'s next?" + «Course quiz» oficial → insignia Claude 101 (1.er gate de la fase 2, al terminar el curso, no por fecha)', U.c101);
+  push('Claude 101', 'Lecciones 1 y 2, "Collaborate with Claude effectively": What is Claude? · Start your first conversation', U.c101);
+  push('Claude 101', '"Extend Claude\'s capabilities", lecciones 3 y 4: Connect Claude to your apps · Create artifacts with Claude', U.c101);
+  push('Claude 101', 'lecciones 5 y 6: Reach your goals with projects · Do tasks your way with skills', U.c101);
+  push('Claude 101', 'Lecciones 7 a 9, "Make Claude part of your work" (Getting better results · Use Claude wherever you work · What\'s next) + «Course quiz» oficial → insignia Claude 101 (1.er gate de la fase 2, al terminar el curso, no por fecha)', U.c101);
   push('Claude Code 101', '"What is Claude Code?" + "How Claude Code works" — el agente con el que ya trabajas, por dentro', U.cc101);
   push('Claude Code 101', '"Installing Claude Code" + "Your first prompt"', U.cc101);
   push('Claude Code 101', 'Módulo "Daily workflows": the explore → plan → code → commit workflow · Context management · Code review', U.cc101);
@@ -1360,7 +1360,7 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
     if (new Set(lecc.map((b) => b.url)).size !== 1) throw new Error(`v7.06 · día doble del SYNAPSE ${r.fecha}: sus dos lecciones A no son del mismo curso`);
     const minA = audit.reduce((a, b) => a + b.min, 0);
     // v7.09: el rótulo dice qué lecciones van, no las fechas de plan que juntó
-    const LECC_V709 = { '2026-12-28': 'Lecciones 1 a 3', '2026-12-29': 'Lecciones 4 a 7', '2026-12-30': 'Lecciones 8 a 11', '2027-01-04': 'Lecciones 12, 13 y quiz', '2027-01-05': 'Dos módulos de Claude 101' };
+    const LECC_V709 = { '2026-12-28': 'Lecciones 1 a 3', '2026-12-29': 'Lecciones 4 a 7', '2026-12-30': 'Lecciones 8 a 11', '2027-01-04': 'Lecciones 12, 13 y quiz', '2027-01-05': 'Claude 101, módulo 2' };
     // v7.07 (mié 23-dic-2026): un día con 4 fechas de plan (jue 24-dic) = DOS bloques de 30′ (12:30 y 17:15), dos fechas en cada uno
     const partes = r.planes.length === 4 ? [r.planes.slice(0, 2), r.planes.slice(2)] : [r.planes];
     const lecDe = (ps) => filas.filter((x) => ps.includes(x.fecha)).flatMap((x) => x.bloques.filter((b) => b.tag === 'A' && !audit.includes(b)));
