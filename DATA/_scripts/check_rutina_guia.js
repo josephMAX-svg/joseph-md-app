@@ -1708,7 +1708,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       nNuevas++;
       const mm = MESn[m[2]]; const y = mm === '12' && iso.slice(5, 7) !== '12' ? +iso.slice(0, 4) - 1 : +iso.slice(0, 4);
       const fx = `${y}-${mm}-${String(m[1]).padStart(2, '0')}`;
-      const pv = [...MS].reverse().find((x) => x.fecha < iso), prev = pv && pv.fecha === '2026-12-24' ? { ...pv, fecha: '2026-12-28' } : pv; // v7.09
+      const pv = [...MS].reverse().find((x) => x.fecha < iso), prev = pv && pv.fecha === '2026-12-24' ? { ...pv, fecha: '2026-12-28' } : pv && pv.fecha === '2026-12-31' && iso <= '2027-01-09' ? { ...pv, fecha: '2026-12-29' } : pv; // v7.09 · v7.11
       if (!(msP.has(fx) || fx === '2026-12-28') || !prev || prev.fecha !== fx) nErr.push(`(v700-d) ${iso} ${g.franja}: «${p.que.slice(0, 60)}» cita el ${fx}, que no es la última sesión de mantenimiento (${prev ? prev.fecha : '—'})`);
     }
     console.log(`v7.00 · USMLE en PAUSA: F1 sin filas de Step · tramo 2 desde cero (${T2.length} filas · NBME ${nb.map((y) => y.n).join('→')} · UWSA1 T${uw1 ? uw1.t : '—'} · ensayo de 7 bloques en feriado) · ${MS.length} sesiones de mantenimiento con su bloque y su guía · ${nAnk} Anki USMLE de la pausa (05:00-05:10; ${MS.filter((x) => x.tramo === 'f1').length} mar · jue con sesión, 05:10-05:13; D1 = preset) · ${nNuevas} citas de NUEVAS = la última sesión`);

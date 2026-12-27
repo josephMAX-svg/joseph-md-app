@@ -124,6 +124,7 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: último módulo + quiz', plan: 'synapse' }], bloques: [] },
   '2027-01-06': { ...enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'), mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 4/5 KPI en Home + 5/5 commit [S2] (45′)', aurum: "AURUM · closer de ventas (60': D10 + D11)" } },
   '2027-01-07': { renombrar: { vibe: 'IA · VIBECODING · S3 1/5 spec + 2/5 probar el sync (45′)' }, bloques: [] },
+  '2027-01-10': { renombrar: { mir: 'MIR · D11 (45′)' }, bloques: [] },
   '2027-01-09': { renombrar: { 'usmle-mant': 'USMLE · MANTENIMIENTO 4/12 (TB) + 5/12 (VIH) (90′)' }, bloques: [] },
   '2027-01-14': enam(2, 'Emergencias: RCP e intoxicaciones', 'RCP básica y avanzada; intoxicación por organofosforados, paracetamol y monóxido de carbono'),
   '2027-01-20': enam(3, 'Obstetricia: hipertensión, parto y puerperio', 'Preeclampsia y eclampsia, atención del parto y sepsis puerperal'),

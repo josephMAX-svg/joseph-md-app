@@ -1916,7 +1916,8 @@ const VOCAB_AM = 'Vocabulario: USMLE::Vocabulario › Study Now si tiene vencida
  *  DENTRO del Anki 05:10-05:45, primero y en ≤3′ (05:10-05:13: en la pausa el mazo USMLE tiene ≤3 tarjetas por sesión) y el Anki ENCAPS sigue a las 05:13
  *  (contrato con gen_encaps_manana.js › gaIni). Lun · mié · vie (y el preset del lun 30-nov), sin cambios: 05:00-05:10. */
 /** v7.09 (mié 23-dic-2026): la 1/12 y la 2/12 van juntas el lun 28-dic a las 17:15 (src/lib/bloquesSueltos.ts): los Anki citan esa fecha y el del lun 28 aún no tiene tarjetas */
-const PREV_REAL = (x, iso) => (!x || x.fecha > '2026-12-24' ? x : iso <= '2026-12-28' ? undefined : { ...x, fecha: '2026-12-28', ini: '17:15' });
+// v7.11: la 4/12 del jue 31-dic (día libre) se hace el sáb 9-ene con la 5/12: hasta entonces, la última es la 3/12 del mar 29-dic
+const PREV_REAL = (x, iso) => (x && x.fecha === '2026-12-31' && iso <= '2027-01-09' ? { ...x, fecha: '2026-12-29' } : !x || x.fecha > '2026-12-24' ? x : iso <= '2026-12-28' ? undefined : { ...x, fecha: '2026-12-28', ini: '17:15' });
 const ANKI_CORTO = new Set(MANT.filter((x) => x.tramo === 'f1').map((x) => x.fecha));
 const ANKI_CORTO_FR = ['05:10', '05:13'];
 /** Anki 05:00-05:10 de un L-V de la pausa (F1 · transición · intensiva): USMLE solo si hay vencidas o nuevas · el D1 (lun 30-nov), el PRESET · los mar · jue
