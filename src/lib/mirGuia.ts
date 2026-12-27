@@ -487,41 +487,55 @@ export function mirGuiaMant(dia: DiaMIRMant, ini: string = FRANJA_BASE): GuiaBlo
 const TXT_DOBLE: Record<number, [string, string][]> = {
   5: [['La primera que no entre abre la eval de mañana (lun 4-ene 15:15)', 'La primera que no entre abre la eval de la D6, justo después']],
   6: [['Son de lo que leíste ese día.', 'Dos son de lo que acabas de leer en la D5.'], ['de su lista que no hiciste ayer', 'de su lista que no hiciste'],
-    ['D-1 2009-117 ·', 'D-1 2013-112 ·'], ['2017-035 · 2015-039 · 2014-126 · 2013-118 · 2013-061', '2017-035 · 2014-126 · 2013-061'], ['de la lista de 10', 'de la lista de 8']], // chat MIR, 26-dic: 2009-117 caducada (vacuna del dengue), 2015-039 mal citada y 2013-118 vacía
-  7: [['2006-189 · 2006-129 · 2005-131', '2006-189 · 2005-131'], ['de la lista de 10', 'de la lista de 9']], // 2006-129 caducada (tratamiento según CD4)
+    ['D-1 2009-117 ·', 'D-1 2013-112 ·'], ['2017-035 · 2015-039 · 2014-126 · 2013-118 · 2013-061', '2017-035 · 2014-126 · 2013-061'], ['de la lista de 10', 'de la lista de 8'], ['(10 citadas en esas secciones)', '(8 citadas en esas secciones)'], ['2013-113 · 2013-112 · 2012-162', '2013-113 · 2012-162']], // chat MIR, 26-dic: 2009-117 caducada (vacuna del dengue), 2015-039 mal citada y 2013-118 vacía
+  7: [['2006-189 · 2006-129 · 2005-131', '2006-189 · 2005-131'], ['de la lista de 10', 'de la lista de 9'], ['las 9 primeras, de lo que acabas de leer (9 citadas', 'las 8 primeras, de lo que acabas de leer (8 citadas'], ['la 7.ª-10.ª de su lista (2013-061', 'las últimas de su lista (2013-061']], // 2006-129 caducada (tratamiento según CD4)
   // chat MIR, 27-dic: 2003-121 mal citada (hemocultivos), 2017-114 con guías que no coinciden; el §3.3 no tiene preguntas citadas: están en las tablas 9-3 y 9-4
   8: [['2.1. Sífilis (12,4′) · 3.3. Gonococia diseminada (2,6′)', '2.1. Sífilis (12,4′) · Tabla 9-3 (§2.2) y Tabla 9-4 (§3.1) (2,6′)'],
     ['12 secciones (1. 2. 2.2. 3. 3.1. 3.2. 3.4.', '13 secciones (1. 2. 2.2. 3. 3.1. 3.2. 3.3. 3.4.'],
     ['estas 2 secciones que pregunta el MIR, en el orden del capítulo, cada una entera (Whole Page Rule)', 'el apartado 2.1 entero y las dos tablas, en el orden del capítulo (Whole Page Rule)'],
-    ['2.1. Sífilis (12,4′ · 7 preguntas MIR citadas) · 3.3. Gonococia diseminada (2,6′ · 3 preguntas MIR citadas)', '2.1. Sífilis (12,4′) · Tabla 9-3 (§2.2) y Tabla 9-4 (§3.1), 2,6′ entre las dos, en vez del §3.3: sus preguntas MIR salen de esas tablas'],
-    ['6Q comentadas (máx. 8) de la lista de 8 · las 6 primeras, de lo que acabas de leer (6 citadas en esas secciones) · las 2 últimas, de secciones que hoy no lees', '6Q comentadas (máx. 6) · fijas, las de la página del día'],
-    ['la 7.ª y la 8.ª, solo si vas rápido · ', ''],
-    ['2017-229 · 2013-110 · 2009-120 · 2007-128 · 2005-134 · 2003-121 · 2017-114 · 2013-216', '2013-110 · 2009-120 · 2007-128 · 2017-229 · 2004-134 · 2013-216']],
-  9: [['D-1 2004-134 +', 'D-1 2005-134 +']], // la 2004-134 pasa al quiz de la D8
+    ['2.1. Sífilis (12,4′ · 7 preguntas MIR citadas) · 3.3. Gonococia diseminada (2,6′ · 3 preguntas MIR citadas)', '2.1. Sífilis (12,4′) · Tabla 9-3 (§2.2) y Tabla 9-4 (§3.1), 2,6′ entre las dos, en vez del §3.3: sus preguntas MIR salen de esas tablas']],
+  9: [['2Q D-1 (D8 Infecciones de transmisión sexual)', '1Q D-1 (D8 Infecciones de transmisión sexual) + 1Q de la D7 (VIH)'],
+    ['· §6.1 · §7.2', '· §6.1 · §7.2 · CURB-65 (§2.1.2, 1′)'], ['(3,9′ · 3 preguntas MIR citadas). Minutos', '(3,9′ · 3 preguntas MIR citadas) · CURB-65, §2.1.2 (1′: la piden una pregunta del pre-test y una del quiz). Minutos']],
+  10: [['· §4.5 · §6.3', '· §4.5 · §6.3 · §6.4'], ['(0,8′ · 1 pregunta MIR citada). Minutos', '(0,8′ · 1 pregunta MIR citada) · 6.4. Daptomicina (dos líneas). Minutos']],
 };
-/** Los mismos cambios en la lista de preguntas con enlace: el quiz de ese día, en orden, y las ancladas que se cambian (id viejo → id nuevo). */
-const QS_CAMBIO: Record<number, { quiz?: string[]; eval?: Record<string, string> }> = {
-  6: { quiz: [], eval: { '2009-117': '2013-112' } },
-  7: { quiz: [] },
+/** v7.11 (chat MIR, 27-dic): desde la D8, las preguntas FIJAS de la página del día: repaso (sesión de la que sale → ids, en orden) y quiz. Mandan sobre la
+ *  lista medida, en el texto y en la lista con enlaces. Una página nueva = una fila aquí; mirGuiaDatos.ts no se regenera por esto. */
+const PAGINA_MIR: Record<number, { eval?: [number, string[]][]; quiz: string[] }> = {
   8: { quiz: ['2013-110', '2009-120', '2007-128', '2017-229', '2004-134', '2013-216'] },
-  9: { eval: { '2004-134': '2005-134' } },
+  9: { eval: [[8, ['2005-134']], [7, ['2003-129']], [6, ['2006-233']], [2, ['2015-192']]], quiz: ['2019-164', '2017-016', '2013-115', '2010-109', '2007-126', '2006-126'] },
+  10: { eval: [[9, ['2004-126', '2009-011']], [7, ['2015-107']], [3, ['2012-195']]], quiz: ['2017-117', '2017-061', '2012-225', '2012-220', '2009-203', '2009-116'] }, // sale 2005-126 (Legionella: no se lee)
+  11: { eval: [[10, ['2008-228', '2010-207']], [8, ['2009-120']], [4, ['2015-180']]], quiz: ['2011-140', '2008-257', '2008-126', '2009-208', '2004-184', '2008-056'] }, // salen 2005-225 (no está en la lectura de la D10) y 2014-132 (la ley cambió en 2015)
 };
+function conPagina(d: number, x: GuiaBloque['pasos'][number]): GuiaBloque['pasos'][number] {
+  const p = PAGINA_MIR[d];
+  if (!p) return x;
+  if (p.eval && /EVAL ANCLADA/.test(x.que)) return { ...x, como: x.como.replace(/(en blanco si no descartas 2 · ).*?(Si la app te propone)/s, '$1las 4 de la página del día. $2')
+    .replace(/Ancladas: .*?( \(enlaces)/s, `Ancladas: ${p.eval.map(([n, ids]) => `D${n} ${ids.join(' · ')}`).join(' + ')}$1`) };
+  if (/Q comentadas \(máx\. 8\)/.test(x.que)) return { ...x, que: x.que.replace(/\(máx\. 8\) de la lista de \d+ · .*?(?= · comentario de nivel|$)/s, `(máx. ${p.quiz.length}) · fijas, las de la página del día`),
+    como: x.como.replace('la 7.ª y la 8.ª, solo si vas rápido · ', '').replace(/Lista, en orden: .*?( \(enlaces)/s, `Lista, en orden: ${p.quiz.join(' · ')}$1`) };
+  return x;
+}
+/** Los cambios de la D6 y la D7 en la lista de preguntas con enlace: salen las de QS_FUERA y una ancla cambia (id viejo → id nuevo). */
+const QS_CAMBIO: Record<number, Record<string, string>> = { 6: { '2009-117': '2013-112' }, 7: {} };
 const QS_FUERA = ['2015-039', '2013-118', '2006-129']; // D6 y D7
 const qDe = (id: string): MirGuiaPreguntas['quiz'][number] => ({ id, url: `https://promir.medicapanamericana.com/pregunta/MIR/${id}`, seccion: null });
 function conCambioQs(d: number, p: MirGuiaPreguntas): MirGuiaPreguntas {
-  const c = QS_CAMBIO[d];
+  const pg = PAGINA_MIR[d], c = QS_CAMBIO[d];
+  if (pg) {
+    const todas = [...p.quiz, ...(p.eval ?? []).flatMap((e) => e.qs)], q = (id: string) => todas.find((x) => x.id === id) ?? qDe(id);
+    return { ...p, quiz: pg.quiz.map(q), eval: pg.eval ? pg.eval.map(([n, ids]) => ({ ...(p.eval?.find((e) => e.d === n) ?? { slot: `D-${d - n}`, d: n, tema: mirDiaN(n)?.tema ?? '' }), qs: ids.map(q) })) : p.eval };
+  }
   if (!c) return p;
-  const quiz = c.quiz?.length ? c.quiz.map((id) => p.quiz.find((q) => q.id === id) ?? qDe(id)) : p.quiz.filter((q) => !QS_FUERA.includes(q.id));
-  return { ...p, quiz, eval: p.eval?.map((e) => ({ ...e, qs: e.slot.startsWith('cola') ? e.qs.filter((q) => !Object.values(c.eval ?? {}).includes(q.id)) : e.qs.map((q) => { const n = c.eval?.[q.id]; return n ? qDe(n) : q; }) })) }; // la que pasa a ancla sale de la cola
+  return { ...p, quiz: p.quiz.filter((q) => !QS_FUERA.includes(q.id)), eval: p.eval?.map((e) => ({ ...e, qs: e.slot.startsWith('cola') ? e.qs.filter((q) => !Object.values(c).includes(q.id)) : e.qs.map((q) => { const n = c[q.id]; return n ? qDe(n) : q; }) })) }; // la que pasa a ancla sale de la cola
 }
 /** ¿Es la 2.ª sesión MIR de su día? */
 const esSegundaDelDia = (d: number): boolean => { const x = mirDiaN(d), y = mirDiaN(d - 1); return !!x && !!y && x.fecha === y.fecha; };
 const DIA_ROTO_ANKI = /Anki a cero \+ las 4Q de la eval de hoy \(15′\)/, DIA_ROTO_EVAL = 'las 4Q de la eval de hoy y su registro (10′)';
 function conDoble(d: number, g: GuiaBloque): GuiaBloque {
   const segunda = esSegundaDelDia(d), cambios = TXT_DOBLE[d] ?? [];
-  if (!segunda && !cambios.length) return g;
+  if (!segunda && !cambios.length && !PAGINA_MIR[d]) return g;
   const tx = (s: string): string => cambios.reduce((a, [x, y]) => a.replace(x, y), s);
-  let pasos = g.pasos.map((x) => ({ ...x, que: tx(x.que), como: tx(x.como) }));
+  let pasos = g.pasos.map((x) => conPagina(d, { ...x, que: tx(x.que), como: tx(x.como) }));
   if (segunda) {
     const i = pasos.findIndex((x) => /· Anki (?:FSRS|APEX)/.test(x.que)), an = pasos[i];
     if (an) pasos = [{ ...an, que: `00:00–00:00 · DESCANSO ${an.min}′ (en vez del Anki, que ya hiciste en la D${d - 1})`, como: 'De pie, agua, sin pantalla.' }, ...pasos.filter((_, k) => k !== i)];
