@@ -489,7 +489,31 @@ const TXT_DOBLE: Record<number, [string, string][]> = {
   6: [['Son de lo que leíste ese día.', 'Dos son de lo que acabas de leer en la D5.'], ['de su lista que no hiciste ayer', 'de su lista que no hiciste'],
     ['D-1 2009-117 ·', 'D-1 2013-112 ·'], ['2017-035 · 2015-039 · 2014-126 · 2013-118 · 2013-061', '2017-035 · 2014-126 · 2013-061'], ['de la lista de 10', 'de la lista de 8']], // chat MIR, 26-dic: 2009-117 caducada (vacuna del dengue), 2015-039 mal citada y 2013-118 vacía
   7: [['2006-189 · 2006-129 · 2005-131', '2006-189 · 2005-131'], ['de la lista de 10', 'de la lista de 9']], // 2006-129 caducada (tratamiento según CD4)
+  // chat MIR, 27-dic: 2003-121 mal citada (hemocultivos), 2017-114 con guías que no coinciden; el §3.3 no tiene preguntas citadas: están en las tablas 9-3 y 9-4
+  8: [['2.1. Sífilis (12,4′) · 3.3. Gonococia diseminada (2,6′)', '2.1. Sífilis (12,4′) · Tabla 9-3 (§2.2) y Tabla 9-4 (§3.1) (2,6′)'],
+    ['12 secciones (1. 2. 2.2. 3. 3.1. 3.2. 3.4.', '13 secciones (1. 2. 2.2. 3. 3.1. 3.2. 3.3. 3.4.'],
+    ['estas 2 secciones que pregunta el MIR, en el orden del capítulo, cada una entera (Whole Page Rule)', 'el apartado 2.1 entero y las dos tablas, en el orden del capítulo (Whole Page Rule)'],
+    ['2.1. Sífilis (12,4′ · 7 preguntas MIR citadas) · 3.3. Gonococia diseminada (2,6′ · 3 preguntas MIR citadas)', '2.1. Sífilis (12,4′) · Tabla 9-3 (§2.2) y Tabla 9-4 (§3.1), 2,6′ entre las dos, en vez del §3.3: sus preguntas MIR salen de esas tablas'],
+    ['6Q comentadas (máx. 8) de la lista de 8 · las 6 primeras, de lo que acabas de leer (6 citadas en esas secciones) · las 2 últimas, de secciones que hoy no lees', '6Q comentadas (máx. 6) · fijas, las de la página del día'],
+    ['la 7.ª y la 8.ª, solo si vas rápido · ', ''],
+    ['2017-229 · 2013-110 · 2009-120 · 2007-128 · 2005-134 · 2003-121 · 2017-114 · 2013-216', '2013-110 · 2009-120 · 2007-128 · 2017-229 · 2004-134 · 2013-216']],
+  9: [['D-1 2004-134 +', 'D-1 2005-134 +']], // la 2004-134 pasa al quiz de la D8
 };
+/** Los mismos cambios en la lista de preguntas con enlace: el quiz de ese día, en orden, y las ancladas que se cambian (id viejo → id nuevo). */
+const QS_CAMBIO: Record<number, { quiz?: string[]; eval?: Record<string, string> }> = {
+  6: { quiz: [], eval: { '2009-117': '2013-112' } },
+  7: { quiz: [] },
+  8: { quiz: ['2013-110', '2009-120', '2007-128', '2017-229', '2004-134', '2013-216'] },
+  9: { eval: { '2004-134': '2005-134' } },
+};
+const QS_FUERA = ['2015-039', '2013-118', '2006-129']; // D6 y D7
+const qDe = (id: string): MirGuiaPreguntas['quiz'][number] => ({ id, url: `https://promir.medicapanamericana.com/pregunta/MIR/${id}`, seccion: null });
+function conCambioQs(d: number, p: MirGuiaPreguntas): MirGuiaPreguntas {
+  const c = QS_CAMBIO[d];
+  if (!c) return p;
+  const quiz = c.quiz?.length ? c.quiz.map((id) => p.quiz.find((q) => q.id === id) ?? qDe(id)) : p.quiz.filter((q) => !QS_FUERA.includes(q.id));
+  return { ...p, quiz, eval: p.eval?.map((e) => ({ ...e, qs: e.slot.startsWith('cola') ? e.qs.filter((q) => !Object.values(c.eval ?? {}).includes(q.id)) : e.qs.map((q) => { const n = c.eval?.[q.id]; return n ? qDe(n) : q; }) })) }; // la que pasa a ancla sale de la cola
+}
 /** ¿Es la 2.ª sesión MIR de su día? */
 const esSegundaDelDia = (d: number): boolean => { const x = mirDiaN(d), y = mirDiaN(d - 1); return !!x && !!y && x.fecha === y.fecha; };
 const DIA_ROTO_ANKI = /Anki a cero \+ las 4Q de la eval de hoy \(15′\)/, DIA_ROTO_EVAL = 'las 4Q de la eval de hoy y su registro (10′)';
@@ -565,7 +589,7 @@ export function mirGuiasDe(iso: string, ini?: string | null): GuiaBloque[] {
 export function mirGuiaPreguntas(d: number): MirGuiaPreguntas | undefined {
   const m = MIR_GUIA_MEDIDA[d];
   const dia = mirDiaN(d);
-  return m && dia && m.fecha === dia.fecha ? m.preguntas : undefined;
+  return m && dia && m.fecha === dia.fecha ? conCambioQs(d, m.preguntas) : undefined;
 }
 /** ¿El día está medido (D1-D76 desde v6.03)? */
 export const mirGuiaMedido = (d: number): boolean => !!mirGuiaPreguntas(d);
