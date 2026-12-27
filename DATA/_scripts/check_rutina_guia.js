@@ -233,6 +233,7 @@ const esperado = [
     return [...(RG.sabadoLibre(addDias(sp, -7)) ? [[sp, RG.guiaBusinessDe, RG.sabadoTheomed(sp) ? '14:30–14:40' : '07:45–07:55']] : []), [sb, RG.guiaBusinessDe, bizSab(sb, false)]]; })(),
   // v6.09: el domingo del 1.er sábado con sesión (dom 29-nov) trae además el A/B/C del SYNAPSE (30′) → SHIP de ejemplo 14:15-16:45 y Feynman 14:05-14:15
   ...(() => { const dom = addDias(SAB1FR, 1), ex = ((S.synDiaDe(dom) || {}).bloques || []).filter((b) => /^[ABC]$/.test(b.tag)).reduce((a, b) => a + b.min, 0), hmx = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; // v7.00 (28-nov): si el ENCAPS del domingo ocupa la tarde (dom 6-dic: 11:10-16:45 con su pausa), el ejemplo va por la mañana, al terminar su bloque ENCAPS fijo (07:15-08:30) + 10′ de Feynman
+    if (suelto710(dom, 'pc')) return []; // v7.11: dom 27-dic, día libre (sin SHIP ni Feynman)
     const EMs = cargarModuloTS(path.join('src', 'lib', 'encapsManana.ts'), cache), gE = EMs.guiaEncapsDomingoDe(dom), mE = gE && /^(\d\d):(\d\d)–(\d\d):(\d\d)$/.exec(gE.franja);
     // v7.00a (lun 30-nov-2026): el domingo cuyo SHIP va A HORA FIJA (_fechas_v6.json › corrida_s1.reparto[dom].ship_hora: dom 6-dic 14:45-16:45, decisión del chat de
     //   plan por la semana corrida) no tiene franja de ejemplo: el SHIP va a esa hora y el Feynman, al empezarlo (o justo antes, según feynmanAlEmpezarShip)
@@ -250,7 +251,6 @@ const esperado = [
     //   ese paso; la hora esperada sale del JSON, no de rutinaGuia (si no, la comprobación sería circular)
     const vxE = (((require('./gen_fechas_v6').cargarFechasV6().corrida_s1 || {}).extra || {})[dom] || {}).vibecoding, vhE = vxE ? String(typeof vxE === 'string' ? vxE : vxE.hora).split('-') : null;
     const iniE = vhE && vhE[0] === hPm.tarde[1] ? vhE[1] : hPm.tarde[1];
-    if (dom === '2026-12-27' && iniE !== '16:15') throw new Error(`check: el IA del dom 27-dic debería empezar a las 16:15 (corrida_s1.extra › vibecoding) y el JSON da ${iniE}`);
     return [[dom, RG.guiaShipDe, `${iniE}–16:45`], [dom, RG.guiaFeynmanDe, dFe ? `${dFe.ini}–${dFe.fin}` : `${hPm.tarde[1]}–${hmx(i0 + 10)}`]]; }
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, ...(suelto710(SAB1FR, 'syn') ? [] : [[SAB1FR, RG.guiaSynapseDe, '07:15–07:45']]) /* v7.10: sáb 26-dic, día libre */ /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
@@ -649,7 +649,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
             //   almuerzo en 10′) → van a las 05:00-05:10, dentro del bloque Anki (encapsManana.guiaEncapsCifrasAmDe: un solo paso de cifras), sin bloque encaps-pm, sin
             //   guía de tarde, con el Anki USMLE en 05:10-05:13 y el almuerzo 12:00-12:30 sin ningún bloque
             if (mant && (hora('usmle-mant') !== `${mant.ini}–${mant.fin}` || !!B_('encaps-pm'))) errores.push(`${tag}: día con sesión USMLE de mantenimiento sin usmle-mant ${mant.ini}-${mant.fin} o con un bloque encaps-pm (hay ${hora('usmle-mant')} / ${hora('encaps-pm')})`);
-            if (mant && B_('encaps-am')) {
+            if (mant && B_('encaps-am') && !suelto710(iso, 'anki') /* v7.11: mar 29-dic, 05:00 = banco III-5 */) {
               const gC = EM2.guiaEncapsCifrasAmDe(iso);
               // v7.01d (5-dic-2026): N filas (≤ 40: las retenidas por un test ciego guardan su hueco y no se leen) = las del «hecho» = las del nombre del Anki de
               //   plantillasV6 (encapsManana.cifrasAmFilasDe), con sus minutos a 15 s y su fuente, el «ANEXO cifras 05:00 · <día>» de GoodNotes
@@ -1075,7 +1075,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       if (w === 0) {
         const sh = RG2.guiaShipDe(iso); if (!sh) continue;
         const s = frm(sh.franja), p = PL.plantillaDelDia(iso), an = p.bloques.find((b) => b.id === 'anki-dom');
-        const en = EM2.guiaEncapsDomingoDe(iso), fe = RG2.guiaFeynmanDe(iso);
+        const en = EM2.guiaEncapsDomingoDe(iso), fe = suelto710(iso, 'feynman') ? null : RG2.guiaFeynmanDe(iso);
         if (an && cruza(s, [hm(an.ini), hm(an.fin)])) errores.push(`${iso} (16): el ejemplo del SHIP ${sh.franja} pisa el Anki del domingo ${an.ini}-${an.fin}`);
         // v7.05c (lun 21-dic-2026): ni el paso del vibecoding a hora fija de ese domingo (corrida_s1.extra: dom 27-dic 15:30-16:15, el 4/5 de S1 tras el corte del lun 21-dic)
         const vbD = p.bloques.find((b) => b.id === 'vibe' && b.ini && b.fin);
@@ -1197,6 +1197,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         ST2 && global.localStorage.removeItem(ST2.TURNOS_KEY);
         const p = PL.plantillaDelDia(c.fecha, turno), tag = `(26) ${c.fecha} ${p.plantilla}${turno ? '/' + turno : ''}`;
         const b = p.bloques.find((x) => x.id === 'syn-cola');
+        if (!b && suelto710(c.fecha, 'syn-cola')) continue; // v7.11: sáb 2-ene libre
         if (!b) { errores.push(`${tag}: sin bloque SYNAPSE de la cola (${c.ini}-${c.fin})`); continue; }
         if (b.ini !== c.ini || b.fin !== c.fin) errores.push(`${tag}: bloque ${b.hora} ≠ ${c.ini}-${c.fin}`);
         for (const o of p.bloques) if (o !== b && o.ini && o.fin && o.ini !== o.fin && !tmB(o) && hm(o.ini) < hm(b.fin) && hm(b.ini) < hm(o.fin)) errores.push(`${tag}: SYNAPSE ${b.hora} ⟂ ${o.hora} ${o.nombre.slice(0, 40)}`);
@@ -1237,6 +1238,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     //   «lo fecha el plan…», «primeras de la cola», «en un tiempo muerto», «no hoy», «después del min … no es tarea»).
     const SIN_F = /(va al SHIP del domingo|sigue en la cola de lectura|lo fecha el plan|primeras de la cola|en un tiempo muerto|\bno hoy\b|después del min [\d:]+ no es tarea|no es tarea del plan)/i;
     for (let iso = '2026-11-18'; iso <= FV.FECHAS_V6.transicion.hasta; iso = addDias(iso, 1)) {
+      if (require('./_carga_sueltos').guiaFijaDe(iso, 'vibecoding')) continue; // v7.11: guías escritas a mano (su texto del Calendar también se escribe a mano)
       const gs = [['SYNAPSE', RG2.guiaSynapseDe(iso)], ['SYNAPSE cola', RG2.guiaSynapseColaDe(iso)], ['Business', RG2.guiaBusinessDe(iso)], ['AURUM', AU2.aurumDiaDe(iso) ? RG2.guiaAurumDe(iso) : null], ['AURUM sáb', RG2.guiaAurumSabadoDe(iso)], ['LIVIANO', LV2.livDiaDe(iso) ? RG2.guiaLivianoDe(iso) : null],
         ['VIBECODING', RG2.guiaVibeDe(iso)], ['SHIP', RG2.guiaShipDe(iso)], ['Feynman', RG2.guiaFeynmanDe(iso)]];
       for (const [n, g] of gs) for (const p of (g && g.pasos) || []) {
@@ -1665,6 +1667,11 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         if (!b9 || b9.ini !== '17:15' || b9.fin !== '18:00' || !g9 || g9.pasos.reduce((a, q) => a + q.min, 0) !== 45) nErr.push('(v700-c2) la sesión 1/12 + 2/12 no está el lun 28-dic 17:15-18:00 con su guía de 45′');
         continue;
       }
+      if (x.fecha === '2026-12-31') { // v7.11: día libre → la 4/12, con la 5/12, el sáb 9-ene 04:15-05:45
+        const b9 = PLn.plantillaDelDia('2027-01-09').bloques.find((y) => y.id === 'usmle-mant'), g9 = require('./_carga_sueltos').guiaFijaDe('2027-01-09', 'usmle-mant');
+        if (!b9 || b9.ini !== '04:15' || !g9 || g9.pasos.reduce((a, q) => a + q.min, 0) !== 90) nErr.push('(v700-c2) la sesión 4/12 + 5/12 no está el sáb 9-ene 04:15-05:45 con su guía de 90′');
+        continue;
+      }
       const xr = F6n.fechaRealDe(x.fecha, 'usmle');
       const b = PLn.plantillaDelDia(xr).bloques.find((y) => y.id === 'usmle-mant' && (y.fechaPlan || xr) === x.fecha);
       if (!b || b.ini !== x.ini || b.fin !== x.fin) { nErr.push(`(v700-c2) ${x.fecha}${xr !== x.fecha ? ` (día real ${xr})` : ''} sesión ${x.n}/${MS.length}: sin bloque usmle-mant ${x.ini}-${x.fin} (${b ? b.hora : '—'})`); continue; }
@@ -1846,7 +1853,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
   for (let iso = '2026-11-18'; iso <= '2027-04-11'; iso = addDias(iso, 1)) {
     if (dow(iso) === 0) {
       const g = RG.guiaShipDe(iso); const p = g && g.pasos.find((x) => /^CERRAR lo que el verify/.test(x.que)); const pr = p && V.vibePCDomingo(iso).at(-1);
-      if (p && pr && pr.proyecto) {
+      if (p && pr && pr.proyecto && !require('./_carga_sueltos').guiaFijaDe(iso, 'ship') /* v7.11: dom 3-ene, SHIP de 45′ escrito a mano */) {
         const ac = pr.proyecto.aceptacion.map((a) => a.split('→')[0].trim());
         const items = [...p.como.matchAll(/\((\d+)\) (.+?)(?= · \(\d+\) |\.? El plan B|\.? Si todo|\.? El \d+ \(manual\)|\.?$)/g)].map((m) => [Number(m[1]), m[2]]); // v7.01g: + «El 4 (manual), en 10′ …» (SHIP S1, dom 13-dic)
         if (items.length !== ac.length) lErr.push(`${iso} (v610l-a): SHIP con ${items.length} criterios en «CERRAR» (esperados ${ac.length})`);

@@ -1,0 +1,280 @@
+/**
+ * encaps_reparto_v711.js — v7.11 (dom 27-dic-2026, orden de Joseph: «todo inicia el día 28… considera el 31, el 1 y el 2 libres… ajusta más los temas»)
+ * CAPA DE DÍAS sobre lo que genera gen_encaps_manana.js (tras la capa _reparto_v709.json y antes de escribir encapsManana.ts):
+ *   · las mañanas 5 a 9 se corren (dom 27 → lun 28 · lun 28 → mar 29 · mar 29 → mié 30 · mié 30 → dom 3-ene · jue 31 → lun 4-ene)
+ *   · del mar 5 al dom 10-ene, el 07:30-09:15 lleva lo que quedó sin día (listas de abajo); desde el lun 11-ene no cambia nada
+ *   · quedan 19 mañanas (el dom 27 y el jue 31-dic ya no tienen) → «mañana N/19»
+ * Aborta si un paso de origen no está, si una franja no suma o si queda un texto con un día que ya no existe. Sin enlaces privados (repo público).
+ */
+const clon = (x) => JSON.parse(JSON.stringify(x));
+const DE = 19;
+/** número viejo (de 21) → número nuevo (de 19) */
+const N_NUEVO = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 13: 11, 14: 12, 15: 13, 16: 14, 17: 15, 18: 16, 19: 17, 20: 18, 21: 19 };
+const N_DIA = { '2026-12-28': 5, '2026-12-29': 6, '2026-12-30': 7, '2027-01-03': 8, '2027-01-04': 9, '2027-01-05': 10, '2027-01-06': 11, '2027-01-07': 12, '2027-01-08': 13, '2027-01-10': 14, '2027-01-11': 15, '2027-01-12': 16, '2027-01-13': 17, '2027-01-14': 18, '2027-01-15': 19 };
+const LIBRES = ['2026-12-27', '2026-12-31'];
+const PIZ = 'Pizarra tapada entera hasta que termine el mini-sim 3/3 del vie 8-ene (16:15-17:15).';
+const PAG = 'Páginas y enlaces exactos, en la página del día (su enlace, en el evento del Calendar).';
+const TEO = '07:30–09:15', POST = '09:15–09:30', PAUSA = '09:30–09:45', BQ = '09:45–10:45', COR = '10:45–11:40', TAR = '11:40–12:00', ARR = '07:15–07:30';
+
+function aplicaV711(cx) {
+  const { GM, GT, GC, GA, GD, GDT, DOM, M, META, DOM_PLAN, ANEXO_N, AVISOS_THEO, avisoTheo, realDe, MC, G, aborta, L99 } = cx;
+  const S = clon({ GM, GT, GC, GA, GD, DOM, M }), campus = L99;
+  const sinTheo = (t) => { let r = String(t || ''); for (const a of AVISOS_THEO) r = r.split(`${a} `).join('').split(a).join(''); return r.trim(); };
+  /** una franja de un día tal como estaba */
+  const fr = (d, f) => { const g = (S.GM[d] || []).find((x) => x.franja === f); if (!g) aborta(`v7.11: el ${d} no tenía la franja ${f}`); return clon(g); };
+  /** un paso de un día tal como estaba (por el comienzo de su «qué»), sin el aviso ⛔ de su día viejo */
+  const paso = (fam, d, ini, cambios = {}) => {
+    const gs = fam === 'GM' ? S.GM[d] : [S[fam][d]]; let p = null;
+    for (const g of gs || []) p = p || (g && g.pasos.find((x) => x.que.startsWith(ini)));
+    if (!p) aborta(`v7.11: el ${d} (${fam}) no tenía un paso que empiece por «${ini}»`);
+    const q = clon(p); q.como = sinTheo(q.como);
+    for (const [k, v] of Object.entries(cambios)) q[k] = typeof v === 'function' ? v(q[k]) : v;
+    return q;
+  };
+  const nuevo = (min, que, como, enlace) => ({ min, que, como, ...(enlace ? { enlace } : {}) });
+  const cam = (de, a) => (t) => { if (!String(t).includes(de)) aborta(`v7.11: «${String(t).slice(0, 90)}…» ya no dice «${de}»`); return String(t).split(de).join(a); };
+  const tit = (d, t) => `ENCAPS · mañana ${N_DIA[d]}/${DE} · ${t}`;
+  const arranque = (d, t8, t7, aviso, como8) => {
+    const g = fr('2026-12-28', ARR); g.titulo = tit(d, 'ARRANQUE EN FRÍO'); g.aviso = aviso;
+    g.pasos[0].que = t8; if (como8) g.pasos[0].como = como8; g.pasos[1].que = t7; return g;
+  };
+  /** cambia el título del día viejo por el del nuevo, sin tocar el resto */
+  const re = (d, g) => { if (g.titulo !== 'Pausa') g.titulo = g.titulo.replace(/^ENCAPS · mañana \d+\/21 · /, `ENCAPS · mañana ${N_DIA[d]}/${DE} · `); for (const p of g.pasos) p.como = sinTheo(p.como); return g; };
+  const de = (d, v, fs) => fs.map((f) => re(d, fr(v, f)));
+  const M0 = (d, v, c) => { const m = clon(S.M[v]); for (const k of ['domingoPlan', 'domingoPlanHoras', 'diaExtra']) delete m[k]; return { ...m, fecha: d, n: N_DIA[d], de: DE, ...c }; };
+  const T = (item, area, min, modo = 'texto', codigos) => ({ item, area, duracion: `${min}′`, modo, min, ...(codigos ? { codigos } : {}) });
+
+  for (const f of LIBRES) for (const fam of [GM, GT, GC, GA, GD, M, ANEXO_N]) delete fam[f];
+  delete DOM['2026-12-27'];
+
+  // ── lun 28-dic · 5/19 (era la del dom 27) ────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2026-12-28', v = '2026-12-27';
+    const x = 'Hoy empieza todo: 04:15 mini-sim 1/3 y pre-test 2/2 (antes de esta mañana) · 13:00 eval de vacunas y re-test · 16:15 banco I-4 · 18:00 Theoesencial de CI y SP S4.';
+    const t = re(d, fr(v, TEO)); t.titulo = tit(d, 'TEORÍA · SP S1-S3 + Theoesencial (SP S4 → 18:00)'); t.aviso = 'No cabe en 105′ → a las 18:00 de hoy: SP S4.';
+    const c = re(d, fr(v, COR));
+    GM[d] = [arranque(d, 'Los fallos de los 2 tests de las 04:15, de memoria', 'Las reglas de esos fallos, sin mirar', `${PIZ} ${x}`, 'El chat ENCAPS los carga en la página del día a las 07:10. Tapa la respuesta, dila en voz alta, comprueba.'),
+      t, ...de(d, v, [POST, PAUSA, BQ]), c, re(d, fr(v, TAR))];
+    M[d] = M0(d, v, { extra: x, resumen: 'SP S1-S3 + Theoesencial SP (SP S4 → 18:00) · banqueo 30Q SP' });
+    const g = clon(S.GT['2026-12-28']);
+    g.pasos = [
+      nuevo(17, 'Theoesencial de Cuidado Integral · p. 71-78 y 83-88 → 17′', `ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Una pasada activa: tapa cada definición y dila. ${PAG}`, campus),
+      paso('GT', v, 'PENDIENTE de la mañana: SP S4', { como: cam('banqueo del lun 28-dic 09:45', 'banqueo del mar 29-dic 09:45') }),
+    ];
+    g.hecho = 'las páginas del Theoesencial leídas y la SP S4 terminada';
+    g.aviso = 'Hoy la teoría no cupo entera en 07:30-09:15: lo que falta va aquí. Las tarjetas de hoy → el Anki del mar 29-dic (05:40) y del mié 30-dic (05:00). La pizarra sigue tapada.';
+    GT[d] = g;
+    GA[d].pasos[0].que = 'ENCAPS::Cifras · vencidas';
+    GA[d].pasos[1].que = 'APEX::ENCAPS · vencidas → las siguientes de ENCAPS::Cifras hasta 25′';
+    GA[d].pasos[1].como = 'Hoy va solo si te sobra tiempo: a las 04:15 y a las 05:00 tienes los 2 tests. Primero las vencidas; después, las siguientes de ENCAPS::Cifras (≈50 s cada una).';
+  }
+  // ── mar 29-dic · 6/19 (era la del lun 28) ────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2026-12-29', v = '2026-12-28';
+    const x = 'La teoría asíncrona de SP termina aquí. 05:00 banco III-5 · 13:00 CI S1 en texto y su control · 16:15 eval y banco IV-1.';
+    const t = re(d, fr(v, TEO)); t.franja = '07:30–09:20'; t.totalMin = 110; t.titulo = tit(d, 'TEORÍA · SP S5-S8'); delete t.aviso;
+    t.pasos = [paso('GM', v, 'SP S5'), paso('GM', v, 'SP S6'), paso('GM', v, 'SP S7'),
+      paso('GT', v, 'PENDIENTE de la mañana: SP S8', { min: 32, que: (q) => q.replace('PENDIENTE de la mañana: ', '').replace('→ 33′', '→ 32′'), como: (q) => q.replace(/^Post-test al terminar \([^)]*\)\. /, '') })];
+    const p = re(d, fr(v, POST)); p.franja = '09:20–09:35'; p.titulo = tit(d, 'POST-TEST de Theomed · SP S5 · SP S6 · SP S7 · SP S8'); p.pasos[0].que = p.pasos[0].que.replace('SP S5, SP S6, SP S7', 'SP S5, SP S6, SP S7, SP S8');
+    const z = fr(v, PAUSA); z.franja = '09:35–09:45'; z.totalMin = 10; z.pasos[0].min = 10;
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del lun 28-dic, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, p, z, ...de(d, v, [BQ, COR, TAR])];
+    M[d] = M0(d, v, { teoria: [{ ...clon(S.M[v].teoria[0]) }], extra: x, resumen: 'SP S5-S8 · banqueo 30Q SP', pendiente18: [] });
+    delete GC[d]; delete ANEXO_N[d]; // a las 05:00 va el banco III-5 (sin cifras ese día: las filas vuelven en los pasos siguientes)
+  }
+  // ── mié 30-dic · 7/19 (era la del mar 29) ────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2026-12-30', v = '2026-12-29';
+    const x = 'GES S1-S2 y S5-S7 en texto, el PDF del MCI y la 1.ª parte de la CI S6; a las 10:45, la guía CEPLAN. 13:00 CI S2 y su control · 16:15 eval y banco II-4 · 18:00 CI S3 y CI S4.';
+    const t = re(d, fr(v, TEO));
+    t.pasos = [paso('GM', v, 'GES S1 y S2', { como: cam('banco V-2 de mañana', 'banco V-2 del dom 3-ene') }), paso('GM', v, 'GES S5'), paso('GM', v, 'GES S6'), paso('GM', v, 'GES S7'), paso('GM', v, 'Modelo de Cuidado Integral'),
+      paso('GM', v, 'CI S6', { que: cam('mié 6-ene', 'mar 5-ene') })];
+    const c = re(d, fr(v, COR)); c.pasos = [paso('GM', v, 'Cada fallo'), paso('GM', v, 'Guía de planeamiento', { como: cam('banco V-2 de mañana', 'próximo banco V-2') })];
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del mar 29-dic, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} Del jue 31-dic al sáb 2-ene, libre. ${x}`), t, ...de(d, v, [POST, PAUSA, BQ]), c, re(d, fr(v, TAR))];
+    M[d] = M0(d, v, { extra: x });
+    const g = clon(S.GT[d]); g.titulo = 'ENCAPS · CUIDADO INTEGRAL S3 Y S4 EN TEXTO';
+    g.pasos = [
+      nuevo(22, 'CI S3 · en texto: adolescente, joven y salud mental → 22′', `Una pasada activa; notas solo en forma de pregunta. ${PAG}`, campus),
+      nuevo(20, 'CI S4 · en texto: adulto, adulto mayor, diabetes e hipertensión → 20′', `Una pasada activa; notas solo en forma de pregunta. ${PAG}`, campus),
+      nuevo(3, 'Cierre', 'Lo que no te salga, al chat ENCAPS: la tarjeta la hace él.'),
+    ];
+    g.hecho = 'los dos textos leídos'; g.aviso = 'Las tarjetas que hagas hoy → el Anki del lun 4-ene (05:10): el jue 31, el 1 y el 2-ene son libres. La pizarra sigue tapada.';
+    GT[d] = g;
+  }
+  // ── dom 3-ene · 8/19 (era la del mié 30) ─────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-03', v = '2026-12-30';
+    const x = 'DOMINGO DE PLAN: 04:15 mini-sim 2/3 y CI S7 · 07:15 banco V-2 y ET S1-S3 · 12:30 banco II-8.';
+    const c = re(d, fr(v, COR)); c.pasos = [paso('GM', v, 'Cada fallo'), paso('GM', v, 'Norma del día: Directiva 261', { como: cam('banco III-5 del sáb 26-dic', 'banco III-5 del mar 29-dic') })];
+    const t = re(d, fr(v, TEO)); t.planB = String(t.planB || '').replace('; el ENCAPS del dom 3-ene va lleno y a hora fija', '; el ENCAPS del dom 10-ene va lleno y a hora fija');
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del mié 30-dic (el último día ENCAPS), de memoria', 'Reglas de los errores del último día ENCAPS, mié 30-dic, sin mirar', `${PIZ} ${x}`, 'El jue 31, el vie 1 y el sáb 2 fueron libres. Tapa la respuesta, dila en voz alta, comprueba.'),
+      t, ...de(d, v, [POST, PAUSA, BQ]), c, re(d, fr(d, TAR))];
+    M[d] = M0(d, v, { extra: x, domingoPlan: `v7.11: la mañana 8/${DE} (banco V-2 + ET S1-S3) va este domingo, 07:15-12:00, en orden.`, domingoPlanHoras: clon(S.M[d].domingoPlanHoras) });
+    const g = clon(S.GT[d]); g.titulo = 'ENCAPS · BANCO II-8 · paquete ENT y tamizaje (HEARTS) + cola larga II-7';
+    g.pasos = [
+      nuevo(1, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'),
+      nuevo(30, '20 PREGUNTAS a ciegas en un solo test (≈90 s cada una)', '15-16 de II-8 y 4-5 de II-7 (valoración del adulto mayor), con tu seguridad. El test está en la página del día (su enlace, en el evento del Calendar).'),
+      nuevo(10, 'CORRECCIÓN', 'Cada fallo y cada dudosa, con su regla de una línea.'),
+      nuevo(4, 'REGISTRO Y TARJETAS', 'Los hace el chat ENCAPS. Si fallaste 2 o más de II-8, te deja la página exacta que tienes que leer.'),
+    ];
+    g.hecho = '20Q respondidas con su seguridad y los fallos con su regla'; g.aviso = 'Va siempre después del mini-sim 2/3 (04:15). La pizarra sigue tapada.';
+    GT[d] = g;
+    const q = clon(S.GD[d]), tema = 'MINI-SIM 2/3 + CI S7 en texto';
+    q.franja = '04:15–05:42'; q.totalMin = 87; q.titulo = `ENCAPS · DOMINGO a hora fija · ${tema} (NO opcional)`;
+    q.pasos = [
+      nuevo(30, 'MINI-SIM 2/3 · 25 preguntas reales a ciegas', 'A 72 s, sin pausa, con tu seguridad en cada una. El test está en la página del día (su enlace, en el evento del Calendar); se guarda solo.', { t: 'Plan B · Mini-sim', url: 'https://joseph-md-app.vercel.app/encaps/bp/minisim_2026-12-31.html' }),
+      nuevo(28, 'CORRECCIÓN del mini-sim', 'Primero los fallos que marcaste «segura»; después, las dudosas. Cada uno, con su regla de una línea.'),
+      nuevo(2, 'De pie, agua', 'Sin pantalla.'),
+      paso('GM', '2026-12-28', 'CI S7', { como: (t2) => t2.replace(/^En el sitio de la grabación de la SP 1\/11 \([^)]*\)\. /, '') }),
+    ];
+    q.hecho = 'el mini-sim 2/3 terminado y corregido, y la CI S7 leída'; q.aviso = `${PIZ} A hora fija y NO opcional. Si vas tarde, el mini-sim va primero y entero; la CI S7 pasa al mar 5-ene. Hoy no hay simulacro opcional.`; delete q.planB;
+    GD[d] = q;
+    DOM[d] = { ...clon(S.DOM[d]), nombre: `ENCAPS · domingo 04:15-05:42 (a hora fija): ${tema} (NO opcional)`, hora: '04:15–05:42', min: 87, sub: 'a hora fija · 87′ NO opcionales · hoy sin simulacro', etiqueta: 'ENCAPS · domingo a hora fija (87′ NO opcionales)', tema, fija: ['04:15', '05:42'], ppt: ['MINI-SIM 2/3', 'CI S7 en texto'], pptAviso: 'salvo sus primeros pasos (87′): el mini-sim 2/3 con su corrección (58′) y la CI S7 en texto (27′)' };
+  }
+  // ── lun 4-ene · 9/19 (era la del jue 31) ─────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-04', v = '2026-12-31';
+    const x = 'INV S1-S3 a 2×. El Theoesencial de INV que no cabe (p. 28-48) → dom 10-ene 04:15. De la INV 1/4 y la 2/4, solo el PPT (mar 5 y jue 7-ene, 18:00). Hoy a las 18:00: CI S5 y el PPT de la CI 1/8 y la 2/8.';
+    const t = re(d, fr(v, TEO)); t.planB = String(t.planB || '').replace('el ENCAPS del dom 3-ene va lleno', 'el ENCAPS del dom 10-ene va lleno');
+    t.pasos = [paso('GM', v, 'INV S1'), paso('GM', v, 'INV S2'), paso('GM', v, 'INV S3'), paso('GM', v, 'Theoesencial de Investigación', { como: cam('dom 3-ene (04:15)', 'dom 10-ene (04:15)') })];
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del dom 3-ene, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, ...de(d, v, [POST, PAUSA, BQ, COR, TAR])];
+    const m = M0(d, v, { extra: x }); for (const y of m.teoria) if (y.resto_a) y.resto_a = 'dom 10-ene (04:15)'; M[d] = m;
+    const g = clon(S.GT[d]); g.titulo = 'ENCAPS · CI S5 EN TEXTO + PPT DE LA CI 1/8 Y LA 2/8';
+    g.pasos = [
+      nuevo(18, 'CI S5 · en texto → 18′', `Una pasada activa; notas solo en forma de pregunta. ${PAG}`, campus),
+      nuevo(10, 'PPT de CI 1/8 (sáb 7-nov, en diferido)', 'Títulos y diapositivas de concepto; sin la grabación. Notas SOLO en forma de pregunta. Ruta: Campus › curso 99 › bloque Cuidado Integral › Sesiones sincrónicas.', campus),
+      nuevo(10, 'PPT de CI 2/8 (sáb 14-nov, en diferido)', 'Igual: títulos y diapositivas de concepto; sin la grabación. Ruta: Campus › curso 99 › bloque Cuidado Integral › Sesiones sincrónicas.', campus),
+      nuevo(7, 'Flashcards APEX::ENCAPS · vencidas → nuevas, hasta 7′', 'Primero las tuyas de hoy. Las que no quepan → el Anki del mar 5-ene (05:10).'),
+    ];
+    g.hecho = 'la CI S5 leída, los 2 PPT vistos y las flashcards del día hechas'; g.aviso = 'Hoy no hay cifras a esta hora: las siguientes, mañana a las 18:00. 20 flashcards nuevas → dom 17-ene (su ENCAPS, 17′). La pizarra sigue tapada.';
+    GT[d] = g;
+    GA[d].pasos[0].que = 'ENCAPS::Cifras · vencidas (y las ★ del dom 3-ene)';
+    GA[d].pasos[1].que = 'APEX::ENCAPS · vencidas → las nuevas del mié 30-dic y del dom 3-ene, hasta 25′';
+    GA[d].pasos[1].como = cam('las tuyas del jue 31-dic', 'las tuyas del mié 30-dic y del dom 3-ene')(GA[d].pasos[1].como);
+  }
+  // ── mar 5-ene · 10/19 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-05', n4 = '2027-01-04', j = '2026-12-24', w = '2027-01-06';
+    const x = 'Normas de Cuidado Integral (vacunas 28′, anemia 21′, CRED 11′), la CI S8 y el final de la CI S6: hoy se cierra la teoría asíncrona de Cuidado Integral. A las 18:00, el PPT de la INV 1/4.';
+    const t = re(d, fr(d, TEO)); t.titulo = tit(d, 'TEORÍA · Normas de CI: vacunas, anemia y CRED + CI S8 + CI S6, 2.ª parte');
+    t.pasos = [paso('GM', n4, 'NTS 246-2026'), paso('GM', n4, 'NTS 213'), paso('GM', n4, 'Libreta CRED'), paso('GM', j, 'CI S8'), paso('GM', w, 'CI S6 · en texto, 2.ª parte')];
+    t.hecho = 'las tres normas leídas por sus tablas, la CI S8 leída y la CI S6 terminada';
+    const p = re(d, fr(j, POST)); p.planB = fr(j, POST).planB;
+    const c = re(d, fr(d, COR)); c.pasos = [paso('GM', j, 'Cada fallo'), paso('GM', d, 'Verificación en la norma de cada regla nueva')];
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del lun 4-ene, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, p, fr(d, PAUSA), re(d, fr(j, BQ)), c, re(d, fr(d, TAR))];
+    M[d] = M0(d, d, { extra: x, resumen: 'Normas de CI (vacunas, anemia, CRED) + CI S8 + CI S6, 2.ª parte · banqueo 30Q CI', banqueo: { area: 'CI', n: 30 }, norma: null, pendiente18: [],
+      teoria: [T('Normas de Cuidado Integral: vacunas, anemia y CRED', 'CI', 60), T('CI S8 (en texto)', 'CI', 35, 'texto', ['I-4', 'II-10', 'II-13']), T('CI S6 (en texto, 2.ª parte)', 'CI', 10)] });
+    piz(d, paso('GD', '2027-01-03', 'PPT de INV 1/4', { que: 'PPT de INV 1/4 (lun 9-nov, en diferido)', como: (q) => sinPie(q) }));
+  }
+  // ── mié 6-ene · 11/19 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-06', v = '2027-01-05';
+    const x = 'GES S3-S4 en texto, los post-tests de GES S1-S4 y de la CI S5, y la INV 3/4.';
+    const t = re(d, fr(v, TEO));
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del mar 5-ene, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, re(d, fr(v, POST)), ...de(d, d, [PAUSA, BQ, COR, TAR])];
+    M[d] = M0(d, d, { extra: x, teoria: clon(S.M[v].teoria), resumen: 'GES S3-S4 + post-tests de GES S1-S4 y CI S5 + INV 3/4 · banqueo 40Q SP (I-3) + INV' });
+  }
+  // ── jue 7-ene · 12/19 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-07', D3 = '2027-01-03';
+    const x = 'SP 3/11, las normas de ET e INV (consentimiento y ética de la investigación) y el PPT de la ET 1/3. A las 18:00, el PPT de la INV 2/4.';
+    const t = re(d, fr(d, TEO)); t.titulo = tit(d, 'TEORÍA · SP 3/11 + normas de ET e INV + PPT de la ET 1/3');
+    t.pasos = [paso('GM', d, 'SP 3/11'),
+      paso('GM', D3, 'Normas de la semana (ET e INV)', { min: 44, que: 'Normas de la semana (ET e INV): consentimiento y ética de la investigación → 44′ = hasta 22 p a 2′/p', como: (q) => cam('Consentimiento y ética de la investigación, primero: lectura de VERIFICACIÓN acotada, hasta ≈10 p de cada una', 'Lectura de VERIFICACIÓN acotada, hasta ≈11 p de cada una')(cam('Lo no leído → DEEP PRIME 09:00: interculturalidad mié 20-ene (III-5). ', 'La interculturalidad no va hoy: mié 20-ene (III-5, DEEP PRIME 09:00). ')(q)) }),
+      nuevo(15, 'PPT de ET 1/3 (vie 6-nov, en diferido) → 15′', 'Títulos y diapositivas de concepto; sin la grabación. Notas SOLO en forma de pregunta. Ruta: Campus › curso 99 › bloque Ética e Interculturalidad › Sesiones sincrónicas.', campus)];
+    t.hecho = 'la SP 3/11 vista en los tramos que el PPT no explica, las dos normas leídas y el PPT de la ET 1/3 visto';
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del mié 6-ene, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, ...de(d, d, [POST, PAUSA, BQ, COR, TAR])];
+    M[d] = M0(d, d, { extra: x, resumen: 'SP 3/11 + normas de ET e INV + PPT de la ET 1/3 · banqueo 40Q SP',
+      teoria: [clon(S.M[d].teoria[1]), T('Normas de ET e INV: consentimiento y ética de la investigación', 'ET', 44), T('PPT de la ET 1/3 (vie 6-nov)', 'ET', 15)] });
+    piz(d, paso('GD', D3, 'PPT de INV 2/4', { que: 'PPT de INV 2/4 (lun 16-nov, en diferido)', como: (q) => sinPie(q) }));
+  }
+  // ── vie 8-ene · 13/19 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-08';
+    const x = 'GES 5/6, INV 4/4 y el PPT de la ET 2/3. La teoría de INV termina aquí. De la GES 1/6 y la 2/6, solo el PPT (dom 10-ene). GES 3/6 y GES 4/6 → dom 17-ene.';
+    const t = re(d, fr(d, TEO)); t.titulo = tit(d, 'TEORÍA · GES 5/6 + INV 4/4 + PPT de la ET 2/3');
+    t.pasos = [paso('GM', d, 'GES 5/6'), paso('GM', '2027-01-06', 'INV 4/4'),
+      nuevo(15, 'PPT de ET 2/3 (sáb 21-nov, en diferido) → 15′', 'Títulos y diapositivas de concepto; sin la grabación. Notas SOLO en forma de pregunta. Ruta: Campus › curso 99 › bloque Ética e Interculturalidad › Sesiones sincrónicas.', campus)];
+    const p = re(d, fr(d, POST)); p.titulo = tit(d, 'POST-TEST de Theomed · GES 5/6 · INV 4/4'); p.pasos[0].que = 'Post-tests de GES 5/6, INV 4/4 · 15′ = hasta 12 preguntas a 72 s/Q';
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del jue 7-ene, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, p, ...de(d, d, [PAUSA, BQ, COR, TAR])];
+    M[d] = M0(d, d, { extra: x, resumen: 'GES 5/6 + INV 4/4 + PPT de la ET 2/3 · banqueo 40Q GES',
+      teoria: [clon(S.M[d].teoria[0]), clon(S.M['2027-01-06'].teoria[0]), T('PPT de la ET 2/3 (sáb 21-nov)', 'ET', 15)] });
+  }
+  // ── dom 10-ene · 14/19 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const d = '2027-01-10', j = '2027-01-07';
+    const x = 'DOMINGO DE PLAN: 04:15 PPT de la SP 2/11, Theoesencial de INV y tarjetas · 07:15 SP 4/11, los post-tests de la CI S1, S2 y S4 y el PPT de la GES 1/6 · 12:30 flashcards, cifras y el PPT de la GES 2/6.';
+    const PZ = S.GM[d][0].aviso.split(' DOMINGO DE PLAN:')[0], piz10 = /^Pizarra/.test(PZ) ? `${PZ} ` : '';
+    const t = re(d, fr(d, TEO)); t.titulo = tit(d, 'TEORÍA · SP 4/11 + post-tests de CI S1, S2 y S4 + PPT de la GES 1/6');
+    t.pasos = [paso('GM', d, 'SP 4/11'), paso('GM', j, 'Post-test de CI S1'), paso('GM', j, 'Post-test de CI S2'), paso('GM', j, 'Post-test de CI S4'),
+      nuevo(10, 'PPT de GES 1/6 (vie 13-nov, en diferido) → 10′', 'Títulos y diapositivas de concepto; sin la grabación. Ruta: Campus › curso 99 › bloque Gestión › Sesiones sincrónicas.', campus)];
+    t.hecho = 'la SP 4/11 vista en los tramos que el PPT no explica, los 3 post-tests hechos a ciegas y el PPT de la GES 1/6 visto';
+    const a = re(d, fr(d, ARR)); a.titulo = tit(d, 'ARRANQUE EN FRÍO'); a.aviso = `${piz10}${x}`;
+    GM[d] = [a, t, ...de(d, d, [POST, PAUSA, BQ, COR, TAR])];
+    M[d] = M0(d, d, { extra: x, resumen: 'SP 4/11 + post-tests de CI S1, S2 y S4 + PPT de la GES 1/6 · banqueo 40Q SP',
+      teoria: [clon(S.M[d].teoria[1]), T('Post-tests de CI S1, S2 y S4', 'CI', 49, 'activo'), T('PPT de la GES 1/6 (vie 13-nov)', 'GES', 10)],
+      domingoPlan: `v7.03: la mañana 14/${DE} (SP 4/11 + post-tests de CI) va este domingo, 07:15-12:00, en orden.`, domingoPlanHoras: clon(S.M[d].domingoPlanHoras) });
+    piz(d, nuevo(10, 'PPT de GES 2/6 (vie 20-nov, en diferido)', 'Títulos y diapositivas de concepto; sin la grabación. Las diapositivas están en el curso 116 › banqueos generales · viernes. Las 18 a 23 son preguntas: sáltalas.', campus));
+    const q = clon(S.GD[d]), ppt = ['PPT SP 2/11', 'Theoesencial INV', 'flashcards'], tema = ppt.join(' + ');
+    q.titulo = `ENCAPS · DOMINGO a hora fija · ${tema} (NO opcional)`;
+    q.pasos = [paso('GD', d, 'PPT de SP 2/11'),
+      paso('GD', '2027-01-03', 'Theoesencial de Investigación', { que: cam('jue 31-dic', 'lun 4-ene'), como: (y) => cam('Va al bloque de las 04:15 del dom 3-ene.', '')(cam('No cupo en la mañana 9/21 (jue 31-dic)', 'No cupo el lun 4-ene')(y)).trim() }),
+      paso('GD', d, 'Flashcards APEX::ENCAPS + ENCAPS::Cifras · 20 nuevas', { min: 21, que: 'Flashcards APEX::ENCAPS + ENCAPS::Cifras · 25 nuevas (las que esperan de esta semana) → 21′ · NO opcional' })];
+    q.hecho = `los 52′ hechos (${tema})`;
+    q.aviso = `${piz10}A hora fija y NO opcional (52′): el PPT de la SP 2/11 (10′), diferido de la clase del lun 23-nov · las p. 28-48 del Theoesencial de INV (21′), que no cupieron el lun 4-ene · 25 flashcards nuevas (21′). Hoy no hay simulacro opcional.`;
+    GD[d] = q;
+    DOM[d] = { ...clon(S.DOM[d]), nombre: `ENCAPS · domingo 04:15-05:07 (a hora fija): ${tema} (NO opcional)`, tema, ppt, pptAviso: 'salvo sus primeros pasos (52′): el PPT de la SP 2/11 (10′) · las p. 28-48 del Theoesencial de INV (21′) · 25 flashcards nuevas (21′)' };
+  }
+  function sinPie(q) { return q.replace(' La grabación (sus tramos útiles) va aparte, con su fecha.', ' Sin la grabación.').replace(' Aunque hoy descanses del simulacro, este PPT sí: es el diferido de su clase en vivo.', ''); }
+  /** el paso «Pizarra: HOY NO» de las 18:00 (10′ libres) → otro paso de 10′ */
+  function piz(d, p) {
+    const g = clon(S.GT[d]), k = g.pasos.findIndex((y) => y.que.startsWith('Pizarra: HOY NO')); if (k < 0 || g.pasos[k].min !== p.min) aborta(`v7.11: las 18:00 del ${d} no tenían «Pizarra: HOY NO» de ${p.min}′`);
+    g.pasos[k] = p; g.aviso = `${g.aviso ? `${g.aviso} ` : ''}La pizarra sigue tapada: su hueco lo usa el PPT.`; GT[d] = g;
+  }
+
+  for (const d of ['2026-12-28', '2026-12-29', '2026-12-30']) for (const g of GM[d]) for (const p of g.pasos) p.como = String(p.como || '').replace('lo usa la revisión del sábado 14:00', 'lo usa la próxima revisión semanal'); // el sáb 2-ene es libre
+  // ── numeración N/19 y frases que nombraban días que ya no tienen ENCAPS ─────────────────────────────────────────────────────────────────
+  const CAMBIOS = [
+    ['(desde el jue 31-dic)', '(desde el lun 4-ene)'],
+    ['La GES 3/6 no cabe en la mañana del vie 8-ene (GES 5/6 + lo que va de GES 1/6 y GES 2/6 llenan los 105′)', 'La GES 3/6 no cabe en la mañana del vie 8-ene (la GES 5/6, la INV 4/4 y el PPT de la ET 2/3 llenan los 105′)'],
+  ];
+  const w = (o, f, vistos) => {
+    if (!o || typeof o !== 'object' || vistos.has(o)) return; vistos.add(o);
+    for (const [k, t0] of Object.entries(o)) {
+      if (typeof t0 !== 'string') { w(t0, f, vistos); continue; }
+      let t = t0;
+      for (const [a, b] of CAMBIOS) t = t.split(a).join(b);
+      t = f <= '2027-01-06' ? t.split('las que ya hiciste (desde el mar 5-ene)').join('las que ya hayas hecho') : t.split('(desde el mar 5-ene)').join('(desde el mié 6-ene)');
+      t = t.replace(/([Mm]añana) (\d+)\/21\b/g, (x, m, n) => { if (!N_NUEVO[n]) aborta(`v7.11 · ${f}: «${x}» no tiene número nuevo`); return `${m} ${N_NUEVO[n]}/${DE}`; });
+      if (t !== t0) o[k] = t;
+    }
+  };
+  const FAMS = { GM, GT, GC, GA, GD, GDT, DOM, M };
+  for (const [nom, fam] of Object.entries(FAMS)) for (const [f, x] of Object.entries(fam)) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(f)) continue;
+    w(x, f, new Set());
+    if (f >= '2026-12-28' && f <= '2027-01-10' && nom !== 'M' && nom !== 'DOM') { avisoTheo(x, realDe(f)); MC.aplica(x); }
+  }
+  for (const [f, m] of Object.entries(M)) { m.de = DE; if (N_DIA[f]) m.n = N_DIA[f]; }
+  // ── controles ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  const F = Object.keys(M).sort(), orden = Object.fromEntries(F.map((f) => [f, M[f]])), gm = Object.fromEntries(Object.keys(GM).sort().map((f) => [f, GM[f]]));
+  for (const f of F) { delete M[f]; M[f] = orden[f]; } for (const f of Object.keys(gm)) { delete GM[f]; GM[f] = gm[f]; }
+  if (F.length !== DE || F.some((f, i) => M[f].n !== i + 1)) aborta(`v7.11: ${F.length} mañanas o números que no siguen: ${F.map((f) => `${f}=${M[f].n}`).join(' ')}`);
+  for (const [nom, fam] of Object.entries({ GM, GT, GC, GA, GD })) for (const [f, x] of Object.entries(fam)) {
+    if (f < '2026-12-28' || f > '2027-01-10') continue;
+    for (const g of [].concat(x)) {
+      const e = G.validarGuia(g); if (e.length) aborta(`v7.11 ${nom} ${f} ${g.franja}: ${e.join(' · ')}`);
+      const suma = g.pasos.reduce((a, p) => a + p.min, 0), m = (h) => +h.slice(0, 2) * 60 + +h.slice(3, 5), dur = m(g.franja.split('–')[1]) - m(g.franja.split('–')[0]);
+      if (suma !== g.totalMin || dur !== g.totalMin) aborta(`v7.11 ${nom} ${f} ${g.franja}: pasos ${suma}′ · total ${g.totalMin}′ · franja ${dur}′`);
+      if (/drive\.google|docs\.google|goodnotes\.com/.test(JSON.stringify(g))) aborta(`v7.11 ${nom} ${f}: enlace privado en un fichero público`);
+      const r = MC.restos(g); if (r.length) aborta(`v7.11 ${nom} ${f}: queda el método viejo: ${r.map((y) => y.frase.slice(0, 100)).join(' · ')}`);
+    }
+  }
+  const viejo = /(sáb 26-dic|dom 27-dic|\/21\b|Banqueo [1-9]\/19 \(|COLCHÓN)/;
+  const busca = (o, donde) => { if (typeof o === 'string') { const h = viejo.exec(o); if (h) aborta(`v7.11 ${donde}: queda «${o.slice(Math.max(0, h.index - 60), h.index + 60)}»`); } else if (o && typeof o === 'object') for (const y of Object.values(o)) busca(y, donde); };
+  for (const [nom, fam] of Object.entries({ GM, GT, GC, GA, GD, GDT, DOM, M })) for (const [f, x] of Object.entries(fam)) if (f >= '2026-12-28') busca(x, `${nom} ${f}`);
+
+  META.version = 'v7.11'; META.decidido = '2026-12-27'; META.mananas = DE; META.domingosPlan = META.domingosPlan.filter((f) => f !== '2026-12-27');
+  DOM_PLAN.delete('2026-12-27');
+  return Object.keys(N_DIA).length;
+}
+module.exports = { aplicaV711 };

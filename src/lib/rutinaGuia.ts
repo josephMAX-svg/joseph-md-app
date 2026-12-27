@@ -639,6 +639,7 @@ function vibeDiaTxt(s: number, kk: number): string { const x = VIBE_DIAS.find((y
 function rangoTestDe(s: number): string {
   const d = (k: number): string | undefined => VIBE_DIAS.find((y) => y.semana === s && y.k === k)?.fecha;
   const d2 = d(2), d4 = d(4);
+  if (d2 && d4 && d2.slice(5, 7) !== d4.slice(5, 7)) return `del ${fCorta(d2).replace(/^\S+ /, '')} al ${fCorta(d4).replace(/^\S+ /, '')}`; // v7.11: S1 cruza de mes (29-dic → 3-ene)
   return d2 && d4 ? `${Number(d2.slice(8))}-${fCorta(d4).replace(/^\S+ /, '')}` : 'de la semana';
 }
 /** v7.03a (sáb 19-dic-2026, chat VIBE · regla del chat de plan): la 1.ª sesión de S2 cuando va ANTES del SHIP de S1 (S1 cierra el lun 28-dic y su SHIP es el dom
@@ -1765,6 +1766,7 @@ function critCorto(a: string): string {
 export function guiaShipDe(iso: string): GuiaBloque | null {
   if (dow(iso) !== 0) return null;
   if (domingoLlegadaDe(iso)) return null; // v6.09b: domingo de llegada (dom 22-nov): sin PC; su A/B/C de recuperación, a hora fija en guiaSynapseDe
+  const fijaP = guiaFijaDe(iso, 'ship'); if (fijaP) return fijaP; // v7.11: dom 3-ene, 45′ a hora fija (bloquesSueltos.ts)
   const pcs = vibePCDomingo(iso);
   const s = synDiaDe(iso);
   const abc = (s?.bloques ?? []).filter((b) => b.tag === 'A' || b.tag === 'B' || b.tag === 'C');

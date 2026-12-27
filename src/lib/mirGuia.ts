@@ -482,13 +482,13 @@ export function mirGuiaMant(dia: DiaMIRMant, ini: string = FRANJA_BASE): GuiaBlo
   };
 }
 
-/** v7.10 (sáb 26-dic-2026): el día con dos sesiones seguidas (lun 4-ene, D6 + D7; antes, sáb 26-dic y lun 4-ene). La lista medida supone un día por sesión:
+/** v7.11 (dom 27-dic-2026): el día con dos sesiones seguidas (lun 4-ene, D5 + D6). La lista medida supone un día por sesión:
  *  aquí se cambian las frases que hablan de «mañana» o «ayer» y la 2.ª sesión abre con un descanso en vez del Anki, que ya se hizo en la 1.ª. */
 const TXT_DOBLE: Record<number, [string, string][]> = {
-  6: [['La primera que no entre abre la eval de mañana (lun 4-ene 15:15)', 'La primera que no entre abre la eval de la D7, justo después'], ['de su lista que no hiciste ayer', 'de su lista que no hiciste'],
+  5: [['La primera que no entre abre la eval de mañana (lun 4-ene 15:15)', 'La primera que no entre abre la eval de la D6, justo después']],
+  6: [['Son de lo que leíste ese día.', 'Dos son de lo que acabas de leer en la D5.'], ['de su lista que no hiciste ayer', 'de su lista que no hiciste'],
     ['D-1 2009-117 ·', 'D-1 2013-112 ·'], ['2017-035 · 2015-039 · 2014-126 · 2013-118 · 2013-061', '2017-035 · 2014-126 · 2013-061'], ['de la lista de 10', 'de la lista de 8']], // chat MIR, 26-dic: 2009-117 caducada (vacuna del dengue), 2015-039 mal citada y 2013-118 vacía
-  7: [['Son de lo que leíste ese día.', 'Dos son de lo que acabas de leer en la D6.'], ['de su lista que no hiciste ayer', 'de su lista que no hiciste'],
-    ['la 7.ª-10.ª de su lista (', 'las últimas de su lista ('], ['2006-189 · 2006-129 · 2005-131', '2006-189 · 2005-131'], ['de la lista de 10', 'de la lista de 9']], // 2006-129 caducada (tratamiento según CD4)
+  7: [['2006-189 · 2006-129 · 2005-131', '2006-189 · 2005-131'], ['de la lista de 10', 'de la lista de 9']], // 2006-129 caducada (tratamiento según CD4)
 };
 /** ¿Es la 2.ª sesión MIR de su día? */
 const esSegundaDelDia = (d: number): boolean => { const x = mirDiaN(d), y = mirDiaN(d - 1); return !!x && !!y && x.fecha === y.fecha; };
@@ -517,7 +517,7 @@ export function mirGuiaDe(iso: string, ini?: string | null, d?: number /* v7.07:
   let g: GuiaBloque | null = null;
   if (p) g = mirGuiaPlan(p, i0);
   else { const m = mirMantDiaDe(iso); if (m) g = mirGuiaMant(m, i0); }
-  if (g && p && d) g = conDoble(p.d, g); // v7.09
+  if (g && p && (d || ini !== undefined)) g = conDoble(p.d, g); // v7.09 · v7.11: también los arreglos de lista de un día suelto (D7); gen_mir_guia valida la guía sin retocar (sin hora)
   if (g && ini === null) g = { ...g, aviso: [g.aviso, 'Guardia: sin hora fija → mismo reparto en minutos, en tiempo muerto (DJ-4).'].filter(Boolean).join(' · ') };
   // v6.10 (17-nov-2026): hábil EXTRA de fin de semana (v6.10c: sáb 2-ene 07:15-08:15, el D32 · v6.10: dom 29-nov 08:15-09:15, recupera el mar 17): la guía sigue en la hora de PLAN (15:15) y el Home la
   //   mueve a la real (plantillasV6 › bloqueCorrido + moverGuia); el aviso nombra la hora real (fuera de la franja que se mueve)
@@ -528,25 +528,22 @@ export function mirGuiaDe(iso: string, ini?: string | null, d?: number /* v7.07:
   const f1x = !!fx && fx.real !== iso && fx.real < FECHAS_V6.transicion.desde;
   // v7.05c (lun 21-dic-2026): la sesión a hora fija que recupera un CORTE (frentes.cortes: sáb 2-ene 15:45 = D8, corte del lun 21-dic) dice ese porqué, no el del mar 17-nov
   const corteMir = fx ? ((FECHAS_V6.frentes?.cortes ?? []).filter((c) => c.fecha < fx.real && c.frentes.includes('mir')).map((c) => c.fecha).sort().pop() ?? null) : null;
-  // v7.10: lun 4-ene 14:15-16:15, la D6 y la D7 seguidas (bloquesSueltos.ts › mover); desde el mar 5-ene, una por día
-  if (g && iso === '2026-12-31') return { ...g, pasos: g.pasos.map((p) => ({ ...p, como: p.como.replace('abre la eval de mañana (lun 4-ene 15:15)', () => 'abre la eval de la D6 (lun 4-ene 14:15)') })) }; // v7.10: la D6 va a las 14:15
-  if (g && iso === '2027-01-04' && d) return { ...g, aviso: [`Hoy, lun 4-ene, dos sesiones seguidas (60′ + 60′): la D6 y la D7. ${esSegundaDelDia(d) ? 'Empieza con un descanso en vez del Anki, que ya hiciste en la D6.' : 'La D7 va justo después.'} Si una pregunta no coincide con la página del día, manda la página. Mañana, mar 5-ene 15:15, la D8; desde ahí, una por día.`, g.aviso].filter(Boolean).join(' · ') };
-  // v7.06 · v7.10: el dom 27-dic la sesión (D1) es de 45′ (16:15-17:00; a las 17:00 cena y baile): sin Anki ni tarjetas, que van el lun 28 con la D2
+  // v7.11: lun 4-ene 14:15-16:15, la D5 y la D6 seguidas (bloquesSueltos.ts › mover); desde el mar 5-ene, una por día
+  if (g && iso === '2027-01-04' && d) return { ...g, aviso: [`Hoy, lun 4-ene, dos sesiones seguidas (60′ + 60′): la D5 y la D6. ${esSegundaDelDia(d) ? 'Empieza con un descanso en vez del Anki, que ya hiciste en la D5.' : 'La D6 va justo después. En las tarjetas del final entran también los fallos de la D4 (ayer no cupieron) y las de Ravi de su subtema.'} Si una pregunta no coincide con la página del día, manda la página. Mañana, mar 5-ene 15:15, la D7; desde ahí, una por día.`, g.aviso].filter(Boolean).join(' · ') };
+  // v7.06 · v7.11: los domingos 3 y 10-ene la sesión (D4 y D11) es de 45′ (16:15-17:00; a las 17:00, baile): sin Anki ni tarjetas, que van el lunes con la siguiente
   if (g && fx && ini !== undefined /* gen_mir_guia valida la sesión entera, sin hora */ && aMinutos(fx.fin) - aMinutos(fx.ini) === 45) {
     const aHHMM = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     const g0 = g; let t = aMinutos(g0.franja.split('–')[0] as string); const t0 = t;
     const pasos = g0.pasos.filter((x) => /· (?:TEST DE CIERRE|EVAL ANCLADA|Log de la eval|PRE-TEST|LECTURA)|· [\d-]+Q comentadas/.test(x.que)).map((x) => { const q = x.que.replace(/^\d{2}:\d{2}–\d{2}:\d{2}/, `${aHHMM(t)}–${aHHMM(t + x.min)}`); t += x.min; const T3: [string, string][] = [['log de las 15:27', 'log de las 15:22'], ['antes de las 15:53', 'antes de las 15:48'], ['a las 16:05 paras', 'a las 16:00 paras'], // horas de plan de la sesión de 45′
-      ['la 7.ª-10.ª de su lista (2017-212 · 2017-211 · 2016-133 · 2016-132)', 'la 7.ª y la 8.ª de su lista (2017-212 · 2017-211)'], ['las 2 primeras de su lista que no hiciste ayer (la 7.ª y la 8.ª si paraste en la 6.ª)', 'la 7.ª y la 8.ª de su lista'],
-      ['Tapa las opciones · ', 'Tapa las opciones · en la 3.ª, la 4.ª y la 8.ª, haz la tabla 2×2 antes de mirarlas · ']]; const t3 = (s: string): string => T3.reduce((a, [o, n]) => a.replace(o, n), s); // v7.09
+      ['la 7.ª-10.ª de su lista (2017-212 · 2017-211 · 2016-133 · 2016-132)', 'la 7.ª y la 8.ª de su lista (2017-212 · 2017-211)'], ['las 2 primeras de su lista que no hiciste ayer (la 7.ª y la 8.ª si paraste en la 6.ª)', 'la 7.ª y la 8.ª de su lista']]; const t3 = (s: string): string => T3.reduce((a, [o, n]) => a.replace(o, n), s).replace(/a las 16:0\d paras/, 'a las 16:00 paras'); // v7.09
       return { ...x, que: t3(q), como: t3(x.como.replace(/; el Anki va justo después \([^)]*\)/, '')) }; });
-    const ult = pasos[pasos.length - 1], falta = 45 - (t - t0); // v7.10: el quiz de la D1 se queda con lo que sobra de los 45′
+    const ult = pasos[pasos.length - 1], falta = 45 - (t - t0); // v7.10: el quiz se queda con lo que sobra de los 45′
     if (ult && falta > 0) { pasos[pasos.length - 1] = { ...ult, min: ult.min + falta, que: ult.que.replace(/^(\d{2}:\d{2})–\d{2}:\d{2}/, `$1–${aHHMM(t + falta)}`) }; t += falta; }
-    return { ...g0, franja: `${aHHMM(t0)}–${aHHMM(t)}`, totalMin: t - t0, pasos, planB: g0.planB?.replace(DIA_ROTO_ANKI, DIA_ROTO_EVAL), hecho: 'Pre-test 5Q registrado + lectura de base en orden + ≥6Q del quiz registradas.',
-      aviso: `Sesión de 45′, a hora fija (${fCortaMir(fx.real)} ${fx.ini}-${fx.fin}): MIR empieza hoy, desde cero. Sin Anki ni tarjetas: las de tus fallos y reactivar las 4 de Ravi del ensayo clínico van el lun 28-dic, con la D2. Desde ese día, una sesión por día (el lun 4-ene, la D6 y la D7 seguidas). · ${g0.aviso ?? ''}` };
+    return { ...g0, franja: `${aHHMM(t0)}–${aHHMM(t)}`, totalMin: t - t0, pasos, planB: g0.planB?.replace(DIA_ROTO_ANKI, DIA_ROTO_EVAL), hecho: `${pasos.some((x) => /TEST DE CIERRE/.test(x.que)) ? 'Test de cierre + pre-test' : 'Eval + pre-test'} registrados + lectura de base en orden + ${/· (\d+)Q comentadas/.exec(ult?.que ?? '')?.[1] ?? 4}Q del quiz registradas.`,
+      aviso: `Sesión de 45′, a hora fija (${fCortaMir(fx.real)} ${fx.ini}-${fx.fin}). Sin Anki ni tarjetas: las de tus fallos y reactivar las de Ravi de este subtema van mañana, lunes, con la D${(p?.d ?? 0) + 1}. · ${g0.aviso ?? ''}` };
   }
-  // v7.10: lo que no cupo en la D1 (dom 27-dic, 45′) entra en la D2; las tarjetas que no quepan, en la D3
-  if (g && iso === '2026-12-28') g = { ...g, aviso: [`Hoy entra también lo que no cupo el dom 27-dic (D1): en el Anki, reactivar las 4 tarjetas de Ravi del ensayo clínico; en las tarjetas del final, 4 como máximo contando los fallos de la D1 y los de hoy (las demás, mañana).`, g.aviso].filter(Boolean).join(' · ') };
-  if (g && iso === '2026-12-29') g = { ...g, aviso: [`Las tarjetas que ayer no cupieron (fallos de la D1 y la D2) entran en las 3 de hoy.`, g.aviso].filter(Boolean).join(' · ') };
+  // v7.11: lo que no cupo en la D11 (dom 10-ene, 45′) entra en la D12
+  if (g && iso === '2027-01-11') g = { ...g, aviso: ['En las tarjetas del final entran también los fallos de la D11 (ayer no cupieron): 4 como máximo entre las dos.', g.aviso].filter(Boolean).join(' · ') };
   if (g && fx) g = { ...g, aviso: [f1x
     ? `Hoy ${diaFx}, a hora fija (${fx.ini}-${fx.fin}): la sesión que toca en orden; desde el lunes, una por día. Mismo reparto que entre semana.`
     : fx.real !== iso

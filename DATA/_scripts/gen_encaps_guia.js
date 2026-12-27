@@ -1692,6 +1692,8 @@ for (const G of [GUIA, GUIA_SAB]) for (const [f, g] of Object.entries(G)) {
   for (const p of g.pasos) { const m = DRL_LISTA_RX.exec(p.como || ''); if (m && m.index > 100 && !String(p.como).startsWith(DRL_PTR)) { p.como = DRL_PTR + p.como; N_DRL_PTR++; } }
 }
 if (MC_RESTOS.length) aborta(`queda el método viejo en ${MC_RESTOS.length} frase(s) (añade sus reglas a encaps_metodo_chat.js):\n  ${[...new Set(MC_RESTOS)].slice(0, 60).join('\n  ')}`);
+// v7.11 (dom 27-dic-2026, orden de Joseph): el jue 31-dic es libre → su mini-sim 2/3 va el dom 3-ene (04:15, _runners_estado.json) y el último día de plan de esa semana es el mié 30
+if (String((JSON.parse(fs.readFileSync(path.join(ROOT, 'DATA', 'ENCAPS', '_runners_estado.json'), 'utf8')).programados || {})['minisim_2026-12-31.json'] || '').startsWith('2027-01-03')) for (const g of Object.values(GUIA)) if (g && typeof g.aviso === 'string') g.aviso = g.aviso.split('mini-sim del jue 31-dic').join('mini-sim del dom 3-ene').split('(regla: el jue 31-dic,').join('(regla: el mié 30-dic,');
 // tabla de textos repetidos (≥24 caracteres y ≥2 apariciones) → el .ts pesa la mitad
 const _cnt = new Map();
 const _walk = (v) => { if (typeof v === 'string') { if (v.length >= 24) _cnt.set(v, (_cnt.get(v) || 0) + 1); } else if (Array.isArray(v)) v.forEach(_walk); else if (v && typeof v === 'object') Object.values(v).forEach(_walk); };

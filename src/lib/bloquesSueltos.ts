@@ -1,13 +1,13 @@
 /**
  * bloquesSueltos.ts — v7.06 (mar 22-dic-2026, orden de Joseph: «mañana va a ser como el primer día… en este mes trata de repartir… del 1 ya todo tiene que
- * estar igual»). Días CONCRETOS (23 al 31-dic y las 6 sesiones ENAM de ene-feb) cuyo ENCAPS no sale del plan generado: bloques con su hora y sus pasos exactos (reparto cerrado
+ * estar igual»). Días CONCRETOS (23-dic al 9-ene —v7.11— y las 6 sesiones ENAM de ene-feb) cuyo ENCAPS no sale del plan generado: bloques con su hora y sus pasos exactos (reparto cerrado
  * con el chat ENCAPS). plantillasV6.plantillaDelDia los aplica al final: quita los ids de `quitar`, añade `bloques` y, si vienen, cambia título y notas.
  * Los enlaces (campus, GoodNotes, página del día) NO van aquí —repo público—: van en el Calendar. Módulo HOJA: solo importa el tipo de la guía.
  */
 import type { GuiaBloque } from './guia';
 
 export interface BloqueSuelto { id: string; ini: string; fin: string; nombre: string; hecho: string; aviso?: string; pasos: [min: number, que: string, como: string][] }
-export interface DiaSuelto { /** línea de la portada ese día (sustituye a la compuesta con ENCAPS + MIR) */ portada?: string; quitar?: string[]; /** id del bloque → nombre de ese día */ renombrar?: Record<string, string>; titulo?: string; /** sustituyen a las notas de la plantilla (las de corrida_s1.notas siguen delante) */ notas?: string[]; bloques: BloqueSuelto[]; /** v7.07: otro bloque de un frente que NO es ENCAPS (su guía, en GUIAS_FIJAS con su id) */ otros?: { id: string; ini: string; fin: string; nombre: string; plan: 'synapse' | 'usmle' }[]; /** v7.09: bloque que ese día va a otra hora (su guía se mueve con él) */ mover?: Record<string, { ini: string; fin: string }> }
+export interface DiaSuelto { /** línea de la portada ese día (sustituye a la compuesta con ENCAPS + MIR) */ portada?: string; quitar?: string[]; /** id del bloque → nombre de ese día */ renombrar?: Record<string, string>; titulo?: string; /** sustituyen a las notas de la plantilla (las de corrida_s1.notas siguen delante) */ notas?: string[]; bloques: BloqueSuelto[]; /** v7.07: otro bloque de un frente que NO es ENCAPS (su guía, en GUIAS_FIJAS con su id) */ otros?: { id: string; ini: string; fin: string; nombre: string; plan: 'synapse' | 'usmle' | 'vibecoding' }[]; /** v7.09: bloque que ese día va a otra hora (su guía se mueve con él) */ mover?: Record<string, { ini: string; fin: string }> }
 
 const PAG = 'La página del día (enlace en el Calendar) trae los enlaces y las preguntas dentro de su tramo; si difiere, manda la página.';
 
@@ -26,79 +26,105 @@ const enam = (n: number, tema: string, foco: string): DiaSuelto => ({
 });
 
 export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
-  // v7.10 (sáb 26-dic-2026, orden de Joseph: «no se avanzó nada… todo inicia el día de mañana 27; lo que íbamos a hacer hoy puedes unirlo entre la semana, un poquito más cada día»):
-  //   23 a 26, días libres. Los 257′ de ENCAPS del sáb 26 van el dom 27 a las 04:15 y a las 14:45, y del lun 28 al mié 30 a las 05:00, 13:00 y 18:00 (el hueco de las 13:00 es el de Business,
-  //   que esta semana queda en audio opcional); CI S5 y CI S8, el lun 4-ene. El mini-sim 1/3 y el pre-test 2/2 abren el dom 27 (04:15), antes de toda clase: la mañana enseña el concepto de 4 de sus 25 preguntas (v7.10b, chat ENCAPS).
+  // v7.11 (dom 27-dic-2026, orden de Joseph: «Todo inicia el 28… Y considera el 31, el 1 y el 2 libres. Días libres… Para todos. Todo desde cero»):
+  //   23 a 27-dic y 31-dic a 2-ene, días libres. Lo que se corre se absorbe entre el lun 28-dic y el dom 10-ene; desde el lun 11-ene no cambia nada. Las mañanas ENCAPS heredan la del día
+  //   anterior (la del jue 31 va el lun 4-ene). El mini-sim 1/3 y el pre-test 2/2 abren el lun 28 (04:15), antes de toda clase, y por eso el vibecoding empieza el mar 29.
   '2026-12-23': {
-    portada: 'día libre: todo empieza el dom 27-dic, desde cero',
+    portada: 'día libre: todo empieza el lun 28-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv'],
-    titulo: 'Día libre · todo empieza el dom 27-dic', notas: [], bloques: [],
+    titulo: 'Día libre · todo empieza el lun 28-dic', notas: [], bloques: [],
   },
   '2026-12-24': {
-    portada: 'día libre: todo empieza el dom 27-dic, desde cero',
+    portada: 'día libre: todo empieza el lun 28-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv', 'usmle-mant'],
-    titulo: 'Día libre · todo empieza el dom 27-dic', notas: [], bloques: [],
+    titulo: 'Día libre · todo empieza el lun 28-dic', notas: [], bloques: [],
   },
-  '2026-12-25': { portada: 'día libre: todo empieza el dom 27-dic, desde cero', titulo: 'Feriado · día libre · todo empieza el dom 27-dic', notas: ['El jue 31-dic sí es día de plan.'], bloques: [] },
+  '2026-12-25': { portada: 'día libre: todo empieza el lun 28-dic, desde cero', titulo: 'Feriado · día libre · todo empieza el lun 28-dic', notas: [], bloques: [] },
   '2026-12-26': {
-    portada: 'día libre: todo empieza mañana, dom 27-dic, a las 04:15',
+    portada: 'día libre: todo empieza el lun 28-dic, desde cero',
     quitar: ['encaps-sab', 'revision', 'biz', 'liv', 'syn', 'vibe', 'mir', 'aurum', 'syn-cola', 'anki-sab', 'pc', 'feynman'],
-    titulo: 'Sábado · día libre · todo empieza mañana, dom 27-dic', notas: [], bloques: [],
+    titulo: 'Sábado · día libre · todo empieza el lun 28-dic', notas: [], bloques: [],
   },
-  '2026-12-27': { portada: 'hoy empieza todo: ENCAPS 04:15 (mini-sim 1/3), 07:15 y 14:45 · MIR D1 16:15',
-    quitar: ['pc', 'feynman', 'anki-dom', 'encaps-dom', 'encaps-pm'], titulo: 'Domingo · HOY EMPIEZA TODO · ENCAPS 04:15 (mini-sim 1/3) + 07:15 + 14:45 · vibecoding y MIR',
-    renombrar: { 'encaps-am': 'ENCAPS · MAÑANA 5/21 · teoría SP S1-S3 (la SP S4, el lun 28 a las 07:30) → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · respaldo de n8n (15′) + redeploy (30′)', mir: 'MIR · D1 (45′)', biz: 'BUSINESS · audio opcional en el viaje de vuelta (In Defense of Food)' },
-    notas: ['Hoy no hay AVANCE de S1, ni SYNAPSE, ni LIVIANO, ni Anki USMLE. El SHIP de S1 sigue el dom 3-ene. Después de las 17:00 no hay estudio (baile); el Business de las 19:30 es solo audio y opcional.'], bloques: [
-      { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3 + pre-test 2/2', hecho: 'los 2 tests terminados (se guardan solos) y «listo» escrito en el chat ENCAPS', aviso: `Los dos tests van antes de cualquier clase: la mañana enseña respuestas del mini-sim. La página del día, en el enlace del Calendar. Si vas tarde, el mini-sim va primero y entero; el pre-test pasa a las 14:45.`, pasos: [
+  '2026-12-27': {
+    portada: 'día libre: todo empieza mañana, lun 28-dic, a las 04:15',
+    quitar: ['encaps-dom', 'encaps-am', 'encaps-pm', 'encaps', 'vibe', 'mir', 'biz', 'syn', 'syn-cola', 'aurum', 'liv', 'pc', 'feynman', 'anki-dom'],
+    titulo: 'Domingo · día libre · todo empieza mañana, lun 28-dic', notas: [], bloques: [],
+  },
+  '2026-12-28': { portada: 'hoy empieza todo: ENCAPS 04:15 (mini-sim 1/3), 07:15, 13:00, 16:15 y 18:00 · MIR D1 15:15', titulo: 'HOY EMPIEZA TODO · ENCAPS 04:15 (mini-sim 1/3) + mañana + 13:00 + 16:15 + 18:00', notas: ['La media hora de Business es hoy del ENCAPS: su audio queda opcional, para los viajes. Hoy no hay Anki suelto a las 05:00.'],
+    quitar: ['vibe', 'liv', 'biz', 'anki', 'encaps-pm'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S1, S2 y S3 (la SP S4, a las 18:00) → post-test → banqueo → corrección → tarjetas', syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D1 + D2)", mir: 'MIR · D1: empieza aquí (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
+      { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3 + pre-test 2/2', hecho: 'los 2 tests terminados (se guardan solos) y «listo» escrito en el chat ENCAPS', aviso: `Los dos tests van antes de cualquier clase: la mañana enseña respuestas del mini-sim. ${PAG} Si vas tarde, el mini-sim va primero y entero.`, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, 'MINI-SIM 1/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
         [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.'],
         [41, 'PRE-TEST 2/2 · 20 preguntas reales', '24′ a ciegas y 17′ para leer la corrección.'],
         [4, 'MARGEN', 'Acabas a las 05:41 si vas a tiempo.']] },
-      { id: 'encaps-x2', ini: '14:45', fin: '15:30', nombre: 'ENCAPS · eval de vacunas + re-test + Theoesencial CI', hecho: 'los 2 tests terminados y las páginas leídas', aviso: `En la página del día (enlace en el Calendar). Si vas tarde, los dos tests van siempre; la lectura pasa al viaje de las 19:30.`, pasos: [
+      { id: 'encaps-x2', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · eval de vacunas + re-test + cifras', hecho: 'los 2 tests terminados y las cifras dichas en voz alta', aviso: 'En la página del día (enlace en el Calendar). Si vas tarde, los dos tests van siempre; las cifras, en el viaje.', pasos: [
         [10, 'EVAL DE VACUNAS · 5 preguntas reales', 'Con tu seguridad. No cuenta en el % ciego.'],
         [10, 'RE-TEST de la primera eval · 5 preguntas', 'Cerrado: la solución sale al final.'],
+        [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.'],
+        [2, 'MARGEN', 'A las 13:30, Derma.']] },
+      { id: 'encaps-x3', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · Theoesencial de Cuidado Integral + SP S4', hecho: 'las páginas leídas y la SP S4 vista', aviso: `${PAG} Las flashcards de hoy, en el Anki del mié 30-dic a las 05:00.`, pasos: [
         [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.'],
-        [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.']] },
+        [28, 'SP S4 · vídeo a 2× con pausas', 'Con el PPT abierto: pausa antes de cada diapositiva de concepto e intenta explicarla. Su post-test, si no cabe, en el banqueo de mañana.']] },
   ] },
-  '2026-12-28': { portada: 'hoy toca ENCAPS 05:00 banco III-5, mañana 6/21 · SP S4-S7, 13:00 CI S1, 16:15 banco I-4 y 18:00 SP S8 · MIR D2 · Epidemiología', quitar: ['liv', 'biz', 'anki'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA 6/21 · hoy TEORÍA SP S4, S5, S6 y S7 (la CI S7, el mié 30 a las 13:00) → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D1 + D2)", mir: 'MIR · D2: eval + Deep Work (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
-      { id: 'encaps-x1', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · BANCO III-5 · 25 preguntas a ciegas (+ preset de Anki, 3′)', hecho: 'el banco terminado (se guarda solo) y el preset puesto', aviso: `La página de los tests (enlace en el Calendar) lleva el rótulo y las horas del sáb 26: mandan las de aquí. Tiene que estar hecho antes del mié 30-dic a las 07:15. Hoy el Anki va en el arranque de las 07:15 y a las 18:33.`, pasos: [
+  '2026-12-29': { quitar: ['biz', 'anki'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S5, S6, S7 y S8 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · empieza aquí: respaldo de n8n (1/5) + redeploy (2/5) (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D2: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
+      { id: 'encaps-x1', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · BANCO III-5 · 25 preguntas a ciegas (+ preset de Anki, 3′)', hecho: 'el banco terminado (se guarda solo) y el preset puesto', aviso: `${PAG} Tiene que estar hecho antes de la ET S1-S3 del dom 3-ene.`, pasos: [
         [3, 'PRESET «APEX USMLE» en Anki, una sola vez', '⚙ de APEX::USMLE (nunca el de APEX): New cards/day 20, Maximum reviews/day 9999 → Save to All Subdecks: «used by 9 decks».'],
         [30, 'BANCO III-5 · 25 preguntas', 'A 72 s, a ciegas, con tu seguridad.'],
         [12, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.']] },
-      { id: 'encaps-x2', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S1 en texto + control de 7 preguntas', hecho: 'el texto leído y el control terminado', aviso: `La página de los tests (enlace en el Calendar) lleva el rótulo y las horas del sáb 26: mandan las de aquí.`, pasos: [
+      { id: 'encaps-x2', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S1 en texto + control de 7 preguntas', hecho: 'el texto leído y el control terminado', aviso: PAG, pasos: [
         [18, 'LECTURA CI S1', 'Theoesencial de Cuidado Integral, por las páginas exactas de la página.'],
         [12, 'CONTROL 3a · 7 preguntas de CI S1', 'Sin mirar el texto, y su corrección.']] },
   ] },
-  '2026-12-29': { quitar: ['biz'], renombrar: { vibe: 'IA · VIBECODING · S1 4/5 verificar en vivo + 5/5 commit [S1] (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D3: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
-      { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S2 en texto + control de 5 preguntas', hecho: 'el texto leído y las 5 respondidas', aviso: `La página de los tests (enlace en el Calendar) lleva el rótulo y las horas del sáb 26: mandan las de aquí.`, pasos: [
+  '2026-12-30': { quitar: ['biz', 'encaps-pm'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · GES S1, S2 y S5 a S7 + MCI + CI S6 (1.ª parte) → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · lecciones 8 a 11 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D5 + D6)", mir: 'MIR · D3: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (D3 + D4)' }, bloques: [
+      { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S2 en texto + control de 5 preguntas', hecho: 'el texto leído y las 5 respondidas', aviso: PAG, pasos: [
         [23, 'LECTURA CI S2 · tamizajes de cáncer y cáncer infantil', 'Una pasada activa, con enlace por página.'],
-        [7, 'CONTROL 3b · 5 preguntas de CI S2', 'Sin mirar el texto. La corrección, si no cabe, en el arranque de mañana.']] },
-  ] },
-  '2026-12-30': { quitar: ['biz', 'encaps-pm'], renombrar: { vibe: 'IA · VIBECODING · S2 1/5 + 2/5: telemetría de Anki (45′)', syn: "SYNAPSE · lecciones 8 a 11 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D5 + D6)", mir: 'MIR · D4: test de cierre + Deep Work (1 h)', liv: 'LIVIANO · Academia (D3 + D4)' }, bloques: [
-      { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S7 en texto: anemia, embarazo y emergencias obstétricas', hecho: 'el texto leído y las preguntas apuntadas', aviso: `Está en la página del lun 28-dic (enlace en el Calendar). Va antes del banco II-4 de las 16:15.`, pasos: [
-        [27, 'LECTURA CI S7', 'Las tablas de anemia, de la NTS 213: algunas cifras del PPT no coinciden con la norma.'],
-        [3, 'NOTAS', 'Solo en forma de pregunta; lo que no salga, al chat ENCAPS.']] },
-      { id: 'encaps-x2', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · CI S3 + CI S4 en texto', hecho: 'los dos textos leídos', aviso: `La página de los tests (enlace en el Calendar) lleva el rótulo y las horas del sáb 26: mandan las de aquí. Las cifras y la norma que iban aquí, opcionales en el viaje. La CI S5 y la CI S8, el lun 4-ene.`, pasos: [
+        [7, 'CONTROL 3b · 5 preguntas de CI S2', 'Sin mirar el texto. La corrección, si no cabe, a las 18:42.']] },
+      { id: 'encaps-x2', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · CI S3 + CI S4 en texto', hecho: 'los dos textos leídos', aviso: `${PAG} Mañana, jue 31-dic, vie 1 y sáb 2-ene son libres: se vuelve el dom 3-ene a las 04:15.`, pasos: [
         [22, 'LECTURA CI S3 · adolescente, joven y salud mental', 'Una pasada activa, con enlace por página.'],
         [20, 'LECTURA CI S4 · adulto, adulto mayor, diabetes e hipertensión', 'Una pasada activa, con enlace por página.'],
         [3, 'CIERRE', 'Lo que no te salga, al chat ENCAPS: la tarjeta la hace él.']] },
   ] },
   '2026-12-31': {
-    quitar: ['rd', 'biz'], renombrar: { syn: "SYNAPSE · lecciones 12 y 13 de AI Fluency + «Course quiz» (30')", mir: 'MIR · D5: test de cierre + Deep Work (1 h)', aurum: "AURUM · closer de ventas (60': D7 + D8)", 'usmle-mant': 'USMLE · MANTENIMIENTO 4/12 (free recall + 1 pregunta de S1 + First Aid)' },
-    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: «Meet Claude»', plan: 'synapse' }],
-    bloques: [
-      { id: 'encaps-x1', ini: '13:25', fin: '14:15', nombre: 'ENCAPS · BANCO II-8 paquete ENT y tamizaje (HEARTS) + cola larga II-7', hecho: '20Q respondidas con su seguridad y los fallos con su regla', aviso: 'Va en el hueco del Research (en suspenso); antes estaba el sáb 26 a las 14:45. El test lo arma el chat ENCAPS antes de hoy, sin nada que destape el mini-sim de las 16:15.', pasos: [
+    portada: 'día libre · se vuelve el dom 3-ene, a las 04:15',
+    quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv', 'usmle-mant'],
+    titulo: 'Día libre · se vuelve el dom 3-ene', notas: [], bloques: [],
+  },
+  '2027-01-01': { portada: 'día libre · se vuelve el dom 3-ene, a las 04:15', titulo: 'Feriado · día libre · se vuelve el dom 3-ene', notas: [], bloques: [] },
+  '2027-01-02': {
+    portada: 'día libre · se vuelve mañana, dom 3-ene, a las 04:15',
+    quitar: ['encaps-sab', 'revision', 'biz', 'liv', 'syn', 'vibe', 'mir', 'aurum', 'syn-cola', 'anki-sab', 'pc', 'feynman', 'usmle-mant'],
+    titulo: 'Sábado · día libre · se vuelve mañana, dom 3-ene', notas: [], bloques: [],
+  },
+  '2027-01-03': { portada: 'hoy se vuelve: ENCAPS 04:15 (mini-sim 2/3), 07:15 y 12:30 · vibecoding 14:45 · MIR D4 16:15', titulo: 'Domingo · ENCAPS 04:15 (mini-sim 2/3) + mañana + 12:30 · vibecoding 14:45 y SHIP S1 · MIR 16:15',
+    notas: ['A las 14:15 tienes tu revisión de Pulso y la homologación. El SHIP de S1 va de 15:30 a 16:15, justo después del vibecoding: son 45′ y lo que no cierre se escribe como «no shipped». Después de las 17:00 no hay estudio (baile).'],
+    quitar: ['encaps-dom', 'encaps-pm', 'feynman', 'anki-dom', 'pc'], otros: [{ id: 'pc', ini: '15:30', fin: '16:15', nombre: 'IA · SHIP S1 · cierre de la semana (45′)', plan: 'vibecoding' }], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · banco V-2 + V-6 + ET S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 4/5 verificar en vivo + 5/5 commit [S1] (45′)', mir: 'MIR · D4 (45′)' }, bloques: [
+      { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · MINI-SIM 2/3 + CI S7 en texto', hecho: 'el mini-sim terminado y corregido, y la CI S7 leída', aviso: `${PAG} El mini-sim va primero: la eval de mañana sale de sus fallos.`, pasos: [
+        [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
+        [30, 'MINI-SIM 2/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
+        [20, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, el resto de fallos y las dudosas.'],
+        [6, 'CIERRE', 'Tu nota de 25 y los errores, al chat ENCAPS: el registro y las tarjetas los hace él.'],
+        [27, 'LECTURA CI S7 · anemia, embarazo y emergencias obstétricas', 'Las tablas de anemia, de la NTS 213: algunas cifras del PPT no coinciden con la norma.'],
+        [5, 'MARGEN', 'Acabas a las 05:40 si vas a tiempo.']] },
+      { id: 'encaps-x2', ini: '12:30', fin: '13:15', nombre: 'ENCAPS · BANCO II-8 paquete ENT y tamizaje (HEARTS) + cola larga II-7', hecho: '20Q respondidas con su seguridad y los fallos con su regla', aviso: PAG, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, '20 PREGUNTAS a ciegas en un solo test (≈90 s cada una)', '15-16 de II-8 y 4-5 de II-7 (valoración del adulto mayor).'],
         [10, 'CORRECCIÓN', 'Cada fallo y cada dudosa, con su regla de una línea.'],
-        [5, 'MATERIAL · solo si fallaste 2 o más de II-8', 'La página exacta la pone el chat ENCAPS.'],
         [3, 'REGISTRO Y TARJETAS', 'Los hace el chat ENCAPS.']] },
-    ],
-  },
-  // v7.10: MIR D6 + D7 en su doble sesión; AURUM (D9, 30′) pasa al hueco del Research (en suspenso)
-  '2027-01-04': { quitar: ['rd'], mover: { aurum: { ini: '13:30', fin: '14:00' }, mir: { ini: '14:15', fin: '16:15' } }, renombrar: { mir: 'MIR · dos sesiones: D6 (14:15) y D7 (15:15)' }, bloques: [] },
-  '2027-01-06': enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'),
+  ] },
+  // v7.11: MIR D5 + D6 en su doble sesión; AURUM (D7, 30′) en el hueco del Research (en suspenso); la 2.ª sesión de SYNAPSE, en el de Business
+  '2027-01-04': { quitar: ['rd', 'biz', 'encaps-pm'], mover: { aurum: { ini: '13:30', fin: '14:00' }, mir: { ini: '14:15', fin: '16:15' } }, renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría INV S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S2 1/5 + 2/5: telemetría de Anki (45′)', syn: "SYNAPSE · lecciones 12 y 13 de AI Fluency + «Course quiz» (30')", aurum: "AURUM · closer de ventas (30': D7)", mir: 'MIR · dos sesiones: D5 (14:15) y D6 (15:15)', liv: 'LIVIANO · Academia (D5 + D6)' },
+    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: «Meet Claude»', plan: 'synapse' }], bloques: [
+      { id: 'encaps-x1', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · CI S5 en texto + PPT de CI 1/8 y 2/8 + tarjetas', hecho: 'la CI S5 leída, los dos PPT vistos y las tarjetas hechas', aviso: `${PAG} De las clases CI 1/8 y 2/8 va solo el PPT: la grabación queda fuera.`, pasos: [
+        [18, 'LECTURA CI S5', 'Una pasada activa, con enlace por página.'],
+        [20, 'PPT de CI 1/8 y CI 2/8', '10′ cada uno: solo las diapositivas de concepto y las de preguntas.'],
+        [7, 'TARJETAS', 'Vencidas primero; después, nuevas hasta donde lleguen.']] },
+  ] },
+  '2027-01-05': { quitar: ['biz'], mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 3/5: automatizar la telemetría (45′)', syn: "SYNAPSE · Claude 101: dos módulos (30')", aurum: "AURUM · closer de ventas (60': D8 + D9)", mir: 'MIR · D7: eval + Deep Work (1 h)' },
+    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: último módulo + quiz', plan: 'synapse' }], bloques: [] },
+  '2027-01-06': { ...enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'), mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 4/5 KPI en Home + 5/5 commit [S2] (45′)', aurum: "AURUM · closer de ventas (60': D10 + D11)" } },
+  '2027-01-07': { renombrar: { vibe: 'IA · VIBECODING · S3 1/5 spec + 2/5 probar el sync (45′)' }, bloques: [] },
+  '2027-01-09': { renombrar: { 'usmle-mant': 'USMLE · MANTENIMIENTO 4/12 (TB) + 5/12 (VIH) (90′)' }, bloques: [] },
   '2027-01-14': enam(2, 'Emergencias: RCP e intoxicaciones', 'RCP básica y avanzada; intoxicación por organofosforados, paracetamol y monóxido de carbono'),
   '2027-01-20': enam(3, 'Obstetricia: hipertensión, parto y puerperio', 'Preeclampsia y eclampsia, atención del parto y sepsis puerperal'),
   '2027-01-28': enam(4, 'Infecciosas y animales ponzoñosos', 'Dengue grave, malaria y leptospirosis; ofidismo y loxoscelismo'),
@@ -110,61 +136,7 @@ const YT = (id: string, s: number): string => `https://www.youtube.com/watch?v=$
 const AIF = 'https://academy.claude.com/courses/ai-fluency-framework-foundations';
 /** Guías escritas a mano de un frente en un día concreto (clave = frente de la guía). La franja es la de PLAN de su bloque: plantillasV6 la lleva a su hora real. */
 const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
-  '2026-12-26': {
-    business: {
-      franja: '13:00–13:25', plan: 'business', titulo: 'BUSINESS D6 · BIOLOGIA — Spark (Ratey), las dos lecturas en audio (opcional)', totalMin: 25,
-      pasos: [
-        { min: 24, que: 'ESCUCHAR · Talks at Google · «In Spark | Dr. John Ratey» (49:12) → 0:00-35:48 a 1,5×', como: 'Las dos lecturas seguidas: hasta 21:02, BDNF y por qué el ejercicio va ANTES del plan; desde ahí, atención, ansiedad y ánimo. Mientras almuerzas: solo audio.', enlace: { t: '▶ Tramo', url: 'https://www.youtube.com/watch?v=Bmc0ERKfjP0' } },
-        { min: 1, que: 'NOTA · una línea', como: 'Qué cambia en tu mañana. Las 2 sesiones de fuerza de la semana ya están en tu calendario: solo confírmalas.' },
-      ],
-      recursos: [{ t: 'In Spark | Dr. John Ratey (Talks at Google)', url: 'https://www.youtube.com/watch?v=Bmc0ERKfjP0' }],
-      hecho: 'el tramo escuchado y una línea escrita', planB: 'Es opcional: si no lo oyes, no se recupera; el lun 28 sigues con la D8.',
-      aviso: 'El sáb 26-dic es día libre: este audio (iba a hora fija, a las 12:50) es opcional y no se recupera.',
-    },
-  },
-  '2026-12-27': {
-    vibecoding: {
-      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — respaldo del n8n vivo (1/5) + redeploy (2/5)', totalMin: 45,
-      pasos: [
-        { min: 4, que: 'PREDICE · 4 preguntas en la página del día', como: 'Antes de leer lo demás: lo de abajo trae respuestas. La página, en el enlace del Calendar, abierta en el PC.' },
-        { min: 12, que: 'RESPALDO del n8n vivo · 3 ficheros en backups\\: el JSON del workflow y el código de los 2 nodos ★ (live_*.js)', como: 'Desde el historial de versiones: anota fecha y hora de la que corre hoy. El JSON lleva la clave de Supabase: nunca a un repo. Sin respaldo no se pega ni se publica.', enlace: { t: 'nodo Code', url: 'https://docs.n8n.io/build/code-in-n8n/using-the-code-node' } },
-        { min: 1, que: 'SEMÁFORO · un comando de la página: verde o rojo', como: 'Solo mira, no cambia nada. Rojo: dice qué falta. A las 04:34 sin verde, hoy no se pega.' },
-        { min: 5, que: 'Redeploy: node_parsear_tarjeta_v2_3.js → ★ Parsear Tarjeta · node_crear_nota_v2_3.js → ★ Crear Nota Obsidian', como: 'NO es n8n_parser_v2_3.js, y los otros nodos no se tocan. Ctrl+A, Ctrl+C → doble clic en el nodo, clic en el código, Ctrl+A, Ctrl+V. Ctrl+F «v2.5.1» debe salir en los dos.', enlace: { t: 'nodo Code', url: 'https://docs.n8n.io/build/code-in-n8n/using-the-code-node' } },
-        { min: 1, que: 'PUBLISH → Publish, como tarde a las 04:40', como: 'Si vas tarde, no publiques: queda en borrador y se publica el lun 28-dic 04:15. Guardar no basta en n8n 2.x: el botón tiene que acabar en «Published».', enlace: { t: 'Publish', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' } },
-        { min: 8, que: 'APEX [TEST S1] (Ctrl+Shift+A, una vez) → n8n › Executions → la 1.ª', como: 'Que salga en verde no basta: compara la salida de los 3 nodos con la tabla de la página y anota ejecución, ankiNoteId y filepath.' },
-        { min: 5, que: 'SUSPENDER la [TEST S1] en Anki, o volver a la versión anterior si salió mal', como: 'Browse: "TEST S1" -is:suspended → Ctrl+J: así no sale en tus repasos. Si salió mal, primero la versión que anotaste; después apunta el nodo y el mensaje.' },
-        { min: 4, que: 'COMPROBAR tus predicciones', como: 'En la página. Si falta tiempo, esto es lo que se salta.' },
-        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal (S1: sin commit ni stash)', como: 'Dónde quedaste: paso, nodo y ejecución. En el SHIP del dom 3-ene va el test del parser (\`node D:\\agente_estudio\\scripts\\test_parser_multilinea.js\`). A las 16:15 va MIR.' },
-      ],
-      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }], hecho: 'el respaldo en backups\\ (JSON + 2 live_*.js) y el redeploy publicado y probado, o pendiente, con su nota',
-      planB: 'Si el tiempo no da, el respaldo va primero y el redeploy pasa al lun 28-dic, a las 04:15.',
-      aviso: 'Dom 27-dic 15:30-16:15, a hora fija. Base cero · fase 1/3 (guiado: predice → corre → investiga). Hoy empieza S1, con dos pasos en la sesión. Si algo difiere, manda la página del día. El PC, encendido con Anki y n8n.',
-    },
-    business: {
-      franja: '13:00–13:25', plan: 'business', titulo: 'BUSINESS D7 · BIOLOGIA — In Defense of Food (Pollan), partes 1-3 en audio (opcional)', totalMin: 25,
-      pasos: [
-        { min: 21, que: 'ESCUCHAR · Talks at Google · «In Defense of Food | Michael Pollan» (59:13) → 1:22-21:37 a 1,0×', como: 'Nutricionismo y dieta occidental; «come comida, no demasiada, sobre todo plantas». En el viaje: solo audio, sin mirar la pantalla.', enlace: { t: '▶ Tramo', url: 'https://www.youtube.com/watch?v=I-t-7lTw6mA&t=82s' } },
-        { min: 4, que: 'NOTA DE VOZ · tus 3 reglas personales de comida', como: 'Dictadas. La lista de compras («comida real»: quinua, papa, huevos, palta, kiwicha), cuando vayas a comprar.' },
-      ],
-      recursos: [{ t: 'In Defense of Food | Michael Pollan (Talks at Google)', url: 'https://www.youtube.com/watch?v=I-t-7lTw6mA&t=82s' }],
-      hecho: 'el tramo escuchado y las 3 reglas dictadas', planB: 'Es opcional: si no lo oyes, no se recupera; el lun 28 sigues con la D8.',
-      aviso: 'Dom 27-dic 19:30-19:55, a hora fija, en el viaje de vuelta del baile. Desde el lun 28-dic, una por día.',
-    },
-  },
   '2026-12-28': {
-    vibecoding: {
-      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — construir (3/5): mazo, carpeta y ruteo por subtema', totalMin: 45,
-      pasos: [
-        { min: 5, que: 'OBJETIVO del día + la P3 de ayer', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir` y una línea con el objetivo. Abre la página de ayer y mira qué marcaste en la P3: hoy se comprueba.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
-        { min: 10, que: 'ANKI · ¿la [TEST S1] de ayer cayó en APEX::USMLE::Cardiology?', como: 'En el submazo, no en el mazo raíz: Browse › deck:APEX::USMLE* › ordena por «Created» (amarilla = suspendida).' },
-        { min: 10, que: 'OBSIDIAN · ¿la nota cayó en 01_USMLE\\UWorld\\Cardiology\\APEX_creados?', como: 'Búscala por «TEST S1»: va en su título, no en el nombre del fichero. Compara su carpeta con el filepath de la ejecución.', enlace: { t: '◆ Obsidian · 01_USMLE', url: 'obsidian://open?vault=Vault_Medicina%20MIR_Joseph&file=01_USMLE' } },
-        { min: 15, que: 'Si cayó bien: LEE las líneas 321, 364 y 417-419 de node_parsear_tarjeta_v2_3.js · si cayó mal: CORRIGE el MAPPING de su línea 5', como: 'Claude Code en D:\\agente_estudio: «¿qué entrada del MAPPING y qué líneas deciden mazo y carpeta para Cardiology + UWorld?» Si cayó mal, el fallo está en ese fichero, no en _mapping_slim.json: test hasta «0 failed», pegar (04:34 como tarde), publicar (04:40 como tarde), otra prueba y suspenderla. Si no llegas, queda para la sesión de mañana.' },
-        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal (S1: sin commit ni stash)', como: 'Dónde quedaste: paso, nodo y ejecución. Qué construí · qué aprendí · % del código que entiendo · bloqueo. 05:00 = ENCAPS, banco III-5.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
-      ],
-      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }, { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' }], hecho: 'mazo y carpeta comprobados, nota de estado y entrada del journal',
-      planB: 'Sin PC: 3 líneas en el journal del móvil. El mazo y la carpeta los comprueba el comando de evidencia de mañana; leer las líneas del código pasa al mié 30-dic.',
-      aviso: '¿El dom 27-dic no se publicó? Hoy va eso primero, con su página: pegar a las 04:34 y publicar a las 04:40, como tarde. Si hoy tampoco, va mañana, y el 4/5 y el 5/5 pasan al mié 30-dic. Ese día, del 3/5 solo se miran el mazo y la carpeta. Base cero · fase 1/3 (guiado: predice → corre → investiga).',
-    },
     aurum: {
       franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D1 + D2 · Todos vendemos · El nuevo ABC: sintonía, flotabilidad y claridad', totalMin: 60,
       pasos: [
@@ -181,7 +153,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: 'Everything is Sales (Grant Cardone)', url: YT('PtPo5V-aBKI', 0) }, { t: 'Advice for Sales People (Grant Cardone)', url: YT('H7eevPm8WJo', 94) }, { t: '3 Rules to Master Sales (Grant Cardone)', url: YT('NY9_i7TzXLQ', 0) }, { t: 'I Trained Sales 2 Hours a Day (Grant Cardone)', url: YT('urZVPdf3brs', 188) }, { t: 'Opcional, viaje de las 18:55 · To Sell Is Human en audio, 0:00-17:40', url: YT('J6EjBwrdHgE', 0) }],
       hecho: 'los dos drills escritos y los dos ✓ en Empresa › AURUM', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí.',
-      aviso: 'Dos lecciones en la hora. AURUM empieza hoy: del lun 28 al jue 31 van dos al día (D1 a D8) y desde el lun 4-ene, la D9 y una por día en sus fechas. La lectura L es opcional, en audio, en el viaje de las 18:55.',
+      aviso: 'Dos lecciones en la hora. AURUM empieza hoy: del lun 28 al mié 30 van dos al día (D1 a D6); el lun 4-ene, la D7; el mar 5 y el mié 6, otras dos al día (D8 a D11), y desde el jue 7-ene, una por día. La lectura L es opcional, en audio, en el viaje de las 18:55.',
     },
     synapse: {
       franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S1 · F0 — auditoría y lecciones 1, 2 y 3 de AI Fluency', totalMin: 30,
@@ -195,7 +167,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '3 lecciones · 16:04 de vídeo' }],
       hecho: '3 lecciones vistas, 5 preguntas respondidas sin mirar y ✓ en SYNAPSE › ⚡ run',
       planB: 'Con 20′: salta la auditoría y la lección 1. Con 10′: solo la lección 3. Sin PC, los mismos vídeos están en YouTube (página del chat).',
-      aviso: 'El curso empieza hoy, desde cero. A las 13:00 va ENCAPS (CI S1). El mar 29-dic, las lecciones 4 a 7. El audio y la lectura son opcionales hasta el jue 31-dic.',
+      aviso: 'El curso empieza hoy, desde cero. A las 13:00 va ENCAPS (eval de vacunas). El mar 29-dic, las lecciones 4 a 7. El audio y la lectura son opcionales hasta el mar 5-ene.',
     },
     'usmle-mant': {
       franja: '17:15–18:00', plan: 'usmle', titulo: 'USMLE MANT 1/12 + 2/12 · S1 Lesión celular · 1Q a fondo + 1Q de validación', totalMin: 45,
@@ -209,25 +181,26 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [], hecho: 'las 2 preguntas con su explicación leída, al menos 1 tarjeta dictada y la bitácora guardada',
       planB: 'Si vas tarde, recorta en este orden: First Aid → 2.ª tarjeta → palabras. Nunca la pregunta a fondo. Sin Unused: Status Incorrect del mismo System; nunca uWorld.',
-      aviso: 'Hoy empieza el USMLE: la 1/12 y la 2/12 van juntas, en la hora de LIVIANO. La 3.ª pregunta de este subtema va en la 4/12, el jue 31-dic. Mañana, mar 29-dic a las 18:00, la 3/12.',
+      aviso: 'Hoy empieza el USMLE: la 1/12 y la 2/12 van juntas, en la hora de LIVIANO. La 3.ª pregunta de este subtema va en la 4/12, el sáb 9-ene. Mañana, mar 29-dic a las 18:00, la 3/12.',
     },
   },
   '2026-12-29': {
     vibecoding: {
-      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — verificar en vivo (4/5) + commit [S1] (5/5)', totalMin: 45,
+      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — respaldo del n8n vivo (1/5) + redeploy (2/5)', totalMin: 45,
       pasos: [
-        { min: 5, que: 'OBJETIVO + PREDICE, antes de leer lo de abajo', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir`. Escribe cuántos de los 4 criterios de la cabecera saldrán hoy en verde y, si alguno no, cuál y por qué.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
-        { min: 7, que: 'MIRA con tus ojos la tarjeta y la nota [TEST S1]', como: 'Anki › Browse › "TEST S1" › Preview: el REVERSO acaba en «murmur LOUDER.)» y el CCSN, en «squatting/handgrip.» (sale seguido, sin saltos: es normal). Captura (Win+Mayús+S) y pégala en el journal: la pide el criterio 4. Obsidian: «Source clinical case» (5 líneas) y «Expanded pathophysiology» (4).', enlace: { t: '◆ Obsidian · 01_USMLE', url: 'obsidian://open?vault=Vault_Medicina%20MIR_Joseph&file=01_USMLE' } },
-        { min: 4, que: 'BAJA de n8n la versión publicada (el JSON, a backups\\)', como: 'El botón de arriba a la derecha tiene que decir «Published»; si dice «Publish», no lo pulses: apúntalo y sigue. Historial de versiones › fila «Published» › ⋮ › Download. Lleva la clave de Supabase: nunca a un repo.', enlace: { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' } },
-        { min: 4, que: 'EVIDENCIA · un comando lo comprueba todo y escribe DATA/USMLE/_apex_e2e_prueba.json', como: 'evidencia_s1.js --escribir (el comando entero, en el Calendar). No escribas el JSON a mano: se para. Copia su última línea en «qué construí». ROJO: hoy solo se arregla bajar el JSON o abrir Anki, y se repite; lo demás se apunta y va mañana, lo primero. Con ROJO no hay commit.' },
-        { min: 5, que: 'Commit [S1], como tarde a las 04:45', como: 'Desde D:\\joseph-md-app: `git add DATA/USMLE/_apex_e2e_prueba.json` y `git commit -m "[S1] APEX end-to-end: redeploy de 2 nodos + evidencia" -- DATA/USMLE/_apex_e2e_prueba.json`. Sin `git add .` y sin push. Si dice «index.lock», espera 1 minuto y repite.' },
-        { min: 3, que: 'VERIFY · node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js 1', como: 'Lo esperado: 3 de 4; el 4.º, manual, se acepta en el SHIP del dom 3-ene. Compáralo con lo que predijiste.' },
-        { min: 12, que: 'CIERRA lo que salga en rojo (el manual no cuenta)', como: 'Sin fichero, repite la evidencia. Sin commit, repite el commit. Test en rojo: corre `node D:\\agente_estudio\\scripts\\test_parser_multilinea.js` y apunta el caso que falla; hoy no se arregla. Sin rojos: las líneas del código que quedaran de ayer. Si no queda nada, acabas antes.' },
-        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal', como: 'Con Ctrl+S. A las 04:55 paras: 05:00 = Anki sin excepción.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
+        { min: 4, que: 'PREDICE · 4 preguntas en la página del día', como: 'Antes de leer lo demás: lo de abajo trae respuestas. La página, en el enlace del Calendar, abierta en el PC.' },
+        { min: 12, que: 'RESPALDO del n8n vivo · 3 ficheros en backups\\: el JSON del workflow y el código de los 2 nodos ★ (live_*.js)', como: 'Desde el historial de versiones: anota fecha y hora de la que corre hoy. El JSON lleva la clave de Supabase: nunca a un repo. Sin respaldo no se pega ni se publica.', enlace: { t: 'nodo Code', url: 'https://docs.n8n.io/build/code-in-n8n/using-the-code-node' } },
+        { min: 1, que: 'SEMÁFORO · un comando de la página: verde o rojo', como: 'Solo mira, no cambia nada. Rojo: dice qué falta. A las 04:34 sin verde, hoy no se pega.' },
+        { min: 5, que: 'Redeploy: node_parsear_tarjeta_v2_3.js → ★ Parsear Tarjeta · node_crear_nota_v2_3.js → ★ Crear Nota Obsidian', como: 'NO es n8n_parser_v2_3.js, y los otros nodos no se tocan. Ctrl+A, Ctrl+C → doble clic en el nodo, clic en el código, Ctrl+A, Ctrl+V. Ctrl+F «v2.5.1» debe salir en los dos.', enlace: { t: 'nodo Code', url: 'https://docs.n8n.io/build/code-in-n8n/using-the-code-node' } },
+        { min: 1, que: 'PUBLISH → Publish, como tarde a las 04:40', como: 'Si vas tarde, no publiques: queda en borrador y se publica el mié 30-dic 04:15. Guardar no basta en n8n 2.x: el botón tiene que acabar en «Published».', enlace: { t: 'Publish', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' } },
+        { min: 8, que: 'APEX [TEST S1] (Ctrl+Shift+A, una vez) → n8n › Executions → la 1.ª', como: 'Que salga en verde no basta: compara la salida de los 3 nodos con la tabla de la página y anota ejecución, ankiNoteId y filepath.' },
+        { min: 5, que: 'SUSPENDER la [TEST S1] en Anki, o volver a la versión anterior si salió mal', como: 'Browse: "TEST S1" -is:suspended → Ctrl+J: así no sale en tus repasos. Si salió mal, primero la versión que anotaste; después apunta el nodo y el mensaje.' },
+        { min: 4, que: 'COMPROBAR tus predicciones', como: 'En la página. Si falta tiempo, esto es lo que se salta.' },
+        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal (S1: sin commit ni stash)', como: 'Dónde quedaste: paso, nodo y ejecución. En el SHIP del dom 3-ene va el test del parser (\`node D:\\agente_estudio\\scripts\\test_parser_multilinea.js\`). 05:00 = ENCAPS, banco III-5.' },
       ],
-      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }, { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' }], hecho: 'la evidencia escrita, el commit [S1] hecho, el verify corrido y la entrada del journal',
-      planB: 'Con 25′: baja el JSON, evidencia, commit, verify y cierre. Sin PC: 3 líneas en el journal del móvil y todo pasa al mié 30-dic a las 04:15, antes que la S2.',
-      aviso: '¿Ayer no se publicó, o corregiste un fichero sin volver a publicarlo? Hoy va solo eso, con la página del dom 27-dic: pegar a las 04:34 y publicar a las 04:40, como tarde. El 4/5 y el 5/5 pasan al mié 30-dic, antes que la S2. El PC, encendido con Anki y n8n antes de las 04:15.',
+      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }], hecho: 'el respaldo en backups\\ (JSON + 2 live_*.js) y el redeploy publicado y probado, o pendiente, con su nota',
+      planB: 'Si el tiempo no da, el respaldo va primero y el redeploy pasa al mié 30-dic, a las 04:15.',
+      aviso: 'Base cero · fase 1/3 (guiado: predice → corre → investiga). Hoy empieza S1, con dos pasos en la sesión. Si algo difiere, manda la página del día. El PC, encendido con Anki y n8n.',
     },
     synapse: {
       franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — lecciones 4 a 7 de AI Fluency', totalMin: 30,
@@ -242,7 +215,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 19:30 de vídeo' }],
       hecho: '4 lecciones hechas, el proyecto elegido y ✓ en SYNAPSE › ⚡ run',
       planB: 'Con 25′: sin el recuerdo y sin la lección 7, y 3′ de cierre (elige el proyecto antes de mañana a las 12:30). Con 10′: solo la lección 6. Si no hiciste la de ayer, haz hoy esa y avisa al chat SYNAPSE.',
-      aviso: 'Cuatro lecciones en los 30′. El audio y la lectura son opcionales hasta el jue 31-dic. Mañana, mié 30-dic, las lecciones 8 a 11.',
+      aviso: 'Cuatro lecciones en los 30′. El audio y la lectura son opcionales hasta el mar 5-ene. Mañana, mié 30-dic, las lecciones 8 a 11.',
     },
     aurum: {
       franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D3 + D4 · Vender es transferir certeza · Identidad de operador real', totalMin: 60,
@@ -275,22 +248,36 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
       hecho: 'las dos lecturas y 6 tarjetas en APEX::LIVIANO::fisiologia, con sus dos ✓',
       planB: 'Si solo cabe una: la D1 entera; la D2, mañana. Fuente caída: las tarjetas y los dos recalls.',
-      aviso: 'LIVIANO empieza hoy, con dos temas en los 45′. Mañana, mié 30-dic, la D3 y la D4; desde el jue 31-dic, una por día. Solo lectura y tarjetas: la práctica en voz alta («es una enfermedad del sistema que regula el peso, no falta de voluntad» y la metáfora del TERMOSTATO, 60 s cada una), en los viajes.',
+      aviso: 'LIVIANO empieza hoy, con dos temas en los 45′. Mañana, mié 30-dic, la D3 y la D4; el lun 4-ene, la D5 y la D6; desde el mar 5-ene, una por día. Solo lectura y tarjetas: la práctica en voz alta («es una enfermedad del sistema que regula el peso, no falta de voluntad» y la metáfora del TERMOSTATO, 60 s cada una), en los viajes.',
     },
   },
   '2026-12-30': {
     vibecoding: {
-      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S2 · Anki: sync + KPI «1.ª review del día» — definir (1/5) + construir (2/5)', totalMin: 45,
+      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — construir (3/5): mazo, carpeta y ruteo por subtema', totalMin: 45,
       pasos: [
-        { min: 5, que: 'OBJETIVO del día', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir` y una línea con el objetivo. Con Anki abierto.' },
-        { min: 8, que: 'PREDICE, antes de correr nada', como: 'De APEX::USMLE: due, backlog, revisadas hoy y hora de la 1.ª review. De su ⚙ › Options: nombre del preset, nuevas/día y Desired retention.' },
-        { min: 8, que: 'CORRE · node DATA/_scripts/anki_telemetria.js, y después con --json', como: 'Desde D:/joseph-md-app. En el JSON busca configDeck, desiredRetention y retencion30. Copia los números al journal.' },
-        { min: 19, que: 'INVESTIGA cada número que no cuadre', como: 'Claude Code: «¿de qué línea de anki_telemetria.js sale <número> y qué consulta de AnkiConnect usa?». Después, en Anki (no en el script): ningún submazo de APEX::USMLE en «Default»; si alguno lo usa, pásalo a «APEX USMLE».' },
-        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal', como: 'Hoy no se cambia código: ni commit ni stash. A las 04:55 paras: 05:00 = Anki.' },
+        { min: 5, que: 'OBJETIVO del día + la P3 de ayer', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir` y una línea con el objetivo. Abre la página de ayer y mira qué marcaste en la P3: hoy se comprueba.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
+        { min: 10, que: 'ANKI · ¿la [TEST S1] de ayer cayó en APEX::USMLE::Cardiology?', como: 'En el submazo, no en el mazo raíz: Browse › deck:APEX::USMLE* › ordena por «Created» (amarilla = suspendida).' },
+        { min: 10, que: 'OBSIDIAN · ¿la nota cayó en 01_USMLE\\UWorld\\Cardiology\\APEX_creados?', como: 'Búscala por «TEST S1»: va en su título, no en el nombre del fichero. Compara su carpeta con el filepath de la ejecución.', enlace: { t: '◆ Obsidian · 01_USMLE', url: 'obsidian://open?vault=Vault_Medicina%20MIR_Joseph&file=01_USMLE' } },
+        { min: 15, que: 'Si cayó bien: LEE las líneas 321, 364 y 417-419 de node_parsear_tarjeta_v2_3.js · si cayó mal: CORRIGE el MAPPING de su línea 5', como: 'Claude Code en D:\\agente_estudio: «¿qué entrada del MAPPING y qué líneas deciden mazo y carpeta para Cardiology + UWorld?» Si cayó mal, el fallo está en ese fichero, no en _mapping_slim.json: test hasta «0 failed», pegar (04:34 como tarde), publicar (04:40 como tarde), otra prueba y suspenderla. Si no llegas, queda para el dom 3-ene, a las 14:15.' },
+        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal (S1: sin commit ni stash)', como: 'Dónde quedaste: paso, nodo y ejecución. Qué construí · qué aprendí · % del código que entiendo · bloqueo. 05:00 = Anki sin excepción.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
       ],
-      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }], hecho: 'la predicción comparada con la salida, los submazos en «APEX USMLE» y la entrada del journal',
-      planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van mañana, antes del 3/5.',
-      aviso: 'Si algo de la S1 quedó pendiente, ciérralo primero: la S2 espera. Van juntos porque el mazo está casi vacío y hay pocos números que mirar. Mañana, jue 31-dic, el 3/5.',
+      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }, { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' }], hecho: 'mazo y carpeta comprobados, nota de estado y entrada del journal',
+      planB: 'Sin PC: 3 líneas en el journal del móvil. El mazo y la carpeta los comprueba el comando de evidencia del dom 3-ene; leer las líneas del código pasa a su SHIP.',
+      aviso: '¿Ayer, mar 29-dic, no se publicó? Hoy va eso primero, con su página: pegar a las 04:34 y publicar a las 04:40, como tarde. Si hoy tampoco, va el dom 3-ene 14:15, y el 4/5 y el 5/5 pasan al SHIP de ese día. Ese día, del 3/5 solo se miran el mazo y la carpeta. Base cero · fase 1/3 (guiado: predice → corre → investiga).',
+    },
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Description, Discernment y una vuelta del bucle (lecciones 8 a 11)', totalMin: 30,
+      pasos: [
+        { min: 5, que: 'Lección 8 · «A closer look at Description» (vídeo 4:21)', como: 'Las 3 partes: Product · Process · Performance. Anota en una palabra cuál sueles olvidar.', enlace: { t: 'L8 ↗', url: `${AIF}/a-closer-look-at-description` } },
+        { min: 12, que: 'Lección 9 · «Effective prompting techniques» (vídeo 11:54) · la clave de hoy', como: 'Ponlo a las 12:35 en punto y no lo pauses. Sigue las 6 técnicas con la tabla de la página del chat SYNAPSE (enlace en el Calendar).', enlace: { t: 'L9 ↗', url: `${AIF}/effective-prompting-techniques` } },
+        { min: 6, que: 'Lección 10 · «A closer look at Discernment» (vídeo 5:23)', como: 'Las mismas 3 partes, ahora para juzgar lo que recibes.', enlace: { t: 'L10 ↗', url: `${AIF}/a-closer-look-at-discernment` } },
+        { min: 5, que: 'Lección 11 · «The Description-Discernment loop» (sin vídeo)', como: 'UNA tarea del proyecto de ayer y una vuelta corta con Claude: pide (2′, 100 palabras como mucho), juzga (1′) y corrige (2′). A las 12:58 paras.', enlace: { t: 'L11 ↗', url: `${AIF}/the-description-discernment-loop` } },
+        { min: 2, que: 'CIERRE · recordar sin mirar', como: 'La pregunta de la página en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 21:38 de vídeo' }],
+      hecho: '3 vídeos vistos, una vuelta del bucle con su corrección y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 25′: sin la tarea de la 11. Con 20′: con la tarea, pero la 9 solo en sus «Key takeaways» (2′). Con 10′: las «Key takeaways» de la 8, la 9 y la 10, y el cierre. Lo que falte, al chat SYNAPSE.',
+      aviso: '21:38 de vídeo, sin margen. Si aún no has hecho las lecciones 4 a 7, haz hoy la página de ayer. El lun 4-ene, las lecciones 12 y 13 y el quiz. Audio y lectura, opcionales.',
     },
     aurum: {
       franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D5 + D6 · Grabar el PITCH v1 y la regla 10X · El «no» es un dato: tu hoja de promedios', totalMin: 60,
@@ -308,21 +295,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: 'THE 10X RULE · Top 7 Lessons (TopSevenLessons)', url: YT('9hdptAKBUoI', 37) }, { t: 'How to Handle Rejection (Grant Cardone)', url: YT('JwdQw6jCJ0I', 32) }, { t: 'The Secret of How to Get Over Rejection (Grant Cardone)', url: YT('jHa7B_Gc1p0', 96) }, { t: 'Opcional, viaje de las 18:55 · THE 10X RULE SUMMARY (12:26)', url: YT('vlF0CucyBv8', 0) }],
       hecho: 'la toma 1 guardada con su acierto y su fallo, y la hoja con números reales y su promedio (o «0 de N»)', planB: 'Si solo da tiempo a una, haz la D5: la D7 usa su audio.',
-      aviso: 'Dos lecciones en la hora. Mañana, jue 31-dic, la D7 y la D8.',
-    },
-    synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Description, Discernment y una vuelta del bucle (lecciones 8 a 11)', totalMin: 30,
-      pasos: [
-        { min: 5, que: 'Lección 8 · «A closer look at Description» (vídeo 4:21)', como: 'Las 3 partes: Product · Process · Performance. Anota en una palabra cuál sueles olvidar.', enlace: { t: 'L8 ↗', url: `${AIF}/a-closer-look-at-description` } },
-        { min: 12, que: 'Lección 9 · «Effective prompting techniques» (vídeo 11:54) · la clave de hoy', como: 'Ponlo a las 12:35 en punto y no lo pauses. Sigue las 6 técnicas con la tabla de la página del chat SYNAPSE (enlace en el Calendar).', enlace: { t: 'L9 ↗', url: `${AIF}/effective-prompting-techniques` } },
-        { min: 6, que: 'Lección 10 · «A closer look at Discernment» (vídeo 5:23)', como: 'Las mismas 3 partes, ahora para juzgar lo que recibes.', enlace: { t: 'L10 ↗', url: `${AIF}/a-closer-look-at-discernment` } },
-        { min: 5, que: 'Lección 11 · «The Description-Discernment loop» (sin vídeo)', como: 'UNA tarea del proyecto de ayer y una vuelta corta con Claude: pide (2′, 100 palabras como mucho), juzga (1′) y corrige (2′). A las 12:58 paras.', enlace: { t: 'L11 ↗', url: `${AIF}/the-description-discernment-loop` } },
-        { min: 2, que: 'CIERRE · recordar sin mirar', como: 'La pregunta de la página en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
-      ],
-      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 21:38 de vídeo' }],
-      hecho: '3 vídeos vistos, una vuelta del bucle con su corrección y ✓ en SYNAPSE › ⚡ run',
-      planB: 'Con 25′: sin la tarea de la 11. Con 20′: con la tarea, pero la 9 solo en sus «Key takeaways» (2′). Con 10′: las «Key takeaways» de la 8, la 9 y la 10, y el cierre. Lo que falte, al chat SYNAPSE.',
-      aviso: '21:38 de vídeo, sin margen. Si aún no has hecho las lecciones 4 a 7, haz hoy la página de ayer. Mañana, jue 31-dic, las lecciones 12 y 13 y el quiz. Audio y lectura, opcionales.',
+      aviso: 'Dos lecciones en la hora. La D7, el lun 4-ene a las 13:30.',
     },
     liviano: {
       franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D3 + D4 · FISIOLOGÍA — Leptina · Resistencia leptínica', totalMin: 45,
@@ -336,48 +309,61 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
       hecho: 'las dos lecturas y las tarjetas, con sus dos ✓',
-      planB: 'Si solo cabe una: la D3; la D4, mañana. Fuente caída: las tarjetas y los dos recalls.',
-      aviso: 'Última sesión de dos temas. Mañana, jue 31-dic, la D5; después, una por día en sus fechas. Solo lectura y tarjetas: la práctica en voz alta (por qué el cerebro «cree» que hay hambruna, y «el timbre suena, pero nadie abre»), en los viajes.',
+      planB: 'Si solo cabe una: la D3; la D4, el lun 4-ene, por delante de la D5. Fuente caída: las tarjetas y los dos recalls.',
+      aviso: 'El lun 4-ene, la D5 y la D6; después, una por día en sus fechas. Solo lectura y tarjetas: la práctica en voz alta (por qué el cerebro «cree» que hay hambruna, y «el timbre suena, pero nadie abre»), en los viajes.',
     },
   },
-  '2026-12-31': {
-    aurum: {
-      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D7 + D8 · Entusiasmo que se nota y actividad medida · Quién eres cuando vendes, con pruebas', totalMin: 60,
+  '2027-01-03': {
+    vibecoding: {
+      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — verificar en vivo (4/5) + commit [S1] (5/5)', totalMin: 45,
       pasos: [
-        { min: 1, que: 'D7 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar) y el audio «PITCH v1 · toma 1».' },
-        { min: 3, que: 'D7 · VER 1:46 en dos tramos: «Frank Bettger\'s Enthusiasm» 0:46-2:17 → «How to Win in Anything» 1:07-1:22', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('8qoCoq62q2o', 46) } },
-        { min: 2, que: 'D7 · TÉCNICA', como: 'Para sentir entusiasmo, actúa con entusiasmo: mismo guion, cambia la voz.' },
-        { min: 21, que: 'D7 · DRILL · tomas 2 y 3 del PITCH v1', como: 'La 2 con un 20 % más de energía; compárala con la 1, corrige UNA cosa, graba la 3 y elige la mejor.' },
-        { min: 3, que: 'D7 · CIERRE', como: 'Guarda «PITCH v1 · mejor» + ✓ en Empresa › AURUM.' },
-        { min: 1, que: 'D8 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
-        { min: 3, que: 'D8 · VER 1:01 en dos tramos: «5 Tips to Become the BEST Salesperson» 9:43-9:56 y 11:13-12:01', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo', url: YT('SBF0nZ_Kfag', 583) } },
-        { min: 2, que: 'D8 · TÉCNICA', como: 'Vendes al nivel de la imagen que tienes de ti (Tracy), y esa imagen cambia con hechos.' },
-        { min: 22, que: 'D8 · DRILL · 3 frases en presente sobre ti como vendedor, cada una con su prueba', como: 'Dilas sin leer; después ensaya un «no» de tu hoja. Si a una le falta la prueba, escribe el día en que la tendrás.' },
-        { min: 2, que: 'D8 · CIERRE', como: 'Hasta 3 tarjetas + ✓ en Empresa › AURUM (pulsa ► para pasar a la D8).' },
+        { min: 5, que: 'OBJETIVO + PREDICE, antes de leer lo de abajo', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir`. Escribe cuántos de los 4 criterios de la cabecera saldrán hoy en verde y, si alguno no, cuál y por qué.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
+        { min: 7, que: 'MIRA con tus ojos la tarjeta y la nota [TEST S1]', como: 'Anki › Browse › "TEST S1" › Preview: el REVERSO acaba en «murmur LOUDER.)» y el CCSN, en «squatting/handgrip.» (sale seguido, sin saltos: es normal). Captura (Win+Mayús+S) y pégala en el journal: la pide el criterio 4. Obsidian: «Source clinical case» (5 líneas) y «Expanded pathophysiology» (4).', enlace: { t: '◆ Obsidian · 01_USMLE', url: 'obsidian://open?vault=Vault_Medicina%20MIR_Joseph&file=01_USMLE' } },
+        { min: 4, que: 'BAJA de n8n la versión publicada (el JSON, a backups\\)', como: 'El botón de arriba a la derecha tiene que decir «Published»; si dice «Publish», no lo pulses: apúntalo y sigue. Historial de versiones › fila «Published» › ⋮ › Download. Lleva la clave de Supabase: nunca a un repo.', enlace: { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' } },
+        { min: 4, que: 'EVIDENCIA · un comando lo comprueba todo y escribe DATA/USMLE/_apex_e2e_prueba.json', como: 'evidencia_s1.js --escribir (el comando entero, en el Calendar). No escribas el JSON a mano: se para. Copia su última línea en «qué construí». ROJO: hoy solo se arregla bajar el JSON o abrir Anki, y se repite; lo demás se apunta y va en el SHIP, lo primero. Con ROJO no hay commit.' },
+        { min: 5, que: 'Commit [S1], como tarde a las 04:45', como: 'Desde D:\\joseph-md-app: `git add DATA/USMLE/_apex_e2e_prueba.json` y `git commit -m "[S1] APEX end-to-end: redeploy de 2 nodos + evidencia" -- DATA/USMLE/_apex_e2e_prueba.json`. Sin `git add .` y sin push. Si dice «index.lock», espera 1 minuto y repite.' },
+        { min: 3, que: 'VERIFY · node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js 1', como: 'Lo esperado: 3 de 4; el 4.º, manual, se acepta en el SHIP de hoy. Compáralo con lo que predijiste.' },
+        { min: 12, que: 'CIERRA lo que salga en rojo (el manual no cuenta)', como: 'Sin fichero, repite la evidencia. Sin commit, repite el commit. Test en rojo: corre `node D:\\agente_estudio\\scripts\\test_parser_multilinea.js` y apunta el caso que falla; hoy no se arregla. Sin rojos: las líneas del código que quedaran del mié 30-dic. Si no queda nada, acabas antes.' },
+        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal', como: 'Con Ctrl+S. A las 04:55 paras: 05:00 = SHIP de S1.', enlace: { t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
       ],
-      recursos: [{ t: "Frank Bettger's Enthusiasm (Applied Character Training)", url: YT('8qoCoq62q2o', 46) }, { t: 'How to Win in Anything (Grant Cardone)', url: YT('iUEzMXQeT0k', 67) }, { t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }],
-      hecho: 'dos tomas nuevas con la mejor elegida, y 3 frases con su prueba o con su fecha', planB: 'Si solo da tiempo a una, haz la D7: la D9 graba ese guion en vídeo.',
-      aviso: 'Dos lecciones en la hora. Con esta sesión AURUM queda al día: la D9, el lun 4-ene, y desde ahí una por día en sus fechas.',
+      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }, { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' }], hecho: 'la evidencia escrita, el commit [S1] hecho, el verify corrido y la entrada del journal',
+      planB: 'Con 25′: baja el JSON, evidencia, commit, verify y cierre. Sin PC: 3 líneas en el journal del móvil y todo pasa al lun 4-ene 04:15, antes que la S2.',
+      aviso: 'Sesión a hora fija (dom 3-ene 14:45-15:30). ¿El mié 30-dic no quedó publicado, o corregiste un fichero sin volver a publicarlo? Hoy va solo eso, con la página del mar 29-dic, y el 4/5 y el 5/5 pasan al SHIP de las 15:30. El PC, encendido con Anki y n8n.',
     },
-    'usmle-mant': {
-      franja: '18:00–18:45', plan: 'usmle', titulo: 'USMLE MANT 4/12 · S2 TB y micobacterias · free recall + 1Q de S1 + First Aid', totalMin: 45,
+    ship: {
+      franja: '15:30–16:15', plan: 'vibecoding', titulo: 'SHIP S1 · APEX end-to-end · cierre de la semana', totalMin: 45,
       pasos: [
-        { min: 5, que: 'FREE RECALL del vídeo del martes', como: 'Sin mirar.' },
-        { min: 1, que: 'Armar 1Q NUEVA de S1 · Mehlman «Pathology (General Principles) (Cellular pathology)» (37)', como: 'Number of Questions: 1 (viene en 20) · Status: Unused · Tutor → BEGIN TEST.', enlace: { t: 'Qbankly ↗', url: 'https://qbankly.app/qbanks' } },
-        { min: 12, que: 'La 3.ª pregunta de S1, repaso a los 3 días', como: 'CCSN y SAQ antes de las opciones; explicación entera. A las 18:18, para.' },
-        { min: 17, que: 'First Aid 2026 › Microbiology', como: 'Primero Antimicrobials (antimycobacterial therapy); después Clinical bacteriology (Mycobacteria). Marca dónde paras.' },
-        { min: 7, que: '1-3 tarjetas + ≤3 palabras', como: 'Dictadas al chat USMLE.' },
-        { min: 3, que: 'Bitácora', como: '📏 Medición, con la pregunta de S1: ✓/✗, seguridad y tipo de error.' },
+        { min: 5, que: 'ABRIR el journal 2026-W53 + leer los 4 criterios de aceptación', como: 'El verify de hace un momento ya dice cuáles faltan.', enlace: { t: '📓 journal', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
+        { min: 15, que: 'CERRAR lo que el verify marcó en rojo + el criterio 4, a ojo', como: 'El 4 está visto si los 2 nodos publicados son idénticos a sus ficheros, el botón dice «Published» y la captura del REVERSO está en el journal. Lo que no se cierre en 15′, se escribe y no se arrastra.' },
+        { min: 10, que: 'VERIFY definitivo · node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js 1 --ok-manual 4', como: 'Con el 4 visto → SHIPPED 4/4; sin verlo, el mismo comando sin --ok-manual. Pega en la consola de la app la línea que imprime.' },
+        { min: 5, que: '[TEST S1] → is_test (con tu OK) + la predicción «segura» que falló → 1 tarjeta', como: 'Claude Code, primero solo lectura: las filas de la tarjeta de prueba en apex_blocks y apex_reports; te enseña cuántas son. Con tu OK, is_test = true SOLO en esas filas; nada se borra.' },
+        { min: 10, que: 'JOURNAL · «Cierre de semana»', como: 'Shipped sí o no · criterios x/4 · evidencia (commit o test) · lección de la semana, en 1 línea. Lo que no cerró no pasa a S2.', enlace: { t: '📓 journal', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' } },
       ],
-      recursos: [], hecho: 'free recall, 1Q de S1 con su explicación leída, First Aid, ≤3 tarjetas y bitácora',
-      planB: 'Sin Unused: Status Incorrect del mismo System; nunca uWorld.', aviso: 'La pregunta de S1 es la que faltaba de la 2/12 (lun 28-dic).',
+      recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }, { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' }],
+      hecho: 'verify_vibecoding.js 1 con SHIPPED 4/4 (o el fallo escrito en el journal)', planB: 'Sin PC: el proyecto queda escrito como no shipped en el journal, con lo que falte. No se arrastra a S2.',
+      aviso: 'A hora fija (dom 3-ene 15:30-16:15). A las 16:15, MIR D4.',
+    },
+  },
+  '2027-01-04': {
+    vibecoding: {
+      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S2 · Anki: sync + KPI «1.ª review del día» — definir (1/5) + construir (2/5)', totalMin: 45,
+      pasos: [
+        { min: 5, que: 'OBJETIVO del día', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir` y una línea con el objetivo. Con Anki abierto.' },
+        { min: 8, que: 'PREDICE, antes de correr nada', como: 'De APEX::USMLE: due, backlog, revisadas hoy y hora de la 1.ª review. De su ⚙ › Options: nombre del preset, nuevas/día y Desired retention.' },
+        { min: 8, que: 'CORRE · node DATA/_scripts/anki_telemetria.js, y después con --json', como: 'Desde D:/joseph-md-app. En el JSON busca configDeck, desiredRetention y retencion30. Copia los números al journal.' },
+        { min: 19, que: 'INVESTIGA cada número que no cuadre', como: 'Claude Code: «¿de qué línea de anki_telemetria.js sale <número> y qué consulta de AnkiConnect usa?». Después, en Anki (no en el script): ningún submazo de APEX::USMLE en «Default»; si alguno lo usa, pásalo a «APEX USMLE».' },
+        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal', como: 'Hoy no se cambia código: ni commit ni stash. A las 04:55 paras: 05:00 = Anki.' },
+      ],
+      recursos: [{ t: '📓 journal 2027-W01', url: 'vscode://file/D:/synapse-journal/journal/2027-W01.md' }], hecho: 'la predicción comparada con la salida, los submazos en «APEX USMLE» y la entrada del journal',
+      planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van mañana, antes del 3/5.',
+      aviso: 'Si algo de la S1 quedó pendiente, ciérralo primero: la S2 espera. Van juntos porque el mazo está casi vacío y hay pocos números que mirar. Mañana, mar 5-ene, el 3/5.',
     },
     synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Diligence, Conclusion y «Course quiz» oficial de AI Fluency (insignia)', totalMin: 30,
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Diligence, Conclusion y «Course quiz» oficial de AI Fluency (insignia)', totalMin: 30,
       pasos: [
-        { min: 1, que: 'RECUERDO · las 6 técnicas de ayer', como: 'En voz alta, sin mirar. Antes, entra en la Academy con tu cuenta; si tardas, salta este paso.', enlace: { t: 'Academy', url: 'https://academy.claude.com' } },
+        { min: 1, que: 'RECUERDO · las 6 técnicas del mié 30-dic', como: 'En voz alta, sin mirar. Antes, entra en la Academy con tu cuenta; si tardas, salta este paso.', enlace: { t: 'Academy', url: 'https://academy.claude.com' } },
         { min: 7, que: 'Lección 12 · «A closer look at Diligence» (vídeo 6:51)', como: 'Las 3 partes: Creation · Transparency · Deployment. A las 12:38 paras.', enlace: { t: 'L12 ↗', url: `${AIF}/a-closer-look-at-diligence` } },
-        { min: 4, que: 'Tu declaración de uso de la IA', como: 'Cuatro líneas en la página del chat SYNAPSE (enlace en el Calendar), sobre la tarea que hiciste ayer con Claude.' },
+        { min: 4, que: 'Tu declaración de uso de la IA', como: 'Cuatro líneas en la página del chat SYNAPSE (enlace en el Calendar), sobre la tarea que hiciste el mié 30-dic con Claude.' },
         { min: 6, que: 'Lección 13 · «Conclusion» (vídeo 5:51)', como: 'Repasa las 4 D: di sus partes antes que el vídeo. A las 12:48 paras, aunque falte.', enlace: { t: 'L13 ↗', url: `${AIF}/conclusion` } },
         { min: 9, que: 'GATE de la fase 1 · «Course quiz» oficial · 10 preguntas (8′ + 1′ para apuntar tus aciertos)', como: 'Lo importante de hoy. Sin notas; apunta los temas en los que dudes. No lo partas: hasta «Submit» («Enviar») no se guarda nada.', enlace: { t: 'Quiz ↗', url: `${AIF}/certificate-of-completion` } },
         { min: 3, que: 'CIERRE · o margen del quiz', como: 'Mira tus dudas (2′); copia tus notas y pulsa el ✓ (1′).' },
@@ -385,10 +371,10 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: 'las 2 últimas lecciones · 12:42 de vídeo + quiz de 10 preguntas' }],
       hecho: 'las lecciones 12 y 13, el quiz enviado con tus aciertos apuntados y ✓ en SYNAPSE › ⚡ run (también si no apruebas)',
       planB: 'Con 25′: sin recuerdo ni declaración. Con 20′: tampoco el vídeo de la 13. Con 10′: solo el vídeo de la 12; la 13 y el quiz pasan a la sesión de las 13:00.',
-      aviso: 'GATE 1/6: se aprueba con 8 de 10. Con menos, se repite hoy a las 13:00 en lugar de Claude 101, que corre a la sesión siguiente. Audio y lectura, opcionales.',
+      aviso: 'GATE 1/6: se aprueba con 8 de 10. Con menos, se repite hoy a las 13:00 en lugar de Claude 101, que pasa a mañana. Audio y lectura, opcionales.',
     },
     'syn-2': {
-      franja: '13:00–13:25', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Claude 101: «Meet Claude»', totalMin: 25,
+      franja: '13:00–13:25', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101: «Meet Claude»', totalMin: 25,
       pasos: [
         { min: 15, que: 'A · Claude 101 › módulo «Meet Claude»', como: 'What is Claude? · Your first conversation · Getting better results · Desktop app: 12′ de lección y 3′ de recordar sin mirar.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
         { min: 10, que: 'LECTURA opcional · The Batch (Andrew Ng)', como: 'La carta de Ng y las 2 primeras noticias; no abras enlaces internos.', enlace: { t: 'The Batch ↗', url: 'https://www.deeplearning.ai/the-batch/' } },
@@ -396,31 +382,162 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
       hecho: 'el módulo con tu parada anotada y ✓ en SYNAPSE › ⚡ run',
       planB: 'Sin PC: la app de Claude en el móvil, solo «Your first conversation».',
-      aviso: 'Si en el «Course quiz» sacaste menos de 8 de 10 o no te dio tiempo, ahora va eso y Claude 101 pasa a la sesión siguiente. A las 13:25, ENCAPS: banco II-8.',
+      aviso: 'Si en el «Course quiz» sacaste menos de 8 de 10 o no te dio tiempo, ahora va eso y Claude 101 pasa a mañana. A las 13:30, AURUM.',
+    },
+    aurum: {
+      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D7 · Entusiasmo que se nota y actividad medida', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'D7 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar) y el audio «PITCH v1 · toma 1».' },
+        { min: 3, que: 'D7 · VER 1:46 en dos tramos: «Frank Bettger\'s Enthusiasm» 0:46-2:17 → «How to Win in Anything» 1:07-1:22', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('8qoCoq62q2o', 46) } },
+        { min: 2, que: 'D7 · TÉCNICA', como: 'Para sentir entusiasmo, actúa con entusiasmo: mismo guion, cambia la voz.' },
+        { min: 21, que: 'D7 · DRILL · tomas 2 y 3 del PITCH v1', como: 'La 2 con un 20 % más de energía; compárala con la 1, corrige UNA cosa, graba la 3 y elige la mejor.' },
+        { min: 3, que: 'D7 · CIERRE', como: 'Guarda «PITCH v1 · mejor» + ✓ en Empresa › AURUM.' },
+      ],
+      recursos: [{ t: "Frank Bettger's Enthusiasm (Applied Character Training)", url: YT('8qoCoq62q2o', 46) }, { t: 'How to Win in Anything (Grant Cardone)', url: YT('iUEzMXQeT0k', 67) }],
+      hecho: 'dos tomas nuevas del PITCH v1 y la mejor elegida, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
+      aviso: 'Hoy a las 13:30, una sola lección. Mañana, mar 5-ene, la D8 y la D9: la D9 graba en vídeo la toma que elijas hoy.',
+    },
+    liviano: {
+      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D5 + D6 · FISIOLOGÍA — Circuito arcuato: el acelerador (AgRP/NPY) y el freno (POMC)', totalMin: 45,
+      pasos: [
+        { min: 4, que: 'RECALL EN BLANCO · D1 a D4', como: 'Con solo el título de cada lección a la vista: su mecanismo en una línea (causa → efecto).' },
+        { min: 9, que: 'D5 · LECTURA · Schwartz 2017 › Neurobiology › Hypothalamic neurons controlling energy balance = 849 palabras', como: 'A 100 palabras/min: una pasada activa. Busca las neuronas AgRP: cuándo se activan y qué conducta disparan.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 8, que: 'D5 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
+        { min: 3, que: 'D5 · FREE RECALL a papel', como: 'La cadena causal en 5 líneas; corrige en rojo.' },
+        { min: 9, que: 'D6 · LECTURA · el mismo apartado, 2.ª pasada: POMC/α-MSH', como: 'Busca el freno de saciedad y su equilibrio con AgRP.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 8, que: 'D6 · TARJETAS de mecanismo (3)', como: 'En Academia, abre la D6 en la lista de próximas lecciones.' },
+        { min: 4, que: 'D6 · DIBUJO del circuito acelerador/freno', como: 'En una hoja, como se lo dibujarías a un paciente.' },
+      ],
+      recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
+      hecho: 'las dos lecturas, las tarjetas y el dibujo, con sus dos ✓',
+      planB: 'Si solo cabe una: la D5; la D6, mañana, por delante de la D7. Fuente caída: las tarjetas y el dibujo.',
+      aviso: 'Última sesión de dos temas: desde mañana, mar 5-ene, uno por día. La práctica en voz alta (hambre hormonal y hambre real, a quien come de noche), en los viajes.',
+    },
+  },
+  '2027-01-05': {
+    aurum: {
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D8 + D9 · Quién eres cuando vendes, con pruebas · PITCH v1 a cámara', totalMin: 60,
+      pasos: [
+        { min: 1, que: 'D8 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
+        { min: 3, que: 'D8 · VER 1:01 en dos tramos: «5 Tips to Become the BEST Salesperson» 9:43-9:56 y 11:13-12:01', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo', url: YT('SBF0nZ_Kfag', 583) } },
+        { min: 2, que: 'D8 · TÉCNICA', como: 'Vendes al nivel de la imagen que tienes de ti (Tracy), y esa imagen cambia con hechos.' },
+        { min: 22, que: 'D8 · DRILL · 3 frases en presente sobre ti como vendedor, cada una con su prueba', como: 'Dilas sin leer; después ensaya un «no» de tu hoja. Si a una le falta la prueba, escribe el día en que la tendrás.' },
+        { min: 2, que: 'D8 · CIERRE', como: 'Hasta 3 tarjetas + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D9 · ARRANQUE', como: 'La mejor toma de ayer, a mano.' },
+        { min: 8, que: 'D9 · VER · «How to sell a product» (Alex Hormozi), los primeros 8′', como: '1,0× con subtítulos en inglés. Anota en una línea el RESULTADO que vendes, no el producto.', enlace: { t: '▶ vídeo', url: YT('ThSFgC_4NVA', 0) } },
+        { min: 19, que: 'D9 · DRILL · el PITCH v1 de 60 s en VÍDEO, 3 tomas', como: 'Una corrección por toma: 1, el guion completo; 2, más despacio y con una pausa; 3, mirando a cámara. Marca la mejor.' },
+        { min: 2, que: 'D9 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D9).' },
+      ],
+      recursos: [{ t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }, { t: 'How to sell a product (Alex Hormozi)', url: YT('ThSFgC_4NVA', 0) }],
+      hecho: '3 frases con su prueba o con su fecha, y 3 tomas en vídeo con la mejor marcada', planB: 'Si solo da tiempo a una, haz la D9.',
+      aviso: 'Dos lecciones en la hora. Mañana, mié 6-ene, la D10 y la D11; después, una por día.',
+    },
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101: «Organizing your work and knowledge» y «Expanding Claude\'s reach»', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'RECUERDO · «Meet Claude»', como: 'En voz alta, sin mirar: cuándo usas el chat, Cowork y Code.' },
+        { min: 13, que: 'Módulo «Organizing your work and knowledge»', como: 'Projects · artifacts · skills: una línea por cada uno, con un uso tuyo real.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 13, que: 'Módulo «Expanding Claude\'s reach»', como: 'Conectar tus herramientas · enterprise search · research mode. Anota cuál no usas todavía y para qué te serviría.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 3, que: 'CIERRE · recordar sin mirar', como: 'Tres ideas en voz alta; copia tus notas al chat SYNAPSE. El ✓, a las 13:25.' },
+      ],
+      recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
+      hecho: 'los dos módulos con una línea por idea (el ✓ en SYNAPSE › ⚡ run, al terminar la sesión de las 13:00)',
+      planB: 'Con 20′: los dos módulos sin recuerdo ni cierre. Con 10′: solo el primero; el segundo, a las 13:00 en lugar del quiz.',
+      aviso: '¿Ayer no aprobaste el quiz de AI Fluency? Repítelo primero. A las 13:00, el último módulo y el quiz de Claude 101.',
+    },
+    'syn-2': {
+      franja: '13:00–13:25', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101: «Putting it all together» + «Course quiz» oficial (insignia)', totalMin: 25,
+      pasos: [
+        { min: 10, que: 'Módulo «Putting it all together» + «What\'s next?»', como: 'Usos por rol y otras formas de trabajar: quédate con uno que puedas usar esta semana.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 11, que: '«Course quiz» oficial', como: 'Sin notas; apunta los temas en los que dudes y tus aciertos. No lo partas: hasta «Submit» no se guarda nada.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 4, que: 'CIERRE', como: 'Mira tus dudas, copia tus notas al chat SYNAPSE y pulsa el ✓.' },
+      ],
+      recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
+      hecho: 'el último módulo, el quiz enviado con tus aciertos apuntados y ✓ en SYNAPSE › ⚡ run (también si no apruebas)',
+      planB: 'Con 15′: solo el quiz. Si no llegas, el quiz va mañana a las 12:30, lo primero.',
+      aviso: 'Con esta sesión SYNAPSE queda al día: mañana, mié 6-ene, empieza Claude Code 101 y Business vuelve a las 13:00.',
+    },
+  },
+  '2027-01-06': {
+    aurum: {
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D10 + D11 · Tu tablero de actividad diaria · Claridad: el problema que el cliente no sabía que tenía', totalMin: 60,
+      pasos: [
+        { min: 1, que: 'D10 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
+        { min: 8, que: 'D10 · VER · «Your Numbers Matter» (Grant Cardone), los primeros 8′', como: '1,0× con subtítulos en inglés. Anota los 3 números que medirá tu tablero.', enlace: { t: '▶ vídeo', url: YT('VO9BkqF2ta8', 0) } },
+        { min: 20, que: 'D10 · DRILL · tu tablero de actividad diaria (hoja simple)', como: 'Contactos nuevos, visitas o llamadas, seguimientos y cierres por día, con tus números reales de ALLPA y Qori Golden. Fija tu meta diaria de ACTIVIDAD, no de resultados.' },
+        { min: 1, que: 'D10 · CIERRE', como: '✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D11 · ARRANQUE', como: 'Lee el drill.' },
+        { min: 8, que: 'D11 · VER · Alex Hormozi: un vídeo corto sobre diagnosticar el problema antes de ofrecer', como: 'En su canal, busca 2-3 palabras en inglés del tema y elige el más visto de ≤ 18 min; los primeros 8′. Anota cuál viste.', enlace: { t: '▶ canal', url: 'https://www.youtube.com/@AlexHormozi' } },
+        { min: 19, que: 'D11 · DRILL · 5 preguntas de diagnóstico para un lead de terreno, ANTES de hablar de precio', como: 'Por ejemplo: «¿para qué piensas usar el terreno: construir, invertir, heredar?». Úsalas en tu próximo chat real y anota cuál te dio más claridad.' },
+        { min: 2, que: 'D11 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D11).' },
+      ],
+      recursos: [{ t: 'Your Numbers Matter (Grant Cardone)', url: YT('VO9BkqF2ta8', 0) }, { t: 'Alex Hormozi (canal)', url: 'https://www.youtube.com/@AlexHormozi' }],
+      hecho: 'el tablero con números reales y las 5 preguntas escritas, con sus dos ✓', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí.',
+      aviso: 'Última sesión de dos lecciones: desde mañana, jue 7-ene, una por día en sus fechas.',
+    },
+    vibecoding: {
+      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S2 · Anki: sync + KPI «1.ª review del día» — verificar en vivo (4/5) + commit [S2] (5/5)', totalMin: 45,
+      pasos: [
+        { min: 4, que: 'OBJETIVO del día', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir` y una línea con el objetivo.' },
+        { min: 20, que: 'VERIFICAR · el KPI de la portada', como: 'La barra de la portada lee la 1.ª review de la telemetría y colorea el instrumento ANKI: verde, ámbar o rojo. Compruébalo en vivo con la línea que imprime el script y guarda una captura en el journal.' },
+        { min: 8, que: 'ENLAZAR la regla «Anki finde = due × 20 s»', como: 'Ya está escrita en DATA/SYNC_ANKI_OBSIDIAN_APP.md: enlázala desde el KPI.' },
+        { min: 5, que: 'Commit [S2], como tarde a las 04:52', como: '`git add <ficheros>` y `git commit -m "[S2] <qué>" -- <ficheros>`. Nunca `git add .` ni `git stash`: hay cambios de otros chats.' },
+        { min: 3, que: 'VERIFY · node D:/joseph-md-app/DATA/_scripts/verify_vibecoding.js 2', como: 'Añade --ok-manual 3 solo si ya viste el criterio manual. Lo que falle va al SHIP del dom 10-ene.' },
+        { min: 5, que: 'CIERRE · 04:55 journal', como: 'Qué construí · commit · qué aprendí · % del código que entiendo · bloqueo. 05:00 = Anki sin excepción.' },
+      ],
+      recursos: [{ t: '📓 journal 2027-W01', url: 'vscode://file/D:/synapse-journal/journal/2027-W01.md' }],
+      hecho: 'el KPI visto en vivo, el commit [S2] y la entrada del journal',
+      planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van al SHIP del dom 10-ene.',
+      aviso: 'Dos pasos en la sesión: con esto la S2 queda lista para su SHIP. Mañana, jue 7-ene, empieza la S3.',
+    },
+  },
+  '2027-01-07': {
+    vibecoding: {
+      franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S3 · Espejo Supabase del progreso (plan_checks) — spec (1/5) + probar el sync (2/5)', totalMin: 45,
+      pasos: [
+        { min: 4, que: 'OBJETIVO del día', como: '`node D:\\joseph-md-app\\DATA\\_scripts\\journal_hoy.js --abrir` y una línea con el objetivo.' },
+        { min: 13, que: 'SPEC del día · plan_checks.sql y studyProgressSync.ts', como: 'Claude Code lee los dos ficheros y te devuelve qué hace cada parte y qué lo demuestra. Comprueba en SOLO LECTURA que la migración sigue viva; nada de apply_migration.' },
+        { min: 23, que: 'PROBAR el sync en vivo', como: 'Marca y desmarca 3 días en la app: `select * from plan_checks` tiene que reflejar las altas y las bajas. Mira el log de errores del cliente: nunca debe lanzar.' },
+        { min: 5, que: 'CIERRE · 04:55 nota de estado + journal', como: 'Si no hubo código, solo la nota. 05:00 = Anki sin excepción.' },
+      ],
+      recursos: [{ t: '📓 journal 2027-W01', url: 'vscode://file/D:/synapse-journal/journal/2027-W01.md' }],
+      hecho: 'el sync probado con 3 días y la evidencia en el journal',
+      planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van mañana, antes del 3/5.',
+      aviso: 'Dos pasos en la sesión; mañana, vie 8-ene, el 3/5, y desde ahí las fechas de siempre.',
+    },
+  },
+  '2027-01-09': {
+    'usmle-mant': {
+      franja: '04:15–05:45', plan: 'usmle', titulo: 'USMLE MANT 4/12 + 5/12 · S2 TB (30′) · S3 VIH + antirretrovirales (60′)', totalMin: 90,
+      pasos: [
+        { min: 1, que: '4/12 · armar 1Q NUEVA de S1 · Mehlman «Pathology (General Principles) (Cellular pathology)» (37)', como: 'Number of Questions: 1 (viene en 20) · Status: Unused · Tutor → BEGIN TEST.', enlace: { t: 'Qbankly ↗', url: 'https://qbankly.app/qbanks' } },
+        { min: 12, que: '4/12 · la 3.ª pregunta de S1, repaso a los 12 días', como: 'CCSN y SAQ antes de las opciones; explicación entera.' },
+        { min: 4, que: '4/12 · FREE RECALL del vídeo de micobacterias (mar 29-dic)', como: 'Sin mirar, en una hoja.' },
+        { min: 9, que: '4/12 · First Aid 2026 › Microbiology › Antimicrobials (antimycobacterial therapy)', como: 'La página entera; marca dónde paras.' },
+        { min: 4, que: '4/12 · 1-2 tarjetas + ≤3 palabras', como: 'Dictadas al chat USMLE.' },
+        { min: 23, que: '5/12 · B&B Step 1 › Infectious Disease › Viruses › 06 - HIV (18:51)', como: '1,0× con subtítulos en inglés: pausa y anota cada idea en una línea (mecanismo → cómo se presenta).', enlace: { t: 'Vídeos ↗', url: 'https://qbankly.app/videos' } },
+        { min: 4, que: '5/12 · FREE RECALL del vídeo', como: 'La cadena causal en 3 ideas; lo que faltó, a la shopping list.' },
+        { min: 20, que: '5/12 · B&B Step 1 › Infectious Disease › Viruses › 07 - HIV Drugs (16:09)', como: 'Igual: cada fármaco con su diana y su efecto adverso.', enlace: { t: 'Vídeos ↗', url: 'https://qbankly.app/videos' } },
+        { min: 7, que: '5/12 · First Aid 2026 › Microbiology › Virology (HIV) + HIV therapy', como: 'La página entera de cada tema; lo que no llegue, a la próxima sesión.' },
+        { min: 4, que: '5/12 · 1-3 tarjetas + ≤3 palabras', como: 'Solo de lo que no salió en el free recall.' },
+        { min: 2, que: 'Bitácora de las dos', como: '📏 Medición, con la pregunta de S1: ✓/✗, seguridad y tipo de error.' },
+      ],
+      recursos: [], hecho: '1Q de S1 con su explicación leída, los dos vídeos de VIH, First Aid, las tarjetas y la bitácora',
+      planB: 'Si vas tarde, recorta First Aid; nunca la pregunta ni los vídeos. Sin Unused: Status Incorrect del mismo System; nunca uWorld.',
+      aviso: 'Dos sesiones en una: la 4/12 era del jue 31-dic (día libre). La próxima, la 6/12, en su fecha de siempre.',
     },
   },
 };
 export function guiaFijaDe(iso: string, clave: string): GuiaBloque | null { return GUIAS_FIJAS[iso]?.[clave] ?? null; }
 
-/** v7.10 (sáb 26-dic-2026): retoques de los días 27-dic a 3-ene a las guías GENERADAS de la mañana ENCAPS (encapsManana.ts no se edita a mano): lo que decía «sáb 26-dic»
- *  y el cambio SP S4 ↔ CI S7. Sobra en cuanto el chat ENCAPS regenere con las fechas nuevas: si la frase no está, no cambia nada. */
-const RETOQUES_AM: Record<string, [string, string][]> = {
-  '2026-12-27': [['de tus fallos de ayer, sáb 26-dic, de memoria', 'de tus fallos de hoy (los tests de las 04:15), de memoria'], ['de los errores de ayer, sáb 26-dic, sin mirar', 'de los errores de los tests de las 04:15, sin mirar'], ['04:15 Theoesencial de CI (17 p); 07:15 SP S1-S4; 14:45 SP S4', '04:15 mini-sim 1/3 y pre-test 2/2; 07:15 SP S1-S3; 14:45 eval de vacunas, re-test y Theoesencial de CI'], ['(SP S4 → 14:45)', '(SP S4 → lun 28)'], ['No cabe en 105′ → a las cifras, normas y flashcards de hoy (a las 14:45): SP S4.', 'La SP S4 va el lun 28-dic a las 07:30.']],
-  '2026-12-28': [['SP S5-S7 + CI S7 en texto', 'SP S4-S7'], ['SP S5 · vídeo 50:26 → 30′', 'SP S5 · vídeo 50:26 → 29′'], ['No cabe en 105′ → a las 18:00 de hoy: SP S8.', 'A las 18:00 de hoy: SP S8. La CI S7 va el mié 30-dic a las 13:00.']],
-  '2026-12-29': [['la eval anclada del sáb 26-dic', 'la eval anclada del dom 27-dic']],
-  '2026-12-30': [['banco III-5 del sáb 26-dic', 'banco III-5 del lun 28-dic']],
-  '2027-01-03': [['el banco del sáb 26-dic', 'el banco III-5 (lun 28-dic)']],
-};
+/** v7.11 (dom 27-dic-2026): los retoques de la v7.10 a las mañanas ENCAPS generadas sobran: el chat ENCAPS regeneró encapsManana.ts con las fechas nuevas.
+ *  Se deja la función (la usa TodayMission) y la tabla vacía, por si hace falta otro retoque de un día suelto. */
+const RETOQUES_AM: Record<string, [string, string][]> = {};
 export function retocarMananaDe(iso: string, gs: GuiaBloque[]): GuiaBloque[] {
   const R = RETOQUES_AM[iso];
   if (!R) return gs;
   const tx = (s: string): string => R.reduce((a, [x, y]) => a.replace(x, () => y), s);
-  return gs.map((g) => {
-    let pasos = g.pasos.map((p) => ({ ...p, que: tx(p.que), como: tx(p.como) }));
-    const i = iso === '2026-12-28' ? pasos.findIndex((p) => /^CI S7 · en texto/.test(p.que)) : -1, s5 = pasos.find((p) => /^SP S5 · vídeo/.test(p.que));
-    if (i >= 0 && s5) pasos = [{ ...s5, min: 28, que: 'SP S4 · vídeo → 28′ a 2× con pausas (su post-test, a las 10:21)', como: s5.como.replace('› S5 (', '› S4 (') }, ...pasos.filter((_, k) => k !== i).map((p) => (p === s5 ? { ...p, min: 29 } : p))];
-    return { ...g, titulo: tx(g.titulo), pasos, ...(g.aviso ? { aviso: tx(g.aviso) } : {}) };
-  });
+  return gs.map((g) => ({ ...g, titulo: tx(g.titulo), pasos: g.pasos.map((p) => ({ ...p, que: tx(p.que), como: tx(p.como) })), ...(g.aviso ? { aviso: tx(g.aviso) } : {}) }));
 }
 
 export function sueltosDe(iso: string): DiaSuelto | undefined { return DIAS_SUELTOS[iso]; }

@@ -193,6 +193,7 @@ function controlLlegada(iso, p) {
 const fechaPlanAnki = (iso, p) => ((p.corrida === 'alias' || p.corrida === 'reparto') && (p.bloques.find((b) => b.id === 'anki') || {}).fechaPlan) || iso;
 function controlAnkiEncaps(iso0, p) {
   const iso = fechaPlanAnki(iso0, p);
+  if (sinAnkiSuelto(iso0)) return []; // v7.11: mar 29-dic (05:00 = banco III-5)
   const g = EM.guiaEncapsAnkiDe(iso);
   if (!g) return [];
   const q = G.partesFranja(g.franja) || {};
@@ -208,12 +209,15 @@ function controlAnkiEncaps(iso0, p) {
 // v7.00 (28-nov, decisión de Joseph): un mar · jue con la sesión USMLE de mantenimiento a las 18:00 y mañana ENCAPS (F1 + jue 31-dic) → el bloque Anki 05:00-05:45
 //   lleva, en orden y sin huecos, las CIFRAS ENCAPS 05:00-05:10 (un paso, 40 filas), el Anki USMLE 05:10-05:13 y el Anki ENCAPS 05:13-05:45; sin bloque encaps-pm y
 //   sin nada entre las 12:00 y las 12:30 (almuerzo entero; SYNAPSE 12:30). Lun · mié · vie: sin cifras a las 05:00.
+/** v7.11: días sueltos (bloquesSueltos.ts) que quitan el Anki de las 05:00. */
+function sinAnkiSuelto(iso) { const x = require('./_carga_sueltos').sueltosDe(iso); return !!x && (x.quitar || []).includes('anki'); }
 function controlCifrasAm(iso0, p) {
   // v7.00d (mar 1-dic-2026): un día real SIN SESIÓN (corrida_s1.sin_sesion: el mar 1-dic, un martes con cifras a las 05:00 en su plan) no tiene bloques: su plan lo
   //   hace otro día real (el alias: jue 3), que es donde se comprueba. Antes ningún día sin sesión era un mar · jue con cifras (el lun 30 de la v7.00a no lo es)
   if (p.corrida === 'sin_sesion') return [];
   if (/^Día libre/.test(p.titulo) && !p.bloques.length) return []; // v7.09: mié 23 y jue 24-dic (bloquesSueltos.ts)
   const iso = fechaPlanAnki(iso0, p); // v7.00a: el de la fecha de plan del día corrido (mié 2 = mar 1: cifras 05:00 + USMLE 18:00)
+  if (sinAnkiSuelto(iso0)) return []; // v7.11: las 05:00 de ese día son de un bloque suelto de ENCAPS
   const gC = EM.guiaEncapsCifrasAmDe(iso);
   const mant = p.bloques.some((b) => b.id === 'usmle-mant' && b.ini === '18:00'), am = p.bloques.some((b) => b.id === 'encaps-am');
   if (!gC) return mant && am && F6.enPausaStep1(iso) ? ['mar · jue con USMLE a las 18:00 y mañana ENCAPS sin las cifras de las 05:00 (encapsManana.guiaEncapsCifrasAmDe)'] : [];

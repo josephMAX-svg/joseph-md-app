@@ -3615,11 +3615,13 @@ for (const [f, g] of Object.entries(GC)) if (g.franja !== `${CIFRAS_AM[0]}–${C
 // v7.01l: material de Theomed retenido (theomed_retenidos de _qx_f2_retenidas.json) → el paso cuyo «qué» o «cómo» lo nombra lleva DELANTE del «cómo»
 //   «⛔ Hasta el … inclusive, no abras …» (delante: el Calendar corta el «cómo»), si su día real es ≤ «hasta»
 let N_THEO = 0;
+const AVISOS_THEO = new Set(); // v7.11: los avisos ⛔ puestos (una pieza que cambia de día pierde el de su día viejo)
 const avisoTheo = (o, real) => {
   if (Array.isArray(o)) { for (const x of o) avisoTheo(x, real); return; }
   if (!o || typeof o !== 'object') return;
   if (Array.isArray(o.pasos)) for (const p of o.pasos) {
     const av = RETM.theoRetDe(`${p.que || ''} ${p.como || ''}`, real);
+    if (av) AVISOS_THEO.add(av);
     if (av && !String(p.como || '').startsWith('⛔')) { const m = /^(Post-test al terminar \([^)]*→ [^)]*\)\. )([\s\S]*)$/.exec(p.como || ''); p.como = m ? `${m[1]}${av} ${m[2]}`.trim() : `${av} ${p.como || ''}`.trim(); N_THEO++; } // v7.03: el destino con fecha del post-test, delante (el Calendar corta el «cómo»)
   }
   for (const [k, v] of Object.entries(o)) if (k !== 'pasos' && v && typeof v === 'object') avisoTheo(v, real);
@@ -3686,6 +3688,8 @@ if (fs.existsSync(F_REPARTO)) {
     }
   }
 }
+// v7.11 (dom 27-dic-2026, orden de Joseph: todo desde cero el lun 28-dic; 31-dic, 1 y 2-ene libres): CAPA DE DÍAS (encaps_reparto_v711.js)
+N_REP += require('./encaps_reparto_v711.js').aplicaV711({ GM, GT: GT_OUT, GC, GA, GD, GDT, DOM, M, META, DOM_PLAN, ANEXO_N, AVISOS_THEO, avisoTheo, realDe, MC, G, aborta, L99 });
 const GUIAS = { GM, GT: GT_OUT, GC, GA, GSP, GSV, GD, GDT, GR, GRS: GR_SAB }; // v7.01 (rev.): + GDT (domingo a hora fija en tramos) // v6.09 (fix revisión, joseph 4): + GR (recuperación fija del domingo) · v6.10z-d: + GRS (los bloques fijos de un sábado, por hora) · v7.00: + GC
 walk(GUIAS);
 const T = [...tabla].filter(([, n]) => n >= 2).map(([s]) => s);
@@ -3693,7 +3697,7 @@ const idx = new Map(T.map((s, i) => [s, i]));
 const rep = (v) => (typeof v === 'string' ? (idx.has(v) ? { $: idx.get(v) } : v) : Array.isArray(v) ? v.map(rep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rep(x)])) : v);
 
 const ts = `/**
- * encapsManana.ts — ${J._meta.version} · MAÑANAS ENCAPS de F1 (v7.00: de lunes a viernes, 07:15-12:00; ${NM} mañanas${NC ? ` + ${NC} colchones` : ''}: ${corta(META.primera)} → ${corta(META.ultima)}${DOM_PLAN.size ? `; domingo de plan: ${[...DOM_PLAN.keys()].map(corta).join(' · ')}` : ''}${EXTRA.size ? `; fuera de F1: ${[...EXTRA.keys()].map(corta).join(' · ')}` : ''}) + su hora de las 18:00
+ * encapsManana.ts — ${META.version} · MAÑANAS ENCAPS de F1 (v7.00: de lunes a viernes, 07:15-12:00; ${META.mananas} mañanas${NC ? ` + ${NC} colchones` : ''}: ${corta(META.primera)} → ${corta(META.ultima)}${DOM_PLAN.size ? `; domingo de plan: ${[...DOM_PLAN.keys()].map(corta).join(' · ')}` : ''}${EXTRA.size ? `; fuera de F1: ${[...EXTRA.keys()].map(corta).join(' · ')}` : ''}) + su hora de las 18:00
  * («cifras, normas y flashcards»; flexible el domingo de plan) + los repasos ENCAPS del Anki 05:00 (v6.09b: 05:20-05:45 lun · mié · vie y jue 31-dic, 05:30-05:45 mar · jue; antes 05:30-05:45, todos los días de plan de F1${HAB_TRANS.length ? ` y ${HAB_TRANS.map(corta).join(' · ')}` : ''}) + la clase EN VIVO de
  * Theomed del sábado (14:45 preparar · 15:00-17:00 en vivo; F1, transición y, desde la v6.08, los sábados de F2 9-ene → 6-mar) + el ENCAPS
  * OPCIONAL del domingo (4 h, flexible: la franja 08:00-12:00 de su guía es solo un ejemplo). Formato común «qué · cuánto · cómo» (GuiaBloque, src/lib/guia.ts). Lo pintan el Home (TodayMission, bloques encaps-am ·

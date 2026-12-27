@@ -513,36 +513,58 @@ export const FECHAS_V6: FechasV6 = {
         "business": "12:50-13:15"
       },
       "2026-12-27": {
-        "vibecoding": "15:30-16:15",
-        "mir": "16:15-17:00",
         "business": "19:30-19:55"
+      },
+      "2027-01-03": {
+        "vibecoding": "14:45-15:30",
+        "mir": "16:15-17:00"
+      },
+      "2027-01-10": {
+        "mir": "16:15-17:00"
       }
     },
     "notas": {
+      "2026-12-23": [
+        "DÍA LIBRE: todo empieza el lun 28-dic, contando desde cero."
+      ],
       "2026-12-24": [
-        "DÍA LIBRE (Nochebuena): todo empieza el dom 27-dic, contando desde cero."
+        "DÍA LIBRE (Nochebuena): todo empieza el lun 28-dic, contando desde cero."
       ],
       "2026-12-26": [
-        "DÍA LIBRE: todo empieza mañana, dom 27-dic, a las 04:15. Lo que iba hoy está repartido del dom 27 al jue 31, unos 30′ más por día. Para mañana: el PC encendido, con n8n y Anki abiertos antes de las 14:45."
-      ],
-      "2026-12-23": [
-        "DÍA LIBRE: todo empieza el dom 27-dic, contando desde cero."
+        "DÍA LIBRE: todo empieza el lun 28-dic, contando desde cero."
       ],
       "2026-12-27": [
-        "HOY EMPIEZA TODO, desde cero. 04:15 ENCAPS, mini-sim 1/3 y pre-test 2/2, antes de toda clase · 07:15 la mañana ENCAPS · 14:45 ENCAPS, dos tests cortos y el Theoesencial · 15:30 vibecoding 1/5 + 2/5 · 16:15 MIR D1 en 45′ · 19:30 Business en audio, opcional."
+        "DÍA LIBRE: todo empieza mañana, lun 28-dic, a las 04:15. Para mañana: el móvil cargado y la página de ENCAPS a mano (enlace en el Calendar). El PC con n8n y Anki hace falta el mar 29-dic a las 04:15."
       ],
       "2026-12-28": [
-        "04:15 vibecoding 3/5 · 05:00 ENCAPS, banco III-5 (y el preset «APEX USMLE» de Anki, 3′) · 07:30 SP S4 a S7 · 12:30 SYNAPSE, su primera sesión: lecciones 1 a 3 · 13:00 ENCAPS, CI S1 · 13:30 empieza Derma · 14:15 empieza AURUM, dos lecciones por día hasta el jue 31 · 17:15 USMLE, su primera sesión.",
-        "La media hora de Business es hoy del ENCAPS: su audio (Why We Sleep) queda opcional, para los viajes."
+        "04:15 ENCAPS, dos tests a ciegas antes de cualquier clase · 07:15 SP S1 a S3 · 12:30 SYNAPSE, su primera sesión · 13:00 ENCAPS, vacunas y re-test · 13:30 empieza Derma · 14:15 empieza AURUM (D1 y D2) · 15:15 empieza MIR (D1) · 16:15 ENCAPS, banco I-4 · 17:15 USMLE, su primera sesión · 18:00 ENCAPS, Theoesencial y SP S4. El vibecoding empieza mañana, mar 29-dic."
       ],
       "2026-12-29": [
-        "13:00 ENCAPS, CI S2 · 17:15 empieza LIVIANO, con la D1 y la D2. La media hora de Business es hoy del ENCAPS: su audio (Why We Sleep) queda opcional, para los viajes."
+        "04:15 empieza el vibecoding: respaldo de n8n y redeploy (el PC encendido, con n8n y Anki abiertos) · 05:00 ENCAPS, banco III-5 y el preset «APEX USMLE» de Anki · 07:15 SP S5 a S8 · 13:00 ENCAPS, CI S1 · 17:15 empieza LIVIANO (D1 y D2) · 18:00 USMLE 3/12. Business, en audio opcional."
       ],
       "2026-12-30": [
-        "13:00 ENCAPS, CI S7 · 17:15 LIVIANO D3 y D4 · 18:00 ENCAPS, CI S3 y S4. La media hora de Business es hoy del ENCAPS: su audio (Why We Sleep) queda opcional, para los viajes."
+        "04:15 vibecoding 3/5 · 07:15 GES S1, S2 y S5 a S7 + MCI · 13:00 ENCAPS, CI S2 · 17:15 LIVIANO D3 y D4 · 18:00 ENCAPS, CI S3 y S4. Business, en audio opcional. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
       ],
       "2026-12-31": [
-        "12:30 SYNAPSE, el quiz de AI Fluency · 13:00 Claude 101 · 13:25 ENCAPS, banco II-8. La media hora de Business es hoy de SYNAPSE: su audio (Why We Sleep) queda opcional, para los viajes."
+        "DÍA LIBRE. Se vuelve el dom 3-ene a las 04:15."
+      ],
+      "2027-01-01": [
+        "DÍA LIBRE. Se vuelve el dom 3-ene a las 04:15."
+      ],
+      "2027-01-02": [
+        "DÍA LIBRE. Se vuelve mañana, dom 3-ene, a las 04:15."
+      ],
+      "2027-01-04": [
+        "12:30 y 13:00 SYNAPSE, dos sesiones seguidas · 13:30 AURUM D7 · 14:15 MIR, dos sesiones: D5 y D6 · 17:15 LIVIANO D5 y D6 · 18:00 ENCAPS, CI S5 y PPT. Business, en audio opcional."
+      ],
+      "2027-01-05": [
+        "12:30 y 13:00 SYNAPSE: con esas dos sesiones termina Claude 101 · 14:15 AURUM D8 y D9. Business, en audio opcional; vuelve mañana."
+      ],
+      "2027-01-06": [
+        "13:30 ENAM 1/6 · 14:15 AURUM D10 y D11. Desde mañana, una lección de AURUM por día."
+      ],
+      "2027-01-09": [
+        "04:15 USMLE, dos sesiones en una: 4/12 (TB) y 5/12 (VIH). La revisión semanal de hoy cubre las dos semanas, desde el lun 28-dic."
       ]
     }
   },
@@ -625,9 +647,25 @@ export const FECHAS_V6: FechasV6 = {
         "fecha": "2026-12-28",
         "por": "su hora es del USMLE",
         "frentes": [
-          "liviano"
+          "liviano",
+          "vibecoding"
         ],
-        "motivo": "v7.09 (mié 23-dic-2026): la sesión de mantenimiento USMLE 1/12 + 2/12, que iba el jue 24, usa la hora de LIVIANO (17:15-18:00). LIVIANO D3 pasa al mar 29."
+        "motivo": "v7.09 (mié 23-dic-2026): la sesión de mantenimiento USMLE 1/12 + 2/12, que iba el jue 24, usa la hora de LIVIANO (17:15-18:00). LIVIANO D3 pasa al mar 29. v7.11 (dom 27-dic-2026): el vibecoding cede su hora (04:15-05:00) al mini-sim 1/3 y al pre-test 2/2 del ENCAPS, que van antes de toda clase.",
+        "porFrente": {
+          "vibecoding": "su hora es del ENCAPS"
+        }
+      },
+      {
+        "fecha": "2026-12-31",
+        "por": "día libre",
+        "frentes": [
+          "aurum",
+          "liviano",
+          "synapse",
+          "vibecoding",
+          "mir"
+        ],
+        "motivo": "v7.11 (dom 27-dic-2026, orden de Joseph en el chat ENCAPS: «todo inicia el 28… no es una reestructuración… las próximas 2 semanas, ajusta más los temas… considera el 31, el 1 y el 2 libres… todo desde cero»): el jue 31-dic, el vie 1 y el sáb 2-ene quedan libres. Lo del dom 27 y del jue 31 se absorbe del 28-dic al 10-ene; desde el lun 11-ene no cambia ninguna fecha."
       }
     ],
     "recuperaciones": [
@@ -662,7 +700,7 @@ export const FECHAS_V6: FechasV6 = {
         ]
       },
       {
-        "fecha": "2026-12-31",
+        "fecha": "2027-01-04",
         "frente": "synapse",
         "sesiones": 1,
         "modo": "doble",
@@ -672,10 +710,14 @@ export const FECHAS_V6: FechasV6 = {
         ]
       },
       {
-        "fecha": "2026-12-27",
-        "frente": "vibecoding",
+        "fecha": "2027-01-05",
+        "frente": "synapse",
         "sesiones": 1,
-        "modo": "doble"
+        "modo": "doble",
+        "planes": [
+          "2027-01-02",
+          "2027-01-04"
+        ]
       },
       {
         "fecha": "2026-12-29",
@@ -684,7 +726,25 @@ export const FECHAS_V6: FechasV6 = {
         "modo": "doble"
       },
       {
-        "fecha": "2026-12-30",
+        "fecha": "2027-01-03",
+        "frente": "vibecoding",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-04",
+        "frente": "vibecoding",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-06",
+        "frente": "vibecoding",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-07",
         "frente": "vibecoding",
         "sesiones": 1,
         "modo": "doble"
@@ -738,12 +798,6 @@ export const FECHAS_V6: FechasV6 = {
         "modo": "doble"
       },
       {
-        "fecha": "2026-12-31",
-        "frente": "aurum",
-        "sesiones": 1,
-        "modo": "doble"
-      },
-      {
         "fecha": "2026-12-29",
         "frente": "derma",
         "sesiones": 1,
@@ -754,6 +808,24 @@ export const FECHAS_V6: FechasV6 = {
         "frente": "derma",
         "sesiones": 1,
         "modo": "hueco"
+      },
+      {
+        "fecha": "2027-01-04",
+        "frente": "liviano",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-05",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-06",
+        "frente": "aurum",
+        "sesiones": 1,
+        "modo": "doble"
       }
     ]
   }
