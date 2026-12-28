@@ -977,7 +977,7 @@ function cadenasDeCortesV7() {
   //   sesión corre dos hasta la 1.ª sesión a hora fija y una hasta la 2.ª. Ese reparto se parte en CADENAS de una sesión (una por corte, cada una con su
   //   sesión a hora fija), que es lo que consumen el resto del generador y la app (SYN_CADENAS): con un solo corte, idéntico a la v7.05b.
   // v7.06: un corte que ya absorbe una sesión DOBLE (frentes.recuperaciones › planes: DOBLES_SYN, abajo) no abre cadena
-  const enDoble = new Set([...G.recuperacionesDe('synapse', F).values()].flatMap((r) => r.planes || []).concat('2026-12-31' /* v7.11: su A va el lun 4-ene a las 13:00 */));
+  const enDoble = new Set([...G.recuperacionesDe('synapse', F).values()].flatMap((r) => r.planes || []).concat('2026-12-31' /* v7.13: su A va el mar 5-ene a las 12:30 */));
   const cortes = [...G.cortesDe('synapse', F)].filter((c) => c >= START_ISO && c <= FIN_PLAN && !enDoble.has(c)).sort();
   const recDe = (desde) => {
     const rec = exDias.find((d) => d > desde && G.extraListaDe(d, F).some((x) => x.frente === 'synapse'));
@@ -1360,23 +1360,26 @@ const DOBLES_SYN = (() => { const G = require('./gen_fechas_v6'), F = G.cargarFe
     if (new Set(lecc.map((b) => b.url)).size !== 1) throw new Error(`v7.06 · día doble del SYNAPSE ${r.fecha}: sus dos lecciones A no son del mismo curso`);
     const minA = audit.reduce((a, b) => a + b.min, 0);
     // v7.09: el rótulo dice qué lecciones van, no las fechas de plan que juntó
-    const LECC_V709 = { '2026-12-28': 'Lecciones 1 a 3', '2026-12-29': 'Lecciones 4 a 7', '2026-12-30': 'Lecciones 8 a 11', '2027-01-04': 'Lecciones 12, 13 y quiz', '2027-01-05': 'Claude 101, módulo 2' };
+    const LECC_V709 = { '2026-12-29': 'Lecciones 1 a 3', '2026-12-30': 'Lecciones 4 a 7', '2027-01-05': 'Claude 101, módulo 2' }, HORA2 = r.fecha === '2027-01-04' ? '13:00' : '17:15'; // v7.13: el lun 4-ene, la 2.ª sesión va a las 13:00
     // v7.07 (mié 23-dic-2026): un día con 4 fechas de plan (jue 24-dic) = DOS bloques de 30′ (12:30 y 17:15), dos fechas en cada uno
     const partes = r.planes.length === 4 ? [r.planes.slice(0, 2), r.planes.slice(2)] : [r.planes];
     const lecDe = (ps) => filas.filter((x) => ps.includes(x.fecha)).flatMap((x) => x.bloques.filter((b) => b.tag === 'A' && !audit.includes(b)));
     const limpio = (t) => t.replace(/^Lecci(?:ones|ón) /, '').replace(/ — el vocabulario interno de Anthropic$/, '');
-    salida.push({ fecha: r.fecha, bloques: [...audit, ...partes.map((ps, i) => ({ tag: 'A', min: 30 - (i ? 0 : minA), formato: 'pantalla', material: lecc[0].material, leccion: `${partes.length > 1 ? `Sesión ${i + 1} de 2 (${i ? '17:15' : '12:30'} · ${ps.map(fD).join(' + ')})` : (LECC_V709[r.fecha] || 'Sesión de 30′')}: ${lecDe(ps).map((b) => limpio(b.leccion)).join(' → ')}`, url: lecc[0].url, real: true, audit: true }))] });
+    salida.push({ fecha: r.fecha, bloques: [...audit, ...partes.map((ps, i) => ({ tag: 'A', min: 30 - (i ? 0 : minA), formato: 'pantalla', material: lecc[0].material, leccion: `${partes.length > 1 ? `Sesión ${i + 1} de 2 (${i ? HORA2 : '12:30'} · ${ps.map(fD).join(' + ')})` : (LECC_V709[r.fecha] || 'Sesión de 30′')}: ${lecDe(ps).map((b) => limpio(b.leccion)).join(' → ')}`, url: lecc[0].url, real: true, audit: true }))] });
     for (let i = 0; i < aDia.length; i++) if (r.planes.includes(aDia0[i])) aDia[i] = r.fecha;
   }
-  // v7.11 (dom 27-dic-2026, orden de Joseph: el 31-dic, el 1 y el 2-ene, libres): la A del jue 31-dic (Claude 101, «Meet Claude») va el lun 4-ene a las 13:00, tras el quiz de las 12:30
+  // v7.13 (lun 28-dic-2026; v7.11: lun 4-ene a las 13:00): la A del jue 31-dic, día libre (Claude 101, «Meet Claude»), abre el mar 5-ene a las 12:30
   const A31 = usados.has('2026-12-31') ? [] : dias.find((x) => x.fecha === '2026-12-31').bloques.filter((b) => b.tag === 'A');
-  const van31 = cort.has('2026-12-31') && A31.length && salida.find((s) => s.fecha === '2027-01-04');
-  if (van31) { van31.bloques.push(...A31); usados.add('2026-12-31'); for (let i = 0; i < aDia.length; i++) if (aDia0[i] === '2026-12-31') aDia[i] = '2027-01-04'; }
+  const van31 = cort.has('2026-12-31') && A31.length && salida.find((s) => s.fecha === '2027-01-05');
+  if (van31) { van31.bloques.unshift(...A31); usados.add('2026-12-31'); for (let i = 0; i < aDia.length; i++) if (aDia0[i] === '2026-12-31') aDia[i] = '2027-01-05'; }
+  // v7.13: el mar 5-ene lleva dos sesiones (Claude 101, módulos 1 y 2); su propia A (módulo 3 y quiz) va el mié 6-ene a las 12:30, delante de la del día (13:00)
+  const A05 = van31 && salida.some((s) => s.fecha === '2027-01-05') ? dias.find((x) => x.fecha === '2027-01-05').bloques.filter((b) => b.tag === 'A') : [];
+  if (A05.length) { usados.add('2027-01-05'); const x6 = dias.find((x) => x.fecha === '2027-01-06'); x6.bloques = [...A05, ...x6.bloques]; for (let i = 0; i < aDia.length; i++) if (aDia0[i] === '2027-01-05') aDia[i] = '2027-01-06'; }
   for (const s of salida) { const x = dias.find((y) => y.fecha === s.fecha); x.bloques = usados.has(s.fecha) ? s.bloques : [...s.bloques, ...x.bloques]; } // v7.10: el jue 31-dic hace la doble (12:30) y además su propio plan (Claude 101, 13:00)
   for (const c of [...usados].sort()) if (!salida.some((s) => s.fecha === c)) { // v7.10: también el sáb 26-dic (libre), que no es un corte L-V
-    if (van31 && c === '2026-12-31') { dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: '✂ Cortado · 31-12', leccion: 'Sin SYNAPSE en este día de plan (el jue 31-dic es libre): su lección A va el lun 4-ene a las 13:00, tras el quiz; el audio y la lectura quedan opcionales. Nada que marcar.', real: true }]; continue; }
+    if (van31 && c === '2026-12-31') { dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: '✂ Cortado · 31-12', leccion: 'Sin SYNAPSE en este día de plan (el jue 31-dic es libre): su lección A va el mar 5-ene a las 12:30; el audio y la lectura quedan opcionales. Nada que marcar.', real: true }]; continue; }
     const r = DOBLES_SYN.find((x) => x.planes.includes(c));
-    dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en ${r.planes.length === 4 ? `las dos sesiones del ${fD(r.fecha)} (12:30 y 17:15)` : `la sesión doble del ${fD(r.fecha)}, de ${new Date(r.fecha + 'T12:00:00Z').getUTCDay() === 6 ? '07:15 a 07:45' : '12:30 a 13:00'}` /* v7.09: el sáb 26-dic, 07:15 */}; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
+    dias.find((x) => x.fecha === c).bloques = [{ tag: 'R', min: 0, formato: 'repaso', material: `✂ Cortado · ${c.slice(8, 10)}-${c.slice(5, 7)}`, leccion: `Sin SYNAPSE en este día de plan (el ${fD(c)} no se hizo): sus lecciones A van en ${r.planes.length === 4 ? `las dos sesiones del ${fD(r.fecha)} (12:30 y ${r.fecha === '2027-01-04' ? '13:00' : '17:15'})` : `la sesión doble del ${fD(r.fecha)}, de ${new Date(r.fecha + 'T12:00:00Z').getUTCDay() === 6 ? '07:15 a 07:45' : '12:30 a 13:00'}` /* v7.09: el sáb 26-dic, 07:15 */}; el audio y la lectura quedan opcionales. Nada que marcar.`, real: true }];
   }
   // el audio y la lectura de las fechas de plan juntadas son opcionales: quien no los hizo empieza la pieza desde el principio (chat SYNAPSE, 22-dic)
   //   la fecha que se nombra es la del día en que ese tramo se OFRECE (la sesión doble), no la de plan: el lun 21 y el mar 22 no hubo sesión

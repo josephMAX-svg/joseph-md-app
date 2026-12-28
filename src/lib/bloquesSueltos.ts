@@ -50,36 +50,29 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     quitar: ['encaps-dom', 'encaps-am', 'encaps-pm', 'encaps', 'vibe', 'mir', 'biz', 'syn', 'syn-cola', 'aurum', 'liv', 'pc', 'feynman', 'anki-dom'],
     titulo: 'Domingo · día libre · todo empieza mañana, lun 28-dic', notas: [], bloques: [],
   },
-  // v7.12 (lun 28-dic-2026, 07:27, orden de Joseph: «Reprograma el día de hoy a partir de las 8 AM, que inicie en todos los chats»): la mañana ENCAPS va en bloques sueltos
-  //   (el mini-sim primero) y el pre-test pasa a las 13:00; de 12:30 en adelante no cambia la hora de ningún frente. Fuera de hoy: SP S4, Theoesencial de SP y la norma (73′; hueco, el chat ENCAPS).
-  '2026-12-28': { portada: 'hoy empieza todo, a las 08:00: ENCAPS (mini-sim 1/3) y mañana, 13:00, 16:15 y 18:00 · MIR D1 15:15', titulo: 'HOY EMPIEZA TODO · ENCAPS 08:00 (mini-sim 1/3) + mañana + 13:00 + 16:15 + 18:00', notas: ['Hoy se empieza a las 08:00. De 12:30 en adelante, las horas de siempre. No caben hoy, y el chat ENCAPS les busca hueco esta semana: la SP S4, el Theoesencial de SP y la norma del día.', 'La media hora de Business es hoy del ENCAPS: su audio queda opcional, para los viajes. Hoy no hay Anki suelto a las 05:00.'],
-    quitar: ['vibe', 'liv', 'biz', 'anki', 'encaps-pm', 'encaps-am'], renombrar: { syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D1 + D2)", mir: 'MIR · D1: empieza aquí (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
-      { id: 'encaps-x1', ini: '08:00', fin: '08:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3', hecho: 'el test terminado (se guarda solo) y «listo» escrito en el chat ENCAPS', aviso: `Va antes de cualquier clase: la mañana enseña respuestas del mini-sim. ${PAG}`, pasos: [
+  // v7.13 (lun 28-dic-2026, 10:42, orden de Joseph: «Estructúralo para iniciar a las 12:30 hoy… corre dentro de semana, junta temas… que en esta semana ya se acople»): hoy van ENCAPS
+  //   (mini-sim, SP S1-S3, post-tests, banco, pre-test y vacunas), MIR D1 y USMLE. SYNAPSE, Derma y AURUM empiezan el mar 29. El banqueo de SP, el re-test y el Theoesencial de CI van el
+  //   mié 30; LIVIANO empieza el dom 3. Desde el lun 11-ene no cambia ninguna fecha. (Sustituye a la v7.12: arranque a las 08:00.)
+  '2026-12-28': { portada: 'hoy empieza todo, a las 12:30: ENCAPS (mini-sim 1/3), 16:15 y 18:00 · MIR D1 15:15 · USMLE 17:15', titulo: 'HOY EMPIEZA TODO · ENCAPS 12:30 (mini-sim 1/3) + 16:15 + 18:00 · MIR 15:15 · USMLE 17:15', notas: ['El banqueo de SP, el re-test y el Theoesencial de Cuidado Integral van el mié 30-dic; LIVIANO empieza el dom 3-ene.'],
+    quitar: ['vibe', 'liv', 'biz', 'anki', 'encaps-pm', 'encaps-am', 'syn', 'rd', 'aurum'], renombrar: { mir: 'MIR · D1: empieza aquí (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
+      { id: 'encaps-x1', ini: '12:30', fin: '13:15', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3', hecho: 'el test terminado (se guarda solo) y «listo» escrito en el chat ENCAPS', aviso: `Va antes de cualquier clase: las clases enseñan respuestas del mini-sim. ${PAG}`, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, 'MINI-SIM 1/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
         [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.']] },
-      { id: 'encaps-x2', ini: '08:45', fin: '10:30', nombre: 'ENCAPS · MAÑANA · teoría SP S1, S2 y S3 → post-tests → pausa', hecho: 'los tres vídeos vistos, con notas solo en forma de pregunta, y los post-tests respondidos', aviso: `${PAG} Pizarra tapada entera hasta que termine el mini-sim 3/3 del vie 8-ene.`, pasos: [
+      { id: 'encaps-x2', ini: '13:15', fin: '15:15', nombre: 'ENCAPS · teoría SP S1, S2 y S3 → post-tests → pausa → corrección', hecho: 'los tres vídeos vistos, con notas solo en forma de pregunta, y cada fallo de los post-tests con su regla', aviso: `${PAG} Pizarra tapada entera hasta que termine el mini-sim 3/3 del vie 8-ene.`, pasos: [
         [30, 'SP S1 · vídeo a 2×', 'Con el PPT abierto: pausa antes de cada diapositiva de concepto e intenta explicarla.'],
         [23, 'SP S2 · vídeo a 2×', 'Igual.'],
         [27, 'SP S3 · vídeo a 2×', 'Igual.'],
-        [15, 'POST-TESTS de Theomed · SP S1, S2 y S3', 'Hasta 12 preguntas a 72 s. No envíes ninguno hasta las 11:10: al enviarlo, el campus enseña las respuestas.'],
-        [10, 'PAUSA', 'De pie, agua, sin pantalla.']] },
-      { id: 'encaps-x3', ini: '10:30', fin: '12:00', nombre: 'ENCAPS · MAÑANA · banqueo 30Q SP → corrección → tarjetas', hecho: 'las 30 respondidas con su seguridad, cada fallo con su regla y las tarjetas revisadas', aviso: `${PAG} Cuarentena: nada del 2026-II antes del vie 22-ene, ni del 2026-I antes del jue 11-mar.`, pasos: [
-        [36, '30 PREGUNTAS de Salud Pública en modo examen', '72 s cada una, sin mirar nada y con tu seguridad en cada una.'],
-        [4, 'VUELTA a las marcadas', 'Sin clave.'],
-        [30, 'CORRECCIÓN', 'Envía los post-tests. Cada fallo y cada dudosa: tipo de error y regla de una línea, dicha al chat ENCAPS.'],
-        [15, 'TARJETAS de lo que fallaste', 'Las hace el chat ENCAPS; tú las revisas, con Anki abierto en el PC.'],
-        [5, 'REGISTRO DEL DÍA', 'Lo cierra el chat ENCAPS y tú lo repasas.']] },
-      { id: 'encaps-x4', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · pre-test 2/2', hecho: 'el test terminado y «listo» en el chat ENCAPS', aviso: PAG, pasos: [
+        [15, 'POST-TESTS de Theomed · SP S1, S2 y S3', 'Hasta 12 preguntas a 72 s.'],
+        [10, 'PAUSA', 'De pie, agua, sin pantalla.'],
+        [15, 'CORRECCIÓN', 'Envía los post-tests. Cada fallo, con su regla de una línea, dicha al chat ENCAPS; las tarjetas las hace él y tú las revisas mañana a las 11:40.']] },
+      { id: 'encaps-x3', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · pre-test 2/2 + eval de vacunas', hecho: 'los 2 tests terminados y «listo» en el chat ENCAPS', aviso: `${PAG} El re-test y el Theoesencial de Cuidado Integral van el mié 30-dic a las 05:00.`, pasos: [
         [24, 'PRE-TEST 2/2 · 20 preguntas reales', 'A ciegas, 72 s cada una, con tu seguridad.'],
-        [6, 'CORRECCIÓN', 'Solo los fallos. A las 13:30, Derma.']] },
-      { id: 'encaps-x5', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · eval de vacunas + re-test + Theoesencial de Cuidado Integral', hecho: 'los 2 tests terminados y las páginas leídas', aviso: `${PAG} Si vas tarde, los dos tests van siempre; la lectura y las cifras, en el viaje. Las flashcards de hoy, en el Anki del mié 30-dic a las 05:00.`, pasos: [
+        [6, 'CORRECCIÓN', 'Solo los fallos.'],
         [10, 'EVAL DE VACUNAS · 5 preguntas reales', 'Con tu seguridad. No cuenta en el % ciego.'],
-        [10, 'RE-TEST de la primera eval · 5 preguntas', 'Cerrado: la solución sale al final.'],
-        [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.'],
-        [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.']] },
+        [5, 'CIERRE', 'El registro y las tarjetas los hace el chat ENCAPS.']] },
   ] },
-  '2026-12-29': { quitar: ['biz', 'anki', 'liv'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S4, S5, S6 y S7 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · empieza aquí: respaldo de n8n (1/5) + redeploy (2/5) (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D2: eval + Deep Work (1 h)' }, bloques: [
+  '2026-12-29': { quitar: ['biz', 'anki', 'liv'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S4, S5, S6 y S7 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · empieza aquí: respaldo de n8n (1/5) + redeploy (2/5) (45′)', syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': empieza hoy, D1 + D2)", mir: 'MIR · D2: eval + Deep Work (1 h)' }, bloques: [
       { id: 'encaps-x1', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · BANCO III-5 · 25 preguntas a ciegas (+ preset de Anki, 3′)', hecho: 'el banco terminado (se guarda solo) y el preset puesto', aviso: `${PAG} Tiene que estar hecho antes de la ET S1-S3 del dom 3-ene.`, pasos: [
         [3, 'PRESET «APEX USMLE» en Anki, una sola vez', '⚙ de APEX::USMLE (nunca el de APEX): New cards/day 20, Maximum reviews/day 9999 → Save to All Subdecks: «used by 9 decks».'],
         [30, 'BANCO III-5 · 25 preguntas', 'A 72 s, a ciegas, con tu seguridad.'],
@@ -87,11 +80,19 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
       { id: 'encaps-x2', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S1 en texto + control de 7 preguntas', hecho: 'el texto leído y el control terminado', aviso: PAG, pasos: [
         [18, 'LECTURA CI S1', 'Theoesencial de Cuidado Integral, por las páginas exactas de la página.'],
         [12, 'CONTROL 3a · 7 preguntas de CI S1', 'Sin mirar el texto, y su corrección.']] },
-      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · SP S8 en vídeo + Theoesencial de SP (1.ª parte)', hecho: 'el vídeo de la S8 visto y las 12 páginas leídas', aviso: `${PAG} Hoy esta hora es de ENCAPS; LIVIANO empieza mañana.`, pasos: [
+      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · SP S8 en vídeo + Theoesencial de SP (1.ª parte)', hecho: 'el vídeo de la S8 visto y las 12 páginas leídas', aviso: `${PAG} Hoy esta hora es de ENCAPS; LIVIANO empieza el dom 3-ene.`, pasos: [
         [31, 'SP S8, vídeo a 2×', 'Con el PPT abierto; pausa antes de cada diapositiva de concepto e intenta explicarla. Con ella termina la teoría asíncrona de Salud Pública. Su post-test, mañana por la mañana, si sobra tiempo.'],
         [14, 'LECTURA · Theoesencial de SP, p. 9 a 20', 'Una pasada activa: marca solo lo que no sabías.']] },
   ] },
-  '2026-12-30': { quitar: ['biz', 'encaps-pm'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · GES S1, S2 y S5 a S7 + MCI + CI S6 (1.ª parte) → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · lecciones 8 a 11 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D5 + D6)", mir: 'MIR · D3: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
+  '2026-12-30': { quitar: ['biz', 'encaps-pm', 'anki', 'liv'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · GES S1, S2 y S5 a S7 + MCI + CI S6 (1.ª parte) → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D3: eval + Deep Work (1 h)' }, bloques: [
+      { id: 'encaps-x0', ini: '05:00', fin: '05:45', nombre: 'ANKI (USMLE + ENCAPS) → ENCAPS · re-test + Theoesencial de Cuidado Integral', hecho: '0 vencidas, el re-test terminado y las páginas leídas', aviso: `${PAG} El Theoesencial va justo antes de la CI S6 de esta mañana: es su mismo tema.`, pasos: [
+        [5, 'ANKI · APEX::USMLE', 'Vencidas y, después, las nuevas del lun 28 y del mar 29. También USMLE::Vocabulario. Solo Good / Again.'],
+        [13, 'ANKI · ENCAPS::Cifras + APEX::ENCAPS', 'Vencidas primero; después, las nuevas. Las que no quepan esperan al lun 4-ene.'],
+        [10, 'RE-TEST de la primera eval · 5 preguntas', 'Cerrado: la solución sale al final.'],
+        [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.']] },
+      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · banqueo 30Q de SP + corrección', hecho: 'las 30 respondidas con su seguridad y los fallos «segura» con su regla', aviso: `${PAG} Es el banqueo del lun 28. Hoy esta hora es de ENCAPS; LIVIANO empieza el dom 3-ene. Cuarentena: nada del 2026-II antes del vie 22-ene, ni del 2026-I antes del jue 11-mar.`, pasos: [
+        [36, '30 PREGUNTAS de Salud Pública en modo examen', '72 s cada una, sin mirar nada y con tu seguridad en cada una.'],
+        [9, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura». Los demás, el dom 3-ene en el arranque en frío de las 07:15.']] },
       { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S2 en texto + control de 5 preguntas', hecho: 'el texto leído y las 5 respondidas', aviso: PAG, pasos: [
         [23, 'LECTURA CI S2 · tamizajes de cáncer y cáncer infantil', 'Una pasada activa, con enlace por página.'],
         [7, 'CONTROL 3b · 5 preguntas de CI S2', 'Sin mirar el texto. La corrección, si no cabe, a las 18:42.']] },
@@ -111,9 +112,9 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     quitar: ['encaps-sab', 'revision', 'biz', 'liv', 'syn', 'vibe', 'mir', 'aurum', 'syn-cola', 'anki-sab', 'pc', 'feynman', 'usmle-mant'],
     titulo: 'Sábado · día libre · se vuelve mañana, dom 3-ene', notas: [], bloques: [],
   },
-  '2027-01-03': { portada: 'hoy se vuelve: ENCAPS 04:15 (mini-sim 2/3), 07:15 y 12:30 · vibecoding 14:45 · MIR D4 16:15', titulo: 'Domingo · ENCAPS 04:15 (mini-sim 2/3) + mañana + 12:30 · vibecoding 14:45 y SHIP S1 · MIR 16:15',
-    notas: ['A las 14:15 tienes tu revisión de Pulso y la homologación. El SHIP de S1 va de 15:30 a 16:15, justo después del vibecoding: son 45′ y lo que no cierre se escribe como «no shipped». Después de las 17:00 no hay estudio (baile).'],
-    quitar: ['encaps-dom', 'encaps-pm', 'feynman', 'anki-dom', 'pc'], otros: [{ id: 'pc', ini: '15:30', fin: '16:15', nombre: 'IA · SHIP S1 · cierre de la semana (45′)', plan: 'vibecoding' }], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · banco V-2 + V-6 + ET S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 4/5 verificar en vivo + 5/5 commit [S1] (45′)', mir: 'MIR · D4 (45′)' }, bloques: [
+  '2027-01-03': { portada: 'hoy se vuelve: ENCAPS 04:15 (mini-sim 2/3), 07:15 y 12:30 · empieza LIVIANO 13:30 · vibecoding 14:45 · MIR D4 16:15', titulo: 'Domingo · ENCAPS 04:15 (mini-sim 2/3) + mañana + 12:30 · vibecoding 14:45 y SHIP S1 · MIR 16:15',
+    notas: ['A las 13:30 empieza LIVIANO (D1 y D2); si el domingo no da, es lo primero que se cae. A las 14:15 tienes tu revisión de Pulso y la homologación. El SHIP de S1 va de 15:30 a 16:15, justo después del vibecoding: son 45′ y lo que no cierre se escribe como «no shipped». Después de las 17:00 no hay estudio (baile).'],
+    quitar: ['encaps-dom', 'encaps-pm', 'feynman', 'anki-dom', 'pc'], otros: [{ id: 'pc', ini: '15:30', fin: '16:15', nombre: 'IA · SHIP S1 · cierre de la semana (45′)', plan: 'vibecoding' }], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · banco V-2 + V-6 + ET S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 4/5 verificar en vivo + 5/5 commit [S1] (45′)', mir: 'MIR · D4 (45′)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
       { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · MINI-SIM 2/3 + CI S7 en texto', hecho: 'el mini-sim terminado y corregido, y la CI S7 leída', aviso: `${PAG} El mini-sim va primero: la eval de mañana sale de sus fallos.`, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, 'MINI-SIM 2/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
@@ -128,19 +129,20 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
         [3, 'REGISTRO Y TARJETAS', 'Los hace el chat ENCAPS.'],
         [10, 'LECTURA · Theoesencial de SP, p. 3 a 8 y 21 a 24', 'Una pasada activa: con esto queda leído todo el que faltaba del lun 28.']] },
   ] },
-  // v7.11: MIR D5 + D6 en su doble sesión; AURUM (D7, 30′) en el hueco del Research (en suspenso); la 2.ª sesión de SYNAPSE, en el de Business
-  '2027-01-04': { quitar: ['rd', 'biz', 'encaps-pm'], mover: { aurum: { ini: '13:30', fin: '14:00' }, mir: { ini: '14:15', fin: '16:15' } }, renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría INV S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S2 1/5 + 2/5: telemetría de Anki (45′)', syn: "SYNAPSE · lecciones 12 y 13 de AI Fluency + «Course quiz» (30')", aurum: "AURUM · closer de ventas (30': D7)", mir: 'MIR · dos sesiones: D5 (14:15) y D6 (15:15)', liv: 'LIVIANO · Academia (D3 + D4)' },
-    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: lecciones 1 y 2', plan: 'synapse' }], bloques: [
+  // v7.11: MIR D5 + D6 en su doble sesión; la 2.ª sesión de SYNAPSE, en el hueco de Business · v7.13: Derma d3 en el del Research (en suspenso); sin AURUM
+  '2027-01-04': { quitar: ['aurum', 'biz', 'encaps-pm'], mover: { mir: { ini: '14:15', fin: '16:15' } }, renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría INV S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S2 1/5 + 2/5: telemetría de Anki (45′)', syn: "SYNAPSE · lecciones 8 a 11 de AI Fluency (30')", mir: 'MIR · dos sesiones: D5 (14:15) y D6 (15:15)', liv: 'LIVIANO · Academia (D3 + D4)' },
+    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:30', nombre: 'SYNAPSE · lecciones 12 y 13 de AI Fluency + «Course quiz»', plan: 'synapse' }], bloques: [
       { id: 'encaps-x1', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · CI S5 en texto + PPT de CI 1/8 y 2/8 + tarjetas', hecho: 'la CI S5 leída, los dos PPT vistos y las tarjetas hechas', aviso: `${PAG} De las clases CI 1/8 y 2/8 va solo el PPT: la grabación queda fuera.`, pasos: [
         [18, 'LECTURA CI S5', 'Una pasada activa, con enlace por página.'],
         [20, 'PPT de CI 1/8 y CI 2/8', '10′ cada uno: solo las diapositivas de concepto y las de preguntas.'],
         [7, 'TARJETAS', 'Vencidas primero; después, nuevas hasta donde lleguen.']] },
   ] },
-  '2027-01-05': { quitar: ['biz'], mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 3/5: automatizar la telemetría (45′)', syn: "SYNAPSE · Claude 101: lecciones 3 a 6 (30')", aurum: "AURUM · closer de ventas (60': D8 + D9)", mir: 'MIR · D7: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (D5 + D6)' },
-    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: lecciones 7 a 9 + quiz', plan: 'synapse' }], bloques: [] },
-  '2027-01-06': { ...enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'), mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 4/5 KPI en Home + 5/5 commit [S2] (45′)', aurum: "AURUM · closer de ventas (60': D10 + D11)", liv: 'LIVIANO · Academia (D7 + D8)' } },
-  '2027-01-07': { renombrar: { vibe: 'IA · VIBECODING · S3 1/5 spec + 2/5 probar el sync (45′)' }, bloques: [] },
-  '2027-01-10': { renombrar: { mir: 'MIR · D11 (45′)' }, bloques: [] },
+  '2027-01-05': { quitar: ['biz'], mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 3/5: automatizar la telemetría (45′)', syn: "SYNAPSE · Claude 101: lecciones 1 y 2 (30')", aurum: "AURUM · closer de ventas (60': D5 + D6)", mir: 'MIR · D7: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (D5 + D6)' },
+    otros: [{ id: 'syn-2', ini: '13:00', fin: '13:30', nombre: 'SYNAPSE · Claude 101: lecciones 3 a 6', plan: 'synapse' }], bloques: [] },
+  '2027-01-06': { ...enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'), quitar: ['rd', 'biz'], otros: [{ id: 'syn-2', ini: '13:00', fin: '13:30', nombre: 'SYNAPSE · Claude Code 101 + Lex #452 + Python', plan: 'synapse' }], mover: { syn: { ini: '12:30', fin: '12:55' }, aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { syn: "SYNAPSE · Claude 101: lecciones 7 a 9 + quiz (25')", vibe: 'IA · VIBECODING · S2 4/5 KPI en Home + 5/5 commit [S2] (45′)', aurum: "AURUM · closer de ventas (60': D7 + D8)", liv: 'LIVIANO · Academia (D7 + D8)' } },
+  '2027-01-07': { mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S3 1/5 spec + 2/5 probar el sync (45′)', aurum: "AURUM · closer de ventas (60': D9 + D10)" }, bloques: [] },
+  '2027-01-08': { mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { aurum: "AURUM · closer de ventas (60': D11 + D12)" }, bloques: [] },
+  '2027-01-10': { notas: ['A hora fija: 05:10-05:40 AURUM D13 · 16:15-17:00 MIR D11. Desde mañana, lun 11-ene, todo va en sus fechas de siempre.', 'La mañana ENCAPS 14/19 (07:15-12:00) y sus cifras, normas y flashcards (12:30-13:15) son obligatorias. Después de las 17:00 no hay estudio (baile).', 'El SHIP de S2 cierra el proyecto de la semana: lo que no cierre se escribe como «no shipped».'], renombrar: { mir: 'MIR · D11 (45′)', aurum: "AURUM · closer de ventas (30': D13)" }, bloques: [] },
   '2027-01-09': { renombrar: { 'usmle-mant': 'USMLE · MANTENIMIENTO 4/12 (TB) + 5/12 (VIH) (90′)' }, bloques: [] },
   '2027-01-14': enam(2, 'Emergencias: RCP e intoxicaciones', 'RCP básica y avanzada; intoxicación por organofosforados, paracetamol y monóxido de carbono'),
   '2027-01-20': enam(3, 'Obstetricia: hipertensión, parto y puerperio', 'Preeclampsia y eclampsia, atención del parto y sepsis puerperal'),
@@ -154,38 +156,6 @@ const AIF = 'https://academy.claude.com/courses/ai-fluency-framework-foundations
 /** Guías escritas a mano de un frente en un día concreto (clave = frente de la guía). La franja es la de PLAN de su bloque: plantillasV6 la lleva a su hora real. */
 const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
   '2026-12-28': {
-    aurum: {
-      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D1 + D2 · Todos vendemos · El nuevo ABC: sintonía, flotabilidad y claridad', totalMin: 60,
-      pasos: [
-        { min: 1, que: 'D1 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar) y lee el drill antes del vídeo.' },
-        { min: 5, que: 'D1 · VER 3:32 en tres tramos: «Everything is Sales» 0:00-0:33 → «Advice for Sales People» 1:34-3:45 y 6:47-7:35', como: '1,0× con subtítulos en inglés. Solo esos tramos: enteros no caben.', enlace: { t: '▶ vídeo 1', url: YT('PtPo5V-aBKI', 0) } },
-        { min: 2, que: 'D1 · TÉCNICA', como: 'La idea del día en una frase tuya.' },
-        { min: 20, que: 'D1 · DRILL · «a quién sirvo y qué problema real le resuelvo», una frase para ALLPA y otra para Qori Golden', como: 'Sin precio ni metros: nombra el RESULTADO que busca quien compra. Pega las dos frases donde atiendes leads. Es la semilla del PITCH v1.' },
-        { min: 2, que: 'D1 · CIERRE', como: 'Nota ◆ del día + ✓ en Empresa › AURUM.' },
-        { min: 1, que: 'D2 · ARRANQUE', como: 'Lee el drill.' },
-        { min: 4, que: 'D2 · VER 2:13 en dos tramos: «3 Rules to Master Sales» 0:00-0:42 → «I Trained Sales 2 Hours a Day for 5 Years» 3:08-4:39', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('NY9_i7TzXLQ', 0) } },
-        { min: 2, que: 'D2 · TÉCNICA', como: 'Sintonía, flotabilidad y claridad: una palabra tuya para cada una.' },
-        { min: 20, que: 'D2 · DRILL · tus 3 últimos chats reales de leads', como: 'Subraya cada vez que hablaste solo de características. Reescribe la apertura de uno para sintonizar primero: una pregunta sobre lo que el lead busca.' },
-        { min: 3, que: 'D2 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D2).' },
-      ],
-      recursos: [{ t: 'Everything is Sales (Grant Cardone)', url: YT('PtPo5V-aBKI', 0) }, { t: 'Advice for Sales People (Grant Cardone)', url: YT('H7eevPm8WJo', 94) }, { t: '3 Rules to Master Sales (Grant Cardone)', url: YT('NY9_i7TzXLQ', 0) }, { t: 'I Trained Sales 2 Hours a Day (Grant Cardone)', url: YT('urZVPdf3brs', 188) }, { t: 'Opcional, viaje de las 18:55 · To Sell Is Human en audio, 0:00-17:40', url: YT('J6EjBwrdHgE', 0) }],
-      hecho: 'los dos drills escritos y los dos ✓ en Empresa › AURUM', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí.',
-      aviso: 'Dos lecciones en la hora. AURUM empieza hoy: del lun 28 al mié 30 van dos al día (D1 a D6); el lun 4-ene, la D7; el mar 5 y el mié 6, otras dos al día (D8 a D11), y desde el jue 7-ene, una por día. La lectura L es opcional, en audio, en el viaje de las 18:55.',
-    },
-    synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S1 · F0 — auditoría y lecciones 1, 2 y 3 de AI Fluency', totalMin: 30,
-      pasos: [
-        { min: 3, que: 'AUDITORÍA F0', como: 'Academy → Sign in → «Your journey». No apuntes nada: los 4 cursos de F0 cuentan como pendientes. Si sale «Import your Skilljar progress», NO lo pulses. A las 12:33 sigue, aunque no hayas terminado.', enlace: { t: 'Academy', url: 'https://academy.claude.com' } },
-        { min: 5, que: 'Lección 1 · «Introduction to AI Fluency» (vídeo 4:22)', como: '1,0× con subtítulos en inglés. Anota los 4 adjetivos que definen trabajar bien con la IA.', enlace: { t: 'L1 ↗', url: `${AIF}/introduction-to-ai-fluency` } },
-        { min: 8, que: 'Lección 2 · «Why do we need AI Fluency?» (vídeo 6:22)', como: 'Anota las 3 formas de trabajar con la IA (Automation · Augmentation · Agency), con un ejemplo tuyo de cada una.', enlace: { t: 'L2 ↗', url: `${AIF}/why-do-we-need-ai-fluency` } },
-        { min: 7, que: 'Lección 3 · «The 4D Framework» (vídeo 5:20) · la que más vas a reutilizar', como: 'Anota una línea por cada D: Delegation · Description · Discernment · Diligence. Los ejercicios de la web no van hoy.', enlace: { t: 'L3 ↗', url: `${AIF}/the-4d-framework` } },
-        { min: 7, que: 'CIERRE · recordar sin mirar', como: 'Las 5 preguntas de la página del chat SYNAPSE (enlace en el Calendar): en voz alta o con una línea; después compara y copia tus notas al chat.' },
-      ],
-      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '3 lecciones · 16:04 de vídeo' }],
-      hecho: '3 lecciones vistas, 5 preguntas respondidas sin mirar y ✓ en SYNAPSE › ⚡ run',
-      planB: 'Con 20′: salta la auditoría y la lección 1. Con 10′: solo la lección 3. Sin PC, los mismos vídeos están en YouTube (página del chat).',
-      aviso: 'El curso empieza hoy, desde cero. A las 13:00 va ENCAPS (pre-test 2/2). El mar 29-dic, las lecciones 4 a 7. El audio y la lectura son opcionales hasta el mar 5-ene.',
-    },
     'usmle-mant': {
       franja: '17:15–18:00', plan: 'usmle', titulo: 'USMLE MANT 1/12 + 2/12 · S1 Lesión celular · 1Q a fondo + 1Q de validación', totalMin: 45,
       pasos: [
@@ -202,6 +172,38 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
     },
   },
   '2026-12-29': {
+    aurum: {
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D1 + D2 · Todos vendemos · El nuevo ABC: sintonía, flotabilidad y claridad', totalMin: 60,
+      pasos: [
+        { min: 1, que: 'D1 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar) y lee el drill antes del vídeo.' },
+        { min: 5, que: 'D1 · VER 3:32 en tres tramos: «Everything is Sales» 0:00-0:33 → «Advice for Sales People» 1:34-3:45 y 6:47-7:35', como: '1,0× con subtítulos en inglés. Solo esos tramos: enteros no caben.', enlace: { t: '▶ vídeo 1', url: YT('PtPo5V-aBKI', 0) } },
+        { min: 2, que: 'D1 · TÉCNICA', como: 'La idea del día en una frase tuya.' },
+        { min: 20, que: 'D1 · DRILL · «a quién sirvo y qué problema real le resuelvo», una frase para ALLPA y otra para Qori Golden', como: 'Sin precio ni metros: nombra el RESULTADO que busca quien compra. Pega las dos frases donde atiendes leads. Es la semilla del PITCH v1.' },
+        { min: 2, que: 'D1 · CIERRE', como: 'Nota ◆ del día + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D2 · ARRANQUE', como: 'Lee el drill.' },
+        { min: 4, que: 'D2 · VER 2:13 en dos tramos: «3 Rules to Master Sales» 0:00-0:42 → «I Trained Sales 2 Hours a Day for 5 Years» 3:08-4:39', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('NY9_i7TzXLQ', 0) } },
+        { min: 2, que: 'D2 · TÉCNICA', como: 'Sintonía, flotabilidad y claridad: una palabra tuya para cada una.' },
+        { min: 20, que: 'D2 · DRILL · tus 3 últimos chats reales de leads', como: 'Subraya cada vez que hablaste solo de características. Reescribe la apertura de uno para sintonizar primero: una pregunta sobre lo que el lead busca.' },
+        { min: 3, que: 'D2 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D2).' },
+      ],
+      recursos: [{ t: 'Everything is Sales (Grant Cardone)', url: YT('PtPo5V-aBKI', 0) }, { t: 'Advice for Sales People (Grant Cardone)', url: YT('H7eevPm8WJo', 94) }, { t: '3 Rules to Master Sales (Grant Cardone)', url: YT('NY9_i7TzXLQ', 0) }, { t: 'I Trained Sales 2 Hours a Day (Grant Cardone)', url: YT('urZVPdf3brs', 188) }, { t: 'Opcional, viaje de las 18:55 · To Sell Is Human en audio, 0:00-17:40', url: YT('J6EjBwrdHgE', 0) }],
+      hecho: 'los dos drills escritos y los dos ✓ en Empresa › AURUM', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí.',
+      aviso: 'AURUM empieza hoy, con dos lecciones en la hora. La lectura L de las dos es opcional, sin hora. Mañana, mié 30-dic, la D3 y la D4.',
+    },
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S1 · F0 — auditoría y lecciones 1, 2 y 3 de AI Fluency', totalMin: 30,
+      pasos: [
+        { min: 3, que: 'AUDITORÍA F0', como: 'Academy → Sign in → «Your journey». No apuntes nada: los 4 cursos de F0 cuentan como pendientes. Si sale «Import your Skilljar progress», NO lo pulses. A las 12:33 sigue, aunque no hayas terminado.', enlace: { t: 'Academy', url: 'https://academy.claude.com' } },
+        { min: 5, que: 'Lección 1 · «Introduction to AI Fluency» (vídeo 4:22)', como: '1,0× con subtítulos en inglés. Anota los 4 adjetivos que definen trabajar bien con la IA.', enlace: { t: 'L1 ↗', url: `${AIF}/introduction-to-ai-fluency` } },
+        { min: 8, que: 'Lección 2 · «Why do we need AI Fluency?» (vídeo 6:22)', como: 'Anota las 3 formas de trabajar con la IA (Automation · Augmentation · Agency), con un ejemplo tuyo de cada una.', enlace: { t: 'L2 ↗', url: `${AIF}/why-do-we-need-ai-fluency` } },
+        { min: 7, que: 'Lección 3 · «The 4D Framework» (vídeo 5:20) · la que más vas a reutilizar', como: 'Anota una línea por cada D: Delegation · Description · Discernment · Diligence. Los ejercicios de la web no van hoy.', enlace: { t: 'L3 ↗', url: `${AIF}/the-4d-framework` } },
+        { min: 7, que: 'CIERRE · recordar sin mirar', como: 'Las 5 preguntas de la página del chat SYNAPSE (enlace en el Calendar): en voz alta o con una línea; después compara y copia tus notas al chat.' },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '3 lecciones · 16:04 de vídeo' }],
+      hecho: '3 lecciones vistas, 5 preguntas respondidas sin mirar y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 20′: salta la auditoría y la lección 1. Con 10′: solo la lección 3. Sin PC, los mismos vídeos están en YouTube (página del chat).',
+      aviso: 'El curso empieza hoy, desde cero. A las 13:00 va ENCAPS (CI S1). Mañana, mié 30-dic, las lecciones 4 a 7. El audio y la lectura son opcionales hasta el mié 6-ene.',
+    },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — respaldo del n8n vivo (1/5) + redeploy (2/5)', totalMin: 45,
       pasos: [
@@ -219,21 +221,8 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       planB: 'Si el tiempo no da, el respaldo va primero y el redeploy pasa al mié 30-dic, a las 04:15.',
       aviso: 'Base cero · fase 1/3 (guiado: predice → corre → investiga). Hoy empieza S1, con dos pasos en la sesión. Si algo difiere, manda la página del día. El PC, encendido con Anki y n8n.',
     },
-    synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — lecciones 4 a 7 de AI Fluency', totalMin: 30,
-      pasos: [
-        { min: 1, que: 'RECUERDO · las 4D de ayer', como: 'En voz alta, sin mirar.' },
-        { min: 7, que: 'Lección 4 · «Generative AI fundamentals» (vídeo 6:21)', como: 'Pon el vídeo en cuanto te sientes. Anota las 2 etapas del entrenamiento y qué es la ventana de contexto.', enlace: { t: 'L4 ↗', url: `${AIF}/generative-ai-fundamentals` } },
-        { min: 8, que: 'Lección 5 · «Capabilities & limitations» (vídeo 7:20)', como: 'Anota 3 límites, con una o dos palabras cada uno; el error que provocan va en el cierre.', enlace: { t: 'L5 ↗', url: `${AIF}/capabilities-limitations` } },
-        { min: 7, que: 'Lección 6 · «A closer look at Delegation» (vídeo 5:49) · la clave de hoy', como: 'Anota las 3 partes (Problem Awareness · Platform Awareness · Task Delegation) con una tarea tuya de esta semana.', enlace: { t: 'L6 ↗', url: `${AIF}/a-closer-look-at-delegation` } },
-        { min: 3, que: 'Lección 7 · «Project planning and Delegation» (sin vídeo)', como: 'Elige un proyecto real de 1 h y escribe 3 tareas; al menos una, «juntos» o «IA»: es la que usas mañana. La conversación con Claude que pide la web no va hoy.', enlace: { t: 'L7 ↗', url: `${AIF}/project-planning-and-delegation` } },
-        { min: 4, que: 'CIERRE · recordar sin mirar', como: 'Las preguntas de la página del chat SYNAPSE (enlace en el Calendar); copia tus notas al chat y pulsa el ✓.' },
-      ],
-      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 19:30 de vídeo' }],
-      hecho: '4 lecciones hechas, el proyecto elegido y ✓ en SYNAPSE › ⚡ run',
-      planB: 'Con 25′: sin el recuerdo y sin la lección 7, y 3′ de cierre (elige el proyecto antes de mañana a las 12:30). Con 10′: solo la lección 6. Si no hiciste la de ayer, haz hoy esa y avisa al chat SYNAPSE.',
-      aviso: 'Cuatro lecciones en los 30′. El audio y la lectura son opcionales hasta el mar 5-ene. Mañana, mié 30-dic, las lecciones 8 a 11.',
-    },
+  },
+  '2026-12-30': {
     aurum: {
       franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D3 + D4 · Vender es transferir certeza · Identidad de operador real', totalMin: 60,
       pasos: [
@@ -245,15 +234,28 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
         { min: 1, que: 'D4 · ARRANQUE', como: 'Lee el drill.' },
         { min: 4, que: 'D4 · VER 2:18 en dos tramos: «Sell Anything To Anyone» 1:17-2:47 → «Giving Away Free Stuff Will Make You Rich» 1:28-2:16', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('JfbtySq6_B4', 77) } },
         { min: 2, que: 'D4 · TÉCNICA', como: 'Qué «regala» un operador en tu negocio, en una línea.' },
-        { min: 21, que: 'D4 · DRILL · guion del PITCH v1 de 60 s (sin grabar)', como: 'Lo grabas mañana, mié 30-dic, en la D5. Quién eres como operador real, a quién sirves y qué resultado entregas. Tono de servicio, cero hype.' },
+        { min: 21, que: 'D4 · DRILL · guion del PITCH v1 de 60 s (sin grabar)', como: 'Lo grabas el mar 5-ene, en la D5. Quién eres como operador real, a quién sirves y qué resultado entregas. Tono de servicio, cero hype.' },
         { min: 2, que: 'D4 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D4).' },
       ],
       recursos: [{ t: 'Sell or Be Sold (Grant Cardone)', url: YT('-8W_BQai2aw', 63) }, { t: "Believe In What You're Selling (Grant Cardone)", url: YT('YqT2Kb3jUIQ', 48) }, { t: 'Sell Anything To Anyone (Alex Hormozi)', url: YT('JfbtySq6_B4', 77) }, { t: 'Giving Away Free Stuff (Alex Hormozi)', url: YT('7NMH1oAkgLY', 88) }],
-      hecho: 'la declaración de convicción y el guion del PITCH v1 escritos, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D4: la D5 del mié 30-dic graba su guion.',
-      aviso: 'Dos lecciones en la hora. La lectura L de las dos es opcional, sin hora. Mañana, mié 30-dic, la D5 y la D6.',
+      hecho: 'la declaración de convicción y el guion del PITCH v1 escritos, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D4: la D5 del mar 5-ene graba su guion.',
+      aviso: 'Dos lecciones en la hora. La lectura L de las dos es opcional, sin hora. La D5 y la D6, el mar 5-ene.',
     },
-  },
-  '2026-12-30': {
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — lecciones 4 a 7 de AI Fluency', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'RECUERDO · las 4D de ayer', como: 'En voz alta, sin mirar.' },
+        { min: 7, que: 'Lección 4 · «Generative AI fundamentals» (vídeo 6:21)', como: 'Pon el vídeo en cuanto te sientes. Anota las 2 etapas del entrenamiento y qué es la ventana de contexto.', enlace: { t: 'L4 ↗', url: `${AIF}/generative-ai-fundamentals` } },
+        { min: 8, que: 'Lección 5 · «Capabilities & limitations» (vídeo 7:20)', como: 'Anota 3 límites, con una o dos palabras cada uno; el error que provocan va en el cierre.', enlace: { t: 'L5 ↗', url: `${AIF}/capabilities-limitations` } },
+        { min: 7, que: 'Lección 6 · «A closer look at Delegation» (vídeo 5:49) · la clave de hoy', como: 'Anota las 3 partes (Problem Awareness · Platform Awareness · Task Delegation) con una tarea tuya de esta semana.', enlace: { t: 'L6 ↗', url: `${AIF}/a-closer-look-at-delegation` } },
+        { min: 3, que: 'Lección 7 · «Project planning and Delegation» (sin vídeo)', como: 'Elige un proyecto real de 1 h y escribe 3 tareas; al menos una, «juntos» o «IA»: es la que usas en la próxima sesión, el lun 4-ene. La conversación con Claude que pide la web no va hoy.', enlace: { t: 'L7 ↗', url: `${AIF}/project-planning-and-delegation` } },
+        { min: 4, que: 'CIERRE · recordar sin mirar', como: 'Las preguntas de la página del chat SYNAPSE (enlace en el Calendar); copia tus notas al chat y pulsa el ✓.' },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 19:30 de vídeo' }],
+      hecho: '4 lecciones hechas, el proyecto elegido y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 25′: sin el recuerdo y sin la lección 7, y 3′ de cierre (elige el proyecto antes del lun 4-ene). Con 10′: solo la lección 6. Si no hiciste la de ayer, haz hoy esa y avisa al chat SYNAPSE.',
+      aviso: 'Cuatro lecciones en los 30′. El audio y la lectura son opcionales hasta el mié 6-ene. La próxima sesión, el lun 4-ene: las lecciones 8 a 11 y, a las 13:00, la 12, la 13 y el quiz.',
+    },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — construir (3/5): mazo, carpeta y ruteo por subtema', totalMin: 45,
       pasos: [
@@ -267,38 +269,8 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       planB: 'Sin PC: 3 líneas en el journal del móvil. El mazo y la carpeta los comprueba el comando de evidencia del dom 3-ene; leer las líneas del código pasa a su SHIP.',
       aviso: '¿Ayer, mar 29-dic, no se publicó? Hoy va eso primero, con su página: pegar a las 04:34 y publicar a las 04:40, como tarde. Si hoy tampoco, va el dom 3-ene 14:45, y el 4/5 y el 5/5 pasan al SHIP de ese día. Ese día, del 3/5 solo se miran el mazo y la carpeta. Base cero · fase 1/3 (guiado: predice → corre → investiga).',
     },
-    synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S2 · F0 — Description, Discernment y una vuelta del bucle (lecciones 8 a 11)', totalMin: 30,
-      pasos: [
-        { min: 5, que: 'Lección 8 · «A closer look at Description» (vídeo 4:21)', como: 'Las 3 partes: Product · Process · Performance. Anota en una palabra cuál sueles olvidar.', enlace: { t: 'L8 ↗', url: `${AIF}/a-closer-look-at-description` } },
-        { min: 12, que: 'Lección 9 · «Effective prompting techniques» (vídeo 11:54) · la clave de hoy', como: 'Ponlo a las 12:35 en punto y no lo pauses. Sigue las 6 técnicas con la tabla de la página del chat SYNAPSE (enlace en el Calendar).', enlace: { t: 'L9 ↗', url: `${AIF}/effective-prompting-techniques` } },
-        { min: 6, que: 'Lección 10 · «A closer look at Discernment» (vídeo 5:23)', como: 'Las mismas 3 partes, ahora para juzgar lo que recibes.', enlace: { t: 'L10 ↗', url: `${AIF}/a-closer-look-at-discernment` } },
-        { min: 5, que: 'Lección 11 · «The Description-Discernment loop» (sin vídeo)', como: 'UNA tarea del proyecto de ayer y una vuelta corta con Claude: pide (2′, 100 palabras como mucho), juzga (1′) y corrige (2′). A las 12:58 paras.', enlace: { t: 'L11 ↗', url: `${AIF}/the-description-discernment-loop` } },
-        { min: 2, que: 'CIERRE · recordar sin mirar', como: 'La pregunta de la página en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
-      ],
-      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 21:38 de vídeo' }],
-      hecho: '3 vídeos vistos, una vuelta del bucle con su corrección y ✓ en SYNAPSE › ⚡ run',
-      planB: 'Con 25′: sin la tarea de la 11. Con 20′: con la tarea, pero la 9 solo en sus «Key takeaways» (2′). Con 10′: las «Key takeaways» de la 8, la 9 y la 10, y el cierre. Lo que falte, al chat SYNAPSE.',
-      aviso: '21:38 de vídeo, sin margen. Si aún no has hecho las lecciones 4 a 7, haz hoy la página de ayer. El lun 4-ene, las lecciones 12 y 13 y el quiz. Audio y lectura, opcionales.',
-    },
-    aurum: {
-      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D5 + D6 · Grabar el PITCH v1 y la regla 10X · El «no» es un dato: tu hoja de promedios', totalMin: 60,
-      pasos: [
-        { min: 1, que: 'D5 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar), con el guion de la D4 delante.' },
-        { min: 3, que: 'D5 · VER 1:26 en dos tramos: «THE 10X RULE · Top 7 Lessons» 0:37-1:47 y 4:28-4:44', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo', url: YT('9hdptAKBUoI', 37) } },
-        { min: 2, que: 'D5 · TÉCNICA', como: 'Se falla por calcular poco esfuerzo. El ×10 es una forma de calcular, no una promesa.' },
-        { min: 22, que: 'D5 · DRILL · una toma del PITCH v1 en audio (60 s) y tu número de contactos de enero', como: 'Un acierto y un fallo de tono; cambia UNA frase. Después, tu meta de contactos de enero ×10 repartida entre los días de venta y, al lado, el número que sí cabe.' },
-        { min: 2, que: 'D5 · CIERRE', como: 'Audio guardado como «PITCH v1 · toma 1» + ✓ en Empresa › AURUM.' },
-        { min: 1, que: 'D6 · ARRANQUE', como: 'Tus chats de Marketplace de los últimos 30 días.' },
-        { min: 3, que: 'D6 · VER 1:39 en dos tramos: «How to Handle Rejection» 0:32-1:49 → «The Secret of How to Get Over Rejection» 1:36-1:58', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('JwdQw6jCJ0I', 32) } },
-        { min: 2, que: 'D6 · TÉCNICA · Bettger contó: 1.849 llamadas, 828 entrevistas y 65 ventas', como: 'El 93 % se cerró en la 1.ª o la 2.ª entrevista: por eso se cuenta.' },
-        { min: 21, que: 'D6 · DRILL · tu hoja de promedios con números reales', como: 'Contactos, conversaciones, visitas y ventas; el promedio, o «0 de N» si no hay ventas; y el motivo de cada «no».' },
-        { min: 3, que: 'D6 · CIERRE', como: 'Hasta 3 tarjetas en la nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D6).' },
-      ],
-      recursos: [{ t: 'THE 10X RULE · Top 7 Lessons (TopSevenLessons)', url: YT('9hdptAKBUoI', 37) }, { t: 'How to Handle Rejection (Grant Cardone)', url: YT('JwdQw6jCJ0I', 32) }, { t: 'The Secret of How to Get Over Rejection (Grant Cardone)', url: YT('jHa7B_Gc1p0', 96) }, { t: 'Opcional, viaje de las 18:55 · THE 10X RULE SUMMARY (12:26)', url: YT('vlF0CucyBv8', 0) }],
-      hecho: 'la toma 1 guardada con su acierto y su fallo, y la hoja con números reales y su promedio (o «0 de N»)', planB: 'Si solo da tiempo a una, haz la D5: la D7 usa su audio.',
-      aviso: 'Dos lecciones en la hora. La D7, el lun 4-ene a las 13:30.',
-    },
+  },
+  '2027-01-03': {
     liviano: {
       franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D1 + D2 · FISIOLOGÍA — La obesidad como enfermedad · Set point', totalMin: 45,
       pasos: [
@@ -311,11 +283,9 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
       hecho: 'las dos lecturas y 6 tarjetas en APEX::LIVIANO::fisiologia, con sus dos ✓',
-      planB: 'Si solo cabe una: la D1 entera; la D2, el lun 4-ene, por delante de la D3. Fuente caída: las tarjetas y los dos recalls.',
-      aviso: 'LIVIANO empieza hoy, con dos temas en los 45′. El lun 4-ene, la D3 y la D4; el mar 5, la D5 y la D6; el mié 6, la D7 y la D8; desde el jue 7-ene, una por día. Solo lectura y tarjetas: la práctica en voz alta («es una enfermedad del sistema que regula el peso, no falta de voluntad» y la metáfora del TERMOSTATO, 60 s cada una), en los viajes.',
+      planB: 'Si solo cabe una: la D1 entera; la D2, mañana, por delante de la D3. Fuente caída: las tarjetas y los dos recalls.',
+      aviso: 'Hoy, domingo, a hora fija: 17:15–18:00. LIVIANO empieza hoy, con dos temas en los 45′. Mañana, lun 4-ene, la D3 y la D4; el mar 5, la D5 y la D6; el mié 6, la D7 y la D8; desde el jue 7-ene, una por día. Solo lectura y tarjetas: la práctica en voz alta, en los viajes. Si el domingo no da, es lo primero que se cae.',
     },
-  },
-  '2027-01-03': {
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — verificar en vivo (4/5) + commit [S1] (5/5)', totalMin: 45,
       pasos: [
@@ -347,6 +317,35 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
     },
   },
   '2027-01-04': {
+    synapse: {
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Description, Discernment y una vuelta del bucle (lecciones 8 a 11)', totalMin: 30,
+      pasos: [
+        { min: 5, que: 'Lección 8 · «A closer look at Description» (vídeo 4:21)', como: 'Las 3 partes: Product · Process · Performance. Anota en una palabra cuál sueles olvidar.', enlace: { t: 'L8 ↗', url: `${AIF}/a-closer-look-at-description` } },
+        { min: 12, que: 'Lección 9 · «Effective prompting techniques» (vídeo 11:54) · la clave de hoy', como: 'Ponlo a las 12:35 en punto y no lo pauses. Sigue las 6 técnicas con la tabla de la página del chat SYNAPSE (enlace en el Calendar).', enlace: { t: 'L9 ↗', url: `${AIF}/effective-prompting-techniques` } },
+        { min: 6, que: 'Lección 10 · «A closer look at Discernment» (vídeo 5:23)', como: 'Las mismas 3 partes, ahora para juzgar lo que recibes.', enlace: { t: 'L10 ↗', url: `${AIF}/a-closer-look-at-discernment` } },
+        { min: 5, que: 'Lección 11 · «The Description-Discernment loop» (sin vídeo)', como: 'UNA tarea del proyecto que elegiste el mié 30-dic y una vuelta corta con Claude: pide (2′, 100 palabras como mucho), juzga (1′) y corrige (2′). A las 12:58 paras.', enlace: { t: 'L11 ↗', url: `${AIF}/the-description-discernment-loop` } },
+        { min: 2, que: 'CIERRE · recordar sin mirar', como: 'La pregunta de la página en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '4 lecciones · 21:38 de vídeo' }],
+      hecho: '3 vídeos vistos, una vuelta del bucle con su corrección y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 25′: sin la tarea de la 11. Con 20′: con la tarea, pero la 9 solo en sus «Key takeaways» (2′). Con 10′: las «Key takeaways» de la 8, la 9 y la 10, y el cierre. Lo que falte, al chat SYNAPSE.',
+      aviso: '21:38 de vídeo, sin margen. Si aún no has hecho las lecciones 4 a 7, haz hoy esas y avisa al chat SYNAPSE. A las 13:00, las lecciones 12 y 13 y el quiz. Audio y lectura, opcionales.',
+    },
+    'syn-2': {
+      franja: '13:00–13:30', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Diligence, Conclusion y «Course quiz» oficial de AI Fluency (insignia)', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'RECUERDO · las 6 técnicas de la lección 9', como: 'En voz alta, sin mirar. Antes, entra en la Academy con tu cuenta; si tardas, salta este paso.', enlace: { t: 'Academy', url: 'https://academy.claude.com' } },
+        { min: 7, que: 'Lección 12 · «A closer look at Diligence» (vídeo 6:51)', como: 'Las 3 partes: Creation · Transparency · Deployment. A las 13:08 paras.', enlace: { t: 'L12 ↗', url: `${AIF}/a-closer-look-at-diligence` } },
+        { min: 4, que: 'Tu declaración de uso de la IA', como: 'Cuatro líneas en la página del chat SYNAPSE (enlace en el Calendar), sobre la tarea que acabas de hacer con Claude.' },
+        { min: 6, que: 'Lección 13 · «Conclusion» (vídeo 5:51)', como: 'Repasa las 4 D: di sus partes antes que el vídeo. A las 13:18 paras, aunque falte.', enlace: { t: 'L13 ↗', url: `${AIF}/conclusion` } },
+        { min: 9, que: 'GATE de la fase 1 · «Course quiz» oficial · 10 preguntas (8′ + 1′ para apuntar tus aciertos)', como: 'Lo importante de hoy. Sin notas; apunta los temas en los que dudes. No lo partas: hasta «Submit» («Enviar») no se guarda nada.', enlace: { t: 'Quiz ↗', url: `${AIF}/certificate-of-completion` } },
+        { min: 3, que: 'CIERRE · o margen del quiz', como: 'Mira tus dudas (2′); copia tus notas y pulsa el ✓ (1′).' },
+      ],
+      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: 'las 2 últimas lecciones · 12:42 de vídeo + quiz de 10 preguntas' }],
+      hecho: 'las lecciones 12 y 13, el quiz enviado con tus aciertos apuntados y ✓ en SYNAPSE › ⚡ run (también si no apruebas)',
+      planB: 'Con 25′: sin recuerdo ni declaración. Con 20′: tampoco el vídeo de la 13. Con 10′: solo el vídeo de la 12; la 13 y el quiz pasan a mañana a las 12:30.',
+      aviso: 'GATE 1/6: se aprueba con 8 de 10. Con menos, se repite mañana a las 12:30, antes de Claude 101. A las 13:30, Derma. Audio y lectura, opcionales.',
+    },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S2 · Anki: sync + KPI «1.ª review del día» — definir (1/5) + construir (2/5)', totalMin: 45,
       pasos: [
@@ -359,48 +358,6 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: '📓 journal 2027-W01', url: 'vscode://file/D:/synapse-journal/journal/2027-W01.md' }], hecho: 'la predicción comparada con la salida, los submazos en «APEX USMLE» y la entrada del journal',
       planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van mañana, antes del 3/5.',
       aviso: 'Si algo de la S1 quedó pendiente, ciérralo primero: la S2 espera. Van juntos porque el mazo está casi vacío y hay pocos números que mirar. Mañana, mar 5-ene, el 3/5.',
-    },
-    synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Diligence, Conclusion y «Course quiz» oficial de AI Fluency (insignia)', totalMin: 30,
-      pasos: [
-        { min: 1, que: 'RECUERDO · las 6 técnicas del mié 30-dic', como: 'En voz alta, sin mirar. Antes, entra en la Academy con tu cuenta; si tardas, salta este paso.', enlace: { t: 'Academy', url: 'https://academy.claude.com' } },
-        { min: 7, que: 'Lección 12 · «A closer look at Diligence» (vídeo 6:51)', como: 'Las 3 partes: Creation · Transparency · Deployment. A las 12:38 paras.', enlace: { t: 'L12 ↗', url: `${AIF}/a-closer-look-at-diligence` } },
-        { min: 4, que: 'Tu declaración de uso de la IA', como: 'Cuatro líneas en la página del chat SYNAPSE (enlace en el Calendar), sobre la tarea que hiciste el mié 30-dic con Claude.' },
-        { min: 6, que: 'Lección 13 · «Conclusion» (vídeo 5:51)', como: 'Repasa las 4 D: di sus partes antes que el vídeo. A las 12:48 paras, aunque falte.', enlace: { t: 'L13 ↗', url: `${AIF}/conclusion` } },
-        { min: 9, que: 'GATE de la fase 1 · «Course quiz» oficial · 10 preguntas (8′ + 1′ para apuntar tus aciertos)', como: 'Lo importante de hoy. Sin notas; apunta los temas en los que dudes. No lo partas: hasta «Submit» («Enviar») no se guarda nada.', enlace: { t: 'Quiz ↗', url: `${AIF}/certificate-of-completion` } },
-        { min: 3, que: 'CIERRE · o margen del quiz', como: 'Mira tus dudas (2′); copia tus notas y pulsa el ✓ (1′).' },
-      ],
-      recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: 'las 2 últimas lecciones · 12:42 de vídeo + quiz de 10 preguntas' }],
-      hecho: 'las lecciones 12 y 13, el quiz enviado con tus aciertos apuntados y ✓ en SYNAPSE › ⚡ run (también si no apruebas)',
-      planB: 'Con 25′: sin recuerdo ni declaración. Con 20′: tampoco el vídeo de la 13. Con 10′: solo el vídeo de la 12; la 13 y el quiz pasan a la sesión de las 13:00.',
-      aviso: 'GATE 1/6: se aprueba con 8 de 10. Con menos, se repite hoy a las 13:00 en lugar de Claude 101, que pasa a mañana. Audio y lectura, opcionales.',
-    },
-    'syn-2': {
-      franja: '13:00–13:25', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101, lecciones 1 y 2: «Collaborate with Claude effectively»', totalMin: 25,
-      pasos: [
-        { min: 2, que: 'OBJETIVO', como: 'Una línea: qué tarea tuya de esta semana quieres hacer hoy con Claude.' },
-        { min: 6, que: 'Lección 1 · «What is Claude?»', como: 'Con subtítulos en inglés. Anota una idea, solo lo que no sabías.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
-        { min: 5, que: 'Lección 2 · «Start your first conversation»', como: 'Anota cómo se plantea una petición: objetivo y contexto.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
-        { min: 8, que: 'PRÁCTICA · tu tarea, con Claude', como: 'Di el objetivo, da el contexto, afina el borrador y comprueba el resultado.' },
-        { min: 4, que: 'CIERRE · recordar sin mirar', como: 'Tres ideas en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
-      ],
-      recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
-      hecho: 'las dos lecciones, una tarea tuya hecha con Claude y ✓ en SYNAPSE › ⚡ run',
-      planB: 'Sin PC: la app de Claude en el móvil, solo la práctica.',
-      aviso: 'Si en el «Course quiz» sacaste menos de 8 de 10 o no te dio tiempo, ahora va eso y Claude 101 pasa a mañana. A las 13:30, AURUM.',
-    },
-    aurum: {
-      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D7 · Entusiasmo que se nota y actividad medida', totalMin: 30,
-      pasos: [
-        { min: 1, que: 'D7 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar) y el audio «PITCH v1 · toma 1».' },
-        { min: 3, que: 'D7 · VER 1:46 en dos tramos: «Frank Bettger\'s Enthusiasm» 0:46-2:17 → «How to Win in Anything» 1:07-1:22', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('8qoCoq62q2o', 46) } },
-        { min: 2, que: 'D7 · TÉCNICA', como: 'Para sentir entusiasmo, actúa con entusiasmo: mismo guion, cambia la voz.' },
-        { min: 21, que: 'D7 · DRILL · tomas 2 y 3 del PITCH v1', como: 'La 2 con un 20 % más de energía; compárala con la 1, corrige UNA cosa, graba la 3 y elige la mejor.' },
-        { min: 3, que: 'D7 · CIERRE', como: 'Guarda «PITCH v1 · mejor» + ✓ en Empresa › AURUM.' },
-      ],
-      recursos: [{ t: "Frank Bettger's Enthusiasm (Applied Character Training)", url: YT('8qoCoq62q2o', 46) }, { t: 'How to Win in Anything (Grant Cardone)', url: YT('iUEzMXQeT0k', 67) }],
-      hecho: 'dos tomas nuevas del PITCH v1 y la mejor elegida, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
-      aviso: 'Hoy a las 13:30, una sola lección. Mañana, mar 5-ene, la D8 y la D9: la D9 graba en vídeo la toma que elijas hoy.',
     },
     liviano: {
       franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D3 + D4 · FISIOLOGÍA — Leptina · Resistencia leptínica', totalMin: 45,
@@ -420,25 +377,39 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
   },
   '2027-01-05': {
     aurum: {
-      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D8 + D9 · Quién eres cuando vendes, con pruebas · PITCH v1 a cámara', totalMin: 60,
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D5 + D6 · Grabar el PITCH v1 y la regla 10X · El «no» es un dato: tu hoja de promedios', totalMin: 60,
       pasos: [
-        { min: 1, que: 'D8 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
-        { min: 3, que: 'D8 · VER 1:01 en dos tramos: «5 Tips to Become the BEST Salesperson» 9:43-9:56 y 11:13-12:01', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo', url: YT('SBF0nZ_Kfag', 583) } },
-        { min: 2, que: 'D8 · TÉCNICA', como: 'Vendes al nivel de la imagen que tienes de ti (Tracy), y esa imagen cambia con hechos.' },
-        { min: 22, que: 'D8 · DRILL · 3 frases en presente sobre ti como vendedor, cada una con su prueba', como: 'Dilas sin leer; después ensaya un «no» de tu hoja. Si a una le falta la prueba, escribe el día en que la tendrás.' },
-        { min: 2, que: 'D8 · CIERRE', como: 'Hasta 3 tarjetas + ✓ en Empresa › AURUM.' },
-        { min: 1, que: 'D9 · ARRANQUE', como: 'La mejor toma de ayer, a mano.' },
-        { min: 3, que: 'D9 · VER 0:46 en dos tramos: «How to sell a product» (Alex Hormozi) 2:16-2:43 y 5:24-5:43', como: '1,0× con subtítulos en inglés. Cuenta un pitch que le salió mal: anota qué hizo mal.', enlace: { t: '▶ vídeo', url: YT('ThSFgC_4NVA', 136) } },
-        { min: 2, que: 'D9 · TÉCNICA', como: 'Di el guion entero y sin correr, y acaba pidiendo una sola cosa, con claridad.' },
-        { min: 22, que: 'D9 · DRILL · el PITCH v1 de 60 s en VÍDEO, 3 tomas', como: 'Una corrección por toma: 1, el guion completo; 2, más despacio y con una pausa antes de la última frase; 3, mirando a cámara. Marca la mejor.' },
-        { min: 2, que: 'D9 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D9).' },
+        { min: 1, que: 'D5 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar), con el guion de la D4 delante.' },
+        { min: 3, que: 'D5 · VER 1:26 en dos tramos: «THE 10X RULE · Top 7 Lessons» 0:37-1:47 y 4:28-4:44', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo', url: YT('9hdptAKBUoI', 37) } },
+        { min: 2, que: 'D5 · TÉCNICA', como: 'Se falla por calcular poco esfuerzo. El ×10 es una forma de calcular, no una promesa.' },
+        { min: 22, que: 'D5 · DRILL · una toma del PITCH v1 en audio (60 s) y tu número de contactos de enero', como: 'Un acierto y un fallo de tono; cambia UNA frase. Después, tu meta de contactos de enero ×10 repartida entre los días de venta y, al lado, el número que sí cabe.' },
+        { min: 2, que: 'D5 · CIERRE', como: 'Audio guardado como «PITCH v1 · toma 1» + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D6 · ARRANQUE', como: 'Tus chats de Marketplace de los últimos 30 días.' },
+        { min: 3, que: 'D6 · VER 1:39 en dos tramos: «How to Handle Rejection» 0:32-1:49 → «The Secret of How to Get Over Rejection» 1:36-1:58', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('JwdQw6jCJ0I', 32) } },
+        { min: 2, que: 'D6 · TÉCNICA · Bettger contó: 1.849 llamadas, 828 entrevistas y 65 ventas', como: 'El 93 % se cerró en la 1.ª o la 2.ª entrevista: por eso se cuenta.' },
+        { min: 21, que: 'D6 · DRILL · tu hoja de promedios con números reales', como: 'Contactos, conversaciones, visitas y ventas; el promedio, o «0 de N» si no hay ventas; y el motivo de cada «no».' },
+        { min: 3, que: 'D6 · CIERRE', como: 'Hasta 3 tarjetas en la nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D6).' },
       ],
-      recursos: [{ t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }, { t: 'How to sell a product (Alex Hormozi)', url: YT('ThSFgC_4NVA', 136) }],
-      hecho: '3 frases con su prueba o con su fecha, y 3 tomas en vídeo con la mejor marcada', planB: 'Si solo da tiempo a una, haz la D9.',
-      aviso: 'Dos lecciones en la hora. Mañana, mié 6-ene, la D10 y la D11; después, una por día.',
+      recursos: [{ t: 'THE 10X RULE · Top 7 Lessons (TopSevenLessons)', url: YT('9hdptAKBUoI', 37) }, { t: 'How to Handle Rejection (Grant Cardone)', url: YT('JwdQw6jCJ0I', 32) }, { t: 'The Secret of How to Get Over Rejection (Grant Cardone)', url: YT('jHa7B_Gc1p0', 96) }, { t: 'Opcional, viaje de las 18:55 · THE 10X RULE SUMMARY (12:26)', url: YT('vlF0CucyBv8', 0) }],
+      hecho: 'la toma 1 guardada con su acierto y su fallo, y la hoja con números reales y su promedio (o «0 de N»)', planB: 'Si solo da tiempo a una, haz la D5: la D7 usa su audio.',
+      aviso: 'Dos lecciones en la hora. Mañana, mié 6-ene, la D7 y la D8.',
     },
     synapse: {
-      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101, lecciones 3 a 6: «Extend Claude\'s capabilities»', totalMin: 30,
+      franja: '12:30–13:00', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101, lecciones 1 y 2: «Collaborate with Claude effectively»', totalMin: 30,
+      pasos: [
+        { min: 2, que: 'OBJETIVO', como: 'Una línea: qué tarea tuya de esta semana quieres hacer hoy con Claude.' },
+        { min: 6, que: 'Lección 1 · «What is Claude?»', como: 'Con subtítulos en inglés. Anota una idea, solo lo que no sabías.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 5, que: 'Lección 2 · «Start your first conversation»', como: 'Anota cómo se plantea una petición: objetivo y contexto.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 13, que: 'PRÁCTICA · tu tarea, con Claude', como: 'Di el objetivo, da el contexto, afina el borrador y comprueba el resultado.' },
+        { min: 4, que: 'CIERRE · recordar sin mirar', como: 'Tres ideas en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
+      ],
+      recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
+      hecho: 'las dos lecciones, una tarea tuya hecha con Claude y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Sin PC: la app de Claude en el móvil, solo la práctica.',
+      aviso: 'Si en el «Course quiz» de ayer sacaste menos de 8 de 10 o no te dio tiempo, primero va eso (9′) y la práctica se acorta. A las 13:00, las lecciones 3 a 6.',
+    },
+    'syn-2': {
+      franja: '13:00–13:30', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101, lecciones 3 a 6: «Extend Claude\'s capabilities»', totalMin: 30,
       pasos: [
         { min: 1, que: 'RECUERDO · lecciones 1 y 2', como: 'En voz alta, sin mirar: cómo planteas una petición a Claude.' },
         { min: 6, que: 'Lección 3 · «Connect Claude to your apps»', como: 'Anota qué app tuya conectarías y para qué.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
@@ -446,26 +417,12 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
         { min: 6, que: 'Lección 5 · «Reach your goals with projects»', como: 'Una línea: qué meterías en un proyecto tuyo.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
         { min: 5, que: 'Lección 6 · «Do tasks your way with skills»', como: 'Una línea: qué tarea repites y podría ser una skill.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
         { min: 3, que: 'EJERCICIO', como: 'El de la página del día (enlace en el Calendar).' },
-        { min: 4, que: 'CIERRE · recordar sin mirar', como: 'Una idea por lección en voz alta; copia tus notas al chat SYNAPSE. El ✓, a las 13:25.' },
+        { min: 4, que: 'CIERRE · recordar sin mirar', como: 'Una idea por lección en voz alta; copia tus notas al chat SYNAPSE y pulsa el ✓.' },
       ],
       recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
-      hecho: 'las 4 lecciones con una línea cada una (el ✓ en SYNAPSE › ⚡ run, al terminar la sesión de las 13:00)',
-      planB: 'Con 20′: las 4 lecciones sin recuerdo ni ejercicio. Con 10′: solo la 3 y la 4; la 5 y la 6, a las 13:00 en lugar del quiz.',
-      aviso: '¿Ayer no aprobaste el quiz de AI Fluency? Repítelo primero. A las 13:00, las lecciones 7 a 9 y el quiz de Claude 101.',
-    },
-    'syn-2': {
-      franja: '13:00–13:25', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101, lecciones 7 a 9 + «Course quiz» oficial (insignia)', totalMin: 25,
-      pasos: [
-        { min: 6, que: 'Lección 7 · «Getting better results»', como: 'Anota qué cambiar cuando una respuesta no te sirve.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
-        { min: 5, que: 'Lección 8 · «Use Claude wherever you work»', como: 'Quédate con un sitio donde lo usarás esta semana.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
-        { min: 2, que: 'REPASO · lección 9, «What\'s next»', como: 'Por encima, y al quiz.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
-        { min: 9, que: '«Course quiz» oficial · 10 preguntas', como: 'Sin notas; se aprueba con 8. Apunta los temas en los que dudes y tus aciertos. No lo partas: hasta «Submit» no se guarda nada.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
-        { min: 3, que: 'CIERRE', como: 'Mira tus dudas, copia tus notas al chat SYNAPSE y pulsa el ✓.' },
-      ],
-      recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
-      hecho: 'las 3 lecciones, el quiz enviado con tus aciertos apuntados y ✓ en SYNAPSE › ⚡ run (también si no apruebas)',
-      planB: 'Con 15′: solo el quiz. Si no llegas, el quiz va mañana a las 12:30, lo primero.',
-      aviso: 'Con esta sesión SYNAPSE queda al día: mañana, mié 6-ene, empieza Claude Code 101 y Business vuelve a las 13:00.',
+      hecho: 'las 4 lecciones con una línea cada una y ✓ en SYNAPSE › ⚡ run',
+      planB: 'Con 20′: las 4 lecciones sin recuerdo ni ejercicio. Con 10′: solo la 3 y la 4; la 5 y la 6, mañana a las 12:30 en lugar del quiz.',
+      aviso: 'A las 13:30, Derma. Mañana a las 12:30, las lecciones 7 a 9 y el quiz de Claude 101.',
     },
     liviano: {
       franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D5 + D6 · FISIOLOGÍA — Circuito arcuato: el acelerador (AgRP/NPY) y el freno (POMC)', totalMin: 45,
@@ -486,22 +443,48 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
   },
   '2027-01-06': {
     aurum: {
-      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D10 + D11 · Tu tablero de actividad diaria · Claridad: el problema que el cliente no sabía que tenía', totalMin: 60,
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D7 + D8 · Entusiasmo que se nota · Quién eres cuando vendes, con pruebas', totalMin: 60,
       pasos: [
-        { min: 1, que: 'D10 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
-        { min: 3, que: 'D10 · VER 1:18: «Sales Was Hard Until I Understood These 9 Concepts» (Alex Hormozi) 45:02-46:20', como: '1,0× con subtítulos en inglés. Anota los números que medirá tu tablero.', enlace: { t: '▶ vídeo', url: YT('cy2k1GdA-9o', 2702) } },
-        { min: 2, que: 'D10 · TÉCNICA', como: 'La venta es el final; lo que controlas cada día son los pasos de antes: contactos, conversaciones, visitas y seguimientos.' },
-        { min: 21, que: 'D10 · DRILL · tu tablero de actividad diaria (hoja simple)', como: 'Contactos nuevos, visitas o llamadas, seguimientos y cierres por día, con tus números reales de ALLPA y Qori Golden. Fija tu meta diaria de ACTIVIDAD, no de resultados.' },
-        { min: 3, que: 'D10 · CIERRE', como: '✓ en Empresa › AURUM.' },
-        { min: 1, que: 'D11 · ARRANQUE', como: 'Lee el drill.' },
-        { min: 3, que: 'D11 · VER 1:05 en dos tramos: «The New ABCs of Selling» (entrevista a Dan Pink) 6:54-7:42 → «3 Simple Steps To Close Any Sale» (Alex Hormozi) 4:32-4:49', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('-GWatCOVDCk', 414) } },
-        { min: 2, que: 'D11 · TÉCNICA', como: 'Claridad (Pink): encuentra el problema que el cliente no sabía que tenía, antes de ofrecer.' },
-        { min: 22, que: 'D11 · DRILL · 5 preguntas de diagnóstico para un lead de terreno, ANTES de hablar de precio', como: 'Por ejemplo: «¿para qué piensas usar el terreno: construir, invertir, heredar?». Úsalas en tu próximo chat real y anota cuál te dio más claridad.' },
-        { min: 2, que: 'D11 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D11).' },
+        { min: 1, que: 'D7 · ARRANQUE', como: 'Abre la página del día (enlace en el Calendar) y el audio «PITCH v1 · toma 1».' },
+        { min: 3, que: 'D7 · VER 1:46 en dos tramos: «Frank Bettger\'s Enthusiasm» 0:46-2:17 → «How to Win in Anything» 1:07-1:22', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('8qoCoq62q2o', 46) } },
+        { min: 2, que: 'D7 · TÉCNICA', como: 'Para sentir entusiasmo, actúa con entusiasmo: mismo guion, cambia la voz.' },
+        { min: 21, que: 'D7 · DRILL · tomas 2 y 3 del PITCH v1', como: 'La 2 con un 20 % más de energía; compárala con la 1, corrige UNA cosa, graba la 3 y elige la mejor.' },
+        { min: 3, que: 'D7 · CIERRE', como: 'Guarda «PITCH v1 · mejor» + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D8 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
+        { min: 3, que: 'D8 · VER 1:01 en dos tramos: «5 Tips to Become the BEST Salesperson» 9:43-9:56 y 11:13-12:01', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo', url: YT('SBF0nZ_Kfag', 583) } },
+        { min: 2, que: 'D8 · TÉCNICA', como: 'Vendes al nivel de la imagen que tienes de ti (Tracy), y esa imagen cambia con hechos.' },
+        { min: 22, que: 'D8 · DRILL · 3 frases en presente sobre ti como vendedor, cada una con su prueba', como: 'Dilas sin leer; después ensaya un «no» de tu hoja. Si a una le falta la prueba, escribe el día en que la tendrás.' },
+        { min: 2, que: 'D8 · CIERRE', como: 'Hasta 3 tarjetas + ✓ en Empresa › AURUM (pulsa ► para pasar a la D8).' },
       ],
-      recursos: [{ t: 'Sales Was Hard Until I Understood These 9 Concepts (Alex Hormozi)', url: YT('cy2k1GdA-9o', 2702) }, { t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 414) }, { t: '3 Simple Steps To Close Any Sale (Alex Hormozi)', url: YT('CojS0DwflXc', 272) }],
-      hecho: 'el tablero con números reales y las 5 preguntas escritas, con sus dos ✓', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí. Si solo da tiempo a una, haz la D10.',
-      aviso: 'Última sesión de dos lecciones: desde mañana, jue 7-ene, una por día en sus fechas.',
+      recursos: [{ t: "Frank Bettger's Enthusiasm (Applied Character Training)", url: YT('8qoCoq62q2o', 46) }, { t: 'How to Win in Anything (Grant Cardone)', url: YT('iUEzMXQeT0k', 67) }, { t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }],
+      hecho: 'la mejor toma del PITCH v1 elegida y 3 frases con su prueba o con su fecha, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D7: la D9 de mañana usa su toma.',
+      aviso: 'Dos lecciones en la hora. Mañana, jue 7-ene, la D9 y la D10: la D9 graba en vídeo la toma que elijas hoy.',
+    },
+    'syn-2': {
+      franja: '13:00–13:30', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude Code 101 · Lex #452 · The Python Tutorial', totalMin: 30,
+      pasos: [
+        { min: 15, que: 'A (pantalla) · Claude Code 101 › «What is Claude Code?» + «How Claude Code works»', como: 'Desde el inicio del curso, a 1,0× con subtítulos en inglés. Para en el minuto 15, aunque la lección siga, y anota dónde: la próxima A sigue desde ahí. Una idea en el journal.', enlace: { t: 'A ↗', url: 'https://academy.claude.com/courses/claude-code-101' } },
+        { min: 10, que: 'B (audio) · Lex #452 · cap. 3 «Limits of LLM scaling», de 19:25 a 27:51', como: 'A 1,0×, solo el cap. 3; el cap. 4 va el mié 13-ene.', enlace: { t: 'B ↗', url: 'https://lexfridman.com/dario-amodei' } },
+        { min: 5, que: 'C (lectura) · The Python Tutorial › 3 «An Informal Introduction to Python», hasta el párrafo 10 de «3.1.1. Numbers»', como: 'Unas 490 palabras.', enlace: { t: 'C ↗', url: 'https://docs.python.org/3/tutorial/introduction.html' } },
+      ],
+      recursos: [{ t: 'A · Claude Code 101', url: 'https://academy.claude.com/courses/claude-code-101' }, { t: 'B · Lex #452', url: 'https://lexfridman.com/dario-amodei' }, { t: 'C · The Python Tutorial', url: 'https://docs.python.org/3/tutorial/introduction.html' }],
+      hecho: 'A, B y C con su parada anotada + ✓ en SYNAPSE › ⚡ run',
+      planB: 'Sin PC: B y C en el móvil; la A, en la próxima sesión.',
+      aviso: 'El audio y la lectura vuelven hoy. A las 13:30, ENAM 1/6. Business vuelve mañana.',
+    },
+    synapse: {
+      franja: '12:30–12:55', plan: 'synapse', titulo: 'SYNAPSE S3 · F0 — Claude 101, lecciones 7 a 9 + «Course quiz» oficial (insignia)', totalMin: 25,
+      pasos: [
+        { min: 6, que: 'Lección 7 · «Getting better results»', como: 'Anota qué cambiar cuando una respuesta no te sirve.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 5, que: 'Lección 8 · «Use Claude wherever you work»', como: 'Quédate con un sitio donde lo usarás esta semana.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 2, que: 'REPASO · lección 9, «What\'s next»', como: 'Por encima, y al quiz.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 9, que: '«Course quiz» oficial · 10 preguntas', como: 'Sin notas; se aprueba con 8. Apunta los temas en los que dudes y tus aciertos. No lo partas: hasta «Submit» no se guarda nada.', enlace: { t: 'Claude 101 ↗', url: 'https://academy.claude.com/courses/claude-101' } },
+        { min: 3, que: 'CIERRE', como: 'Mira tus dudas, copia tus notas al chat SYNAPSE y pulsa el ✓.' },
+      ],
+      recursos: [{ t: 'Claude 101', url: 'https://academy.claude.com/courses/claude-101' }],
+      hecho: 'las 3 lecciones, el quiz enviado con tus aciertos apuntados y ✓ en SYNAPSE › ⚡ run (también si no apruebas)',
+      planB: 'Con 15′: solo el quiz. Si no llegas, el quiz va mañana a las 12:30, lo primero.',
+      aviso: 'Con esta sesión SYNAPSE queda al día: a las 13:00 empieza Claude Code 101. Business vuelve mañana, jue 7-ene.',
     },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S2 · Anki: sync + KPI «1.ª review del día» — verificar en vivo (4/5) + commit [S2] (5/5)', totalMin: 45,
@@ -536,17 +519,22 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
   },
   '2027-01-07': {
     aurum: {
-      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D12 · El pitch en 6 formatos: la pregunta y la palabra', totalMin: 30,
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D9 + D10 · PITCH v1 a cámara · Tu tablero de actividad diaria', totalMin: 60,
       pasos: [
-        { min: 1, que: 'D12 · ARRANQUE', como: 'Tu PITCH v1 delante.' },
-        { min: 3, que: 'D12 · VER 1:52 en dos tramos: «To Sell Is Human, A Visual Summary» 11:08-11:29 → «The New ABCs of Selling» (entrevista a Dan Pink) 27:58-29:29', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('fduhoQwkoys', 668) } },
-        { min: 2, que: 'D12 · TÉCNICA', como: 'El pitch como pregunta (Pink): úsalo solo si la respuesta sincera te da la razón y tienes con qué probarlo.' },
-        { min: 22, que: 'D12 · DRILL · dos versiones cortas del PITCH v1, de unos 15 s', como: 'Una con pregunta; otra con una sola palabra y su prueba. Dilas en voz alta y elige la que mejor le llega a tu comprador a distancia.' },
-        { min: 2, que: 'D12 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D9 · ARRANQUE', como: 'La mejor toma de ayer, a mano.' },
+        { min: 3, que: 'D9 · VER 0:46 en dos tramos: «How to sell a product» (Alex Hormozi) 2:16-2:43 y 5:24-5:43', como: '1,0× con subtítulos en inglés. Cuenta un pitch que le salió mal: anota qué hizo mal.', enlace: { t: '▶ vídeo', url: YT('ThSFgC_4NVA', 136) } },
+        { min: 2, que: 'D9 · TÉCNICA', como: 'Di el guion entero y sin correr, y acaba pidiendo una sola cosa, con claridad.' },
+        { min: 22, que: 'D9 · DRILL · el PITCH v1 de 60 s en VÍDEO, 3 tomas', como: 'Una corrección por toma: 1, el guion completo; 2, más despacio y con una pausa antes de la última frase; 3, mirando a cámara. Marca la mejor.' },
+        { min: 2, que: 'D9 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D10 · ARRANQUE', como: 'La hoja de promedios de la D6 delante.' },
+        { min: 3, que: 'D10 · VER 1:18: «Sales Was Hard Until I Understood These 9 Concepts» (Alex Hormozi) 45:02-46:20', como: '1,0× con subtítulos en inglés. Anota los números que medirá tu tablero.', enlace: { t: '▶ vídeo', url: YT('cy2k1GdA-9o', 2702) } },
+        { min: 2, que: 'D10 · TÉCNICA', como: 'La venta es el final; lo que controlas cada día son los pasos de antes: contactos, conversaciones, visitas y seguimientos.' },
+        { min: 21, que: 'D10 · DRILL · tu tablero de actividad diaria (hoja simple)', como: 'Contactos nuevos, visitas o llamadas, seguimientos y cierres por día, con tus números reales de ALLPA y Qori Golden. Fija tu meta diaria de ACTIVIDAD, no de resultados.' },
+        { min: 3, que: 'D10 · CIERRE', como: '✓ en Empresa › AURUM (pulsa ► para pasar a la D10).' },
       ],
-      recursos: [{ t: 'To Sell Is Human, A Visual Summary (Verbal to Visual)', url: YT('fduhoQwkoys', 668) }, { t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 1678) }],
-      hecho: 'las dos versiones escritas y dichas en voz alta, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
-      aviso: 'Una lección al día desde hoy. Mañana, vie 8-ene, la D13.',
+      recursos: [{ t: 'How to sell a product (Alex Hormozi)', url: YT('ThSFgC_4NVA', 136) }, { t: 'Sales Was Hard Until I Understood These 9 Concepts (Alex Hormozi)', url: YT('cy2k1GdA-9o', 2702) }],
+      hecho: '3 tomas en vídeo con la mejor marcada y el tablero con números reales, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D9.',
+      aviso: 'Dos lecciones en la hora. Mañana, vie 8-ene, la D11 y la D12.',
     },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S3 · Espejo Supabase del progreso (plan_checks) — spec (1/5) + probar el sync (2/5)', totalMin: 45,
@@ -564,17 +552,22 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
   },
   '2027-01-08': {
     aurum: {
-      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D13 · Vender el resultado: la ecuación de valor', totalMin: 30,
+      franja: '14:15–15:15', plan: 'aurum', titulo: 'AURUM D11 + D12 · Diagnosticar antes de ofrecer · El pitch en 6 formatos', totalMin: 60,
       pasos: [
-        { min: 1, que: 'D13 · ARRANQUE', como: 'Tu oferta de ALLPA o de Qori delante.' },
-        { min: 3, que: 'D13 · VER 1:18 en dos tramos: «The New ABCs of Selling» (entrevista a Dan Pink) 32:13-32:34 → «This ONE Equation Will Make You RICH» (Alex Hormozi) 1:45-2:42', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('-GWatCOVDCk', 1933) } },
-        { min: 2, que: 'D13 · TÉCNICA', como: 'Valor = (resultado que quiere × cuánto se lo cree) ÷ (tiempo que espera × esfuerzo que le pide). El precio no entra.' },
-        { min: 22, que: 'D13 · DRILL · tu oferta de ALLPA o Qori, por la ecuación de valor', como: 'Escribe las cuatro partes; una palanca para subir lo de arriba (por ejemplo, enseñar el título saneado) y otra para bajar lo de abajo (acompañar el trámite). Después, escribe la oferta de nuevo.' },
-        { min: 2, que: 'D13 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D11 · ARRANQUE', como: 'Lee el drill.' },
+        { min: 3, que: 'D11 · VER 1:05 en dos tramos: «The New ABCs of Selling» (entrevista a Dan Pink) 6:54-7:42 → «3 Simple Steps To Close Any Sale» (Alex Hormozi) 4:32-4:49', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('-GWatCOVDCk', 414) } },
+        { min: 2, que: 'D11 · TÉCNICA', como: 'Claridad (Pink): encuentra el problema que el cliente no sabía que tenía, antes de ofrecer.' },
+        { min: 22, que: 'D11 · DRILL · 5 preguntas de diagnóstico para un lead de terreno, ANTES de hablar de precio', como: 'Por ejemplo: «¿para qué piensas usar el terreno: construir, invertir, heredar?». Úsalas en tu próximo chat real y anota cuál te dio más claridad.' },
+        { min: 2, que: 'D11 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+        { min: 1, que: 'D12 · ARRANQUE', como: 'Tu PITCH v1 delante.' },
+        { min: 3, que: 'D12 · VER 1:52 en dos tramos: «To Sell Is Human, A Visual Summary» 11:08-11:29 → «The New ABCs of Selling» (entrevista a Dan Pink) 27:58-29:29', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('fduhoQwkoys', 668) } },
+        { min: 2, que: 'D12 · TÉCNICA', como: 'El pitch como pregunta (Pink): úsalo solo si la respuesta sincera te da la razón y tienes con qué probarlo.' },
+        { min: 22, que: 'D12 · DRILL · dos versiones cortas del PITCH v1, de unos 15 s', como: 'Una con pregunta; otra con una sola palabra y su prueba. Dilas en voz alta y elige la que mejor le llega a tu comprador a distancia.' },
+        { min: 2, que: 'D12 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D12).' },
       ],
-      recursos: [{ t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 1933) }, { t: 'This ONE Equation Will Make You RICH (Alex Hormozi)', url: YT('5MHQr-Z17Hc', 105) }],
-      hecho: 'las cuatro partes, las dos palancas y la oferta escrita de nuevo, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
-      aviso: 'La D14, el lun 11-ene.',
+      recursos: [{ t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 414) }, { t: '3 Simple Steps To Close Any Sale (Alex Hormozi)', url: YT('CojS0DwflXc', 272) }, { t: 'To Sell Is Human, A Visual Summary (Verbal to Visual)', url: YT('fduhoQwkoys', 668) }],
+      hecho: 'las 5 preguntas escritas y las dos versiones cortas dichas en voz alta, con sus dos ✓', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí.',
+      aviso: 'Última sesión de dos lecciones. La D13, el dom 10-ene a las 05:10; la D14, el lun 11.',
     },
   },
   '2027-01-09': {
@@ -596,6 +589,21 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [], hecho: '1Q de S1 con su explicación leída, los dos vídeos de VIH, First Aid, las tarjetas y la bitácora',
       planB: 'Si vas tarde, recorta First Aid; nunca la pregunta ni los vídeos. Sin Unused: Status Incorrect del mismo System; nunca uWorld.',
       aviso: 'Dos sesiones en una: la 4/12 era del jue 31-dic (día libre). La próxima, la 6/12, en su fecha de siempre.',
+    },
+  },
+  '2027-01-10': {
+    aurum: {
+      franja: '14:15–14:45', plan: 'aurum', titulo: 'AURUM D13 · Vender el resultado: la ecuación de valor', totalMin: 30,
+      pasos: [
+        { min: 1, que: 'D13 · ARRANQUE', como: 'Tu oferta de ALLPA o de Qori delante.' },
+        { min: 3, que: 'D13 · VER 1:18 en dos tramos: «The New ABCs of Selling» (entrevista a Dan Pink) 32:13-32:34 → «This ONE Equation Will Make You RICH» (Alex Hormozi) 1:45-2:42', como: '1,0× con subtítulos en inglés.', enlace: { t: '▶ vídeo 1', url: YT('-GWatCOVDCk', 1933) } },
+        { min: 2, que: 'D13 · TÉCNICA', como: 'Valor = (resultado que quiere × cuánto se lo cree) ÷ (tiempo que espera × esfuerzo que le pide). El precio no entra.' },
+        { min: 22, que: 'D13 · DRILL · tu oferta de ALLPA o Qori, por la ecuación de valor', como: 'Escribe las cuatro partes; una palanca para subir lo de arriba (por ejemplo, enseñar el título saneado) y otra para bajar lo de abajo (acompañar el trámite). Después, escribe la oferta de nuevo.' },
+        { min: 2, que: 'D13 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM.' },
+      ],
+      recursos: [{ t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 1933) }, { t: 'This ONE Equation Will Make You RICH (Alex Hormozi)', url: YT('5MHQr-Z17Hc', 105) }],
+      hecho: 'las cuatro partes, las dos palancas y la oferta escrita de nuevo, con su ✓', planB: 'Con menos tiempo: el drill nunca se salta; el vídeo sí.',
+      aviso: 'Hoy, domingo, a hora fija: 14:15–14:45. La D14, mañana, lun 11-ene.',
     },
   },
 };

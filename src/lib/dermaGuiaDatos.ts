@@ -661,7 +661,7 @@ export const DERMA_LECTURA_REAL: Record<string, { t: string; url: string; seccio
 export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  "1": {
   "d": 1,
-  "fecha": "2026-12-28",
+  "fecha": "2026-12-29",
   "casoIds": [
    192,
    43
@@ -836,7 +836,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  },
  "2": {
   "d": 2,
-  "fecha": "2026-12-29",
+  "fecha": "2026-12-30",
   "casoIds": [
    112,
    166
@@ -1045,7 +1045,7 @@ export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  },
  "3": {
   "d": 3,
-  "fecha": "2026-12-30",
+  "fecha": "2027-01-04",
   "casoIds": [
    25,
    165

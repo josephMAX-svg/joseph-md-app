@@ -1385,7 +1385,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         if (sumP(g) !== mG) secErr.push(`(v610-s1) ${f} ${frente}: Σ pasos ${sumP(g)} ≠ ${m}′ de la franja ${franja}`);
         // v6.10c: el vibecoding de un día deload (15′) viene en su franja L-V corta (04:15-04:30)
         const mVl = V.VIBE_DIAS.filter((x) => x.fecha === p).reduce((a, x) => a + x.min, 0); // v7.09
-        const lvF = frente === 'vibecoding' && mVl ? `04:15–${String(Math.floor((255 + mVl) / 60)).padStart(2, '0')}:${String((255 + mVl) % 60).padStart(2, '0')}` : frente === 'business' && RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(p) ? '13:00–13:40' /* v6.11 (mar 24-nov): OUTPUT entero del dom 29-nov */ : frente === 'mir' && m === 45 ? '15:15–16:00' /* v7.06: dom 27-dic, 45′ */ : frente === 'liviano' && m === 70 ? '17:15–18:25' /* v7.07: dos temas */ : LV[frente];
+        const lvF = frente === 'vibecoding' && mVl ? `04:15–${String(Math.floor((255 + mVl) / 60)).padStart(2, '0')}:${String((255 + mVl) % 60).padStart(2, '0')}` : frente === 'business' && RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(p) ? '13:00–13:40' /* v6.11 (mar 24-nov): OUTPUT entero del dom 29-nov */ : frente === 'mir' && m === 45 ? '15:15–16:00' /* v7.06: dom 27-dic, 45′ */ : frente === 'aurum' && m === 30 ? '14:15–14:45' /* v7.13: dom 10-ene, una lección */ : frente === 'liviano' && m === 70 ? '17:15–18:25' /* v7.07: dos temas */ : LV[frente];
         if (frente !== 'synapse' && g.franja !== lvF) secErr.push(`(v610-s1) ${f} ${frente}: la guía viene en ${g.franja} y debe venir en la franja L-V ${lvF} (la mueve el Home)`);
         if (!/a hora fija/.test(g.aviso || '')) secErr.push(`(v610-s1) ${f} ${frente}: la guía no avisa «a hora fija» con la hora real`);
         else if (frente !== 'synapse' && frente !== 'vibecoding') {
@@ -1413,7 +1413,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       } else if (frente === 'business') { const r = B.bizDiaDe(p); if (!r || B.bizModo(r) === 'DESCANSO' || (B.bizModo(r) === 'OUTPUT' ? !(m === 25 || (m === 40 && RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(p))) : r.min !== m)) secErr.push(`(v610-s1) ${f} Business (plan ${p}): ${r ? `${B.bizModo(r)} ${r.min}′` : 'sin fila'} (esperado lectura de ${m}′, OUTPUT 1/2 de 25′ u OUTPUT entero de 40′ un domingo)`); chkGuia(RG.guiaBusinessDe(p), 'guiaBusinessDe'); nEx++; }
       else if (frente === 'aurum') { if (!A.aurumDiaDe(p)) secErr.push(`(v610-s1) ${f} AURUM (plan ${p}): sin lección`); chkGuia(RG.guiaAurumDe(p), 'guiaAurumDe'); nEx++; }
       // v6.11 fase 2: la sesión a hora fija puede ser un CASO (dom 6-dic = CASO 2/16, plan del mar 1-dic)
-      else if (frente === 'liviano') { const r = L.livDiaDe(p); if (!r || r.min * L.LIV_DIAS.filter((x) => x.fecha === p).length !== m || (r.casoId != null && FVs.faseV6(f) === 'TRANSICION')) secErr.push(`(v610-s1) ${f} LIVIANO (plan ${p}): ${r ? `${r.min}′${r.casoId != null ? ' CASO' : ''}` : 'sin lección'} (esperado lección de ${m}′)`); chkGuia(RG.guiaLivianoDe(p), 'guiaLivianoDe'); nEx++; }
+      else if (frente === 'liviano') { const r = L.livDiaDe(p); const nT = L.LIV_DIAS.filter((x) => x.fecha === p).length; if (!r || (r.min * nT !== m && !(nT === 2 && r.min === 22 && m === 45) /* v7.13: dom 3-ene, dos temas en 45′ */) || (r.casoId != null && FVs.faseV6(f) === 'TRANSICION')) secErr.push(`(v610-s1) ${f} LIVIANO (plan ${p}): ${r ? `${r.min}′${r.casoId != null ? ' CASO' : ''}` : 'sin lección'} (esperado lección de ${m}′)`); chkGuia(RG.guiaLivianoDe(p), 'guiaLivianoDe'); nEx++; }
       else if (frente === 'mir') { if (!MDp.mirDiaDe(p)) secErr.push(`(v610-s1) ${f} MIR (plan ${p}): sin sesión`); chkGuia(MGu.mirGuiaDe(p, '15:15'), 'mirGuiaDe'); nEx++; }
       else if (frente === 'research-derma') {
         const at = RDp.DIAS.find((x) => x.fecha === p);
@@ -1576,7 +1576,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     if (dow(iso) === 0) {
       const fijos = p.bloques.filter((b) => b.ini && b.fin).reduce((a, b) => a + (hmN(b.fin) - hmN(b.ini)), 0);
       const flex = p.bloques.filter((b) => !b.ini).reduce((a, b) => a + (b.min || 0), 0);
-      const ventana = (hmN('05:45') - hmN('05:00')) + (hmN('17:00') - hmN('07:15'));
+      const alba = Math.min(hmN('05:00'), ...p.bloques.filter((b) => b.ini).map((b) => hmN(b.ini))); // v7.13: el dom 3-ene empieza a las 04:15 (almuerzo, 12:00-12:30)
+      const ventana = (hmN('05:45') - alba) + (hmN('17:00') - hmN('07:15'));
       if (fijos + flex > ventana - 40) nErr.push(`(v610-b) ${iso}: ${fijos}′ fijos + ${flex}′ flexibles > ${ventana - 40}′ (ventana del domingo − 40′ de almuerzo)`);
     }
   }
