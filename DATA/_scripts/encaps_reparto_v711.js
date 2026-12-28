@@ -243,6 +243,13 @@ function aplicaV711(cx) {
   }
 
   for (const d of ['2026-12-28', '2026-12-29', '2026-12-30']) for (const g of GM[d]) for (const p of g.pasos) p.como = String(p.como || '').replace('lo usa la revisión del sábado 14:00', 'lo usa la próxima revisión semanal'); // el sáb 2-ene es libre
+  // ── cifras de las 18:00: el anexo enlazado en la página del día trae menos filas que la lista de la app (las que faltan vuelven otro día) ──
+  for (const [d, n] of Object.entries({ '2027-01-05': 29, '2027-01-06': 27, '2027-01-07': 24 })) {
+    const p = GT[d].pasos.find((y) => / filas a 15 s = /.test(y.que)); if (!p) aborta(`v7.13: ${d} 18:00 sin cifras`);
+    const s = n * 15, t = `${Math.floor(s / 60)}′${s % 60 ? `${s % 60}″` : ''}`;
+    p.que = p.que.replace(/\d+ filas a 15 s = .*$/, `${n} filas a 15 s = ${t}`);
+    p.como = `Las ${n} filas del anexo de cifras enlazado en la página del día (GoodNotes), NO desde la tabla CIFRAS_CRITICAS ni desde el Explorador de Anki. Tapa el valor y dilo, 15 s por fila; lo que sobre hasta los ${p.min}′, segunda vuelta a las que no salieron. Las que fallen dos veces → ★ para el Anki de mañana a las 05:10. Las filas que no están en el anexo hoy no tocan.`;
+  }
   // ── numeración N/19 y frases que nombraban días que ya no tienen ENCAPS ─────────────────────────────────────────────────────────────────
   const CAMBIOS = [
     ['(desde el jue 31-dic)', '(desde el lun 4-ene)'],
