@@ -205,7 +205,7 @@ function aplicaV711(cx) {
     const t = re(d, fr(d, TEO)); t.titulo = tit(d, 'TEORÍA · GES 5/6 + INV 4/4 + PPT de la ET 2/3');
     t.pasos = [paso('GM', d, 'GES 5/6'), paso('GM', '2027-01-06', 'INV 4/4'),
       nuevo(15, 'PPT de ET 2/3 (sáb 21-nov, en diferido) → 15′', 'Títulos y diapositivas de concepto; sin la grabación. Notas SOLO en forma de pregunta. Ruta: Campus › curso 99 › bloque Ética e Interculturalidad › Sesiones sincrónicas.', campus)];
-    const p = re(d, fr(d, POST)); p.titulo = tit(d, 'POST-TEST de Theomed · GES 5/6 · INV 4/4'); p.pasos[0].que = 'Post-tests de GES 5/6, INV 4/4 · 15′ = hasta 12 preguntas a 72 s/Q';
+    const p = re(d, fr(d, POST)); p.titulo = tit(d, 'POST-TEST de Theomed · INV 4/4'); p.pasos[0].que = 'Post-test de INV 4/4 · 15′ = hasta 12 preguntas a 72 s/Q (la GES 5/6 no tiene post-test en el campus)';
     GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del jue 7-ene, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, p, ...de(d, d, [PAUSA, BQ, COR, TAR])];
     M[d] = M0(d, d, { extra: x, resumen: 'GES 5/6 + INV 4/4 + PPT de la ET 2/3 · banqueo 40Q GES',
       teoria: [clon(S.M[d].teoria[0]), clon(S.M['2027-01-06'].teoria[0]), T('PPT de la ET 2/3 (sáb 21-nov)', 'ET', 15)] });
@@ -214,15 +214,17 @@ function aplicaV711(cx) {
   {
     const d = '2027-01-10', j = '2027-01-07';
     const x = 'DOMINGO DE PLAN: 04:15 PPT de la SP 2/11, Theoesencial de INV y tarjetas · 07:15 SP 4/11, los post-tests de la CI S1, S2 y S4 y el PPT de la GES 1/6 · 12:30 flashcards, cifras y el PPT de la GES 2/6.';
+    // la grabación publicada de la SP 4/11 es la del lun 14-dic (la del vie 11-dic no está en el campus)
+    const SP4 = (z) => z.replace('vie 11-dic', 'lun 14-dic');
     const PZ = S.GM[d][0].aviso.split(' DOMINGO DE PLAN:')[0], piz10 = /^Pizarra/.test(PZ) ? `${PZ} ` : '';
     const t = re(d, fr(d, TEO)); t.titulo = tit(d, 'TEORÍA · SP 4/11 + post-tests de CI S1, S2 y S4 + PPT de la GES 1/6');
-    t.pasos = [paso('GM', d, 'SP 4/11'), paso('GM', j, 'Post-test de CI S1'), paso('GM', j, 'Post-test de CI S2'), paso('GM', j, 'Post-test de CI S4'),
-      nuevo(10, 'PPT de GES 1/6 (vie 13-nov, en diferido) → 10′', 'Títulos y diapositivas de concepto; sin la grabación. Ruta: Campus › curso 99 › bloque Gestión › Sesiones sincrónicas.', campus)];
+    t.pasos = [paso('GM', d, 'SP 4/11', { que: SP4(S.GM[d].flatMap((g) => g.pasos).find((q) => q.que.startsWith('SP 4/11')).que) }), paso('GM', j, 'Post-test de CI S1'), paso('GM', j, 'Post-test de CI S2'), paso('GM', j, 'Post-test de CI S4'),
+      nuevo(10, 'PPT de GES 1/6 (mié 18-nov, en diferido) → 10′', 'Títulos y diapositivas de concepto; sin la grabación. Ruta: Campus › curso 99 › bloque Gestión › Sesiones sincrónicas.', campus)];
     t.hecho = 'la SP 4/11 vista en los tramos que el PPT no explica, los 3 post-tests hechos a ciegas y el PPT de la GES 1/6 visto';
     const a = re(d, fr(d, ARR)); a.titulo = tit(d, 'ARRANQUE EN FRÍO'); a.aviso = `${piz10}${x}`;
     GM[d] = [a, t, ...de(d, d, [POST, PAUSA, BQ, COR, TAR])];
     M[d] = M0(d, d, { extra: x, resumen: 'SP 4/11 + post-tests de CI S1, S2 y S4 + PPT de la GES 1/6 · banqueo 40Q SP',
-      teoria: [clon(S.M[d].teoria[1]), T('Post-tests de CI S1, S2 y S4', 'CI', 49, 'activo'), T('PPT de la GES 1/6 (vie 13-nov)', 'GES', 10)],
+      teoria: [{ ...clon(S.M[d].teoria[1]), item: SP4(S.M[d].teoria[1].item) }, T('Post-tests de CI S1, S2 y S4', 'CI', 49, 'activo'), T('PPT de la GES 1/6 (mié 18-nov)', 'GES', 10)],
       domingoPlan: `v7.03: la mañana 14/${DE} (SP 4/11 + post-tests de CI) va este domingo, 07:15-12:00, en orden.`, domingoPlanHoras: clon(S.M[d].domingoPlanHoras) });
     piz(d, nuevo(10, 'PPT de GES 2/6 (vie 20-nov, en diferido)', 'Títulos y diapositivas de concepto; sin la grabación. Las diapositivas están en el curso 116 › banqueos generales · viernes. Las 18 a 23 son preguntas: sáltalas.', campus));
     const q = clon(S.GD[d]), ppt = ['PPT SP 2/11', 'Theoesencial INV', 'flashcards'], tema = ppt.join(' + ');
