@@ -244,7 +244,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: 'D1 · Advice for Sales People (Grant Cardone) 1:34-3:45', url: YT('H7eevPm8WJo', 94) }, { t: 'D2 · I Trained Sales 2 Hours a Day (Grant Cardone) 3:08-4:39', url: YT('urZVPdf3brs', 188) }, { t: 'D3 · Sell or Be Sold (Grant Cardone) 1:03-2:33', url: YT('-8W_BQai2aw', 63) }, { t: 'D4 · Sell Anything To Anyone (Alex Hormozi) 1:17-2:47', url: YT('JfbtySq6_B4', 77) }],
       hecho: 'el guion del PITCH v1 escrito y los cuatro ✓ en Empresa › AURUM', planB: 'Con menos tiempo: el drill nunca se salta; los vídeos sí.',
-      aviso: 'Hoy, domingo, a hora fija (dom 3-ene 13:52-14:15). AURUM empieza hoy, con cuatro lecciones en una. Los demás vídeos, los drills de la D1 a la D3 y la lectura L quedan opcionales. La D5 y la D6, el mar 5-ene.',
+      aviso: 'Hoy, domingo, a hora fija (dom 3-ene 13:52, 23′). AURUM empieza hoy, con cuatro lecciones en una. Los demás vídeos, los drills de la D1 a la D3 y la lectura L quedan opcionales. La D5 y la D6, el mar 5-ene.',
     },
     vibecoding: {
       franja: '04:15–05:00', plan: 'vibecoding', titulo: 'S1 · APEX end-to-end — la semana entera en 45′: respaldo, publicar, probar y commit [S1]', totalMin: 45,
@@ -263,7 +263,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       ],
       recursos: [{ t: '📓 journal 2026-W53', url: 'vscode://file/D:/synapse-journal/journal/2026-W53.md' }, { t: 'n8n · publicar', url: 'https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows' }], hecho: 'publicado, probado y con commit [S1], o la nota de lo que falta',
       planB: 'Sin PC, o si no llegas a publicar: el respaldo y 3 líneas en el journal; la S1 queda escrita como «no shipped» y no se arrastra.',
-      aviso: 'Sesión a hora fija (dom 3-ene 14:45-15:30): el vibecoding empieza hoy con toda la S1, y su cierre va dentro. Manda la página del bloque (enlace en el Calendar). Antes de las 14:15, en el PC: Anki, n8n y el journal abiertos; si n8n pide iniciar sesión, pulsa tú «Sign in». Base cero · fase 1/3 (guiado: predice → corre → investiga). La S2 empieza mañana a las 04:15.',
+      aviso: 'Sesión a hora fija (dom 3-ene 14:45-15:30): el vibecoding empieza hoy con toda la S1, y su cierre va dentro. Manda la página del bloque (enlace en el Calendar). Antes de las 14:15, en el PC: Anki, n8n y el journal abiertos; si n8n pide iniciar sesión, pulsa tú «Sign in». Base cero · fase 1/3 (guiado: predice → corre → investiga). La S2 empieza mañana de madrugada.',
     },
   },
   '2027-01-04': {
@@ -406,7 +406,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
         { min: 22, que: 'D8 · DRILL · 3 frases en presente sobre ti como vendedor, cada una con su prueba', como: 'Dilas sin leer; después ensaya un «no» de tu hoja. Si a una le falta la prueba, escribe el día en que la tendrás.' },
         { min: 2, que: 'D8 · CIERRE', como: 'Hasta 3 tarjetas + ✓ en Empresa › AURUM (pulsa ► para pasar a la D8).' },
       ],
-      recursos: [{ t: "Frank Bettger's Enthusiasm (Applied Character Training)", url: YT('8qoCoq62q2o', 46) }, { t: 'How to Win in Anything (Grant Cardone)', url: YT('iUEzMXQeT0k', 67) }, { t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }, { t: 'Opcional, viaje de las 18:55 · THE 10X RULE SUMMARY (12:26)', url: YT('vlF0CucyBv8', 0) }],
+      recursos: [{ t: "Frank Bettger's Enthusiasm (Applied Character Training)", url: YT('8qoCoq62q2o', 46) }, { t: 'How to Win in Anything (Grant Cardone)', url: YT('iUEzMXQeT0k', 67) }, { t: '5 Tips to Become the BEST Salesperson (Grant Cardone)', url: YT('SBF0nZ_Kfag', 583) }],
       hecho: 'la mejor toma del PITCH v1 elegida y 3 frases con su prueba o con su fecha, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D7: la D9 de mañana usa su toma.',
       aviso: 'Dos lecciones en la hora. Mañana, jue 7-ene, la D9 y la D10: la D9 graba en vídeo la toma que elijas hoy.',
     },
