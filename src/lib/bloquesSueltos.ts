@@ -79,7 +79,7 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
         [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.'],
         [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.']] },
   ] },
-  '2026-12-29': { quitar: ['biz', 'anki'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S5, S6, S7 y S8 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · empieza aquí: respaldo de n8n (1/5) + redeploy (2/5) (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D2: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
+  '2026-12-29': { quitar: ['biz', 'anki', 'liv'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S4, S5, S6 y S7 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · empieza aquí: respaldo de n8n (1/5) + redeploy (2/5) (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D2: eval + Deep Work (1 h)' }, bloques: [
       { id: 'encaps-x1', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · BANCO III-5 · 25 preguntas a ciegas (+ preset de Anki, 3′)', hecho: 'el banco terminado (se guarda solo) y el preset puesto', aviso: `${PAG} Tiene que estar hecho antes de la ET S1-S3 del dom 3-ene.`, pasos: [
         [3, 'PRESET «APEX USMLE» en Anki, una sola vez', '⚙ de APEX::USMLE (nunca el de APEX): New cards/day 20, Maximum reviews/day 9999 → Save to All Subdecks: «used by 9 decks».'],
         [30, 'BANCO III-5 · 25 preguntas', 'A 72 s, a ciegas, con tu seguridad.'],
@@ -87,8 +87,11 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
       { id: 'encaps-x2', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S1 en texto + control de 7 preguntas', hecho: 'el texto leído y el control terminado', aviso: PAG, pasos: [
         [18, 'LECTURA CI S1', 'Theoesencial de Cuidado Integral, por las páginas exactas de la página.'],
         [12, 'CONTROL 3a · 7 preguntas de CI S1', 'Sin mirar el texto, y su corrección.']] },
+      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · SP S8 en vídeo + Theoesencial de SP (1.ª parte)', hecho: 'el vídeo de la S8 visto y las 12 páginas leídas', aviso: `${PAG} Hoy esta hora es de ENCAPS; LIVIANO empieza mañana.`, pasos: [
+        [31, 'SP S8, vídeo a 2×', 'Con el PPT abierto; pausa antes de cada diapositiva de concepto e intenta explicarla. Con ella termina la teoría asíncrona de Salud Pública. Su post-test, mañana por la mañana, si sobra tiempo.'],
+        [14, 'LECTURA · Theoesencial de SP, p. 9 a 20', 'Una pasada activa: marca solo lo que no sabías.']] },
   ] },
-  '2026-12-30': { quitar: ['biz', 'encaps-pm'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · GES S1, S2 y S5 a S7 + MCI + CI S6 (1.ª parte) → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · lecciones 8 a 11 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D5 + D6)", mir: 'MIR · D3: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (D3 + D4)' }, bloques: [
+  '2026-12-30': { quitar: ['biz', 'encaps-pm'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · GES S1, S2 y S5 a S7 + MCI + CI S6 (1.ª parte) → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S1 3/5: mazo, carpeta y ruteo (45′)', syn: "SYNAPSE · lecciones 8 a 11 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D5 + D6)", mir: 'MIR · D3: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
       { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S2 en texto + control de 5 preguntas', hecho: 'el texto leído y las 5 respondidas', aviso: PAG, pasos: [
         [23, 'LECTURA CI S2 · tamizajes de cáncer y cáncer infantil', 'Una pasada activa, con enlace por página.'],
         [7, 'CONTROL 3b · 5 preguntas de CI S2', 'Sin mirar el texto. La corrección, si no cabe, a las 18:42.']] },
@@ -118,23 +121,24 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
         [6, 'CIERRE', 'Tu nota de 25 y los errores, al chat ENCAPS: el registro y las tarjetas los hace él.'],
         [27, 'LECTURA CI S7 · anemia, embarazo y emergencias obstétricas', 'Las tablas de anemia, de la NTS 213: algunas cifras del PPT no coinciden con la norma.'],
         [5, 'MARGEN', 'Acabas a las 05:40 si vas a tiempo.']] },
-      { id: 'encaps-x2', ini: '12:30', fin: '13:15', nombre: 'ENCAPS · BANCO II-8 paquete ENT y tamizaje (HEARTS) + cola larga II-7', hecho: '20Q respondidas con su seguridad y los fallos con su regla', aviso: PAG, pasos: [
+      { id: 'encaps-x2', ini: '12:30', fin: '13:25', nombre: 'ENCAPS · BANCO II-8 paquete ENT y tamizaje (HEARTS) + cola larga II-7 + Theoesencial de SP', hecho: '20Q respondidas con su seguridad, los fallos con su regla y las 10 páginas leídas', aviso: PAG, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, '20 PREGUNTAS a ciegas en un solo test (≈90 s cada una)', '15-16 de II-8 y 4-5 de II-7 (valoración del adulto mayor).'],
         [10, 'CORRECCIÓN', 'Cada fallo y cada dudosa, con su regla de una línea.'],
-        [3, 'REGISTRO Y TARJETAS', 'Los hace el chat ENCAPS.']] },
+        [3, 'REGISTRO Y TARJETAS', 'Los hace el chat ENCAPS.'],
+        [10, 'LECTURA · Theoesencial de SP, p. 3 a 8 y 21 a 24', 'Una pasada activa: con esto queda leído todo el que faltaba del lun 28.']] },
   ] },
   // v7.11: MIR D5 + D6 en su doble sesión; AURUM (D7, 30′) en el hueco del Research (en suspenso); la 2.ª sesión de SYNAPSE, en el de Business
-  '2027-01-04': { quitar: ['rd', 'biz', 'encaps-pm'], mover: { aurum: { ini: '13:30', fin: '14:00' }, mir: { ini: '14:15', fin: '16:15' } }, renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría INV S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S2 1/5 + 2/5: telemetría de Anki (45′)', syn: "SYNAPSE · lecciones 12 y 13 de AI Fluency + «Course quiz» (30')", aurum: "AURUM · closer de ventas (30': D7)", mir: 'MIR · dos sesiones: D5 (14:15) y D6 (15:15)', liv: 'LIVIANO · Academia (D5 + D6)' },
+  '2027-01-04': { quitar: ['rd', 'biz', 'encaps-pm'], mover: { aurum: { ini: '13:30', fin: '14:00' }, mir: { ini: '14:15', fin: '16:15' } }, renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría INV S1, S2 y S3 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · S2 1/5 + 2/5: telemetría de Anki (45′)', syn: "SYNAPSE · lecciones 12 y 13 de AI Fluency + «Course quiz» (30')", aurum: "AURUM · closer de ventas (30': D7)", mir: 'MIR · dos sesiones: D5 (14:15) y D6 (15:15)', liv: 'LIVIANO · Academia (D3 + D4)' },
     otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: lecciones 1 y 2', plan: 'synapse' }], bloques: [
       { id: 'encaps-x1', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · CI S5 en texto + PPT de CI 1/8 y 2/8 + tarjetas', hecho: 'la CI S5 leída, los dos PPT vistos y las tarjetas hechas', aviso: `${PAG} De las clases CI 1/8 y 2/8 va solo el PPT: la grabación queda fuera.`, pasos: [
         [18, 'LECTURA CI S5', 'Una pasada activa, con enlace por página.'],
         [20, 'PPT de CI 1/8 y CI 2/8', '10′ cada uno: solo las diapositivas de concepto y las de preguntas.'],
         [7, 'TARJETAS', 'Vencidas primero; después, nuevas hasta donde lleguen.']] },
   ] },
-  '2027-01-05': { quitar: ['biz'], mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 3/5: automatizar la telemetría (45′)', syn: "SYNAPSE · Claude 101: lecciones 3 a 6 (30')", aurum: "AURUM · closer de ventas (60': D8 + D9)", mir: 'MIR · D7: eval + Deep Work (1 h)' },
+  '2027-01-05': { quitar: ['biz'], mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 3/5: automatizar la telemetría (45′)', syn: "SYNAPSE · Claude 101: lecciones 3 a 6 (30')", aurum: "AURUM · closer de ventas (60': D8 + D9)", mir: 'MIR · D7: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (D5 + D6)' },
     otros: [{ id: 'syn-2', ini: '13:00', fin: '13:25', nombre: 'SYNAPSE · Claude 101: lecciones 7 a 9 + quiz', plan: 'synapse' }], bloques: [] },
-  '2027-01-06': { ...enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'), mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 4/5 KPI en Home + 5/5 commit [S2] (45′)', aurum: "AURUM · closer de ventas (60': D10 + D11)" } },
+  '2027-01-06': { ...enam(1, 'Obstetricia: hemorragias', 'Aborto, ectópico, placenta previa, desprendimiento y hemorragia posparto'), mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S2 4/5 KPI en Home + 5/5 commit [S2] (45′)', aurum: "AURUM · closer de ventas (60': D10 + D11)", liv: 'LIVIANO · Academia (D7 + D8)' } },
   '2027-01-07': { renombrar: { vibe: 'IA · VIBECODING · S3 1/5 spec + 2/5 probar el sync (45′)' }, bloques: [] },
   '2027-01-10': { renombrar: { mir: 'MIR · D11 (45′)' }, bloques: [] },
   '2027-01-09': { renombrar: { 'usmle-mant': 'USMLE · MANTENIMIENTO 4/12 (TB) + 5/12 (VIH) (90′)' }, bloques: [] },
@@ -248,21 +252,6 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       hecho: 'la declaración de convicción y el guion del PITCH v1 escritos, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D4: la D5 del mié 30-dic graba su guion.',
       aviso: 'Dos lecciones en la hora. La lectura L de las dos es opcional, sin hora. Mañana, mié 30-dic, la D5 y la D6.',
     },
-    liviano: {
-      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D1 + D2 · FISIOLOGÍA — La obesidad como enfermedad · Set point', totalMin: 45,
-      pasos: [
-        { min: 13, que: 'D1 · LECTURA · Schwartz 2017 › Abstract + Essential Points + Essential Points › Definition + Essential Points › Rationale… = 1231 palabras', como: 'A 100 palabras/min (inglés de arranque): una pasada activa subrayando causa → efecto, sin traducir palabra por palabra. Busca por qué la obesidad NO es acumulación pasiva de calorías, sino un fallo del sistema que regula el peso.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
-        { min: 6, que: 'D1 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
-        { min: 2, que: 'D1 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas; corrige en rojo.' },
-        { min: 16, que: 'D2 · LECTURA · Schwartz 2017 › Energy Homeostasis… › Background + Mechanisms… › Mechanisms for biological defense of elevated body-fat mass = 1547 palabras', como: 'A 100 palabras/min. Busca cómo el cerebro detecta y corrige las desviaciones del peso que «defiende».', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
-        { min: 6, que: 'D2 · TARJETAS de mecanismo (3)', como: 'En Academia, abre la D2 en la lista de próximas lecciones.' },
-        { min: 2, que: 'D2 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas.' },
-      ],
-      recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
-      hecho: 'las dos lecturas y 6 tarjetas en APEX::LIVIANO::fisiologia, con sus dos ✓',
-      planB: 'Si solo cabe una: la D1 entera; la D2, mañana. Fuente caída: las tarjetas y los dos recalls.',
-      aviso: 'LIVIANO empieza hoy, con dos temas en los 45′. Mañana, mié 30-dic, la D3 y la D4; el lun 4-ene, la D5 y la D6; desde el mar 5-ene, una por día. Solo lectura y tarjetas: la práctica en voz alta («es una enfermedad del sistema que regula el peso, no falta de voluntad» y la metáfora del TERMOSTATO, 60 s cada una), en los viajes.',
-    },
   },
   '2026-12-30': {
     vibecoding: {
@@ -311,19 +300,19 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       aviso: 'Dos lecciones en la hora. La D7, el lun 4-ene a las 13:30.',
     },
     liviano: {
-      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D3 + D4 · FISIOLOGÍA — Leptina · Resistencia leptínica', totalMin: 45,
+      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D1 + D2 · FISIOLOGÍA — La obesidad como enfermedad · Set point', totalMin: 45,
       pasos: [
-        { min: 9, que: 'D3 · LECTURA · Schwartz 2017 › Neurobiology of energy homeostasis › Background + Leptin and energy homeostasis + Lessons learned from the weight-reduced state', como: 'A 100 palabras/min: una pasada activa subrayando causa → efecto.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
-        { min: 9, que: 'D3 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
-        { min: 3, que: 'D3 · FREE RECALL a papel', como: 'La cadena causal en 5 líneas; corrige en rojo.' },
-        { min: 10, que: 'D4 · LECTURA · Schwartz 2017 › Leptin and energy homeostasis (2.ª pasada: «leptin resistance» y el umbral) + The two distinct components of obesity pathogenesis', como: 'Busca por qué hay mucha señal y poca respuesta.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
-        { min: 11, que: 'D4 · TARJETAS de mecanismo (3) + 1 propia', como: 'En Academia, abre la D4 en la lista de próximas lecciones.' },
-        { min: 3, que: 'D4 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas.' },
+        { min: 13, que: 'D1 · LECTURA · Schwartz 2017 › Abstract + Essential Points + Essential Points › Definition + Essential Points › Rationale… = 1231 palabras', como: 'A 100 palabras/min (inglés de arranque): una pasada activa subrayando causa → efecto, sin traducir palabra por palabra. Busca por qué la obesidad NO es acumulación pasiva de calorías, sino un fallo del sistema que regula el peso.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 6, que: 'D1 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
+        { min: 2, que: 'D1 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas; corrige en rojo.' },
+        { min: 16, que: 'D2 · LECTURA · Schwartz 2017 › Energy Homeostasis… › Background + Mechanisms… › Mechanisms for biological defense of elevated body-fat mass = 1547 palabras', como: 'A 100 palabras/min. Busca cómo el cerebro detecta y corrige las desviaciones del peso que «defiende».', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 6, que: 'D2 · TARJETAS de mecanismo (3)', como: 'En Academia, abre la D2 en la lista de próximas lecciones.' },
+        { min: 2, que: 'D2 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas.' },
       ],
       recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
-      hecho: 'las dos lecturas y las tarjetas, con sus dos ✓',
-      planB: 'Si solo cabe una: la D3; la D4, el lun 4-ene, por delante de la D5. Fuente caída: las tarjetas y los dos recalls.',
-      aviso: 'El lun 4-ene, la D5 y la D6; después, una por día en sus fechas. Solo lectura y tarjetas: la práctica en voz alta (por qué el cerebro «cree» que hay hambruna, y «el timbre suena, pero nadie abre»), en los viajes.',
+      hecho: 'las dos lecturas y 6 tarjetas en APEX::LIVIANO::fisiologia, con sus dos ✓',
+      planB: 'Si solo cabe una: la D1 entera; la D2, el lun 4-ene, por delante de la D3. Fuente caída: las tarjetas y los dos recalls.',
+      aviso: 'LIVIANO empieza hoy, con dos temas en los 45′. El lun 4-ene, la D3 y la D4; el mar 5, la D5 y la D6; el mié 6, la D7 y la D8; desde el jue 7-ene, una por día. Solo lectura y tarjetas: la práctica en voz alta («es una enfermedad del sistema que regula el peso, no falta de voluntad» y la metáfora del TERMOSTATO, 60 s cada una), en los viajes.',
     },
   },
   '2027-01-03': {
@@ -414,20 +403,19 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       aviso: 'Hoy a las 13:30, una sola lección. Mañana, mar 5-ene, la D8 y la D9: la D9 graba en vídeo la toma que elijas hoy.',
     },
     liviano: {
-      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D5 + D6 · FISIOLOGÍA — Circuito arcuato: el acelerador (AgRP/NPY) y el freno (POMC)', totalMin: 45,
+      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D3 + D4 · FISIOLOGÍA — Leptina · Resistencia leptínica', totalMin: 45,
       pasos: [
-        { min: 4, que: 'RECALL EN BLANCO · D1 a D4', como: 'Con solo el título de cada lección a la vista: su mecanismo en una línea (causa → efecto).' },
-        { min: 9, que: 'D5 · LECTURA · Schwartz 2017 › Neurobiology › Hypothalamic neurons controlling energy balance = 849 palabras', como: 'A 100 palabras/min: una pasada activa. Busca las neuronas AgRP: cuándo se activan y qué conducta disparan.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
-        { min: 8, que: 'D5 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
-        { min: 3, que: 'D5 · FREE RECALL a papel', como: 'La cadena causal en 5 líneas; corrige en rojo.' },
-        { min: 9, que: 'D6 · LECTURA · el mismo apartado, 2.ª pasada: POMC/α-MSH', como: 'Busca el freno de saciedad y su equilibrio con AgRP.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
-        { min: 8, que: 'D6 · TARJETAS de mecanismo (3)', como: 'En Academia, abre la D6 en la lista de próximas lecciones.' },
-        { min: 4, que: 'D6 · DIBUJO del circuito acelerador/freno', como: 'En una hoja, como se lo dibujarías a un paciente.' },
+        { min: 9, que: 'D3 · LECTURA · Schwartz 2017 › Neurobiology of energy homeostasis › Background + Leptin and energy homeostasis + Lessons learned from the weight-reduced state', como: 'A 100 palabras/min: una pasada activa subrayando causa → efecto.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 9, que: 'D3 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
+        { min: 3, que: 'D3 · FREE RECALL a papel', como: 'La cadena causal en 5 líneas; corrige en rojo.' },
+        { min: 10, que: 'D4 · LECTURA · Schwartz 2017 › Leptin and energy homeostasis (2.ª pasada: «leptin resistance» y el umbral) + The two distinct components of obesity pathogenesis', como: 'Busca por qué hay mucha señal y poca respuesta.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 11, que: 'D4 · TARJETAS de mecanismo (3) + 1 propia', como: 'En Academia, abre la D4 en la lista de próximas lecciones.' },
+        { min: 3, que: 'D4 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas.' },
       ],
       recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
-      hecho: 'las dos lecturas, las tarjetas y el dibujo, con sus dos ✓',
-      planB: 'Si solo cabe una: la D5; la D6, mañana, por delante de la D7. Fuente caída: las tarjetas y el dibujo.',
-      aviso: 'Última sesión de dos temas: desde mañana, mar 5-ene, uno por día. La práctica en voz alta (hambre hormonal y hambre real, a quien come de noche), en los viajes.',
+      hecho: 'las dos lecturas y las tarjetas, con sus dos ✓',
+      planB: 'Si solo cabe una: la D3; la D4, mañana, por delante de la D5. Fuente caída: las tarjetas y los dos recalls.',
+      aviso: 'Mañana, la D5 y la D6; el mié 6-ene, la D7 y la D8; desde el jue 7, una por día en sus fechas. Solo lectura y tarjetas: la práctica en voz alta (por qué el cerebro «cree» que hay hambruna, y «el timbre suena, pero nadie abre»), en los viajes.',
     },
   },
   '2027-01-05': {
@@ -479,6 +467,22 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       planB: 'Con 15′: solo el quiz. Si no llegas, el quiz va mañana a las 12:30, lo primero.',
       aviso: 'Con esta sesión SYNAPSE queda al día: mañana, mié 6-ene, empieza Claude Code 101 y Business vuelve a las 13:00.',
     },
+    liviano: {
+      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D5 + D6 · FISIOLOGÍA — Circuito arcuato: el acelerador (AgRP/NPY) y el freno (POMC)', totalMin: 45,
+      pasos: [
+        { min: 4, que: 'RECALL EN BLANCO · D1 a D4', como: 'Con solo el título de cada lección a la vista: su mecanismo en una línea (causa → efecto).' },
+        { min: 9, que: 'D5 · LECTURA · Schwartz 2017 › Neurobiology › Hypothalamic neurons controlling energy balance = 849 palabras', como: 'A 100 palabras/min: una pasada activa. Busca las neuronas AgRP: cuándo se activan y qué conducta disparan.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 8, que: 'D5 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
+        { min: 3, que: 'D5 · FREE RECALL a papel', como: 'La cadena causal en 5 líneas; corrige en rojo.' },
+        { min: 9, que: 'D6 · LECTURA · el mismo apartado, 2.ª pasada: POMC/α-MSH', como: 'Busca el freno de saciedad y su equilibrio con AgRP.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 8, que: 'D6 · TARJETAS de mecanismo (3)', como: 'En Academia, abre la D6 en la lista de próximas lecciones.' },
+        { min: 4, que: 'D6 · DIBUJO del circuito acelerador/freno', como: 'En una hoja, como se lo dibujarías a un paciente.' },
+      ],
+      recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
+      hecho: 'las dos lecturas, las tarjetas y el dibujo, con sus dos ✓',
+      planB: 'Si solo cabe una: la D5; la D6, mañana, por delante de la D7. Fuente caída: las tarjetas y el dibujo.',
+      aviso: 'Mañana, mié 6-ene, la D7 y la D8, última sesión de dos temas; desde el jue 7, uno por día. La práctica en voz alta (hambre hormonal y hambre real, a quien come de noche), en los viajes.',
+    },
   },
   '2027-01-06': {
     aurum: {
@@ -513,6 +517,21 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       hecho: 'el KPI visto en vivo, el commit [S2] y la entrada del journal',
       planB: 'Sin PC: 3 líneas en el journal del móvil y los dos pasos van al SHIP del dom 10-ene.',
       aviso: 'Dos pasos en la sesión: con esto la S2 queda lista para su SHIP. Mañana, jue 7-ene, empieza la S3.',
+    },
+    liviano: {
+      franja: '17:15–18:00', plan: 'liviano', titulo: 'LIVIANO D7 + D8 · FISIOLOGÍA — Grelina · Señales de saciedad intestinal (GLP-1, PYY y CCK)', totalMin: 45,
+      pasos: [
+        { min: 12, que: 'D7 · LECTURA · Schwartz 2017 › Integrative physiology › Determinants of feeding behavior + GI factors › Insights from bariatric surgery = 1130 palabras', como: 'A 100 palabras/min: una pasada activa. Busca la grelina: de dónde sale, su pico antes de comer y por qué sube y se queda alta tras la dieta.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 8, que: 'D7 · TARJETAS de mecanismo (3)', como: 'De APEX::LIVIANO::fisiologia (Empresa › LIVIANO › Academia › HOY). Tu anverso, sin cloze.' },
+        { min: 3, que: 'D7 · FREE RECALL a papel', como: 'La cadena causal en 5 líneas; corrige en rojo.' },
+        { min: 7, que: 'D8 · LECTURA · Schwartz 2017 › Neurobiology › Hindbrain circuits and the parabrachial nucleus + Concluding Remarks › The gut–brain axis = 620 palabras', como: 'Busca cómo el intestino avisa al cerebro de que ya comiste: es la base de los fármacos del módulo 2.', enlace: { t: 'Schwartz 2017 ↗', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' } },
+        { min: 12, que: 'D8 · TARJETAS de mecanismo (3)', como: 'En Academia, abre la D8 en la lista de próximas lecciones.' },
+        { min: 3, que: 'D8 · FREE RECALL a papel', como: 'La cadena causal en 4-5 líneas.' },
+      ],
+      recursos: [{ t: 'Schwartz 2017 (Endocrine Society, acceso libre)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5546881/' }],
+      hecho: 'las dos lecturas y 6 tarjetas, con sus dos ✓',
+      planB: 'Si solo cabe una: la D7; la D8, mañana, por delante de la D9. Fuente caída: las tarjetas y los dos recalls.',
+      aviso: 'Última sesión de dos temas: desde mañana, jue 7-ene, uno por día. La práctica en voz alta («doctor, ¿por qué tengo más hambre desde que hago dieta?» y cómo el intestino le avisa al cerebro), en los viajes.',
     },
   },
   '2027-01-07': {

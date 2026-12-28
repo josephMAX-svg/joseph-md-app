@@ -437,10 +437,10 @@
         "08:00 ENCAPS, el mini-sim antes de cualquier clase · 08:45 SP S1 a S3 · 10:30 banqueo y corrección · 12:30 SYNAPSE, su primera sesión · 13:00 ENCAPS, pre-test 2/2 · 13:30 empieza Derma · 14:15 empieza AURUM (D1 y D2) · 15:15 empieza MIR (D1) · 16:15 ENCAPS, banco I-4 · 17:15 USMLE, su primera sesión · 18:00 ENCAPS, vacunas, re-test y Theoesencial. El vibecoding empieza mañana, mar 29-dic."
       ],
       "2026-12-29": [
-        "04:15 empieza el vibecoding: respaldo de n8n y redeploy (el PC encendido, con n8n y Anki abiertos) · 05:00 ENCAPS, banco III-5 y el preset «APEX USMLE» de Anki · 07:15 SP S5 a S8 · 13:00 ENCAPS, CI S1 · 17:15 empieza LIVIANO (D1 y D2) · 18:00 USMLE 3/12. Business, en audio opcional."
+        "04:15 empieza el vibecoding: respaldo de n8n y redeploy (el PC encendido, con n8n y Anki abiertos) · 05:00 ENCAPS, banco III-5 y el preset «APEX USMLE» de Anki · 07:15 SP S4 a S7 · 13:00 ENCAPS, CI S1 · 17:15 ENCAPS, SP S8 y Theoesencial · 18:00 USMLE 3/12. LIVIANO empieza mañana. Business, en audio opcional."
       ],
       "2026-12-30": [
-        "04:15 vibecoding 3/5 · 07:15 GES S1, S2 y S5 a S7 + MCI · 13:00 ENCAPS, CI S2 · 17:15 LIVIANO D3 y D4 · 18:00 ENCAPS, CI S3 y S4. Business, en audio opcional. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
+        "04:15 vibecoding 3/5 · 07:15 GES S1, S2 y S5 a S7 + MCI · 13:00 ENCAPS, CI S2 · 17:15 empieza LIVIANO (D1 y D2) · 18:00 ENCAPS, CI S3 y S4. Business, en audio opcional. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
       ],
       "2026-12-31": [
         "DÍA LIBRE. Se vuelve el dom 3-ene a las 04:15."
@@ -452,13 +452,13 @@
         "DÍA LIBRE. Se vuelve mañana, dom 3-ene, a las 04:15."
       ],
       "2027-01-04": [
-        "12:30 y 13:00 SYNAPSE, dos sesiones seguidas · 13:30 AURUM D7 · 14:15 MIR, dos sesiones: D5 y D6 · 17:15 LIVIANO D5 y D6 · 18:00 ENCAPS, CI S5 y PPT. Business, en audio opcional."
+        "12:30 y 13:00 SYNAPSE, dos sesiones seguidas · 13:30 AURUM D7 · 14:15 MIR, dos sesiones: D5 y D6 · 17:15 LIVIANO D3 y D4 · 18:00 ENCAPS, CI S5 y PPT. Business, en audio opcional."
       ],
       "2027-01-05": [
-        "12:30 y 13:00 SYNAPSE: con esas dos sesiones termina Claude 101 · 14:15 AURUM D8 y D9. Business, en audio opcional; vuelve mañana."
+        "12:30 y 13:00 SYNAPSE: con esas dos sesiones termina Claude 101 · 14:15 AURUM D8 y D9 · 17:15 LIVIANO D5 y D6. Business, en audio opcional; vuelve mañana."
       ],
       "2027-01-06": [
-        "13:30 ENAM 1/6 · 14:15 AURUM D10 y D11. Desde mañana, una lección de AURUM por día."
+        "13:30 ENAM 1/6 · 14:15 AURUM D10 y D11 · 17:15 LIVIANO D7 y D8. Desde mañana, una lección de AURUM y una de LIVIANO por día."
       ],
       "2027-01-09": [
         "04:15 USMLE, dos sesiones en una: 4/12 (TB) y 5/12 (VIH). La revisión semanal de hoy cubre las dos semanas, desde el lun 28-dic."
@@ -551,6 +551,14 @@
         "porFrente": {
           "vibecoding": "su hora es del ENCAPS"
         }
+      },
+      {
+        "fecha": "2026-12-29",
+        "por": "su hora es del ENCAPS",
+        "frentes": [
+          "liviano"
+        ],
+        "motivo": "v7.12b (lun 28-dic-2026, decidido por el chat de plan por delegación de Joseph): el lun 28 se empezó a las 08:00 (orden de Joseph) y 73′ de ENCAPS no caben ese día. La SP S8 y parte del Theoesencial de SP usan la hora de LIVIANO del mar 29 (17:15-18:00). LIVIANO empieza el mié 30, con dos temas por sesión hasta el mié 6-ene; desde el jue 7 (D9), sus fechas de siempre."
       },
       {
         "fecha": "2026-12-31",
@@ -647,12 +655,6 @@
         "modo": "doble"
       },
       {
-        "fecha": "2026-12-29",
-        "frente": "liviano",
-        "sesiones": 1,
-        "modo": "doble"
-      },
-      {
         "fecha": "2026-12-30",
         "frente": "liviano",
         "sesiones": 1,
@@ -708,6 +710,18 @@
       },
       {
         "fecha": "2027-01-04",
+        "frente": "liviano",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-05",
+        "frente": "liviano",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-06",
         "frente": "liviano",
         "sesiones": 1,
         "modo": "doble"

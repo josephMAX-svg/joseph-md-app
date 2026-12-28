@@ -4,6 +4,7 @@
  *   · las mañanas 5 a 9 se corren (dom 27 → lun 28 · lun 28 → mar 29 · mar 29 → mié 30 · mié 30 → dom 3-ene · jue 31 → lun 4-ene)
  *   · del mar 5 al dom 10-ene, el 07:30-09:15 lleva lo que quedó sin día (listas de abajo); desde el lun 11-ene no cambia nada
  *   · quedan 19 mañanas (el dom 27 y el jue 31-dic ya no tienen) → «mañana N/19»
+ * v7.12 (lun 28-dic, Joseph empieza a las 08:00): la SP S4, la norma del día y el Theoesencial de SP no caben el lun 28 → mar 29 (07:30, 11:19 y 17:15) y dom 3-ene (13:15).
  * Aborta si un paso de origen no está, si una franja no suma o si queda un texto con un día que ya no existe. Sin enlaces privados (repo público).
  */
 const clon = (x) => JSON.parse(JSON.stringify(x));
@@ -50,35 +51,40 @@ function aplicaV711(cx) {
   // ── lun 28-dic · 5/19 (era la del dom 27) ────────────────────────────────────────────────────────────────────────────────────────────────
   {
     const d = '2026-12-28', v = '2026-12-27';
-    const x = 'Hoy empieza todo: 04:15 mini-sim 1/3 y pre-test 2/2 (antes de esta mañana) · 13:00 eval de vacunas y re-test · 16:15 banco I-4 · 18:00 Theoesencial de CI y SP S4.';
-    const t = re(d, fr(v, TEO)); t.titulo = tit(d, 'TEORÍA · SP S1-S3 + Theoesencial (SP S4 → 18:00)'); t.aviso = 'No cabe en 105′ → a las 18:00 de hoy: SP S4.';
+    const x = 'Hoy empieza todo, a las 08:00: el mini-sim 1/3 primero y las horas de la portada y de la página del día. 13:00 pre-test 2/2 · 16:15 banco I-4 · 18:00 eval de vacunas, re-test, Theoesencial de CI y cifras.';
+    const t = re(d, fr(v, TEO)); t.titulo = tit(d, 'TEORÍA · SP S1-S3 (SP S4 → mar 29-dic)'); t.aviso = 'Hoy se empieza a las 08:00: la SP S4 y la norma del día pasan al mar 29-dic; el Theoesencial de SP, al mar 29-dic (17:15) y al dom 3-ene (13:15).';
     const c = re(d, fr(v, COR));
     GM[d] = [arranque(d, 'Los fallos de los 2 tests de las 04:15, de memoria', 'Las reglas de esos fallos, sin mirar', `${PIZ} ${x}`, 'El chat ENCAPS los carga en la página del día a las 07:10. Tapa la respuesta, dila en voz alta, comprueba.'),
       t, ...de(d, v, [POST, PAUSA, BQ]), c, re(d, fr(v, TAR))];
-    M[d] = M0(d, v, { extra: x, resumen: 'SP S1-S3 + Theoesencial SP (SP S4 → 18:00) · banqueo 30Q SP' });
+    M[d] = M0(d, v, { teoria: [{ ...clon(S.M[v].teoria[0]), item: 'SP S1-S3', duracion: '2 h 15' }], extra: x, resumen: 'SP S1-S3 (SP S4 → mar 29-dic) · banqueo 30Q SP', norma: null, pendiente18: [] });
     const g = clon(S.GT['2026-12-28']);
+    g.titulo = 'ENCAPS · EVAL DE VACUNAS + RE-TEST + THEOESENCIAL DE CI';
     g.pasos = [
+      nuevo(10, 'Eval de vacunas · 5 preguntas reales → 10′', `72 s cada una, con tu seguridad, y 4′ para el solucionario. No cuentan en el % ciego. ${PAG}`),
+      nuevo(10, 'Re-test de la primera eval · 5 preguntas → 10′', `Cerrado: el solucionario sale al final. No cuentan en el % ciego. ${PAG}`),
       nuevo(17, 'Theoesencial de Cuidado Integral · p. 71-78 y 83-88 → 17′', `ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Una pasada activa: tapa cada definición y dila. ${PAG}`, campus),
-      paso('GT', v, 'PENDIENTE de la mañana: SP S4', { como: cam('banqueo del lun 28-dic 09:45', 'banqueo del mar 29-dic 09:45') }),
+      nuevo(8, 'Cifras del anexo de hoy, en voz alta → 8′', 'A 15 s por fila, las que quepan; las que falten, en el arranque del mar 29-dic (07:15).'),
     ];
-    g.hecho = 'las páginas del Theoesencial leídas y la SP S4 terminada';
-    g.aviso = 'Hoy la teoría no cupo entera en 07:30-09:15: lo que falta va aquí. Las tarjetas de hoy → el Anki del mar 29-dic (05:40) y del mié 30-dic (05:00). La pizarra sigue tapada.';
+    g.hecho = 'los 2 tests terminados y las páginas leídas';
+    g.aviso = 'Si vas tarde, los dos tests van siempre; la lectura y las cifras, en el viaje. Las tarjetas de hoy → el Anki del mié 30-dic (05:00). La pizarra sigue tapada.';
     GT[d] = g;
     GA[d].pasos[0].que = 'ENCAPS::Cifras · vencidas';
     GA[d].pasos[1].que = 'APEX::ENCAPS · vencidas → las siguientes de ENCAPS::Cifras hasta 25′';
-    GA[d].pasos[1].como = 'Hoy va solo si te sobra tiempo: a las 04:15 y a las 05:00 tienes los 2 tests. Primero las vencidas; después, las siguientes de ENCAPS::Cifras (≈50 s cada una).';
+    GA[d].pasos[1].como = 'Hoy va solo si te sobra tiempo: se empieza a las 08:00, con el mini-sim. Primero las vencidas; después, las siguientes de ENCAPS::Cifras (≈50 s cada una).';
   }
   // ── mar 29-dic · 6/19 (era la del lun 28) ────────────────────────────────────────────────────────────────────────────────────────────────
   {
     const d = '2026-12-29', v = '2026-12-28';
-    const x = 'La teoría asíncrona de SP termina aquí. 05:00 banco III-5 · 13:00 CI S1 en texto y su control · 16:15 eval y banco IV-1.';
-    const t = re(d, fr(v, TEO)); t.franja = '07:30–09:20'; t.totalMin = 110; t.titulo = tit(d, 'TEORÍA · SP S5-S8'); delete t.aviso;
-    t.pasos = [paso('GM', v, 'SP S5'), paso('GM', v, 'SP S6'), paso('GM', v, 'SP S7'),
-      paso('GT', v, 'PENDIENTE de la mañana: SP S8', { min: 32, que: (q) => q.replace('PENDIENTE de la mañana: ', '').replace('→ 33′', '→ 32′'), como: (q) => q.replace(/^Post-test al terminar \([^)]*\)\. /, '') })];
-    const p = re(d, fr(v, POST)); p.franja = '09:20–09:35'; p.titulo = tit(d, 'POST-TEST de Theomed · SP S5 · SP S6 · SP S7 · SP S8'); p.pasos[0].que = p.pasos[0].que.replace('SP S5, SP S6, SP S7', 'SP S5, SP S6, SP S7, SP S8');
+    const x = '05:00 banco III-5 · 13:00 CI S1 en texto y su control · 16:15 eval y banco IV-1 · 17:15 SP S8 (con ella termina la teoría asíncrona de SP) y Theoesencial de SP, p. 9-20.';
+    const t = re(d, fr(v, TEO)); t.franja = '07:30–09:20'; t.totalMin = 110; t.titulo = tit(d, 'TEORÍA · SP S4-S7 (SP S8 → 17:15)'); t.aviso = 'La SP S4 no cupo el lun 28-dic y va la primera. La SP S8, hoy a las 17:15.';
+    const v27 = '2026-12-27';
+    t.pasos = [paso('GT', v27, 'PENDIENTE de la mañana: SP S4', { que: (q) => q.replace('PENDIENTE de la mañana: ', ''), como: (q) => q.replace(/^Post-test al terminar \([^)]*\)\. /, '') }),
+      paso('GM', v, 'SP S5'), paso('GM', v, 'SP S6'), paso('GM', v, 'SP S7'),
+      nuevo(4, 'Margen → 4′', 'Si vas a tiempo, empieza ya los post-tests.')];
+    const p = re(d, fr(v, POST)); p.franja = '09:20–09:35'; p.titulo = tit(d, 'POST-TEST de Theomed · SP S4 · SP S5 · SP S6 · SP S7'); p.pasos[0].que = cam('SP S5, SP S6, SP S7', 'SP S4, SP S5, SP S6, SP S7')(p.pasos[0].que);
     const z = fr(v, PAUSA); z.franja = '09:35–09:45'; z.totalMin = 10; z.pasos[0].min = 10;
-    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del lun 28-dic, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, p, z, ...de(d, v, [BQ, COR, TAR])];
-    M[d] = M0(d, v, { teoria: [{ ...clon(S.M[v].teoria[0]) }], extra: x, resumen: 'SP S5-S8 · banqueo 30Q SP', pendiente18: [] });
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del lun 28-dic, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} ${x}`), t, p, z, ...de(d, v, [BQ]), re(d, fr(v27, COR)), re(d, fr(v, TAR))]; // la norma del día es la del lun 28
+    M[d] = M0(d, v, { teoria: [{ ...clon(S.M[v].teoria[0]), item: 'SP S4-S8', duracion: '3 h 53', codigos: [...new Set([...S.M[v27].teoria[0].codigos, ...S.M[v].teoria[0].codigos])] }], extra: x, resumen: 'SP S4-S7 (SP S8 → 17:15) · banqueo 30Q SP + norma 046', norma: clon(S.M[v27].norma || null), pendiente18: [] });
     delete GC[d]; delete ANEXO_N[d]; // a las 05:00 va el banco III-5 (sin cifras ese día: las filas vuelven en los pasos siguientes)
   }
   // ── mié 30-dic · 7/19 (era la del mar 29) ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -89,7 +95,8 @@ function aplicaV711(cx) {
     t.pasos = [paso('GM', v, 'GES S1 y S2', { como: cam('banco V-2 de mañana', 'banco V-2 del dom 3-ene') }), paso('GM', v, 'GES S5'), paso('GM', v, 'GES S6'), paso('GM', v, 'GES S7'), paso('GM', v, 'Modelo de Cuidado Integral'),
       paso('GM', v, 'CI S6', { que: cam('mié 6-ene', 'mar 5-ene') })];
     const c = re(d, fr(v, COR)); c.pasos = [paso('GM', v, 'Cada fallo'), paso('GM', v, 'Guía de planeamiento', { como: cam('banco V-2 de mañana', 'próximo banco V-2') })];
-    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del mar 29-dic, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} Del jue 31-dic al sáb 2-ene, libre. ${x}`), t, ...de(d, v, [POST, PAUSA, BQ]), c, re(d, fr(v, TAR))];
+    const pt = re(d, fr(v, POST)); pt.pasos[0].como = `${pt.pasos[0].como} Si te sobra tiempo al final, el de la SP S8, que viste ayer a las 17:15.`;
+    GM[d] = [arranque(d, 'Las tarjetas de las 11:40 del mar 29-dic, de memoria', 'Reglas de los errores de ayer, sin mirar', `${PIZ} Del jue 31-dic al sáb 2-ene, libre. ${x}`), t, pt, ...de(d, v, [PAUSA, BQ]), c, re(d, fr(v, TAR))];
     M[d] = M0(d, v, { extra: x });
     const g = clon(S.GT[d]); g.titulo = 'ENCAPS · CUIDADO INTEGRAL S3 Y S4 EN TEXTO';
     g.pasos = [
