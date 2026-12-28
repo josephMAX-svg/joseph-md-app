@@ -50,22 +50,34 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
     quitar: ['encaps-dom', 'encaps-am', 'encaps-pm', 'encaps', 'vibe', 'mir', 'biz', 'syn', 'syn-cola', 'aurum', 'liv', 'pc', 'feynman', 'anki-dom'],
     titulo: 'Domingo · día libre · todo empieza mañana, lun 28-dic', notas: [], bloques: [],
   },
-  '2026-12-28': { portada: 'hoy empieza todo: ENCAPS 04:15 (mini-sim 1/3), 07:15, 13:00, 16:15 y 18:00 · MIR D1 15:15', titulo: 'HOY EMPIEZA TODO · ENCAPS 04:15 (mini-sim 1/3) + mañana + 13:00 + 16:15 + 18:00', notas: ['La media hora de Business es hoy del ENCAPS: su audio queda opcional, para los viajes. Hoy no hay Anki suelto a las 05:00.'],
-    quitar: ['vibe', 'liv', 'biz', 'anki', 'encaps-pm'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S1, S2 y S3 (la SP S4, a las 18:00) → post-test → banqueo → corrección → tarjetas', syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D1 + D2)", mir: 'MIR · D1: empieza aquí (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
-      { id: 'encaps-x1', ini: '04:15', fin: '05:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3 + pre-test 2/2', hecho: 'los 2 tests terminados (se guardan solos) y «listo» escrito en el chat ENCAPS', aviso: `Los dos tests van antes de cualquier clase: la mañana enseña respuestas del mini-sim. ${PAG} Si vas tarde, el mini-sim va primero y entero.`, pasos: [
+  // v7.12 (lun 28-dic-2026, 07:27, orden de Joseph: «Reprograma el día de hoy a partir de las 8 AM, que inicie en todos los chats»): la mañana ENCAPS va en bloques sueltos
+  //   (el mini-sim primero) y el pre-test pasa a las 13:00; de 12:30 en adelante no cambia la hora de ningún frente. Fuera de hoy: SP S4, Theoesencial de SP y la norma (73′; hueco, el chat ENCAPS).
+  '2026-12-28': { portada: 'hoy empieza todo, a las 08:00: ENCAPS (mini-sim 1/3) y mañana, 13:00, 16:15 y 18:00 · MIR D1 15:15', titulo: 'HOY EMPIEZA TODO · ENCAPS 08:00 (mini-sim 1/3) + mañana + 13:00 + 16:15 + 18:00', notas: ['Hoy se empieza a las 08:00. De 12:30 en adelante, las horas de siempre. No caben hoy, y el chat ENCAPS les busca hueco esta semana: la SP S4, el Theoesencial de SP y la norma del día.', 'La media hora de Business es hoy del ENCAPS: su audio queda opcional, para los viajes. Hoy no hay Anki suelto a las 05:00.'],
+    quitar: ['vibe', 'liv', 'biz', 'anki', 'encaps-pm', 'encaps-am'], renombrar: { syn: "SYNAPSE · empieza aquí: auditoría + lecciones 1 a 3 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D1 + D2)", mir: 'MIR · D1: empieza aquí (1 h)' }, otros: [{ id: 'usmle-mant', ini: '17:15', fin: '18:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación)', plan: 'usmle' }], bloques: [
+      { id: 'encaps-x1', ini: '08:00', fin: '08:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3', hecho: 'el test terminado (se guarda solo) y «listo» escrito en el chat ENCAPS', aviso: `Va antes de cualquier clase: la mañana enseña respuestas del mini-sim. ${PAG}`, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, 'MINI-SIM 1/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
-        [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.'],
-        [41, 'PRE-TEST 2/2 · 20 preguntas reales', '24′ a ciegas y 17′ para leer la corrección.'],
-        [4, 'MARGEN', 'Acabas a las 05:41 si vas a tiempo.']] },
-      { id: 'encaps-x2', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · eval de vacunas + re-test + cifras', hecho: 'los 2 tests terminados y las cifras dichas en voz alta', aviso: 'En la página del día (enlace en el Calendar). Si vas tarde, los dos tests van siempre; las cifras, en el viaje.', pasos: [
+        [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.']] },
+      { id: 'encaps-x2', ini: '08:45', fin: '10:30', nombre: 'ENCAPS · MAÑANA · teoría SP S1, S2 y S3 → post-tests → pausa', hecho: 'los tres vídeos vistos, con notas solo en forma de pregunta, y los post-tests respondidos', aviso: `${PAG} Pizarra tapada entera hasta que termine el mini-sim 3/3 del vie 8-ene.`, pasos: [
+        [30, 'SP S1 · vídeo a 2×', 'Con el PPT abierto: pausa antes de cada diapositiva de concepto e intenta explicarla.'],
+        [23, 'SP S2 · vídeo a 2×', 'Igual.'],
+        [27, 'SP S3 · vídeo a 2×', 'Igual.'],
+        [15, 'POST-TESTS de Theomed · SP S1, S2 y S3', 'Hasta 12 preguntas a 72 s. No envíes ninguno hasta las 11:10: al enviarlo, el campus enseña las respuestas.'],
+        [10, 'PAUSA', 'De pie, agua, sin pantalla.']] },
+      { id: 'encaps-x3', ini: '10:30', fin: '12:00', nombre: 'ENCAPS · MAÑANA · banqueo 30Q SP → corrección → tarjetas', hecho: 'las 30 respondidas con su seguridad, cada fallo con su regla y las tarjetas revisadas', aviso: `${PAG} Cuarentena: nada del 2026-II antes del vie 22-ene, ni del 2026-I antes del jue 11-mar.`, pasos: [
+        [36, '30 PREGUNTAS de Salud Pública en modo examen', '72 s cada una, sin mirar nada y con tu seguridad en cada una.'],
+        [4, 'VUELTA a las marcadas', 'Sin clave.'],
+        [30, 'CORRECCIÓN', 'Envía los post-tests. Cada fallo y cada dudosa: tipo de error y regla de una línea, dicha al chat ENCAPS.'],
+        [15, 'TARJETAS de lo que fallaste', 'Las hace el chat ENCAPS; tú las revisas, con Anki abierto en el PC.'],
+        [5, 'REGISTRO DEL DÍA', 'Lo cierra el chat ENCAPS y tú lo repasas.']] },
+      { id: 'encaps-x4', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · pre-test 2/2', hecho: 'el test terminado y «listo» en el chat ENCAPS', aviso: PAG, pasos: [
+        [24, 'PRE-TEST 2/2 · 20 preguntas reales', 'A ciegas, 72 s cada una, con tu seguridad.'],
+        [6, 'CORRECCIÓN', 'Solo los fallos. A las 13:30, Derma.']] },
+      { id: 'encaps-x5', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · eval de vacunas + re-test + Theoesencial de Cuidado Integral', hecho: 'los 2 tests terminados y las páginas leídas', aviso: `${PAG} Si vas tarde, los dos tests van siempre; la lectura y las cifras, en el viaje. Las flashcards de hoy, en el Anki del mié 30-dic a las 05:00.`, pasos: [
         [10, 'EVAL DE VACUNAS · 5 preguntas reales', 'Con tu seguridad. No cuenta en el % ciego.'],
         [10, 'RE-TEST de la primera eval · 5 preguntas', 'Cerrado: la solución sale al final.'],
-        [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.'],
-        [2, 'MARGEN', 'A las 13:30, Derma.']] },
-      { id: 'encaps-x3', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · Theoesencial de Cuidado Integral + SP S4', hecho: 'las páginas leídas y la SP S4 vista', aviso: `${PAG} Las flashcards de hoy, en el Anki del mié 30-dic a las 05:00.`, pasos: [
         [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.'],
-        [28, 'SP S4 · vídeo a 2× con pausas', 'Con el PPT abierto: pausa antes de cada diapositiva de concepto e intenta explicarla. Su post-test, si no cabe, en el banqueo de mañana.']] },
+        [8, 'CIFRAS del anexo de hoy', 'En voz alta: las que quepan.']] },
   ] },
   '2026-12-29': { quitar: ['biz', 'anki'], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · teoría SP S5, S6, S7 y S8 → post-test → banqueo → corrección → tarjetas', vibe: 'IA · VIBECODING · empieza aquí: respaldo de n8n (1/5) + redeploy (2/5) (45′)', syn: "SYNAPSE · lecciones 4 a 7 de AI Fluency (30')", aurum: "AURUM · closer de ventas (60': D3 + D4)", mir: 'MIR · D2: eval + Deep Work (1 h)', liv: 'LIVIANO · Academia (empieza hoy: D1 + D2)' }, bloques: [
       { id: 'encaps-x1', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · BANCO III-5 · 25 preguntas a ciegas (+ preset de Anki, 3′)', hecho: 'el banco terminado (se guarda solo) y el preset puesto', aviso: `${PAG} Tiene que estar hecho antes de la ET S1-S3 del dom 3-ene.`, pasos: [
@@ -168,7 +180,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
       recursos: [{ t: 'AI Fluency: Framework & Foundations', url: AIF, cantidad: '3 lecciones · 16:04 de vídeo' }],
       hecho: '3 lecciones vistas, 5 preguntas respondidas sin mirar y ✓ en SYNAPSE › ⚡ run',
       planB: 'Con 20′: salta la auditoría y la lección 1. Con 10′: solo la lección 3. Sin PC, los mismos vídeos están en YouTube (página del chat).',
-      aviso: 'El curso empieza hoy, desde cero. A las 13:00 va ENCAPS (eval de vacunas). El mar 29-dic, las lecciones 4 a 7. El audio y la lectura son opcionales hasta el mar 5-ene.',
+      aviso: 'El curso empieza hoy, desde cero. A las 13:00 va ENCAPS (pre-test 2/2). El mar 29-dic, las lecciones 4 a 7. El audio y la lectura son opcionales hasta el mar 5-ene.',
     },
     'usmle-mant': {
       franja: '17:15–18:00', plan: 'usmle', titulo: 'USMLE MANT 1/12 + 2/12 · S1 Lesión celular · 1Q a fondo + 1Q de validación', totalMin: 45,
