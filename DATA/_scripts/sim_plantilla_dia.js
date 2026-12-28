@@ -112,6 +112,7 @@ function guiasDe(b, p, iso) {
         return [F6.faseV6(iso) === 'F4' && b.ini && b.fin && pR && pR.ini !== b.ini ? G.moverGuia(g0, hm(b.ini) - hm(pR.ini)) : g0];
       }
       const dd = DC.dermaDiaDeConCiclo2(iso);
+      if (dd && L('bloquesSueltos').guiaFijaDe(iso, 'derma')) return [L('bloquesSueltos').guiaFijaDe(iso, 'derma')]; // v7.14
       return dd ? [DG.dermaGuiaPar(dd, { ini: b.ini || '13:30', minutos: F6.faseV6(iso) === 'F4' ? 30 : 45 }).planB] : null;
     }
     default: return [];

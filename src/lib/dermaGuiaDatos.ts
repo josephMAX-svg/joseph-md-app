@@ -661,7 +661,7 @@ export const DERMA_LECTURA_REAL: Record<string, { t: string; url: string; seccio
 export const DERMA_GUIA_CURADA: Record<number, DermaGuiaCurada> = {
  "1": {
   "d": 1,
-  "fecha": "2026-12-29",
+  "fecha": "2026-12-30",
   "casoIds": [
    192,
    43

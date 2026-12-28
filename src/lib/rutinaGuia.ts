@@ -390,8 +390,8 @@ function usmleRevDe(sab: string): string {
     out.push(`% de lo hecho en Tutor (preguntas a fondo o bloques de 5Q · validación · revalidación) y el gate de 10 consecutivas (nivel 0-1: sin pre-test /10 ni eval cronometrada)${da.length ? ` + eval 10Q Tutor del Day-After del ${da.join(' y ')} (% de las 10 nuevas)` : ''}`);
   }
   // v7.00: la sesión USMLE de mantenimiento del sábado (usmleMantDe; antes el STEP 1 VIVO de F2) y las de mar · jue de la semana (F1 y la transición)
-  { const ms = USMLE_MANT_SESIONES.filter((x) => x.fecha !== '2026-12-22').map((x) => x.fecha === '2026-12-24' ? { ...x, fecha: '2026-12-28', ini: '17:15' } : x).filter((x) => x.fecha >= a && x.fecha < b); // v7.09: la 1/12 y la 2/12 van juntas el lun 28-dic a las 17:15 (bloquesSueltos.ts)
-    if (ms.length) out.push(`USMLE mantenimiento: ${ms.map((x) => `${fCorta(x.fecha)} ${x.ini}`).join(' · ')} (${ms.some((x) => x.fecha === '2026-12-28' || (GUIA_USMLE_META.mantenimientoSemanas as readonly { conQs: boolean; fechas: readonly string[] }[]).some((w) => w.conQs && w.fechas.includes(x.fecha))) ? '% de las preguntas Mehlman en Tutor, solo tendencia' : 'sin preguntas; apunta los minutos de vídeo y de First Aid'}; el Step 1 está en pausa)`); }
+  { const ms = USMLE_MANT_SESIONES.filter((x) => x.fecha !== '2026-12-22' && x.fecha !== '2026-12-31').map((x) => x.fecha === '2026-12-24' ? { ...x, fecha: '2026-12-29', ini: '18:00' } : x.fecha === '2026-12-29' ? { ...x, fecha: '2026-12-30', ini: '12:30' } : x).filter((x) => x.fecha >= a && x.fecha < b); // v7.09: la 1/12 y la 2/12 van juntas · v7.14: el mar 29-dic a las 18:00; la 3/12, el mié 30 a las 12:30; la 4/12, con la 5/12, el sáb 9-ene (bloquesSueltos.ts)
+    if (ms.length) out.push(`USMLE mantenimiento: ${ms.map((x) => `${fCorta(x.fecha)} ${x.ini}`).join(' · ')} (${ms.some((x) => x.fecha === '2026-12-29' || (GUIA_USMLE_META.mantenimientoSemanas as readonly { conQs: boolean; fechas: readonly string[] }[]).some((w) => w.conQs && w.fechas.includes(x.fecha))) ? '% de las preguntas Mehlman en Tutor, solo tendencia' : 'sin preguntas; apunta los minutos de vídeo y de First Aid'}; el Step 1 está en pausa)`); }
   if (USMLE_DIAS_T2.some((x) => !esHito(x) && enV(x.fecha))) out.push('pre-test /10, consolidación % y eval');
   return out.join(' + ') || 'sin sesión de Step 1 esta semana (pausa: solo Anki)';
 }
@@ -2987,7 +2987,7 @@ const motivoCierreDe = (desde: string, hasta: string, frente: string): string =>
   return partes.length ? `por ${partes.join(' y ')}` : 'porque su semana perdió un día hábil';
 };
 const motivoCierreLunes = (lunes: string): string => {
-  if (lunes === '2026-12-28') return 'empezó el dom 27-dic'; // v7.10
+  if (lunes === '2026-12-28') return 'empezó el mar 29-dic'; // v7.14
   const sk = [0, 1, 2, 3, 4].map((k) => addDias(lunes, k - 7)).filter((x) => SKIP_V6.has(x));
   return sk.length ? `por el feriado del ${sk.map((x) => fCorta(x)).join(' y ')}` : 'porque su semana perdió un día hábil';
 };

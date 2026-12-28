@@ -186,7 +186,7 @@ const EXTRA_VIBE = (() => {
 // v7.05c (lun 21-dic-2026): días CORTADOS (_fechas_v6.json › frentes.cortes): sin paso del vibecoding, como un feriado; el paso corre al siguiente hábil y el que
 //   falta lo recupera un hábil extra (corrida_s1.extra: dom 27-dic 15:30-16:15), así el plan vuelve a sus fechas sin alargarse
 const CORTES_VIBE = require('./gen_fechas_v6').cortesDe('vibecoding', require('./gen_fechas_v6').cargarFechasV6());
-const DOBLE_VIBE = new Set(require('./gen_fechas_v6').recuperacionesDe('vibecoding', require('./gen_fechas_v6').cargarFechasV6()).keys()); // v7.07
+const DOBLE_VIBE = new Map([...require('./gen_fechas_v6').recuperacionesDe('vibecoding', require('./gen_fechas_v6').cargarFechasV6())].map(([f, r]) => [f, r.sesiones + 1])); // v7.07 · v7.14: nº de pasos de ese día (dom 3-ene, los 5 de la S1)
 const isHabil = (s) => !CORTES_VIBE.has(s) && (EXTRA_VIBE.has(s) || (dow(s) !== 0 && dow(s) !== 6 && !SKIP_FIJOS.has(s) && !PROT_HAB.has(s)));
 // v6.09 (16-nov-2026): días SIN SESIÓN de corrida_s1 desde el START (sáb 21 y dom 22-nov, viaje) → sin PC del domingo (VIBE_SIN_SESION en el .ts);
 //   ningún SHIP puede caer en uno (se comprueba abajo). Los L-V sin sesión anteriores al START no cuentan.
@@ -201,7 +201,7 @@ const SIN_SESION_VIBE = require('./gen_fechas_v6').sinSesionPlan(require('./gen_
 //   proyecto, cada entrada en el de SU día; el .md lleva el reparto (journalReparto)
 const JOURNAL_SEM = {};
 // 95.º hábil desde START (misma regla de hábiles): último día del taper (v5.20: = D95 del Step 1)
-const finStep1 = (() => { let c = START, n = 0; while (true) { if (isHabil(c)) { n += DOBLE_VIBE.has(c) ? 2 : 1; if (n >= DIAS_STEP1) return c; } c = addDays(c, 1); } })();
+const finStep1 = (() => { let c = START, n = 0; while (true) { if (isHabil(c)) { n += DOBLE_VIBE.get(c) || 1; if (n >= DIAS_STEP1) return c; } c = addDays(c, 1); } })();
 
 // v5.17 (30-sep-2026): el tipo va con el PASO (k), no con el día de la semana — con el D1 en jueves los bloques de 5 hábiles
 // corren jue→mié y un tipo por weekday desalinearía el paso 1 («Inventario…») con «verificar». Con D1 en lunes es idéntico al anterior.
@@ -232,8 +232,8 @@ for (const p of P) {
     const min = p.deload ? (k === 0 || k === 2 ? 45 : 15) : 45;
     // v7.07 (mié 23-dic-2026): día DOBLE (_fechas_v6.json › frentes.recuperaciones: sáb 26-dic = el paso 1/5, solo su respaldo, + el 2/5 · lun 28-dic = 4/5 + 5/5): dos filas con la misma fecha que
     //   suman los 45′ del bloque; la guía del día está escrita a mano (bloquesSueltos.ts)
-    const doble = DOBLE_VIBE.has(cur), primera = doble && !dias.some((x) => x.fecha === cur);
-    dias.push({ d, fecha: cur, wd, semana: p.s, proyecto: p.id, k: k + 1, tipo, min: doble ? [15, 30, 30, 30, 15][k] /* v7.09: sáb 26-dic, respaldo 15′ + redeploy 30′ · lun 28-dic, verificar 30′ + commit 15′ */ : min, paso: p.pasos[k], deload: !!p.deload });
+    const doble = DOBLE_VIBE.has(cur), primera = doble && dias.filter((x) => x.fecha === cur).length < DOBLE_VIBE.get(cur) - 1;
+    dias.push({ d, fecha: cur, wd, semana: p.s, proyecto: p.id, k: k + 1, tipo, min: DOBLE_VIBE.get(cur) === 5 ? [10, 9, 9, 11, 6][k] /* v7.14: dom 3-ene, la S1 entera en 45′ */ : doble ? [15, 30, 30, 30, 15][k] /* v7.09: sáb 26-dic, respaldo 15′ + redeploy 30′ · lun 28-dic, verificar 30′ + commit 15′ */ : min, paso: p.pasos[k], deload: !!p.deload });
     if (!primera) cur = addDays(cur, 1);
   }
 }

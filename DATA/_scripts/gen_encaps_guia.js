@@ -1315,13 +1315,16 @@ const PIZ16 = new Map(); // v7.01e: fecha → línea de la pizarra al principio 
 }
 // ── v7.02f (revisión de la v7.02e, punto 5): una eval ANULADA (_runners_estado.json) de un día de plan ya no se presenta como por hacer: su paso lo dice y
 //    pierde el enlace, y el arranque, el plan B y los recursos ya no la abren (eval_2026-12-09 y eval_2026-12-10, días de plan ya pasados)
+// v7.14 (lun 28-dic-2026, orden de Joseph: todo empieza el mar 29): la eval del mar 29-dic repasaba el banco I-4, que ahora va el mié 30-dic → pasa a más adelante
+//    (_runners_estado.json › programados) y su paso lleva 5 fallos del mini-sim 1/3 de esa madrugada
+const EVAL_CAMBIADA = { '2026-12-29': { que: 'EVAL ANCLADA · 5Q que fallaste en el mini-sim 1/3 de las 04:15, otra vez', como: 'El chat ENCAPS las carga en la página del día en cuanto registra tu mini-sim. De memoria y sin material: 72 s/Q (6′) + 2′ para leer la solución de cada fallo. No cuentan en el % ciego. Si a las 16:17 no están, empieza ya el banco.' } };
 for (const fila of FILAS) {
-  const s0 = SES[fila.fecha], g = GUIA[fila.fecha];
-  if (!s0 || !g || !s0.eval || !CAT.ESTADO.anulado(s0.eval.f)) continue;
+  const s0 = SES[fila.fecha], g = GUIA[fila.fecha], mov = EVAL_CAMBIADA[fila.fecha];
+  if (!s0 || !g || !s0.eval || !(mov || CAT.ESTADO.anulado(s0.eval.f))) continue;
   const f = s0.eval.f, p = g.pasos.find((x) => typeof x.que === 'string' && /^EVAL ANCLADA · /.test(x.que));
   if (!p) aborta(`${fila.fecha}: la eval ${f} está ANULADA y su guía no tiene paso «EVAL ANCLADA»`);
-  p.que = `${p.que} · ANULADA`;
-  p.como = `Esta eval está ANULADA en DATA/ENCAPS/_runners_estado.json (no se hace ni se publica): no la abras; estos ${p.min}′ quedan libres.`;
+  p.que = mov ? mov.que : `${p.que} · ANULADA`;
+  p.como = mov ? mov.como : `Esta eval está ANULADA en DATA/ENCAPS/_runners_estado.json (no se hace ni se publica): no la abras; estos ${p.min}′ quedan libres.`;
   delete p.enlace;
   for (const x of g.pasos) if (typeof x.que === 'string') x.que = x.que.replace(`abre ${f} + `, 'abre ');
   if (typeof g.planB === 'string') g.planB = g.planB.replace(` y ${s0.eval.local}`, '');
@@ -1341,6 +1344,11 @@ for (const fila of FILAS) {
 //    queda BLOQUEADA: su paso lo dice al principio, pierde el enlace y el arranque / plan B / recursos no la abren; la app (evalBloqueadaEncaps) quita
 //    «Eval ↗» y la url de m_eval. Sale sola: registrar ese runner + AÑADIRLO a «hechos» → gen_encaps_guia.js → deploy. Fuera: las PENDIENTES (eval_07/08:
 //    las ordena la corrección CORR16, y la eval_08 re-testea el pre-test 1/2 a propósito antes de corregirlo), las anuladas, las hechas y las sustituidas
+// v7.14: el banco de las 16:15 del lun 28-dic va el mié 30-dic, de 14:15 a 15:15 (el lun 28 no se avanzó)
+{
+  const g = GUIA['2026-12-28'];
+  if (g) { g.titulo = 'D5 · BANCO I-4 → mié 30-dic, 14:15'; g.aviso = 'El lun 28-dic no se avanzó: este banco va el mié 30-dic, de 14:15 a 15:15, en la página de ese día. Hoy no hagas nada de esta sesión.'; }
+}
 const RUN_RE_EB = /^(banco|minisim|pretest_arranque|eval)_\d{4}-\d\d-\d\d\.json$/;
 function previosDeEval(j, fEval) {
   const sa = (j._meta && j._meta.sesion_anterior) || {};

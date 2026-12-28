@@ -167,10 +167,10 @@ function nextBusinessDay(date) {
 }
 // v7.06 (mar 22-dic-2026): días con DOS lecciones en su bloque de 60′ (_fechas_v6.json › frentes.recuperaciones, modo «doble»): 30′ + 30′, el formato de enero
 //   (vídeo + drill; la lectura L, opcional) → las dos filas llevan la misma fecha y min30 = true. Así el plan vuelve a sus fechas el lun 28-dic (D5).
-const DOBLE_AUR = new Set([...require('./gen_fechas_v6').recuperacionesDe('aurum', F6).keys()].filter((f) => f >= START_ISO));
+const DOBLE_AUR = new Map([...require('./gen_fechas_v6').recuperacionesDe('aurum', F6)].filter(([f]) => f >= START_ISO).map(([f, r]) => [f, r.sesiones + 1])); // v7.14: nº de lecciones de ese día (dom 3-ene, 4)
 // primer día hábil ≥ START (si START cae en finde, se corre al lunes siguiente)
 let cursor = new Date(START);
-while (cursor.getDay() === 0 || cursor.getDay() === 6 || CORTES_AUR.has(isoOf(cursor))) cursor = nextBusinessDay(cursor); // v7.05b: + el START cortado
+while (((cursor.getDay() === 0 || cursor.getDay() === 6) && !EXTRA_AURUM.has(isoOf(cursor)) /* v7.14: D1 en un día extra, dom 3-ene */) || CORTES_AUR.has(isoOf(cursor))) cursor = nextBusinessDay(cursor); // v7.05b: + el START cortado
 
 // ─── título a Title Case suave (las fases vienen con mayúscula inicial en el JSON) ───
 function tituloCase(s) {
@@ -219,7 +219,7 @@ for (let i = 0; i < lecciones.length; i++) {
   const wd = WD[date.getDay()];
   if ((wd === 'Sáb' || wd === 'Dom') && !EXTRA_AURUM.has(fechaISO)) throw new Error('Día ' + d + ' cae en fin de semana: ' + fechaISO);
   // v6.10: el día extra tiene la MISMA franja que el bloque L-V de AURUM (F1: 14:15-15:15 = 60′; desde la F2, 30′): rutinaGuia la reparte igual (núcleo + L)
-  if (EXTRA_AURUM.has(fechaISO)) { const [a, b] = EXTRA_AURUM.get(fechaISO).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); const W = fechaISO >= MIN30_DESDE ? 30 : 60; if (b - a !== W) throw new Error(`v6.10: el día extra ${fechaISO} (${EXTRA_AURUM.get(fechaISO)}) no tiene los ${W}′ del bloque L-V de AURUM (D${d})`); }
+  if (EXTRA_AURUM.has(fechaISO)) { const [a, b] = EXTRA_AURUM.get(fechaISO).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); const W = fechaISO === '2027-01-03' ? 23 /* v7.14: D1 a D4 agrupadas */ : fechaISO >= MIN30_DESDE ? 30 : 60; if (b - a !== W) throw new Error(`v6.10: el día extra ${fechaISO} (${EXTRA_AURUM.get(fechaISO)}) no tiene los ${W}′ del bloque L-V de AURUM (D${d})`); }
 
   const fa = CUR.fases.find((x) => x.n === L.fase);
   const faseId = 'f' + L.fase;
@@ -268,9 +268,9 @@ for (let i = 0; i < lecciones.length; i++) {
   });
 
   // v7.06: el día de sesión doble lleva esta lección y la siguiente
-  if (!(DOBLE_AUR.has(fechaISO) && dias.filter((x) => x.fecha === fechaISO).length < 2)) date = nextBusinessDay(date);
+  if (!(DOBLE_AUR.has(fechaISO) && dias.filter((x) => x.fecha === fechaISO).length < DOBLE_AUR.get(fechaISO))) date = nextBusinessDay(date);
 }
-for (const f of DOBLE_AUR) if (dias.filter((x) => x.fecha === f).length !== 2) throw new Error(`v7.06: el día de sesión doble ${f} no lleva 2 lecciones de AURUM`);
+for (const [f, n] of DOBLE_AUR) if (dias.filter((x) => x.fecha === f).length !== n) throw new Error(`v7.06: el día de sesión doble ${f} no lleva ${n} lecciones de AURUM`);
 
 // fecha fin = la del último día
 const finISO = dias[dias.length - 1].fecha;

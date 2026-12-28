@@ -327,7 +327,7 @@ function comprobarFrentes(F) {
  *  Cada una cuenta como un día extra al emparejar los cortes (cortesRecuperadosDe). Solo para los frentes cuyo generador lo lee.
  *  v7.07 (mié 23-dic-2026, orden de Joseph: «reorganiza el día de hoy a partir de las 10:45… solo ENCAPS»): + MIR, LIVIANO y vibecoding (dos sesiones el mismo
  *  día) y, en el SYNAPSE, hasta 4 `planes` en un día (jue 24-dic: dos bloques de 30′, 12:30 y 17:15; sesiones = planes − 1). */
-const RECUPERA_MODO = { synapse: ['doble'], aurum: ['doble'], business: ['doble'], mir: ['doble'], liviano: ['doble'], vibecoding: ['doble'], derma: ['hueco'] };
+const RECUPERA_MODO = { synapse: ['doble'], aurum: ['doble'], business: ['doble'], mir: ['doble'], liviano: ['doble'], vibecoding: ['doble'], derma: ['hueco', 'doble'] }; // v7.14: Derma, d1 + d2 el mié 30-dic
 function comprobarRecuperaciones(F) {
   const err = [], xs = F.frentes.recuperaciones, q = '«frentes.recuperaciones»', visto = new Set();
   if (!Array.isArray(xs)) return [`${q} debe ser una lista de { fecha, frente, sesiones, modo, planes? }`];
@@ -337,7 +337,7 @@ function comprobarRecuperaciones(F) {
     for (const k of Object.keys(r)) if (!['fecha', 'frente', 'sesiones', 'modo', 'planes'].includes(k)) err.push(`${q} ${r.fecha}: clave no prevista «${k}»`);
     if (!esISO(r.fecha)) { err.push(`${q}: fecha «${r.fecha}» inválida`); continue; }
     if (!(RECUPERA_MODO[r.frente] || []).includes(r.modo)) err.push(`${q} ${r.fecha}: «${r.frente}» no admite el modo «${r.modo}»`);
-    if (!Number.isInteger(r.sesiones) || (r.frente === 'synapse' ? !(Array.isArray(r.planes) && r.sesiones === r.planes.length - 1) : r.sesiones !== 1)) err.push(`${q} ${r.fecha} ${r.frente}: sesiones = 1 (la que se recupera; los generadores doblan, no triplican) · SYNAPSE: sus planes menos uno`);
+    if (!Number.isInteger(r.sesiones) || (r.frente === 'synapse' ? !(Array.isArray(r.planes) && r.sesiones === r.planes.length - 1) : !(r.sesiones === 1 || (['aurum', 'vibecoding'].includes(r.frente) && r.sesiones >= 1 && r.sesiones <= 4)) /* v7.14: dom 3-ene, AURUM D1-D4 y la S1 entera */)) err.push(`${q} ${r.fecha} ${r.frente}: sesiones = 1 (la que se recupera; los generadores doblan, no triplican) · SYNAPSE: sus planes menos uno`);
     if ((F.skip || []).includes(r.fecha) || (F.protegidos || []).some((p) => p.fecha === r.fecha)) err.push(`${q} ${r.fecha}: es SKIP o protegido`);
     if (cort(r.frente).includes(r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» está cortado ese día`);
     if (!cort(r.frente).some((c) => c < r.fecha)) err.push(`${q} ${r.fecha}: «${r.frente}» no tiene un corte anterior que recuperar`);

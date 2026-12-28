@@ -517,8 +517,9 @@ export const FECHAS_V6: FechasV6 = {
       },
       "2027-01-03": {
         "vibecoding": "14:45-15:30",
-        "mir": "16:15-17:00",
-        "liviano": "13:30-14:15"
+        "mir": "15:30-17:00",
+        "liviano": "13:30-13:52",
+        "aurum": "13:52-14:15"
       },
       "2027-01-10": {
         "mir": "16:15-17:00",
@@ -527,25 +528,25 @@ export const FECHAS_V6: FechasV6 = {
     },
     "notas": {
       "2026-12-23": [
-        "DÍA LIBRE: todo empieza el lun 28-dic, contando desde cero."
+        "DÍA LIBRE: todo empieza el mar 29-dic, contando desde cero."
       ],
       "2026-12-24": [
-        "DÍA LIBRE (Nochebuena): todo empieza el lun 28-dic, contando desde cero."
+        "DÍA LIBRE (Nochebuena): todo empieza el mar 29-dic, contando desde cero."
       ],
       "2026-12-26": [
-        "DÍA LIBRE: todo empieza el lun 28-dic, contando desde cero."
+        "DÍA LIBRE: todo empieza el mar 29-dic, contando desde cero."
       ],
       "2026-12-27": [
-        "DÍA LIBRE: todo empieza mañana, lun 28-dic, a las 04:15. Para mañana: el móvil cargado y la página de ENCAPS a mano (enlace en el Calendar). El PC con n8n y Anki hace falta el mar 29-dic a las 04:15."
+        "DÍA LIBRE: todo empieza el mar 29-dic, a las 04:15."
       ],
       "2026-12-28": [
-        "12:30 ENCAPS, el mini-sim antes de cualquier clase · 13:15 SP S1 a S3 · 14:35 post-tests y corrección · 15:15 empieza MIR (D1) · 16:15 ENCAPS, banco I-4 · 17:15 USMLE, su primera sesión · 18:00 ENCAPS, pre-test 2/2 y eval de vacunas. SYNAPSE, Derma, AURUM y el vibecoding empiezan mañana, mar 29-dic."
+        "DÍA LIBRE: todo empieza mañana, mar 29-dic, a las 04:15, contando desde cero. Para mañana: el móvil cargado y la página de ENCAPS a mano (enlace en el Calendar)."
       ],
       "2026-12-29": [
-        "04:15 empieza el vibecoding: respaldo de n8n y redeploy (el PC encendido, con n8n y Anki abiertos) · 05:00 ENCAPS, banco III-5 y el preset «APEX USMLE» de Anki · 07:15 SP S4 a S7 · 12:30 empieza SYNAPSE · 13:00 ENCAPS, CI S1 · 13:30 empieza Derma · 14:15 empieza AURUM (D1 y D2) · 17:15 ENCAPS, SP S8 y Theoesencial · 18:00 USMLE 3/12. Business, en audio opcional."
+        "04:15 ENCAPS, el mini-sim antes de cualquier clase · 05:00 banco III-5 y el preset «APEX USMLE» de Anki · 07:15 SP S1 a S4 · 12:30 SYNAPSE, lecciones 1 a 7 · 13:00 ENCAPS, CI S1 · 13:30 ENCAPS, SP S5 a S7 · 15:15 empieza MIR (D1) · 16:15 banco IV-1 · 17:15 ENCAPS, SP S8 · 18:00 USMLE, su primera sesión."
       ],
       "2026-12-30": [
-        "04:15 vibecoding 3/5 · 05:00 Anki, re-test y Theoesencial de CI · 07:15 GES S1, S2 y S5 a S7 + MCI · 13:00 ENCAPS, CI S2 · 14:15 AURUM D3 y D4 · 17:15 ENCAPS, banqueo de SP · 18:00 ENCAPS, CI S3 y S4. Business, en audio opcional. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
+        "04:15 ENCAPS, pre-test 2/2 y eval de vacunas · 05:00 Anki, re-test y Theoesencial de CI · 07:15 GES S1, S2 y S5 a S7 + MCI · 12:30 USMLE 3/12 · 13:00 ENCAPS, CI S2 · 13:30 empieza Derma (d1 y d2) · 14:15 ENCAPS, banco I-4 · 15:15 MIR D2 · 17:15 ENCAPS, banqueo de SP · 18:00 ENCAPS, CI S3 y S4. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
       ],
       "2026-12-31": [
         "DÍA LIBRE. Se vuelve el dom 3-ene a las 04:15."
@@ -650,37 +651,41 @@ export const FECHAS_V6: FechasV6 = {
       },
       {
         "fecha": "2026-12-28",
-        "por": "su hora es del USMLE",
+        "por": "el plan empieza el mar 29-dic",
         "frentes": [
           "liviano",
           "vibecoding",
           "synapse",
           "aurum",
-          "derma"
+          "derma",
+          "mir"
         ],
-        "motivo": "v7.09 (mié 23-dic-2026): la sesión de mantenimiento USMLE 1/12 + 2/12, que iba el jue 24, usa la hora de LIVIANO (17:15-18:00). LIVIANO D3 pasa al mar 29. v7.11 (dom 27-dic-2026): el vibecoding cede su hora (04:15-05:00) al mini-sim 1/3 y al pre-test 2/2 del ENCAPS, que van antes de toda clase. v7.13 (lun 28-dic-2026, orden de Joseph en el chat de plan: «estructúralo para iniciar a las 12:30 hoy… corre dentro de semana, junta temas… que en esta semana ya se acople»; reparto decidido por el chat de plan por delegación): de 12:30 a 18:45 van ENCAPS, MIR D1 y USMLE. SYNAPSE, Derma y AURUM empiezan el mar 29. Se absorbe antes del lun 11-ene: SYNAPSE usa la media hora de Business del mié 6; Derma d3, la hora de AURUM del lun 4; AURUM va de dos en dos hasta el vie 8 y la D13, el dom 10 a primera hora.",
-        "porFrente": {
-          "vibecoding": "su hora es del ENCAPS",
-          "synapse": "su hora es del ENCAPS",
-          "aurum": "su hora es del ENCAPS",
-          "derma": "su hora es del ENCAPS"
-        }
+        "motivo": "v7.09 (mié 23-dic-2026): la sesión de mantenimiento USMLE 1/12 + 2/12, que iba el jue 24, usa la hora de LIVIANO (17:15-18:00). LIVIANO D3 pasa al mar 29. v7.11 (dom 27-dic-2026): el vibecoding cede su hora (04:15-05:00) al mini-sim 1/3 y al pre-test 2/2 del ENCAPS, que van antes de toda clase. v7.13 (lun 28-dic-2026, orden de Joseph en el chat de plan: «estructúralo para iniciar a las 12:30 hoy… corre dentro de semana, junta temas… que en esta semana ya se acople»; reparto decidido por el chat de plan por delegación): de 12:30 a 18:45 van ENCAPS, MIR D1 y USMLE. SYNAPSE, Derma y AURUM empiezan el mar 29. Se absorbe antes del lun 11-ene: SYNAPSE usa la media hora de Business del mié 6; Derma d3, la hora de AURUM del lun 4; AURUM va de dos en dos hasta el vie 8 y la D13, el dom 10 a primera hora. v7.14 (orden de Joseph en el chat de plan (lun 28-dic-2026, 16:44): «el día 29 se comienza… agrupa, para que no modifiques más de los 3 días siguientes y ya continúe así para el cuarto día»; reparto decidido por el chat de plan por delegación): el lun 28 no se avanzó; todo empieza el mar 29."
       },
       {
         "fecha": "2026-12-29",
         "por": "su hora es del ENCAPS",
         "frentes": [
-          "liviano"
+          "liviano",
+          "vibecoding",
+          "aurum",
+          "derma"
         ],
-        "motivo": "v7.12b (lun 28-dic-2026, decidido por el chat de plan por delegación de Joseph): el lun 28 se empezó a las 08:00 (orden de Joseph) y 73′ de ENCAPS no caben ese día. La SP S8 y parte del Theoesencial de SP usan la hora de LIVIANO del mar 29 (17:15-18:00). LIVIANO empieza el mié 30, con dos temas por sesión hasta el mié 6-ene; desde el jue 7 (D9), sus fechas de siempre."
+        "motivo": "v7.12b (lun 28-dic-2026, decidido por el chat de plan por delegación de Joseph): el lun 28 se empezó a las 08:00 (orden de Joseph) y 73′ de ENCAPS no caben ese día. La SP S8 y parte del Theoesencial de SP usan la hora de LIVIANO del mar 29 (17:15-18:00). LIVIANO empieza el mié 30, con dos temas por sesión hasta el mié 6-ene; desde el jue 7 (D9), sus fechas de siempre. v7.14 (orden de Joseph en el chat de plan (lun 28-dic-2026, 16:44): «el día 29 se comienza… agrupa, para que no modifiques más de los 3 días siguientes y ya continúe así para el cuarto día»; reparto decidido por el chat de plan por delegación): el vibecoding, Derma y AURUM ceden su hora al ENCAPS del lun 28 (mini-sim 1/3 y SP S5 a S7). LIVIANO empieza el dom 3-ene."
       },
       {
         "fecha": "2026-12-30",
         "por": "su hora es del ENCAPS",
         "frentes": [
-          "liviano"
+          "liviano",
+          "vibecoding",
+          "synapse",
+          "aurum"
         ],
-        "motivo": "v7.13 (lun 28-dic-2026, orden de Joseph en el chat de plan: «estructúralo para iniciar a las 12:30 hoy… corre dentro de semana, junta temas… que en esta semana ya se acople»; reparto decidido por el chat de plan por delegación): el banqueo de 30 preguntas de SP que no cabe el lun 28 usa la hora de LIVIANO del mié 30 (17:15-18:00). LIVIANO D1 y D2 van el dom 3-ene de 13:30 a 14:15; desde el lun 4 (D3), sus fechas de siempre."
+        "motivo": "v7.13 (lun 28-dic-2026, orden de Joseph en el chat de plan: «estructúralo para iniciar a las 12:30 hoy… corre dentro de semana, junta temas… que en esta semana ya se acople»; reparto decidido por el chat de plan por delegación): el banqueo de 30 preguntas de SP que no cabe el lun 28 usa la hora de LIVIANO del mié 30 (17:15-18:00). LIVIANO D1 y D2 van el dom 3-ene de 13:30 a 14:15; desde el lun 4 (D3), sus fechas de siempre. v7.14 (orden de Joseph en el chat de plan (lun 28-dic-2026, 16:44): «el día 29 se comienza… agrupa, para que no modifiques más de los 3 días siguientes y ya continúe así para el cuarto día»; reparto decidido por el chat de plan por delegación): el vibecoding y AURUM ceden su hora al ENCAPS (pre-test 2/2 y banco I-4) y SYNAPSE, al USMLE 3/12.",
+        "porFrente": {
+          "synapse": "su hora es del USMLE"
+        }
       },
       {
         "fecha": "2026-12-31",
@@ -707,19 +712,11 @@ export const FECHAS_V6: FechasV6 = {
       {
         "fecha": "2026-12-29",
         "frente": "synapse",
-        "sesiones": 1,
+        "sesiones": 3,
         "modo": "doble",
         "planes": [
           "2026-12-21",
-          "2026-12-22"
-        ]
-      },
-      {
-        "fecha": "2026-12-30",
-        "frente": "synapse",
-        "sesiones": 1,
-        "modo": "doble",
-        "planes": [
+          "2026-12-22",
           "2026-12-23",
           "2026-12-24"
         ]
@@ -747,15 +744,9 @@ export const FECHAS_V6: FechasV6 = {
         ]
       },
       {
-        "fecha": "2026-12-29",
-        "frente": "vibecoding",
-        "sesiones": 1,
-        "modo": "doble"
-      },
-      {
         "fecha": "2027-01-03",
         "frente": "vibecoding",
-        "sesiones": 1,
+        "sesiones": 4,
         "modo": "doble"
       },
       {
@@ -801,24 +792,6 @@ export const FECHAS_V6: FechasV6 = {
         "modo": "doble"
       },
       {
-        "fecha": "2026-12-29",
-        "frente": "aurum",
-        "sesiones": 1,
-        "modo": "doble"
-      },
-      {
-        "fecha": "2026-12-30",
-        "frente": "aurum",
-        "sesiones": 1,
-        "modo": "doble"
-      },
-      {
-        "fecha": "2026-12-29",
-        "frente": "derma",
-        "sesiones": 1,
-        "modo": "hueco"
-      },
-      {
         "fecha": "2027-01-08",
         "frente": "derma",
         "sesiones": 1,
@@ -871,6 +844,24 @@ export const FECHAS_V6: FechasV6 = {
         "frente": "derma",
         "sesiones": 1,
         "modo": "hueco"
+      },
+      {
+        "fecha": "2027-01-03",
+        "frente": "aurum",
+        "sesiones": 3,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2026-12-30",
+        "frente": "derma",
+        "sesiones": 1,
+        "modo": "doble"
+      },
+      {
+        "fecha": "2027-01-03",
+        "frente": "mir",
+        "sesiones": 1,
+        "modo": "doble"
       }
     ]
   }
