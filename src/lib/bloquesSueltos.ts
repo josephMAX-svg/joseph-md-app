@@ -566,7 +566,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
         { min: 2, que: 'D12 · CIERRE', como: 'Nota ◆ + ✓ en Empresa › AURUM (pulsa ► para pasar a la D12).' },
       ],
       recursos: [{ t: 'The New ABCs of Selling (Dan Pink)', url: YT('-GWatCOVDCk', 414) }, { t: '3 Simple Steps To Close Any Sale (Alex Hormozi)', url: YT('CojS0DwflXc', 272) }, { t: 'To Sell Is Human, A Visual Summary (Verbal to Visual)', url: YT('fduhoQwkoys', 668) }],
-      hecho: 'las 5 preguntas escritas y las dos versiones cortas dichas en voz alta, con sus dos ✓', planB: 'Con menos tiempo: los dos drills nunca se saltan; los vídeos sí.',
+      hecho: 'las 5 preguntas escritas y las dos versiones cortas dichas en voz alta, con sus dos ✓', planB: 'Si solo da tiempo a una, haz la D11.',
       aviso: 'Última sesión de dos lecciones. La D13, el dom 10-ene a las 05:10; la D14, el lun 11.',
     },
   },
