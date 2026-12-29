@@ -281,8 +281,8 @@ if (rows[rows.length - 1].fecha !== fechas[fechas.length - 1]) throw new Error('
 for (const r of rows) {
   if (isWeekend(r.fecha) && !EXTRA_LIV.has(r.fecha)) throw new Error('fin de semana: ' + r.fecha);
   const MIN_EXTRA = EXTRA_LIV.has(r.fecha) ? EXTRA_LIV.get(r.fecha).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))).reduce((a, b) => b - a) : 0; // v7.13: el dom 3-ene, dos temas en 45′ (22′ + 22′), como entre semana
-  if (DOBLE_LIV.has(r.fecha)) r.min = MIN_EXTRA === 70 ? 35 : MIN_EXTRA === 22 ? 11 /* v7.14: dom 3-ene, dos temas en 22′ */ : 22; // v7.07: dos temas en los 70′ del día · v7.10: entre semana, en los 45′ (22′ + 22′: sin la práctica en voz alta)
-  if (EXTRA_LIV.has(r.fecha)) { const [a, b] = EXTRA_LIV.get(r.fecha).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); if (r.casoId || (b - a !== r.min * (DOBLE_LIV.has(r.fecha) ? 2 : 1) && !(DOBLE_LIV.has(r.fecha) && b - a === 45))) throw new Error(`v6.10: el día extra ${r.fecha} (${EXTRA_LIV.get(r.fecha)}) recibe ${r.casoId ? 'un CASO' : `una lección de ${r.min}′`}`); }
+  if (DOBLE_LIV.has(r.fecha)) r.min = MIN_EXTRA === 70 ? 35 : MIN_EXTRA === 17 ? (r.d === 1 ? 9 : 8) /* v7.15: dom 3-ene, dos temas en 17′ */ : 22; // v7.07: dos temas en los 70′ del día · v7.10: entre semana, en los 45′ (22′ + 22′: sin la práctica en voz alta)
+  if (EXTRA_LIV.has(r.fecha)) { const [a, b] = EXTRA_LIV.get(r.fecha).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); if (r.casoId || (b - a !== r.min * (DOBLE_LIV.has(r.fecha) ? 2 : 1) && !(DOBLE_LIV.has(r.fecha) && (b - a === 45 || b - a === 17)))) throw new Error(`v6.10: el día extra ${r.fecha} (${EXTRA_LIV.get(r.fecha)}) recibe ${r.casoId ? 'un CASO' : `una lección de ${r.min}′`}`); }
   if (SKIP.has(r.fecha)) throw new Error('feriado: ' + r.fecha);
   if (r.casoId && r.wd !== 'Vie' && !(casosDiferidos.has(r.d) && r.fecha <= TRANS_HASTA)) throw new Error('caso fuera de viernes: D' + r.d); // v6.09: salvo el diferido de F1 (lunes)
   if (r.pretest && r.wd !== 'Lun') throw new Error('pretest fuera de lunes: D' + r.d);

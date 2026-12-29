@@ -255,7 +255,7 @@ const esperado = [
     // v7.01: el 1.er domingo es el dom 13-dic (≥ FEYNMAN_AL_EMPEZAR_DESDE, compromiso hasta las 14:45) → el Feynman, en los 10′ iniciales del SHIP
     return [[dom, RG.guiaShipDe, `${hmx(14 * 60 + 45 - ex)}–16:45`], [dom, RG.guiaFeynmanDe, RG.feynmanAlEmpezarShip(dom) ? `${hmx(14 * 60 + 45 - ex)}–${hmx(14 * 60 + 55 - ex)}` : `${hmx(14 * 60 + 35 - ex)}–${hmx(14 * 60 + 45 - ex)}`]]; })() /* v6.08 (rev. dia7): el ejemplo 15:00-17:00 pisaba el Anki del domingo 16:45-17:00 */, ...(suelto710(SAB1FR, 'syn') ? [] : [[SAB1FR, RG.guiaSynapseDe, '07:15–07:45']]) /* v7.10: sáb 26-dic, día libre */ /* v7.02: el 1.er sábado de los frentes (sáb 19-dic) · v7.00: desde las 20:30, 0 pantallas → 07:15, tras la rutina y antes del gimnasio (v6.07b-v6.12: 21:00, al volver del baile) */,
   ...(SAB_F2_ABC ? [[SAB_F2_ABC, RG.guiaSynapseDe, '21:00–21:30'] /* v6.08: 15:00-17:00 = Theomed en vivo (ene-mar) · v7.00: los sábados de F2 ya no traen A/B/C (SAB_F2_ABC = null) */, [SAB_F2_ABC, RG.guiaRevisionDe, '07:15–07:45']] : []),
-  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1_AUR, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, ((s) => (s > 45 ? '17:15–18:25' : s === 22 ? '17:15–17:37' /* v7.14 */ : '17:15–18:00'))(L.LIV_DIAS.filter((x) => x.fecha === D1_LIV).reduce((a, x) => a + x.min, 0))] /* v7.07 */,
+  [SAB1R, RG.guiaRevisionDe, '14:00–14:30'], [D1_AUR, RG.guiaAurumDe, '14:15–15:15'], [D1_LIV, RG.guiaLivianoDe, ((s) => (s > 45 ? '17:15–18:25' : s === 17 ? '17:15–17:32' /* v7.15 */ : '17:15–18:00'))(L.LIV_DIAS.filter((x) => x.fecha === D1_LIV).reduce((a, x) => a + x.min, 0))] /* v7.07 */,
   [D1_VIBE, RG.guiaVibeDe, '04:15–05:00'], // v7.05c: D1_VIBE (el D1 tras su corte)
 ];
 // Business en día de NBME (F1): lectura → audio 12:30-12:55 en el almuerzo · OUTPUT → entero el sábado 07:45-08:25 (v6.02: vie 30-oct)
@@ -395,7 +395,7 @@ const curSyn = [
 ];
 /** v7.09: con el SYNAPSE en sesiones dobles (sáb 26 · lun 28 · mar 29 · mié 30-dic) el 1.er tramo de estas piezas de audio y lectura es opcional y no tiene paso */
 const opcSyn = (re) => synDoble && /Pro Git|Prompt injection attacks|Greg Brockman/.test(re.source);
-for (const [iso, re] of curSyn) { if ((synDoble && !iso) || opcSyn(re) || (iso === '2026-12-29' && /AUDITORÍA F0/.test(re.source)) /* v7.14: guía a mano del chat SYNAPSE, sin auditoría */) continue; const gs = iso ? [RG.guiaSynapseDe(iso), RG.guiaSynapseRecDe ? RG.guiaSynapseRecDe(iso) : null] : []; if (!gs.some((g) => conTexto(g, re))) errores.push(`${iso} SYNAPSE: falta la curaduría ${re}`); } // v6.10: + la sesión de recuperación // v6.07: el sábado también sale de guiaSynapseDe
+for (const [iso, re] of curSyn) { if ((synDoble && !iso) || opcSyn(re) || (iso === '2027-01-03' && /AUDITORÍA F0/.test(re.source)) /* v7.14 · v7.15: guía a mano del chat SYNAPSE, sin auditoría */) continue; const gs = iso ? [RG.guiaSynapseDe(iso), RG.guiaSynapseRecDe ? RG.guiaSynapseRecDe(iso) : null] : []; if (!gs.some((g) => conTexto(g, re))) errores.push(`${iso} SYNAPSE: falta la curaduría ${re}`); } // v6.10: + la sesión de recuperación // v6.07: el sábado también sale de guiaSynapseDe
 // v6.05: comodines = el 1.er sábado tras su pieza, con prioridad para la curaduría original (No Priors + «Prompt injection…»); el deep dive y la
 //   trifecta del viernes solo si su sábado es OTRO (v6.03: sáb 24 = deep dive + trifecta y sáb 31 = No Priors + Willison · v6.05: sáb 31 = No Priors + Willison)
 const sabTras = (iso) => iso && sabConSesion(addDias(iso, ((6 - dow(iso) + 6) % 7) + 1)); // v6.09: el 1.er sábado CON sesión tras la pieza
@@ -1280,8 +1280,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       n26i++;
       if (Math.round(a.med) > a.min) errores.push(`(26i) ${d.fecha}: el A medido pide ${a.med}′ y su paso tiene ${a.min}′ (el C debe bajar lo mismo)`);
       const tot = abc.reduce((x, y) => x + y.min, 0);
-      const nSes = (FV.FECHAS_V6.frentes.recuperaciones || []).some((r) => r.frente === 'synapse' && r.fecha === d.fecha && (r.planes || []).length === 4 && r.fecha !== '2026-12-29' /* v7.14: una sola sesión de 30′ */) ? 2 : 1; // v7.07: jue 24-dic, dos sesiones de 30′
-      if (tot !== 30 * nSes) errores.push(`(26i) ${d.fecha}: A + B + C = ${tot}′ (≠ 30′)`);
+      const nSes = (FV.FECHAS_V6.frentes.recuperaciones || []).some((r) => r.frente === 'synapse' && r.fecha === d.fecha && (r.planes || []).length === 4 && r.fecha !== '2027-01-03' /* v7.15: una sola sesión de 28′ */) ? 2 : 1; // v7.07: jue 24-dic, dos sesiones de 30′
+      if (tot !== 30 * nSes && !(d.fecha === '2027-01-03' && tot === 28) /* v7.15: sesión de 28′ a hora fija */) errores.push(`(26i) ${d.fecha}: A + B + C = ${tot}′ (≠ 30′)`);
     }
     // (26h) v6.09b lote 1-quater (QE · hallazgo N5 de R2): el (26e) también en los pasos ENCAPS de F1 (18-nov → 3-ene) — mañanas, 18:00, Anki ENCAPS, sábado
     //   (preparar + en vivo), ENCAPS del domingo y recuperación fija: ninguna fecha FUTURA después del corte del Calendar (140 del «qué» · 100 del «cómo»). Solo
@@ -1385,7 +1385,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
         if (sumP(g) !== mG) secErr.push(`(v610-s1) ${f} ${frente}: Σ pasos ${sumP(g)} ≠ ${m}′ de la franja ${franja}`);
         // v6.10c: el vibecoding de un día deload (15′) viene en su franja L-V corta (04:15-04:30)
         const mVl = V.VIBE_DIAS.filter((x) => x.fecha === p).reduce((a, x) => a + x.min, 0); // v7.09
-        const lvF = frente === 'vibecoding' && mVl ? `04:15–${String(Math.floor((255 + mVl) / 60)).padStart(2, '0')}:${String((255 + mVl) % 60).padStart(2, '0')}` : frente === 'business' && RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(p) ? '13:00–13:40' /* v6.11 (mar 24-nov): OUTPUT entero del dom 29-nov */ : frente === 'mir' && (m === 45 || m === 90) ? '15:15–16:00' /* v7.06: 45′ · v7.14: dom 3-ene, 45′ + 45′ */ : frente === 'aurum' && m === 23 ? '14:15–14:38' : frente === 'liviano' && m === 22 ? '17:15–17:37' /* v7.14: dom 3-ene */ : frente === 'aurum' && m === 30 ? '14:15–14:45' /* v7.13: dom 10-ene, una lección */ : frente === 'liviano' && m === 70 ? '17:15–18:25' /* v7.07: dos temas */ : LV[frente];
+        const lvF = frente === 'vibecoding' && mVl ? `04:15–${String(Math.floor((255 + mVl) / 60)).padStart(2, '0')}:${String((255 + mVl) % 60).padStart(2, '0')}` : frente === 'business' && RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(p) ? '13:00–13:40' /* v6.11 (mar 24-nov): OUTPUT entero del dom 29-nov */ : frente === 'mir' && (m === 45 || m === 90) ? '15:15–16:00' /* v7.06: 45′ · v7.14: dom 3-ene, 45′ + 45′ */ : frente === 'aurum' && m === 20 ? '14:15–14:35' : frente === 'liviano' && m === 17 ? '17:15–17:32' /* v7.15: dom 3-ene */ : frente === 'aurum' && m === 30 ? '14:15–14:45' /* v7.13: dom 10-ene, una lección */ : frente === 'liviano' && m === 70 ? '17:15–18:25' /* v7.07: dos temas */ : LV[frente];
         if (frente !== 'synapse' && g.franja !== lvF) secErr.push(`(v610-s1) ${f} ${frente}: la guía viene en ${g.franja} y debe venir en la franja L-V ${lvF} (la mueve el Home)`);
         if (!/a hora fija/.test(g.aviso || '')) secErr.push(`(v610-s1) ${f} ${frente}: la guía no avisa «a hora fija» con la hora real`);
         else if (frente !== 'synapse' && frente !== 'vibecoding') {
@@ -1400,7 +1400,8 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       else if (frente === 'synapse') {
         // v6.10w: todas las sesiones a hora fija del día (dom 3-ene: 05:00 la del sáb 2-ene + 11:30 la recuperación del mar 17); la de corrida_s1.extra, la primera
         const rs = (S.synRecsDe ? S.synRecsDe(f) : [S.synRecDe(f)].filter(Boolean));
-        if (!rs.length || `${rs[0].ini}-${rs[0].fin}` !== franja) secErr.push(`(v610-s1) ${f} SYNAPSE: sin sesión a hora fija ${franja} (SYN_REC_F1)`);
+        const gFij = !rs.length && RG.guiaSynapseDe(f); // v7.15: dom 3-ene, sesión a hora fija con guía fija (bloquesSueltos)
+        if (gFij ? gFij.franja !== franja.replace('-', '–') || sumP(gFij) !== minF(franja) || !/a hora fija/.test(gFij.aviso || '') : !rs.length || `${rs[0].ini}-${rs[0].fin}` !== franja) secErr.push(`(v610-s1) ${f} SYNAPSE: sin sesión a hora fija ${franja} (SYN_REC_F1)`);
         for (const r of rs) {
           const fr2 = `${r.ini}-${r.fin}`;
           if (r.bloques.reduce((x, b) => x + b.min, 0) !== minF(fr2) || !['A', 'B', 'C'].every((t) => r.bloques.some((b) => b.tag === t))) secErr.push(`(v610-s5) ${f} ${r.ini} SYNAPSE a hora fija: A+B+C ≠ ${minF(fr2)}′`);
@@ -1413,7 +1414,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       } else if (frente === 'business') { const r = B.bizDiaDe(p); if (!r || B.bizModo(r) === 'DESCANSO' || (B.bizModo(r) === 'OUTPUT' ? !(m === 25 || (m === 40 && RG.bizOutputEnteroDomingoDe && RG.bizOutputEnteroDomingoDe(p))) : r.min !== m)) secErr.push(`(v610-s1) ${f} Business (plan ${p}): ${r ? `${B.bizModo(r)} ${r.min}′` : 'sin fila'} (esperado lectura de ${m}′, OUTPUT 1/2 de 25′ u OUTPUT entero de 40′ un domingo)`); chkGuia(RG.guiaBusinessDe(p), 'guiaBusinessDe'); nEx++; }
       else if (frente === 'aurum') { if (!A.aurumDiaDe(p)) secErr.push(`(v610-s1) ${f} AURUM (plan ${p}): sin lección`); chkGuia(RG.guiaAurumDe(p), 'guiaAurumDe'); nEx++; }
       // v6.11 fase 2: la sesión a hora fija puede ser un CASO (dom 6-dic = CASO 2/16, plan del mar 1-dic)
-      else if (frente === 'liviano') { const r = L.livDiaDe(p); const nT = L.LIV_DIAS.filter((x) => x.fecha === p).length; if (!r || (r.min * nT !== m && !(nT === 2 && r.min === 22 && m === 45) /* v7.13: dom 3-ene, dos temas en 45′ */) || (r.casoId != null && FVs.faseV6(f) === 'TRANSICION')) secErr.push(`(v610-s1) ${f} LIVIANO (plan ${p}): ${r ? `${r.min}′${r.casoId != null ? ' CASO' : ''}` : 'sin lección'} (esperado lección de ${m}′)`); chkGuia(RG.guiaLivianoDe(p), 'guiaLivianoDe'); nEx++; }
+      else if (frente === 'liviano') { const r = L.livDiaDe(p); const nT = L.LIV_DIAS.filter((x) => x.fecha === p).length; if (!r || (r.min * nT !== m && !(nT === 2 && r.min === 9 && m === 17) /* v7.15: 9′ + 8′ */ && !(nT === 2 && r.min === 22 && m === 45) /* v7.13: dom 3-ene, dos temas en 45′ */) || (r.casoId != null && FVs.faseV6(f) === 'TRANSICION')) secErr.push(`(v610-s1) ${f} LIVIANO (plan ${p}): ${r ? `${r.min}′${r.casoId != null ? ' CASO' : ''}` : 'sin lección'} (esperado lección de ${m}′)`); chkGuia(RG.guiaLivianoDe(p), 'guiaLivianoDe'); nEx++; }
       else if (frente === 'mir') { if (!MDp.mirDiaDe(p)) secErr.push(`(v610-s1) ${f} MIR (plan ${p}): sin sesión`); chkGuia(MGu.mirGuiaDe(p, '15:15'), 'mirGuiaDe'); nEx++; }
       else if (frente === 'research-derma') {
         const at = RDp.DIAS.find((x) => x.fecha === p);

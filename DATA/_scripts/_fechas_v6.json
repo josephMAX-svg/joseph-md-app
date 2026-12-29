@@ -415,8 +415,9 @@
       "2027-01-03": {
         "vibecoding": "14:45-15:30",
         "mir": "15:30-17:00",
-        "liviano": "13:30-13:52",
-        "aurum": "13:52-14:15"
+        "synapse": "13:10-13:38",
+        "liviano": "13:38-13:55",
+        "aurum": "13:55-14:15"
       },
       "2027-01-10": {
         "mir": "16:15-17:00",
@@ -425,25 +426,25 @@
     },
     "notas": {
       "2026-12-23": [
-        "DÍA LIBRE: todo empieza el mar 29-dic, contando desde cero."
+        "DÍA LIBRE: todo empieza el mar 29-dic a las 13:00, contando desde cero."
       ],
       "2026-12-24": [
-        "DÍA LIBRE (Nochebuena): todo empieza el mar 29-dic, contando desde cero."
+        "DÍA LIBRE (Nochebuena): todo empieza el mar 29-dic a las 13:00, contando desde cero."
       ],
       "2026-12-26": [
-        "DÍA LIBRE: todo empieza el mar 29-dic, contando desde cero."
+        "DÍA LIBRE: todo empieza el mar 29-dic a las 13:00, contando desde cero."
       ],
       "2026-12-27": [
-        "DÍA LIBRE: todo empieza el mar 29-dic, a las 04:15."
+        "DÍA LIBRE: todo empieza el mar 29-dic, a las 13:00."
       ],
       "2026-12-28": [
-        "DÍA LIBRE: todo empieza mañana, mar 29-dic, a las 04:15, contando desde cero. Para mañana: el móvil cargado y la página de ENCAPS a mano (enlace en el Calendar)."
+        "DÍA LIBRE: todo empieza mañana, mar 29-dic, a las 13:00, contando desde cero."
       ],
       "2026-12-29": [
-        "04:15 ENCAPS, el mini-sim antes de cualquier clase · 05:00 banco III-5 y el preset «APEX USMLE» de Anki · 07:15 SP S1 a S4 · 12:30 SYNAPSE, lecciones 1 a 7 · 13:00 ENCAPS, CI S1 · 13:30 ENCAPS, SP S5 a S7 · 15:15 empieza MIR (D1) · 16:15 banco IV-1 · 17:15 ENCAPS, SP S8 · 18:00 USMLE, su primera sesión."
+        "Hoy se empieza a las 13:00, desde cero: 13:00 ENCAPS, el mini-sim antes de cualquier clase · 13:45 SP S1 a S7, en texto · 15:15 empieza MIR (D1) · 16:15 pre-test 2/2, vacunas y Directiva 046 · 17:15 SP S8, los post-tests y el preset «APEX USMLE» de Anki · 18:00 USMLE, su primera sesión."
       ],
       "2026-12-30": [
-        "04:15 ENCAPS, pre-test 2/2 y eval de vacunas · 05:00 Anki, re-test y Theoesencial de CI · 07:15 GES S1, S2 y S5 a S7 + MCI · 12:30 USMLE 3/12 · 13:00 ENCAPS, CI S2 · 13:30 empieza Derma (d1 y d2) · 14:15 ENCAPS, banco I-4 · 15:15 MIR D2 · 17:15 ENCAPS, banqueo de SP · 18:00 ENCAPS, CI S3 y S4. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
+        "04:15 ENCAPS, banco IV-1 · 05:00 Anki, CI S1 y Theoesencial de CI · 07:15 GES S1, S2 y S5 a S7 + MCI · 12:30 USMLE 3/12 · 13:00 ENCAPS, CI S2 · 13:30 empieza Derma (d1 y d2) · 14:15 ENCAPS, banco I-4 · 15:15 MIR D2 · 17:15 ENCAPS, banqueo de SP · 18:00 ENCAPS, CI S3 y S4. Mañana, jue 31-dic, vie 1 y sáb 2-ene son días libres: se vuelve el dom 3-ene a las 04:15."
       ],
       "2026-12-31": [
         "DÍA LIBRE. Se vuelve el dom 3-ene a las 04:15."
@@ -565,10 +566,11 @@
         "frentes": [
           "liviano",
           "vibecoding",
+          "synapse",
           "aurum",
           "derma"
         ],
-        "motivo": "v7.12b (lun 28-dic-2026, decidido por el chat de plan por delegación de Joseph): el lun 28 se empezó a las 08:00 (orden de Joseph) y 73′ de ENCAPS no caben ese día. La SP S8 y parte del Theoesencial de SP usan la hora de LIVIANO del mar 29 (17:15-18:00). LIVIANO empieza el mié 30, con dos temas por sesión hasta el mié 6-ene; desde el jue 7 (D9), sus fechas de siempre. v7.14 (orden de Joseph en el chat de plan (lun 28-dic-2026, 16:44): «el día 29 se comienza… agrupa, para que no modifiques más de los 3 días siguientes y ya continúe así para el cuarto día»; reparto decidido por el chat de plan por delegación): el vibecoding, Derma y AURUM ceden su hora al ENCAPS del lun 28 (mini-sim 1/3 y SP S5 a S7). LIVIANO empieza el dom 3-ene."
+        "motivo": "v7.12b (lun 28-dic-2026, decidido por el chat de plan por delegación de Joseph): el lun 28 se empezó a las 08:00 (orden de Joseph) y 73′ de ENCAPS no caben ese día. La SP S8 y parte del Theoesencial de SP usan la hora de LIVIANO del mar 29 (17:15-18:00). LIVIANO empieza el mié 30, con dos temas por sesión hasta el mié 6-ene; desde el jue 7 (D9), sus fechas de siempre. v7.14 (orden de Joseph en el chat de plan (lun 28-dic-2026, 16:44): «el día 29 se comienza… agrupa, para que no modifiques más de los 3 días siguientes y ya continúe así para el cuarto día»; reparto decidido por el chat de plan por delegación): el vibecoding, Derma y AURUM ceden su hora al ENCAPS del lun 28 (mini-sim 1/3 y SP S5 a S7). LIVIANO empieza el dom 3-ene. v7.15 (orden de Joseph en el chat de plan (mar 29-dic-2026, 11:50): «reprograma a partir de la 1 el día de hoy… en los próximos 3 días nada más»; reparto decidido por el chat de plan por delegación): la mañana del mar 29 se perdió; el día empieza a las 13:00 y SYNAPSE (lecciones 1 a 7) pasa al dom 3-ene, 13:10-13:38."
       },
       {
         "fecha": "2026-12-30",
@@ -607,7 +609,7 @@
     ],
     "recuperaciones": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "2027-01-03",
         "frente": "synapse",
         "sesiones": 3,
         "modo": "doble",

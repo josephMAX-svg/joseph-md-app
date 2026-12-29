@@ -1317,7 +1317,7 @@ const PIZ16 = new Map(); // v7.01e: fecha → línea de la pizarra al principio 
 //    pierde el enlace, y el arranque, el plan B y los recursos ya no la abren (eval_2026-12-09 y eval_2026-12-10, días de plan ya pasados)
 // v7.14 (lun 28-dic-2026, orden de Joseph: todo empieza el mar 29): la eval del mar 29-dic repasaba el banco I-4, que ahora va el mié 30-dic → pasa a más adelante
 //    (_runners_estado.json › programados) y su paso lleva 5 fallos del mini-sim 1/3 de esa madrugada
-const EVAL_CAMBIADA = { '2026-12-29': { que: 'EVAL ANCLADA · 5Q que fallaste en el mini-sim 1/3 de las 04:15, otra vez', como: 'El chat ENCAPS las carga en la página del día en cuanto registra tu mini-sim. De memoria y sin material: 72 s/Q (6′) + 2′ para leer la solución de cada fallo. No cuentan en el % ciego. Si a las 16:17 no están, empieza ya el banco.' } };
+const EVAL_CAMBIADA = { '2026-12-29': { que: 'EVAL ANCLADA · 5Q que fallaste en el mini-sim 1/3 de las 13:00, otra vez', como: 'El chat ENCAPS las carga en la página del día en cuanto registra tu mini-sim. De memoria y sin material: 72 s/Q (6′) + 2′ para leer la solución de cada fallo. No cuentan en el % ciego. Si a las 16:17 no están, empieza ya el pre-test.' } };
 for (const fila of FILAS) {
   const s0 = SES[fila.fecha], g = GUIA[fila.fecha], mov = EVAL_CAMBIADA[fila.fecha];
   if (!s0 || !g || !s0.eval || !(mov || CAT.ESTADO.anulado(s0.eval.f))) continue;
@@ -1348,6 +1348,23 @@ for (const fila of FILAS) {
 {
   const g = GUIA['2026-12-28'];
   if (g) { g.titulo = 'D5 · BANCO I-4 → mié 30-dic, 14:15'; g.aviso = 'El lun 28-dic no se avanzó: este banco va el mié 30-dic, de 14:15 a 15:15, en la página de ese día. Hoy no hagas nada de esta sesión.'; }
+}
+// v7.15 (mar 29-dic, orden de Joseph: el día empieza a las 13:00): a las 16:15 van el pre-test 2/2 y la eval de vacunas (el banco IV-1 comparte tema con 5 de sus
+//    preguntas → mié 30-dic, 04:15, detrás) y la Directiva 046
+{
+  const g = GUIA['2026-12-29'], s = SES['2026-12-29'], BPW = 'https://joseph-md-app.vercel.app/encaps/bp/';
+  if (g && s) {
+    const ev = g.pasos.find((x) => /^EVAL ANCLADA · /.test(x.que)); if (!ev) aborta('v7.15: el mar 29-dic no tenía «EVAL ANCLADA»');
+    g.titulo = 'D6 · PRE-TEST 2/2 + EVAL DE VACUNAS + Directiva 046 (el BANCO IV-1 → mié 30-dic, 04:15)';
+    g.pasos = [{ min: 2, que: 'Arranque: móvil en silencio y nada de material abierto', como: 'Los tests están en la página del día (su enlace, en el evento del Calendar); se guardan solos.' }, ev,
+      { min: 30, que: 'PRE-TEST 2/2 · 20 preguntas reales a ciegas (pretest_arranque_2026-12-08)', como: '24′ a 72 s/Q, sin buscar y con tu seguridad en cada una. Los 6′ finales, para leer solo las que fallaste.', enlace: { t: 'Plan B · Pre-test 2/2', url: `${BPW}pretest_arranque_2026-12-08.html` } },
+      { min: 10, que: 'EVAL DE VACUNAS · 5 preguntas reales (eval_2026-12-08)', como: '72 s/Q (6′) + 4′ para leer el solucionario. No cuentan en el % ciego: son del pre-test que ya hiciste.', enlace: { t: 'Plan B · Eval', url: `${BPW}eval_2026-12-08.html` } },
+      { min: 7, que: 'NORMA DEL DÍA · Directiva 046: qué se notifica, a quién y en qué plazo', como: 'Theoesencial de SP, p. 57-61 (enlaces en la página del día). Tapa la columna y di el tipo de notificación de cada evento.' },
+      { min: 3, que: 'Cierre: escribe «listo» en el chat ENCAPS', como: 'Él registra los tests, hace las tarjetas y prepara el repaso de mañana.' }];
+    g.aviso = 'El banco IV-1 va el mié 30-dic a las 04:15, después del pre-test: comparten tema.'; g.hecho = 'el pre-test 2/2 y la eval de vacunas terminados, y la Directiva 046 leída';
+    g.recursos = [{ t: 'Plan B · Pre-test 2/2', url: `${BPW}pretest_arranque_2026-12-08.html`, cantidad: '20Q' }]; delete g.planB;
+    s.principal = { f: 'pretest_arranque_2026-12-08', url: `${BPW}pretest_arranque_2026-12-08.html`, local: 'file:///D:/joseph-md-app/DATA/ENCAPS/BANCO_PROPIO/pretest_arranque_2026-12-08.html', n: 20 }; delete s.vetoApp;
+  }
 }
 const RUN_RE_EB = /^(banco|minisim|pretest_arranque|eval)_\d{4}-\d\d-\d\d\.json$/;
 function previosDeEval(j, fEval) {

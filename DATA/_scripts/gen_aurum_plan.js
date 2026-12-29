@@ -219,7 +219,7 @@ for (let i = 0; i < lecciones.length; i++) {
   const wd = WD[date.getDay()];
   if ((wd === 'Sáb' || wd === 'Dom') && !EXTRA_AURUM.has(fechaISO)) throw new Error('Día ' + d + ' cae en fin de semana: ' + fechaISO);
   // v6.10: el día extra tiene la MISMA franja que el bloque L-V de AURUM (F1: 14:15-15:15 = 60′; desde la F2, 30′): rutinaGuia la reparte igual (núcleo + L)
-  if (EXTRA_AURUM.has(fechaISO)) { const [a, b] = EXTRA_AURUM.get(fechaISO).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); const W = fechaISO === '2027-01-03' ? 23 /* v7.14: D1 a D4 agrupadas */ : fechaISO >= MIN30_DESDE ? 30 : 60; if (b - a !== W) throw new Error(`v6.10: el día extra ${fechaISO} (${EXTRA_AURUM.get(fechaISO)}) no tiene los ${W}′ del bloque L-V de AURUM (D${d})`); }
+  if (EXTRA_AURUM.has(fechaISO)) { const [a, b] = EXTRA_AURUM.get(fechaISO).split('-').map((h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))); const W = fechaISO === '2027-01-03' ? 20 /* v7.15: D1 a D4 agrupadas */ : fechaISO >= MIN30_DESDE ? 30 : 60; if (b - a !== W) throw new Error(`v6.10: el día extra ${fechaISO} (${EXTRA_AURUM.get(fechaISO)}) no tiene los ${W}′ del bloque L-V de AURUM (D${d})`); }
 
   const fa = CUR.fases.find((x) => x.n === L.fase);
   const faseId = 'f' + L.fase;

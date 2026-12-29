@@ -250,7 +250,7 @@ const VENTANA_SABADO_HABIL = [['04:15', '20:30']];
 const VENTANA_LV_CORRIDA = [['04:15', '05:45'], ['07:15', '20:30']];
 // v7.05e (mar 22-dic-2026): un SÁBADO SIN GIMNASIO (corrida_s1.sin_gimnasio: sáb 26-dic) = gen_fechas_v6.VENTANA_SABADO_SIN_GYM
 const VENTANA_SABADO_SIN_GYM = [['04:15', '05:45'], ['07:15', '17:00'], ['21:00', '22:00']];
-const ID_EXTRA = { vibecoding: ['vibe'], synapse: ['syn-rec', 'syn-rec2'], business: ['biz'], 'research-derma': ['rd'], aurum: ['aurum'], mir: ['mir'], encaps: ['encaps'], liviano: ['liv'] };
+const ID_EXTRA = { vibecoding: ['vibe'], synapse: ['syn-rec', 'syn-rec2', 'syn' /* v7.15: dom 3-ene */], business: ['biz'], 'research-derma': ['rd'], aurum: ['aurum'], mir: ['mir'], encaps: ['encaps'], liviano: ['liv'] };
 function controlExtra(iso, p) {
   const xs = F6.extraCorridaDe(iso);
   if (!xs.length) return [];
