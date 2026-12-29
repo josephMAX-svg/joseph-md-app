@@ -1598,6 +1598,15 @@ const EVAL_DIA_FALTA = [];
   }
 }
 
+// ── v7.15 (mar 29-dic): la eval del mié 30-dic (16:17) repasa el banco IV-1, que ese día va a las 04:15 (era del mar 29): ni «de AYER» ni «mar 29-dic»
+{
+  const p = GUIA['2026-12-30'] && GUIA['2026-12-30'].pasos.find((x) => /^EVAL ANCLADA · /.test(x.que));
+  if (!p) aborta('v7.15: el mié 30-dic no tiene «EVAL ANCLADA»');
+  const c = (k, de, a) => { if (typeof p[k] !== 'string') return; if (!p[k].includes(de)) aborta(`v7.15: la eval del mié 30-dic ya no dice «${de}»: quita este ajuste`); p[k] = p[k].split(de).join(a); };
+  c('que', 'de IV-1 de AYER en RE-TEST', 'de IV-1 de HOY (04:15) en RE-TEST'); c('que', 'del banco de ayer', 'del banco de las 04:15');
+  if (/\(mar 29-dic\)/.test(p.como)) c('como', '(mar 29-dic)', '(hoy, 04:15)');
+}
+
 // ── emisión ───────────────────────────────────────────────────────────────────────────────────────────────────
 const conRunner = Object.values(SES).filter((s) => s.principal && s.principal.url).length;
 // v6.05 (fix 24-oct): version = la del JSON de fechas (_fechas_v6.json · version) y generado = la fecha REAL de generación en Lima (UTC−5),
