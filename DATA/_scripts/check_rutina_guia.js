@@ -1665,15 +1665,15 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
     for (const x of MS) {
       if (recUs(x.fecha)) continue;
       if (x.fecha === '2026-12-24') { // v7.14: día libre → la 1/12 + 2/12, el mar 29-dic 18:00-18:30, y la 3/12, el mié 30 12:30-13:00, con su guía escrita a mano
-        for (const [f9, i9, z9] of [['2026-12-29', '18:00', '18:30'], ['2026-12-30', '12:30', '13:00']]) {
+        for (const [f9, i9, z9] of [['2026-12-30', '12:30', '13:00']]) { // v7.16
           const b9 = PLn.plantillaDelDia(f9).bloques.find((y) => y.id === 'usmle-mant'), g9 = require('./_carga_sueltos').guiaFijaDe(f9, 'usmle-mant');
           if (!b9 || b9.ini !== i9 || b9.fin !== z9 || !g9 || g9.pasos.reduce((a, q) => a + q.min, 0) !== 30) nErr.push(`(v700-c2) la sesión USMLE del ${f9} no está a las ${i9}-${z9} con su guía de 30′`);
         }
         continue;
       }
-      if (x.fecha === '2026-12-31') { // v7.11: día libre → la 4/12, con la 5/12, el sáb 9-ene 04:15-05:45
+      if (x.fecha === '2026-12-29' || x.fecha === '2026-12-31') { // v7.11 · v7.16: días libres → la 3/12 y la 4/12, con la 5/12, el sáb 9-ene 04:15-05:45
         const b9 = PLn.plantillaDelDia('2027-01-09').bloques.find((y) => y.id === 'usmle-mant'), g9 = require('./_carga_sueltos').guiaFijaDe('2027-01-09', 'usmle-mant');
-        if (!b9 || b9.ini !== '04:15' || !g9 || g9.pasos.reduce((a, q) => a + q.min, 0) !== 90) nErr.push('(v700-c2) la sesión 4/12 + 5/12 no está el sáb 9-ene 04:15-05:45 con su guía de 90′');
+        if (!b9 || b9.ini !== '04:15' || !g9 || g9.pasos.reduce((a, q) => a + q.min, 0) !== 90) nErr.push('(v700-c2) la sesión 3/12 + 4/12 + 5/12 no está el sáb 9-ene 04:15-05:45 con su guía de 90′');
         continue;
       }
       const xr = F6n.fechaRealDe(x.fecha, 'usmle');
@@ -1712,7 +1712,7 @@ const livTema = (re) => L.LIV_DIAS.find((x) => re.test(x.tema));
       nNuevas++;
       const mm = MESn[m[2]]; const y = mm === '12' && iso.slice(5, 7) !== '12' ? +iso.slice(0, 4) - 1 : +iso.slice(0, 4);
       const fx = `${y}-${mm}-${String(m[1]).padStart(2, '0')}`;
-      const pv = [...MS].reverse().find((x) => x.fecha < iso), prev = !pv || pv.fecha > '2026-12-31' ? pv : iso === '2026-12-30' ? { ...pv, fecha: '2026-12-29' } : { ...pv, fecha: '2026-12-30' }; // v7.14
+      const pv = [...MS].reverse().find((x) => x.fecha < iso), prev = !pv || pv.fecha > '2026-12-31' ? pv : { ...pv, fecha: '2026-12-30' }; // v7.16
       if (!(msP.has(fx) || fx === '2026-12-30') || !prev || prev.fecha !== fx) nErr.push(`(v700-d) ${iso} ${g.franja}: «${p.que.slice(0, 60)}» cita el ${fx}, que no es la última sesión de mantenimiento (${prev ? prev.fecha : '—'})`);
     }
     console.log(`v7.00 · USMLE en PAUSA: F1 sin filas de Step · tramo 2 desde cero (${T2.length} filas · NBME ${nb.map((y) => y.n).join('→')} · UWSA1 T${uw1 ? uw1.t : '—'} · ensayo de 7 bloques en feriado) · ${MS.length} sesiones de mantenimiento con su bloque y su guía · ${nAnk} Anki USMLE de la pausa (05:00-05:10; ${MS.filter((x) => x.tramo === 'f1').length} mar · jue con sesión, 05:10-05:13; D1 = preset) · ${nNuevas} citas de NUEVAS = la última sesión`);

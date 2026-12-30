@@ -62,6 +62,7 @@
  */
 import type { GuiaBloque, GuiaPaso, GuiaRecurso } from './guia';
 import { aMinutos, partesFranja } from './guia';
+import { guiaFijaDe } from './bloquesSueltos'; // v7.16
 import { MIR_DIAS, mirDiaDe, mirDiaN, mirAnclas, mirCierreDe, mirBloques, capUrl, MIR_TEMAS_TOTAL, MIR_SEG_POR_Q, mirMinutos, type DiaMIR } from './mirDailyPlan';
 import { mirMantDiaDe, mirMantFranjas, MIR_MANT_META, type DiaMIRMant } from './mirMantenimiento';
 import { mirAnkiDeck } from './ankiLinks';
@@ -593,6 +594,7 @@ export function mirGuiaDe(iso: string, ini?: string | null, d?: number /* v7.07:
 }
 /** v7.07 (mié 23-dic-2026): las guías del bloque MIR de un día; dos si ese día hace dos sesiones seguidas (sáb 26-dic: D2 y D3, 60′ + 60′). */
 export function mirGuiasDe(iso: string, ini?: string | null): GuiaBloque[] {
+  const fija = guiaFijaDe(iso, 'mir'); if (fija) return [fija]; // v7.16: mié 30-dic, D1 + D2 en una hora (bloquesSueltos.ts)
   const ds = MIR_DIAS.filter((x) => x.fecha === iso);
   if (ds.length < 2) { const g = mirGuiaDe(iso, ini); return g ? [g] : []; }
   const t0 = aMinutos(ini ?? FRANJA_BASE);

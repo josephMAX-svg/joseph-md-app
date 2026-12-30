@@ -1917,8 +1917,8 @@ const VOCAB_AM = 'Vocabulario: USMLE::Vocabulario › Study Now si tiene vencida
  *  (contrato con gen_encaps_manana.js › gaIni). Lun · mié · vie (y el preset del lun 30-nov), sin cambios: 05:00-05:10. */
 /** v7.09 (mié 23-dic-2026): la 1/12 y la 2/12 van juntas el lun 28-dic a las 17:15 (src/lib/bloquesSueltos.ts): los Anki citan esa fecha y el del lun 28 aún no tiene tarjetas */
 // v7.11: la 4/12 del jue 31-dic (día libre) se hace el sáb 9-ene con la 5/12: hasta entonces, la última es la 3/12 del mar 29-dic
-// v7.14: la 1/12 + 2/12, el mar 29-dic a las 18:00; la 3/12, el mié 30 a las 12:30
-const PREV_REAL = (x, iso) => (!x || x.fecha > '2026-12-31' ? x : iso <= '2026-12-29' ? undefined : iso === '2026-12-30' ? { ...x, fecha: '2026-12-29', ini: '18:00' } : { ...x, fecha: '2026-12-30', ini: '12:30' });
+// v7.16: la 1/12 + 2/12, el mié 30-dic a las 12:30; la 3/12 y la 4/12, con la 5/12, el sáb 9-ene
+const PREV_REAL = (x, iso) => (!x || x.fecha > '2026-12-31' ? x : iso <= '2026-12-30' ? undefined : { ...x, fecha: '2026-12-30', ini: '12:30' });
 const ANKI_CORTO = new Set(MANT.filter((x) => x.tramo === 'f1').map((x) => x.fecha));
 const ANKI_CORTO_FR = ['05:10', '05:13'];
 /** Anki 05:00-05:10 de un L-V de la pausa (F1 · transición · intensiva): USMLE solo si hay vencidas o nuevas · el D1 (lun 30-nov), el PRESET · los mar · jue
@@ -1932,7 +1932,7 @@ function ankiMant(iso) {
     while ([0, 6].includes(new Date(sig + 'T12:00:00Z').getUTCDay()) || FV6.skip.includes(sig) || protS.has(sig) || ANKI_CORTO.has(sig)) sig = V6.add(sig, 1);
     const avisoC = `Hoy (${new Date(iso + 'T12:00:00Z').getUTCDay() === 2 ? 'martes' : 'jueves'}: las 18:00 son la sesión de mantenimiento) el 05:00-05:10 es de las CIFRAS ENCAPS; el USMLE va aquí, primero y en ≤3′, y a las ${fin}, el Anki ENCAPS (su guía).`;
     if (!prevC) return B(iso, fr, 'ANKI USMLE · mazo aún vacío (0′ de USMLE)', [
-      P(3, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd('2026-12-29')} a las 18:00. Hoy estos 3′ son del Anki ENCAPS (su guía empieza a las ${fin}: puedes adelantarla).`),
+      P(3, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd('2026-12-30')} a las 12:30. Hoy estos 3′ son del Anki ENCAPS (su guía empieza a las ${fin}: puedes adelantarla).`),
     ], [R_ANKI], 'nada (mazo USMLE vacío)', { aviso: avisoC });
     return B(iso, fr, 'ANKI USMLE · ≤3′, primero (vencidas o nuevas; hoy el 05:00 es de las cifras ENCAPS)', [
       P(1, 'Sync + APEX::USMLE (mazo PADRE) › Study Now', 'Anki escritorio · un solo clic en el padre (USMLE::Vocabulario va aparte, en el paso siguiente).'),
@@ -1946,7 +1946,7 @@ function ankiMant(iso) {
   ], [R_ANKI], 'preset «APEX USMLE» en APEX::USMLE y sus 8 submazos («used by 9 decks»)', { aviso: `Una sola vez. Los vídeos de MÉTODO («Anki Almost Broke Me…» y «The ONLY Video…») van al reinicio del ${fd(FV6.step1.reinicio)}. A las 05:10, el Anki ENCAPS (su guía).` });
   const prev = PREV_REAL([...MANT].reverse().find((x) => x.fecha < iso), iso);
   if (!prev) return B(iso, '05:00–05:10', 'ANKI USMLE · mazo aún vacío (0′ de USMLE)', [
-    P(10, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd('2026-12-29')} a las 18:00. Hoy estos 10′ son del Anki ENCAPS (su guía empieza a las 05:10: puedes adelantarla).`),
+    P(10, 'Nada que repasar en APEX::USMLE', `Las primeras tarjetas USMLE nacen en la sesión de mantenimiento del ${fd('2026-12-30')} a las 12:30. Hoy estos 10′ son del Anki ENCAPS (su guía empieza a las 05:10: puedes adelantarla).`),
   ], [R_ANKI], 'nada (mazo USMLE vacío)');
   // v7.00 (fix, 28-nov): las ≤3 palabras de cada sesión nacen NUEVAS en USMLE::Vocabulario, un mazo aparte (fuera de APEX::USMLE): el Study Now del padre no las
   //   trae → su propio Study Now, vencidas o nuevas, dentro de los mismos ≤10′. El «qué» lo nombra (el Calendar corta el «cómo» a 110 y la frase va al final)

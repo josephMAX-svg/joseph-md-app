@@ -30,60 +30,52 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
   //   23 a 27-dic y 31-dic a 2-ene, días libres. Lo que se corre se absorbe entre el lun 28-dic y el dom 10-ene; desde el lun 11-ene no cambia nada. Las mañanas ENCAPS heredan la del día
   //   anterior (la del jue 31 va el lun 4-ene). El mini-sim 1/3 y el pre-test 2/2 abren el lun 28 (04:15), antes de toda clase, y por eso el vibecoding empieza el mar 29.
   '2026-12-23': {
-    portada: 'día libre: todo empieza el mar 29-dic, desde cero',
+    portada: 'día libre: todo empieza el mié 30-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv'],
-    titulo: 'Día libre · todo empieza el mar 29-dic', notas: [], bloques: [],
+    titulo: 'Día libre · todo empieza el mié 30-dic', notas: [], bloques: [],
   },
   '2026-12-24': {
-    portada: 'día libre: todo empieza el mar 29-dic, desde cero',
+    portada: 'día libre: todo empieza el mié 30-dic, desde cero',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv', 'usmle-mant'],
-    titulo: 'Día libre · todo empieza el mar 29-dic', notas: [], bloques: [],
+    titulo: 'Día libre · todo empieza el mié 30-dic', notas: [], bloques: [],
   },
-  '2026-12-25': { portada: 'día libre: todo empieza el mar 29-dic, desde cero', titulo: 'Feriado · día libre · todo empieza el mar 29-dic', notas: [], bloques: [] },
+  '2026-12-25': { portada: 'día libre: todo empieza el mié 30-dic, desde cero', titulo: 'Feriado · día libre · todo empieza el mié 30-dic', notas: [], bloques: [] },
   '2026-12-26': {
-    portada: 'día libre: todo empieza el mar 29-dic, desde cero',
+    portada: 'día libre: todo empieza el mié 30-dic, desde cero',
     quitar: ['encaps-sab', 'revision', 'biz', 'liv', 'syn', 'vibe', 'mir', 'aurum', 'syn-cola', 'anki-sab', 'pc', 'feynman'],
-    titulo: 'Sábado · día libre · todo empieza el mar 29-dic', notas: [], bloques: [],
+    titulo: 'Sábado · día libre · todo empieza el mié 30-dic', notas: [], bloques: [],
   },
   '2026-12-27': {
-    portada: 'día libre: todo empieza el mar 29-dic, a las 13:00',
+    portada: 'día libre: todo empieza el mié 30-dic, a las 04:15',
     quitar: ['encaps-dom', 'encaps-am', 'encaps-pm', 'encaps', 'vibe', 'mir', 'biz', 'syn', 'syn-cola', 'aurum', 'liv', 'pc', 'feynman', 'anki-dom'],
-    titulo: 'Domingo · día libre · todo empieza el mar 29-dic', notas: [], bloques: [],
+    titulo: 'Domingo · día libre · todo empieza el mié 30-dic', notas: [], bloques: [],
   },
   // v7.14 (lun 28-dic-2026, 16:44, orden de Joseph: «el día 29 se comienza… agrupa, para que no modifiques más de los 3 días siguientes y ya continúe así para el cuarto día»):
   //   el lun 28 no se avanzó. Lo suyo (ENCAPS 270′, MIR D1, USMLE) va agrupado en el mar 29, el mié 30 y el dom 3-ene, en la hora de los frentes de menor prioridad: el vibecoding
   //   (la S1 entera, dom 3), AURUM (D1 a D4, dom 3), Derma (d1 + d2, mié 30) y SYNAPSE (lecciones 1 a 7 juntas, mar 29). 31, 1 y 2 siguen libres; desde el lun 4-ene no cambia nada.
   '2026-12-28': {
-    portada: 'día libre: todo empieza mañana, mar 29-dic, a las 13:00',
+    portada: 'día libre: todo empieza el mié 30-dic, a las 04:15',
     quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv', 'usmle-mant'],
-    titulo: 'Día libre · todo empieza mañana, mar 29-dic, a las 13:00', notas: [], bloques: [],
+    titulo: 'Día libre · todo empieza el mié 30-dic, a las 04:15', notas: [], bloques: [],
   },
-  // v7.15 (mar 29-dic-2026, 11:50, orden de Joseph: «reprograma a partir de la 1 el día de hoy… en los próximos 3 días nada más»): la mañana se perdió; lo suyo va a esta tarde, al mié 30 y al dom 3-ene
-  '2026-12-29': { portada: 'hoy empieza todo, a las 13:00: ENCAPS 13:00 (mini-sim 1/3), 13:45, 16:15 y 17:15 · MIR D1 15:15 · USMLE 18:00', titulo: 'HOY EMPIEZA TODO, A LAS 13:00 · ENCAPS 13:00 (mini-sim 1/3) + 13:45 + 16:15 + 17:15 · MIR 15:15 · USMLE 18:00', notas: ['Derma empieza mañana; SYNAPSE, LIVIANO, AURUM y el vibecoding, el dom 3-ene. Antes de las 13:45, entra en el campus de Theomed; antes de las 17:15, abre Qbankly y Anki.'],
-    quitar: ['biz', 'anki', 'liv', 'vibe', 'rd', 'aurum', 'syn', 'encaps-am'], renombrar: { mir: 'MIR · D1: empieza aquí (1 h)', 'usmle-mant': 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación · 30′)' }, bloques: [
-      { id: 'encaps-x0', ini: '13:00', fin: '13:45', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3', hecho: 'el test terminado (se guarda solo) y «listo» escrito en el chat ENCAPS', aviso: `Va antes de cualquier clase: las clases enseñan respuestas del mini-sim. ${PAG}`, pasos: [
+  // v7.16 (mié 30-dic-2026, 03:16, orden de Joseph: «organiza lo mínimo posible para iniciar hoy 30 de 0… en estos 7 días que vienen, para no tener que reestructurar en cada uno de los segmentos»):
+  //   el mar 29 no se avanzó. Hoy va primero lo suyo; las clases de Gestión, el MCI y la CI S6 pasan a los minutos flexibles de ENCAPS del 4 al 8-ene. Los demás ámbitos no cambian de fecha
+  '2026-12-29': {
+    portada: 'día libre: todo empieza mañana, mié 30-dic, a las 04:15',
+    quitar: ['vibe', 'anki', 'encaps-am', 'encaps', 'syn', 'biz', 'rd', 'aurum', 'mir', 'encaps-pm', 'liv', 'usmle-mant'],
+    titulo: 'Día libre · todo empieza mañana, mié 30-dic, a las 04:15', notas: [], bloques: [],
+  },
+  '2026-12-30': { portada: 'hoy empieza todo: ENCAPS 04:15 (mini-sim 1/3), 05:00, 07:15, 13:00, 14:15, 16:15, 17:15 y 18:00 · USMLE 12:30 · Derma 13:30 · MIR D1 + D2 15:15', titulo: 'HOY EMPIEZA TODO · ENCAPS 04:15 (mini-sim 1/3) + 05:00 + mañana + tarde · USMLE 12:30 · DERMA 13:30 · MIR 15:15', notas: ['SYNAPSE, LIVIANO, AURUM y el vibecoding empiezan el dom 3-ene. Antes de las 07:15, entra en el campus de Theomed; antes de las 12:30, abre Qbankly y Anki.'],
+    quitar: ['biz', 'encaps-pm', 'anki', 'liv', 'vibe', 'syn', 'aurum'], otros: [{ id: 'usmle-mant', ini: '12:30', fin: '13:00', nombre: 'USMLE · MANTENIMIENTO 1/12 + 2/12 (1Q a fondo + 1Q de validación · 30′)', plan: 'usmle' }], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · SP S1 a S8 en texto + CI S1 → post-tests → 30Q de SP → corrección → tarjetas', rd: "DERMA · empieza aquí: d1 + d2 (45')", mir: 'MIR · empieza aquí: D1 + D2 (1 h)' }, bloques: [
+      { id: 'encaps-x4', ini: '04:15', fin: '05:00', nombre: 'ENCAPS · EMPIEZA AQUÍ · mini-sim 1/3', hecho: 'el test terminado (se guarda solo)', aviso: `Va antes de cualquier clase: las clases enseñan respuestas del mini-sim. ${PAG}`, pasos: [
         [2, 'ARRANQUE', 'Móvil en silencio y nada de material abierto.'],
         [30, 'MINI-SIM 1/3 · 25 preguntas reales', 'A 72 s, sin pausa: en la 10 te quedan 18′; en la 20, 6′.'],
         [13, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura»; después, las dudosas.']] },
-      { id: 'encaps-x4', ini: '13:45', fin: '15:15', nombre: 'ENCAPS · teoría SP S1 a S7 en texto', hecho: 'los siete PPT leídos con su parte del Theoesencial', aviso: `${PAG} Hoy la teoría va en texto: el vídeo, solo para una duda concreta.`, pasos: [
-        [40, 'SP S1 (16′) · S2 (14′) · S3 (10′) · texto primero', 'El PPT: antes de cada diapositiva de concepto, intenta explicarla. Después, su parte del Theoesencial de Salud Pública.'],
-        [5, 'PAUSA', 'De pie, agua, sin pantalla.'],
-        [44, 'SP S4 (14′) · S5 (10′) · S6 (8′) · S7 (12′) · texto primero', 'Igual; la S4 es el tema que más pesa. Lo que no te salga, al chat ENCAPS en una línea: la tarjeta la hace él.'],
-        [1, 'CIERRE', 'A las 15:15 paras: MIR.']] },
-      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · SP S8 en texto → post-tests de SP → preset de Anki', hecho: 'la S8 leída, los post-tests hechos y el preset puesto', aviso: `${PAG} Hoy esta hora es de ENCAPS; LIVIANO empieza el dom 3-ene.`, pasos: [
-        [12, 'SP S8 · texto primero', 'El PPT. Con ella termina la teoría asíncrona de Salud Pública.'],
-        [30, 'POST-TESTS de Theomed · SP S1 a S7', 'A 72 s por pregunta; envía cada uno al terminarlo. Cada fallo, con su regla de una línea, al chat ENCAPS. El de la S8, mañana si sobra tiempo.'],
-        [3, 'PRESET «APEX USMLE» en Anki, una sola vez', '⚙ de APEX::USMLE (nunca el de APEX): New cards/day 20, Maximum reviews/day 9999 → Save to All Subdecks: «used by 9 decks».']] },
-  ] },
-  '2026-12-30': { quitar: ['biz', 'encaps-pm', 'anki', 'liv', 'vibe', 'syn', 'aurum'], otros: [{ id: 'usmle-mant', ini: '12:30', fin: '13:00', nombre: 'USMLE · MANTENIMIENTO 3/12 (B&B + free recall, sin Qs · 30′)', plan: 'usmle' }], renombrar: { 'encaps-am': 'ENCAPS · MAÑANA · GES S1, S2 y S5 a S7 + MCI + CI S6 (1.ª parte) → banqueo → corrección → tarjetas', rd: "DERMA · empieza aquí: d1 + d2 (45')", mir: 'MIR · D2: eval + Deep Work (1 h)' }, bloques: [
-      { id: 'encaps-x4', ini: '04:15', fin: '05:00', nombre: 'ENCAPS · BANCO IV-1 · método científico + cola larga II-EMG', hecho: 'las 21 respondidas con su seguridad y corregidas', aviso: `${PAG} Cuarentena: nada del 2026-II antes del vie 22-ene, ni del 2026-I antes del jue 11-mar.`, pasos: [
-        [25, 'BANCO IV-1 · 21 preguntas a ciegas', '18 reales y 3 de DR LÓPEZ, a 72 s y con tu seguridad en cada una. Móvil en silencio y nada de material abierto.'],
-        [13, 'SOLUCIONARIO', 'Primero los fallos que marcaste «segura»; después, el resto y las dudosas.'],
-        [7, 'CORRECCIÓN', 'Cada fallo, con su regla de una línea, y «listo» en el chat ENCAPS: él registra y hace las tarjetas.']] },
-      { id: 'encaps-x0', ini: '05:00', fin: '05:45', nombre: 'ANKI (USMLE + ENCAPS) → ENCAPS · CI S1 + Theoesencial de Cuidado Integral', hecho: '0 vencidas y las dos lecturas hechas', aviso: `${PAG} El Theoesencial va justo antes de la CI S6 de esta mañana: es su mismo tema.`, pasos: [
-        [10, 'ANKI · APEX::USMLE → ENCAPS::Cifras + APEX::ENCAPS', 'Vencidas primero; después, las nuevas de ayer. También USMLE::Vocabulario. Solo Good / Again. Las que no quepan esperan al lun 4-ene.'],
-        [18, 'LECTURA CI S1', 'Theoesencial de Cuidado Integral, por las páginas exactas de la página. Su control de 7 preguntas, el dom 3-ene.'],
-        [17, 'THEOESENCIAL de Cuidado Integral', 'ESAVI, cadena de frío y esquema; ITS, PrEP y PPE. Las páginas exactas, en la página del día.']] },
+      { id: 'encaps-x0', ini: '05:00', fin: '05:45', nombre: 'ENCAPS · preset de Anki → pre-test 2/2 + eval de vacunas', hecho: 'el preset puesto y los dos tests terminados', aviso: `${PAG} Va antes de cualquier clase: las de hoy enseñan varias respuestas. Hoy no hay tarjetas: aún no existe ninguna.`, pasos: [
+        [3, 'PRESET «APEX USMLE» en Anki, una sola vez', '⚙ de APEX::USMLE (nunca el de APEX): New cards/day 20, Maximum reviews/day 9999 → Save to All Subdecks: «used by 9 decks».'],
+        [30, 'PRE-TEST 2/2 · 20 preguntas reales a ciegas', '24′ a 72 s cada una y con tu seguridad; los 6′ finales, solo para leer las que fallaste.'],
+        [10, 'EVAL DE VACUNAS · 5 preguntas reales', '72 s cada una y 4′ para el solucionario. No cuenta en el % ciego.'],
+        [2, 'CIERRE', '«Listo» en el chat ENCAPS: registra los tests y prepara tus fallos para las 07:15.']] },
       { id: 'encaps-x1', ini: '13:00', fin: '13:30', nombre: 'ENCAPS · CI S2 en texto + control de 5 preguntas', hecho: 'el texto leído y las 5 respondidas', aviso: PAG, pasos: [
         [23, 'LECTURA CI S2 · tamizajes de cáncer y cáncer infantil', 'Una pasada activa, con enlace por página.'],
         [7, 'CONTROL 3b · 5 preguntas de CI S2', 'Sin mirar el texto. La corrección, si no cabe, a las 18:42.']] },
@@ -93,9 +85,10 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
         [18, 'CORRECCIÓN', 'Cada fallo y cada dudosa, con su regla de una línea.'],
         [8, 'LECTURA · dengue', 'Theoesencial de Cuidado Integral, p. 103 a 106.'],
         [2, 'CIERRE', '«Listo» en el chat ENCAPS: él registra y hace las tarjetas.']] },
-      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · banqueo 30Q de SP + corrección', hecho: 'las 30 respondidas con su seguridad y los fallos «segura» con su regla', aviso: `${PAG} Hoy esta hora es de ENCAPS; LIVIANO empieza el dom 3-ene. Cuarentena: nada del 2026-II antes del vie 22-ene, ni del 2026-I antes del jue 11-mar.`, pasos: [
-        [36, '30 PREGUNTAS de Salud Pública en modo examen', '72 s cada una, sin mirar nada y con tu seguridad en cada una.'],
-        [9, 'CORRECCIÓN', 'Primero los fallos que marcaste «segura». Los demás, el dom 3-ene en el arranque en frío de las 07:15.']] },
+      { id: 'encaps-x3', ini: '17:15', fin: '18:00', nombre: 'ENCAPS · BANCO IV-1 · método científico + cola larga II-EMG', hecho: 'las 21 respondidas con su seguridad y corregidas', aviso: `${PAG} Hoy esta hora es de ENCAPS; LIVIANO empieza el dom 3-ene. Cuarentena: nada del 2026-II antes del vie 22-ene, ni del 2026-I antes del jue 11-mar.`, pasos: [
+        [25, 'BANCO IV-1 · 21 preguntas a ciegas', '18 reales y 3 de DR LÓPEZ, a 72 s y con tu seguridad en cada una. Nada de material abierto.'],
+        [13, 'SOLUCIONARIO', 'Primero los fallos que marcaste «segura»; después, el resto y las dudosas.'],
+        [7, 'CORRECCIÓN', 'Cada fallo, con su regla de una línea, y «listo» en el chat ENCAPS: él registra y hace las tarjetas.']] },
       { id: 'encaps-x2', ini: '18:00', fin: '18:45', nombre: 'ENCAPS · CI S3 + CI S4 en texto', hecho: 'los dos textos leídos', aviso: `${PAG} Mañana, jue 31-dic, vie 1 y sáb 2-ene son libres: se vuelve el dom 3-ene a las 04:15.`, pasos: [
         [22, 'LECTURA CI S3 · adolescente, joven y salud mental', 'Una pasada activa, con enlace por página.'],
         [20, 'LECTURA CI S4 · adulto, adulto mayor, diabetes e hipertensión', 'Una pasada activa, con enlace por página.'],
@@ -143,7 +136,7 @@ export const DIAS_SUELTOS: Record<string, DiaSuelto> = {
   '2027-01-07': { mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { vibe: 'IA · VIBECODING · S3 1/5 spec + 2/5 probar el sync (45′)', aurum: "AURUM · closer de ventas (60': D9 + D10)" }, bloques: [] },
   '2027-01-08': { mover: { aurum: { ini: '14:15', fin: '15:15' } }, renombrar: { aurum: "AURUM · closer de ventas (60': D11 + D12)" }, bloques: [] },
   '2027-01-10': { notas: ['A hora fija: 05:10-05:40 AURUM D13 · 16:15-17:00 MIR D11. Desde mañana, lun 11-ene, todo va en sus fechas de siempre.', 'La mañana ENCAPS 14/19 (07:15-12:00) y sus cifras, normas y flashcards (12:30-13:15) son obligatorias. Después de las 17:00 no hay estudio (baile).', 'El SHIP de S2 cierra el proyecto de la semana: lo que no cierre se escribe como «no shipped».'], renombrar: { mir: 'MIR · D11 (45′)', aurum: "AURUM · closer de ventas (30': D13)" }, bloques: [] },
-  '2027-01-09': { renombrar: { 'usmle-mant': 'USMLE · MANTENIMIENTO 4/12 (TB) + 5/12 (VIH) (90′)' }, bloques: [] },
+  '2027-01-09': { renombrar: { 'usmle-mant': 'USMLE · MANTENIMIENTO 3/12 + 4/12 (TB) + 5/12 (VIH) (90′)' }, bloques: [] },
   '2027-01-14': enam(2, 'Emergencias: RCP e intoxicaciones', 'RCP básica y avanzada; intoxicación por organofosforados, paracetamol y monóxido de carbono'),
   '2027-01-20': enam(3, 'Obstetricia: hipertensión, parto y puerperio', 'Preeclampsia y eclampsia, atención del parto y sepsis puerperal'),
   '2027-01-28': enam(4, 'Infecciosas y animales ponzoñosos', 'Dengue grave, malaria y leptospirosis; ofidismo y loxoscelismo'),
@@ -155,32 +148,32 @@ const YT = (id: string, s: number): string => `https://www.youtube.com/watch?v=$
 const AIF = 'https://academy.claude.com/courses/ai-fluency-framework-foundations';
 /** Guías escritas a mano de un frente en un día concreto (clave = frente de la guía). La franja es la de PLAN de su bloque: plantillasV6 la lleva a su hora real. */
 const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
-  '2026-12-29': {
+  '2026-12-30': {
     'usmle-mant': {
-      franja: '18:00–18:30', plan: 'usmle', titulo: 'USMLE MANT 1/12 + 2/12 · S1 Lesión celular · 1Q a fondo + 1Q de validación', totalMin: 30,
+      franja: '12:30–13:00', plan: 'usmle', titulo: 'USMLE MANT 1/12 + 2/12 · S1 Lesión celular · 1Q a fondo + 1Q de validación', totalMin: 30,
       pasos: [
         { min: 1, que: 'Armar 2Q NUEVAS de Mehlman · «Pathology (General Principles) (Cellular pathology)» (37)', como: 'Question Bank Library › Mehlman - Step 1 QBank - 2026 › Select → «+ New Test» → Number of Questions: 2 (viene en 20) · Status: Unused · Tutor → BEGIN TEST.', enlace: { t: 'Qbankly ↗', url: 'https://qbankly.app/qbanks' } },
         { min: 17, que: 'Pregunta 1 · A FONDO', como: 'La viñeta una vez con las opciones tapadas → CCSN → SAQ → elige y anota tu seguridad → explicación entera → Educational Objective.' },
-        { min: 9, que: 'Pregunta 2 · de VALIDACIÓN', como: 'CCSN y SAQ antes de las opciones; explicación entera. A las 18:27, para. Si a las 18:20 sigues con la primera, no la abras: va el sáb 9-ene.' },
+        { min: 9, que: 'Pregunta 2 · de VALIDACIÓN', como: 'CCSN y SAQ antes de las opciones; explicación entera. A las 12:57, para. Si a las 12:50 sigues con la primera, no la abras: va el sáb 9-ene.' },
         { min: 3, que: '1 tarjeta + bitácora', como: 'La tarjeta, dictada al chat USMLE; la bitácora, en la página del bloque (enlace en el Calendar).' },
       ],
       recursos: [], hecho: 'las 2 preguntas con su explicación leída, 1 tarjeta dictada y la bitácora guardada',
       planB: 'Si vas tarde, se recorta la 2.ª pregunta; nunca la pregunta a fondo. Sin Unused: Status Incorrect del mismo System; nunca uWorld.',
-      aviso: 'Hoy empieza el USMLE: la 1/12 y la 2/12 van juntas, comprimidas en 30′. First Aid queda fuera hoy. La 3/12, mañana, mié 30-dic, a las 12:30; la 3.ª pregunta de este subtema, en la 4/12, el sáb 9-ene.',
+      aviso: 'Hoy empieza el USMLE: la 1/12 y la 2/12 van juntas, comprimidas en 30′. First Aid queda fuera hoy. La 3/12 (vídeo de micobacterias), con la 4/12 y la 5/12, el sáb 9-ene a las 04:15.',
     },
-  },
-  '2026-12-30': {
-    'usmle-mant': {
-      franja: '12:30–13:00', plan: 'usmle', titulo: 'USMLE MANT 3/12 · S2 TB y micobacterias · B&B + free recall (sin Qs)', totalMin: 30,
+    mir: {
+      franja: '15:15–16:15', plan: 'mir', titulo: 'MIR D1 + D2/78 · Epidemiología — Ensayo clínico + tipos de estudios', totalMin: 60,
       pasos: [
-        { min: 14, que: 'B&B Step 1 › Infectious Disease › Bacteria › 08 - Mycobacteria (11:20)', como: '1,0× con subtítulos en inglés · pausa y anota cada idea en 1 línea (mecanismo → cómo se presenta).' },
-        { min: 5, que: 'FREE RECALL del vídeo, sin mirar', como: 'La cadena causal en 3 ideas y después todo lo que recuerdes; compáralo.' },
-        { min: 8, que: '1-3 tarjetas de mecanismo + ≤3 palabras (USMLE::Vocabulario)', como: 'Solo de lo que no salió en el recall, dictadas al chat USMLE.' },
-        { min: 3, que: 'BITÁCORA', como: 'Minutos de vídeo · ideas del recall · palabras nuevas.' },
+        { min: 7, que: '15:15–15:22 · PRE-TEST 5Q ciegas del ensayo clínico', como: 'Contesta las 5 aunque adivines; sin leer nada antes. Es tu línea base, no una nota.' },
+        { min: 20, que: '15:22–15:42 · LECTURA D1 · ProMIR §2, §3, §4, §6.1, §6.2 y §8.4', como: 'Enteras y en orden.', enlace: { t: 'ProMIR D1 ↗', url: 'https://promir.medicapanamericana.com/capitulo/570779c9f4d68bf008dbc7b1' } },
+        { min: 8, que: '15:42–15:50 · QUIZ · 5Q de la D1', como: 'De lo que acabas de leer; en blanco si no descartas 2.' },
+        { min: 13, que: '15:50–16:03 · LECTURA D2 · tipos de estudios · ProMIR §1.1-1.3 y §2.1-2.3', como: 'Enteras y en orden.', enlace: { t: 'ProMIR D2 ↗', url: 'https://promir.medicapanamericana.com/capitulo/570779c9f4d68bf008dbc80d' } },
+        { min: 6, que: '16:03–16:09 · 4Q de la D2', como: 'Las de la página del día (enlace en el Calendar).' },
+        { min: 6, que: '16:09–16:15 · hasta 4 tarjetas', como: 'Tus fallos de hoy, dictados al chat MIR.' },
       ],
-      recursos: [], hecho: 'el vídeo anotado, el free recall, hasta 3 tarjetas y la bitácora',
-      planB: 'Con menos tiempo: el vídeo y el free recall; las tarjetas, dictadas después por el móvil.',
-      aviso: 'Hoy no hay SYNAPSE: su media hora es del USMLE. Semana sin preguntas nuevas de S2: su System de Mehlman aún no está leído. La 4/12 y la 5/12, el sáb 9-ene a las 04:15.',
+      recursos: [], hecho: 'pre-test registrado, las dos lecturas en orden, las 9 preguntas y las tarjetas dictadas',
+      planB: 'Si vas tarde: el pre-test y las dos lecturas; las preguntas que falten abren la D3.',
+      aviso: 'MIR empieza hoy, con dos sesiones en una: manda la página del día (enlace en el Calendar). La D3 y la D4, el dom 3-ene a las 15:30 y a las 16:15.',
     },
     derma: {
       franja: '13:30–14:15', plan: 'derma', titulo: 'DERMA d1 + d2 · Lesiones elementales + color, distribución y configuración', totalMin: 45,
@@ -514,23 +507,22 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
   },
   '2027-01-09': {
     'usmle-mant': {
-      franja: '04:15–05:45', plan: 'usmle', titulo: 'USMLE MANT 4/12 + 5/12 · S2 TB (30′) · S3 VIH + antirretrovirales (60′)', totalMin: 90,
+      franja: '04:15–05:45', plan: 'usmle', titulo: 'USMLE MANT 3/12 + 4/12 + 5/12 · S2 TB (30′) · S3 VIH + antirretrovirales (60′)', totalMin: 90,
       pasos: [
-        { min: 1, que: '4/12 · armar 1Q NUEVA de S1 · Mehlman «Pathology (General Principles) (Cellular pathology)» (37)', como: 'Number of Questions: 1 (viene en 20) · Status: Unused · Tutor → BEGIN TEST.', enlace: { t: 'Qbankly ↗', url: 'https://qbankly.app/qbanks' } },
-        { min: 12, que: '4/12 · la 3.ª pregunta de S1, repaso a los 12 días', como: 'CCSN y SAQ antes de las opciones; explicación entera.' },
-        { min: 4, que: '4/12 · FREE RECALL del vídeo de micobacterias (mié 30-dic)', como: 'Sin mirar, en una hoja.' },
-        { min: 9, que: '4/12 · First Aid 2026 › Microbiology › Antimicrobials (antimycobacterial therapy)', como: 'La página entera; marca dónde paras.' },
+        { min: 14, que: '3/12 · B&B Step 1 › Infectious Disease › Bacteria › 08 - Mycobacteria (11:20)', como: '1,0× con subtítulos en inglés · pausa y anota cada idea en 1 línea (mecanismo → cómo se presenta).', enlace: { t: 'Vídeos ↗', url: 'https://qbankly.app/videos' } },
+        { min: 4, que: '3/12 · FREE RECALL del vídeo, sin mirar', como: 'La cadena causal en 3 ideas y después todo lo que recuerdes; compáralo.' },
+        { min: 8, que: '4/12 · First Aid 2026 › Microbiology › Antimicrobials (antimycobacterial therapy)', como: 'La página entera; marca dónde paras. Si el mié 30-dic quedó sin hacer la 2.ª pregunta, va aquí en su lugar.' },
         { min: 4, que: '4/12 · 1-2 tarjetas + ≤3 palabras', como: 'Dictadas al chat USMLE.' },
         { min: 23, que: '5/12 · B&B Step 1 › Infectious Disease › Viruses › 06 - HIV (18:51)', como: '1,0× con subtítulos en inglés: pausa y anota cada idea en una línea (mecanismo → cómo se presenta).', enlace: { t: 'Vídeos ↗', url: 'https://qbankly.app/videos' } },
         { min: 4, que: '5/12 · FREE RECALL del vídeo', como: 'La cadena causal en 3 ideas; lo que faltó, a la shopping list.' },
         { min: 20, que: '5/12 · B&B Step 1 › Infectious Disease › Viruses › 07 - HIV Drugs (16:09)', como: 'Igual: cada fármaco con su diana y su efecto adverso.', enlace: { t: 'Vídeos ↗', url: 'https://qbankly.app/videos' } },
         { min: 7, que: '5/12 · First Aid 2026 › Microbiology › Virology (HIV) + HIV therapy', como: 'La página entera de cada tema; lo que no llegue, a la próxima sesión.' },
         { min: 4, que: '5/12 · 1-3 tarjetas + ≤3 palabras', como: 'Solo de lo que no salió en el free recall.' },
-        { min: 2, que: 'Bitácora de las dos', como: '📏 Medición, con la pregunta de S1: ✓/✗, seguridad y tipo de error.' },
+        { min: 2, que: 'Bitácora de las dos', como: '📏 Medición: minutos de vídeo, ideas del recall y palabras nuevas.' },
       ],
-      recursos: [], hecho: '1Q de S1 con su explicación leída, los dos vídeos de VIH, First Aid, las tarjetas y la bitácora',
-      planB: 'Si vas tarde, recorta First Aid; nunca la pregunta ni los vídeos. Sin Unused: Status Incorrect del mismo System; nunca uWorld.',
-      aviso: 'Dos sesiones en una: la 4/12 era del jue 31-dic (día libre). La próxima, la 6/12, en su fecha de siempre.',
+      recursos: [], hecho: 'los tres vídeos con su recall, First Aid, las tarjetas y la bitácora',
+      planB: 'Si vas tarde, recorta First Aid; nunca los vídeos.',
+      aviso: 'Tres sesiones en una, sin preguntas nuevas: la 3/12 y la 4/12 eran de los días 30 y 31-dic. La próxima, la 6/12, en su fecha de siempre.',
     },
   },
   '2027-01-10': {
