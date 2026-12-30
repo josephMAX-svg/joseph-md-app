@@ -501,7 +501,8 @@ const TXT_DOBLE: Record<number, [string, string][]> = {
 };
 /** v7.11 (chat MIR, 27-dic): desde la D8, las preguntas FIJAS de la página del día: repaso (sesión de la que sale → ids, en orden) y quiz. Mandan sobre la
  *  lista medida, en el texto y en la lista con enlaces. Una página nueva = una fila aquí; mirGuiaDatos.ts no se regenera por esto. */
-const PAGINA_MIR: Record<number, { eval?: [number, string[]][]; quiz: string[] }> = {
+const PAGINA_MIR: Record<number, { eval?: [number, string[]][]; quiz?: string[] }> = {
+  3: { eval: [[1, ['2014-190', '2013-203']], [2, ['2016-131', '2016-120']]] }, // v7.16: la D1 y la D2 van juntas el mié 30-dic y su repaso, aquí (salen 2017-212 y 2017-211); el quiz no cambia
   8: { quiz: ['2013-110', '2009-120', '2007-128', '2017-229', '2004-134', '2013-216'] },
   9: { eval: [[8, ['2005-134']], [7, ['2003-129']], [6, ['2006-233']], [2, ['2015-192']]], quiz: ['2019-164', '2017-016', '2013-115', '2010-109', '2007-126', '2006-126'] },
   10: { eval: [[9, ['2004-126', '2009-011']], [7, ['2015-107']], [3, ['2012-195']]], quiz: ['2017-117', '2017-061', '2012-225', '2012-220', '2009-203', '2009-116'] }, // sale 2005-126 (Legionella: no se lee)
@@ -510,9 +511,11 @@ const PAGINA_MIR: Record<number, { eval?: [number, string[]][]; quiz: string[] }
 function conPagina(d: number, x: GuiaBloque['pasos'][number]): GuiaBloque['pasos'][number] {
   const p = PAGINA_MIR[d];
   if (!p) return x;
+  if (d === 3 && /EVAL ANCLADA/.test(x.que)) x = { ...x, que: x.que.replace(/EVAL ANCLADA .*$/s, 'EVAL ANCLADA · 4Q comentadas (4 × 107 s = 7,1′) · 2 de la D1 y 2 de la D2, las de la página del día'),
+    como: x.como.replace(/1\.º las 2 ancladas.*?(registra las 4 juntas)/s, 'en el orden de la página: son de lo que leíste el mié 30-dic · $1') };
   if (p.eval && /EVAL ANCLADA/.test(x.que)) return { ...x, como: x.como.replace(/(en blanco si no descartas 2 · ).*?(Si la app te propone)/s, '$1las 4 de la página del día. $2')
     .replace(/Ancladas: .*?( \(enlaces)/s, `Ancladas: ${p.eval.map(([n, ids]) => `D${n} ${ids.join(' · ')}`).join(' + ')}$1`) };
-  if (/Q comentadas \(máx\. 8\)/.test(x.que)) return { ...x, que: x.que.replace(/\(máx\. 8\) de la lista de \d+ · .*?(?= · comentario de nivel|$)/s, `(máx. ${p.quiz.length}) · fijas, las de la página del día`),
+  if (p.quiz && /Q comentadas \(máx\. 8\)/.test(x.que)) return { ...x, que: x.que.replace(/\(máx\. 8\) de la lista de \d+ · .*?(?= · comentario de nivel|$)/s, `(máx. ${p.quiz.length}) · fijas, las de la página del día`),
     como: x.como.replace('la 7.ª y la 8.ª, solo si vas rápido · ', '').replace(/Lista, en orden: .*?( \(enlaces)/s, `Lista, en orden: ${p.quiz.join(' · ')}$1`) };
   return x;
 }
@@ -524,7 +527,7 @@ function conCambioQs(d: number, p: MirGuiaPreguntas): MirGuiaPreguntas {
   const pg = PAGINA_MIR[d], c = QS_CAMBIO[d];
   if (pg) {
     const todas = [...p.quiz, ...(p.eval ?? []).flatMap((e) => e.qs)], q = (id: string) => todas.find((x) => x.id === id) ?? qDe(id);
-    return { ...p, quiz: pg.quiz.map(q), eval: pg.eval ? pg.eval.map(([n, ids]) => ({ ...(p.eval?.find((e) => e.d === n) ?? { slot: `D-${d - n}`, d: n, tema: mirDiaN(n)?.tema ?? '' }), qs: ids.map(q) })) : p.eval };
+    return { ...p, quiz: pg.quiz ? pg.quiz.map(q) : p.quiz, eval: pg.eval ? pg.eval.map(([n, ids]) => ({ ...(p.eval?.find((e) => e.d === n) ?? { slot: `D-${d - n}`, d: n, tema: mirDiaN(n)?.tema ?? '' }), qs: ids.map(q) })) : p.eval };
   }
   if (!c) return p;
   return { ...p, quiz: p.quiz.filter((q) => !QS_FUERA.includes(q.id)), eval: p.eval?.map((e) => ({ ...e, qs: e.slot.startsWith('cola') ? e.qs.filter((q) => !Object.values(c).includes(q.id)) : e.qs.map((q) => { const n = c[q.id]; return n ? qDe(n) : q; }) })) }; // la que pasa a ancla sale de la cola
