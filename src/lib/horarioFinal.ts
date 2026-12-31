@@ -61,6 +61,13 @@ const M0445: Record<string, [string, Paso[]]> = {
     [10, 'HOJA EN BLANCO · Salud Pública 3/11', 'La clase de ayer, sin mirar.']]],
 };
 
+/** Lunes después de un simulacro de domingo: las 04:45 son su corrección (el domingo no hay hueco: acaba a las 16:45). Ese día el Anki se salta. */
+const CORRIGE_DOM: [string, Paso[]] = ['ENCAPS · corrección del simulacro de ayer', [
+  [45, 'CORRECCIÓN · cada fallo y cada dudosa', 'Primero los fallos «seguros»: no lo sabía · cifra · leí mal · confundí dos parecidos; y una regla de una línea.'],
+  [10, 'Los 2 temas peores', 'A la hoja de errores; entran en el re-test de mañana.'],
+  [5, 'REGISTRO', 'Nota y fallos, al chat ENCAPS.']]];
+for (const lunes of ['2027-02-01', '2027-02-08', '2027-02-22', '2027-03-01']) M0445[lunes] = CORRIGE_DOM;
+
 // ——— 13:30 · segundo tema del día ———
 const tema = (t: string): [string, Paso[]] => [`ENCAPS · TARDE · ${t}`, [
   [10, 'PRUEBA A CIEGAS del tema', '8 preguntas antes de leer nada, con tu seguridad.'],
@@ -170,6 +177,11 @@ const M1730: Record<string, [string, Paso[]]> = {
 const CORRECCION: [string, Paso[]] = ['ENCAPS · corrección del banco y reglas', [
   [20, 'Cada fallo y cada dudosa del banco de las 16:15', 'Por qué fallaste (no lo sabía · cifra · leí mal · confundí dos parecidos) y una regla de una línea.'],
   [10, 'Los fallos «seguros»', 'Contra la norma.']]];
+const trasExamen = (que: string): [string, Paso[]] => [`ENCAPS · los fallos del ${que}, contra la norma`, [
+  [20, `Cada fallo y cada dudosa del ${que} que falte`, 'Por qué fallaste (no lo sabía · cifra · leí mal · confundí dos parecidos) y una regla de una línea.'],
+  [10, 'Los fallos «seguros»', 'Contra la norma, y a la hoja de errores.']]];
+M1730['2027-01-08'] = trasExamen('mini-sim 3/3'); M1730['2027-01-15'] = trasExamen('simulacro de cierre');
+for (const d of ['2027-02-19', '2027-02-26', '2027-03-11']) M1730[d] = trasExamen('simulacro de hoy');
 
 // ——— 13:00 · la única media hora que no es examen, y el MIR: sesiones en orden ———
 const HABILES: string[] = [];
@@ -208,7 +220,7 @@ const NOMBRE = { aurum: 'AURUM · media hora', synapse: 'SYNAPSE · media hora',
 function habil(iso: string, base?: DiaSuelto): DiaSuelto {
   const sim = SIM_11.has(iso), m = mediaDe(iso), mir = mirDe(iso), t = TARDE[iso] ?? VIERNES, a = M0445[iso], c = M1730[iso] ?? CORRECCION;
   const bloques: BloqueSuelto[] = [...(base?.bloques ?? []).filter((b) => b.ini >= '18:00')];
-  bloques.push(a ? x('encaps-x5', '04:45', '05:45', a[0], 'todo respondido y los fallos con su regla', a[1], 'Hoy sin Anki: las tarjetas salen de tus fallos y empiezan el lun 11-ene.') : x('encaps-x5', '04:45', '05:45', 'ENCAPS · recuerdo en frío: Anki + re-test + hoja en blanco', 'las vencidas a cero y la hoja comparada', RECUERDO));
+  bloques.push(a ? x('encaps-x5', '04:45', '05:45', a[0], 'todo respondido y los fallos con su regla', a[1], iso < '2027-01-11' ? 'Hoy sin Anki: las tarjetas salen de tus fallos y empiezan el lun 11-ene.' : 'Hoy el Anki se salta: mañana salen juntas las de los dos días.') : x('encaps-x5', '04:45', '05:45', 'ENCAPS · recuerdo en frío: Anki + re-test + hoja en blanco', 'las vencidas a cero y la hoja comparada', RECUERDO));
   if (sim) {
     if (iso !== '2027-03-11') bloques.push(x('encaps-x2', '07:15', '10:15', 'ENCAPS · repaso antes del simulacro', 'la hoja de errores entera, sin mirar', [
       [45, 'HOJA DE ERRORES', 'Tapas la regla y la dices.'], [40, 'CIFRAS Y PLAZOS de los 8 temas críticos', 'Por escrito y de memoria.'], [15, 'PAUSA', 'De pie, agua, sin pantalla.'],
@@ -261,16 +273,23 @@ function domingo(iso: string): DiaSuelto {
   const mixtas = x('encaps-x3', '10:45', '12:00', 'ENCAPS · 40Q mezcladas de las 5 áreas + corrección', 'las 40 respondidas y corregidas', [[48, '40 PREGUNTAS mezcladas', 'Modo examen, a 72 s.'], [27, 'CORRECCIÓN', 'Primero los fallos «seguros».']]);
   if (DOM_LIGERO.has(iso)) return { ...comun, portada: 'domingo ligero: ENCAPS 05:15 y 07:15-12:00 · tarde libre', quitar: FUERA, titulo: `${faseDe(iso)} · domingo LIGERO · solo la mañana`, bloques: [HOJA8, mixtas] };
   if (DOM_SIM.has(iso)) return { ...comun, portada: 'domingo: ENCAPS 05:15, 07:15-12:00 y SIMULACRO 14:45', quitar: FUERA, titulo: `${faseDe(iso)} · domingo · SIMULACRO 14:45-16:45`, bloques: [HOJA8, mixtas,
-    x('encaps-x4', '14:45', '16:45', 'ENCAPS · SIMULACRO 100Q', 'las 100 respondidas, sin pausa', [[120, 'SIMULACRO · 100 preguntas', 'Dos horas seguidas, sin material, con tu seguridad. Lo pone el chat ENCAPS. Se corrige mañana a las 04:45 y a las 13:30.']])] };
+    x('encaps-x4', '14:45', '16:45', 'ENCAPS · SIMULACRO 100Q', 'las 100 respondidas, sin pausa', [[120, 'SIMULACRO · 100 preguntas', 'Dos horas seguidas, sin material, con tu seguridad. Lo pone el chat ENCAPS. Se corrige mañana a las 04:45.']])] };
   return { ...comun, quitar: FUERA, titulo: `${faseDe(iso)} · domingo · ENCAPS 05:15 · 07:15-12:00 · 14:45`, bloques: [HOJA8, mixtas, CIERRE] };
 }
 
 const LIBRE: DiaSuelto = { portada: 'día libre: todo empieza el dom 3-ene, desde cero', titulo: 'Día libre · todo empieza el dom 3-ene, a las 04:30', notas: [], bloques: [],
   quitar: [...FUERA, 'encaps-am', 'encaps', 'encaps-pm', 'encaps-dom', 'encaps-sab', 'encaps-corr', 'encaps-semana', 'carrilb', 'eval', 'revision', 'theomed-vivo'] };
+/** Vie 12 y sáb 13-mar: el último día de estudio (hasta las 12:00) y la víspera, sin estudio. */
+const ULTIMOS: Record<string, DiaSuelto> = {
+  '2027-03-12': { quitar: FUERA, notas: ['Hoy se estudia solo hasta las 12:00. Nada nuevo.'], titulo: 'PICO · último día de estudio · ENCAPS 04:45 y 07:15-12:00', portada: 'último día de estudio: ENCAPS 04:45 y 07:15-12:00 · tarde libre', bloques: [
+    x('encaps-x5', '04:45', '05:45', 'ENCAPS · la hoja de errores, por última vez', 'la hoja entera, sin mirar', [[30, 'HOJA DE ERRORES', 'Tapas la regla y la dices.'], [30, 'CIFRAS Y PLAZOS de los 8 temas críticos', 'De memoria.']])] },
+  '2027-03-13': { quitar: FUERA, notas: ['Sin estudio. Documento de identidad, constancia y lapiceros, listos; la ruta al local, comprobada.'], titulo: 'VÍSPERA DEL EXAMEN · sin estudio', portada: 'víspera del examen: documentos listos, descanso y a dormir temprano', bloques: [] },
+};
 const CACHE: Record<string, DiaSuelto> = {};
 /** El día según el horario final (o el día libre de antes); undefined = fuera de su rango. `base` = la entrada a mano de bloquesSueltos, si la hay. */
 export function diaFinalDe(iso: string, base?: DiaSuelto): DiaSuelto | undefined {
   if (iso >= LIBRE_DESDE && iso <= LIBRE_HASTA) return LIBRE;
+  if (ULTIMOS[iso]) return ULTIMOS[iso];
   if (!enHorarioFinal(iso)) return undefined;
   const w = dow(iso);
   return (CACHE[iso] ??= w === 0 ? domingo(iso) : w === 6 ? sabado(iso, base) : habil(iso, base));
