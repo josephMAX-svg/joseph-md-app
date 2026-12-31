@@ -180,7 +180,7 @@ const CORRECCION: [string, Paso[]] = ['ENCAPS · corrección del banco y reglas'
 const trasExamen = (que: string): [string, Paso[]] => [`ENCAPS · los fallos del ${que}, contra la norma`, [
   [20, `Cada fallo y cada dudosa del ${que} que falte`, 'Por qué fallaste (no lo sabía · cifra · leí mal · confundí dos parecidos) y una regla de una línea.'],
   [10, 'Los fallos «seguros»', 'Contra la norma, y a la hoja de errores.']]];
-M1730['2027-01-08'] = trasExamen('mini-sim 3/3'); M1730['2027-01-15'] = trasExamen('simulacro de cierre');
+M1730['2027-01-08'] = trasExamen('mini-sim 3/3');
 for (const d of ['2027-02-19', '2027-02-26', '2027-03-11']) M1730[d] = trasExamen('simulacro de hoy');
 
 // ——— 13:00 · la única media hora que no es examen, y el MIR: sesiones en orden ———
