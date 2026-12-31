@@ -38,6 +38,7 @@ import {
   guiaEncapsDomingoDe, ENCAPS_MANANA_META, ENCAPS_MINIMO, encapsRecuperaDe, guiaEncapsRecuperaDe, encapsRecuperasDe,
 } from '../../lib/encapsManana'; // v6.07: mañana ENCAPS (lun · mié · vie) + 18:00 + Anki 05:30 + clase EN VIVO del sábado + ENCAPS opcional del domingo · v6.09 (fix): + recuperación fija del domingo
 import { guiaFijaDe, guiaSueltaDe, retocarMananaDe } from '../../lib/bloquesSueltos'; // v7.06
+import { enHorarioFinal, textosFinales } from '../../lib/horarioFinal'; // v8.0
 import { guiaResearchDe, GUIA_RESEARCH_MINIMO } from '../../lib/researchGuia';
 import { REC as RESEARCH_REC } from '../../lib/researchDailyPlan';
 import { researchObsUrlDay } from '../../lib/obsidianResearchMap';
@@ -445,7 +446,7 @@ function contenidoBloque(b: BloqueV6, p: PlantillaDia, iso: string): { tema: str
   const c0 = contenidoBloquePlan(bPlan, p, f);
   // v6.07a: la guía de un día de plan pintada otro día real → los textos de corrida_s1.reemplazos de esa fecha de plan («Hoy 19:30 en vivo…»)
   //   ronda 3: también fuera de la corrida (f = el propio día: el lun 16 cita la mañana del vie 13, que se hizo el sáb 14)
-  const c = c0.guias ? { ...c0, guias: c0.guias.map((g) => reemplazosCorrida(g, f)) } : c0;
+  const c = c0.guias ? { ...c0, guias: textosFinales(iso, c0.guias.map((g) => reemplazosCorrida(g, f))) /* v8.0 */ } : c0;
   // v6.07: bloque FLEXIBLE sin hora fija (domingo: ENCAPS opcional · PC · Feynman) → sus guías muestran «flexible · …» en vez de la franja de
   //   ejemplo (así la cabecera no pinta una hora ni AHORA/✓ por reloj; los minutos y los pasos no cambian)
   if (esFlexible(b) && c.guias) return { ...c, guias: c.guias.map((g) => ({ ...g, franja: b.hora })) };
@@ -458,6 +459,9 @@ const esFlexible = (b: BloqueV6): boolean => !b.ini && /^flexible/.test(b.hora);
 /** Contenido de un bloque en su fecha y hora de PLAN (lo que era contenidoBloque hasta v6.02c). */
 function contenidoBloquePlan(b: BloqueV6, p: PlantillaDia, iso: string): { tema: string; sub: string; acciones: Accion[]; guias?: GuiaBloque[] } {
   const us = p.usmle && (p.corrida !== 'reparto' || p.usmle.fecha === iso) ? p.usmle : null; // v6.02d: en el reparto, el Anki sáb/dom no es del D5
+  // v8.0: horario definitivo → la media hora de las 13:00 y el MIR llevan su guía propia, en orden desde la primera sesión
+  const gH = enHorarioFinal(iso) && ['aurum', 'syn', 'vibe', 'mir'].includes(b.id) ? guiaFijaDe(iso, b.plan ?? '') : null;
+  if (gH) return { tema: gH.titulo, sub: b.id === 'mir' ? 'la página de la sesión, en el Calendar' : 'la única media hora que no es examen', acciones: [], guias: [gH] };
   switch (b.plan) {
     case 'vibecoding': {
       const vibeDia = vibeDiaDe(iso), vibeP = vibeProyectoEnFecha(iso), vibeT = vibeTaperEnFecha(iso);

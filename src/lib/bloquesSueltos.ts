@@ -5,9 +5,10 @@
  * Los enlaces (campus, GoodNotes, página del día) NO van aquí —repo público—: van en el Calendar. Módulo HOJA: solo importa el tipo de la guía.
  */
 import type { GuiaBloque } from './guia';
+import { diaFinalDe, enHorarioFinal, guiaFinalDe } from './horarioFinal'; // v8.0: horario definitivo dom 3-ene → jue 11-mar (manda sobre los días a mano de abajo)
 
 export interface BloqueSuelto { id: string; ini: string; fin: string; nombre: string; hecho: string; aviso?: string; pasos: [min: number, que: string, como: string][] }
-export interface DiaSuelto { /** línea de la portada ese día (sustituye a la compuesta con ENCAPS + MIR) */ portada?: string; quitar?: string[]; /** id del bloque → nombre de ese día */ renombrar?: Record<string, string>; titulo?: string; /** sustituyen a las notas de la plantilla (las de corrida_s1.notas siguen delante) */ notas?: string[]; bloques: BloqueSuelto[]; /** v7.07: otro bloque de un frente que NO es ENCAPS (su guía, en GUIAS_FIJAS con su id) */ otros?: { id: string; ini: string; fin: string; nombre: string; plan: 'synapse' | 'usmle' | 'vibecoding' }[]; /** v7.09: bloque que ese día va a otra hora (su guía se mueve con él) */ mover?: Record<string, { ini: string; fin: string }> }
+export interface DiaSuelto { /** línea de la portada ese día (sustituye a la compuesta con ENCAPS + MIR) */ portada?: string; quitar?: string[]; /** id del bloque → nombre de ese día */ renombrar?: Record<string, string>; titulo?: string; /** sustituyen a las notas de la plantilla (las de corrida_s1.notas siguen delante) */ notas?: string[]; bloques: BloqueSuelto[]; /** v7.07: otro bloque de un frente que NO es ENCAPS (su guía, en GUIAS_FIJAS con su id) */ otros?: { id: string; ini: string; fin: string; nombre: string; plan: 'synapse' | 'usmle' | 'vibecoding' | 'aurum' | 'mir' }[]; /** v7.09: bloque que ese día va a otra hora (su guía se mueve con él) */ mover?: Record<string, { ini: string; fin: string }> }
 
 const PAG = 'La página del día (enlace en el Calendar) trae los enlaces y las preguntas dentro de su tramo; si difiere, manda la página.';
 
@@ -541,7 +542,7 @@ const GUIAS_FIJAS: Record<string, Record<string, GuiaBloque>> = {
     },
   },
 };
-export function guiaFijaDe(iso: string, clave: string): GuiaBloque | null { return GUIAS_FIJAS[iso]?.[clave] ?? null; }
+export function guiaFijaDe(iso: string, clave: string): GuiaBloque | null { return enHorarioFinal(iso) ? guiaFinalDe(iso, clave) : iso >= '2026-12-23' && iso <= '2027-01-02' ? null : GUIAS_FIJAS[iso]?.[clave] ?? null; }
 
 /** v7.11 (dom 27-dic-2026): los retoques de la v7.10 a las mañanas ENCAPS generadas sobran: el chat ENCAPS regeneró encapsManana.ts con las fechas nuevas.
  *  Se deja la función (la usa TodayMission) y la tabla vacía, por si hace falta otro retoque de un día suelto. */
@@ -553,10 +554,10 @@ export function retocarMananaDe(iso: string, gs: GuiaBloque[]): GuiaBloque[] {
   return gs.map((g) => ({ ...g, titulo: tx(g.titulo), pasos: g.pasos.map((p) => ({ ...p, que: tx(p.que), como: tx(p.como) })), ...(g.aviso ? { aviso: tx(g.aviso) } : {}) }));
 }
 
-export function sueltosDe(iso: string): DiaSuelto | undefined { return DIAS_SUELTOS[iso]; }
+export function sueltosDe(iso: string): DiaSuelto | undefined { return diaFinalDe(iso, DIAS_SUELTOS[iso]) ?? DIAS_SUELTOS[iso]; }
 /** Guía «qué · cuánto · cómo» de un bloque suelto (ids encaps-x0, encaps-x1…). null si no es uno de ellos. */
 export function guiaSueltaDe(iso: string, id: string): GuiaBloque | null {
-  const b = DIAS_SUELTOS[iso]?.bloques.find((x) => x.id === id);
+  const b = sueltosDe(iso)?.bloques.find((x) => x.id === id);
   if (!b) return null;
   return { franja: `${b.ini}–${b.fin}`, plan: 'encaps', titulo: b.nombre, totalMin: b.pasos.reduce((a, p) => a + p[0], 0), pasos: b.pasos.map(([min, que, como]) => ({ min, que, como })), recursos: [], hecho: b.hecho, planB: 'Sin PC: la página del día se abre en el móvil; los tests funcionan igual.', ...(b.aviso ? { aviso: b.aviso } : {}) };
 }
